@@ -1,0 +1,233 @@
+---
+title: "HVAC Load Calculation Basics: Heating and Cooling"
+description: "HVAC load calculation basics: conduction, solar, people, lights, infiltration, sensible and latent loads, ASHRAE methods and a worked cooling example."
+pubDate: 2026-11-29
+reviewedDate: 2026-11-29
+discipline: mechanical-engineering
+subcategory: hvac-refrigeration
+focusKeyword: "hvac load calculation"
+image: { src: /images/featured/hvac-load-calculation.webp, alt: "HVAC Load Calculation Basics: Heating and Cooling: featured diagram" }
+format: fundamentals
+pillar: false
+math: true
+tags: [hvac, cooling-load, heating-load, ashrae, air-conditioning]
+faq:
+  - q: "What is the difference between heat gain and cooling load?"
+    a: "Heat gain is the rate at which heat enters or is generated in a space at a given moment. Cooling load is the rate at which the HVAC system must remove heat to hold the room temperature. Radiant heat is first absorbed by walls, floor and furniture and released later, so the cooling load is delayed and damped compared with the heat gain."
+  - q: "Why are internal gains and solar usually ignored in a heating load calculation?"
+    a: "The design heating condition is normally a cold night or early morning with the building unoccupied and no sun. Crediting people, lights or solar would undersize the heating plant for exactly the hours it is needed most, so ASHRAE practice uses steady state conduction plus infiltration and ventilation."
+  - q: "What is the sensible heat ratio?"
+    a: "The sensible heat ratio (SHR) is the sensible load divided by the total (sensible plus latent) load. It tells the designer how much of the coil capacity must go to lowering temperature and how much to removing moisture, which guides coil selection and supply air temperature."
+references:
+  - text: "ASHRAE Handbook, Fundamentals, 2021, Chapter 18 Nonresidential Cooling and Heating Load Calculations and Chapter 17 Residential Cooling and Heating Load Calculations, ASHRAE"
+  - text: "J. D. Spitler, Load Calculation Applications Manual, 2nd ed., ASHRAE, 2014"
+  - text: "ACCA Manual J, Residential Load Calculation, 8th ed., Air Conditioning Contractors of America"
+  - text: "W. P. Jones, Air Conditioning Engineering, 5th ed., Butterworth-Heinemann"
+  - text: "ANSI/ASHRAE Standard 55-2020, Thermal Environmental Conditions for Human Occupancy"
+  - text: "ANSI/ASHRAE Standard 62.1-2022, Ventilation and Acceptable Indoor Air Quality"
+---
+import Key from '../../../components/Key.astro';
+import Example from '../../../components/Example.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Steps from '../../../components/Steps.astro';
+import More from '../../../components/More.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+<Key title="Short answer">
+
+**HVAC load calculation** estimates the rate at which a heating or cooling system must add or remove heat to hold a space at its design indoor conditions. It totals conduction through walls, roof and glass, solar gain, people, lights, equipment, infiltration and ventilation, split into sensible and latent parts, at design weather.
+
+</Key>
+
+An HVAC load calculation is the first number in any air conditioning or heating design. Fans, coils, chillers, boilers and ducts are all sized from it. Too low and the room overheats on design days; too high and the plant short cycles, wastes energy and controls humidity poorly.
+
+The method is to list every path by which heat enters or leaves the space, work out each one at design conditions, and add them up. The physics underneath is ordinary [heat transfer by conduction, convection and radiation](/mechanical-engineering/modes-of-heat-transfer/).
+
+
+<ArticleVideo slug="hvac-load-calculation" title="How an HVAC load calculation works" uploadDate="2026-11-29" />
+
+## Heating load and cooling load
+
+<Tabs><div data-tab="Heating load">
+
+The heating load is the heat the system must supply to keep the space warm at the winter design outdoor temperature. ASHRAE practice treats it as steady state: conduction through the envelope plus the heat needed to warm infiltration and ventilation air.
+
+Solar gain and internal gains from people, lights and equipment are normally not credited. The design hour is a cold night or early morning when they may be absent.
+
+</div><div data-tab="Cooling load">
+
+The cooling load is the heat the system must remove to hold the space at the summer design condition. It is not steady. Solar gain moves around the building during the day, occupancy changes, and the building mass stores heat and releases it later.
+
+The calculation is therefore done hour by hour for a design day, and the peak hour sets the equipment size. Each room can peak at a different hour from the building as a whole.
+
+</div></Tabs>
+
+## Components of an HVAC load calculation
+
+Every load is either **sensible** (it changes air temperature) or **latent** (it changes moisture content). The cooling coil has to handle both.
+
+<figure class="anim">
+<svg width="600" height="300" viewBox="0 0 600 300" fill="none" role="img" aria-label="HVAC load calculation diagram: a room in section with heat gains entering. Solar radiation passes through the window, heat conducts in through the wall and roof, lights and people and equipment release heat inside, and outdoor air infiltrates through a gap in the wall. An air conditioning unit supplies cool air that removes the total load.">
+<g stroke="#0b2545" stroke-width="6"><path d="M150 70H450" /><path d="M150 70V110M150 170V260" /><path d="M450 70V232M450 248V260" /><path d="M147 260H453" /></g>
+<rect x="145" y="110" width="10" height="60" fill="#cfe8ff" stroke="#0b2545" stroke-width="1.5" />
+<circle class="anim-pulse" cx="60" cy="50" r="18" fill="#f5b800" />
+<g stroke-width="3"><path d="M80 70L240 170" stroke="#e8590c" /><path d="M95 215H185" stroke="#b42318" /><path d="M250 20V95" stroke="#b42318" /><path d="M320 85V120M340 85V120" stroke="#c99700" /><path d="M300 176V140" stroke="#b42318" /><path d="M390 210V180" stroke="#b42318" /><path d="M560 240H425" stroke="#5b7a99" /><path d="M405 108L360 150" stroke="#13a89e" /></g>
+<g stroke="#fff" stroke-width="2"><path class="anim-flow" d="M80 70L240 170" /><path class="anim-flow" d="M95 215H185" /><path class="anim-flow" d="M250 20V95" /><path class="anim-flow" d="M320 85V120M340 85V120" /><path class="anim-flow" d="M300 176V140" /><path class="anim-flow" d="M390 210V180" /><path class="anim-flow" d="M560 240H425" /><path class="anim-flow" d="M405 108L360 150" /></g>
+<g><path d="M240 170L228.9 168.9L234.2 160.5Z" fill="#e8590c" /><path d="M185 215L176 210L176 220Z" fill="#b42318" /><path d="M250 95L245 86L255 86Z" fill="#b42318" /><path d="M320 120L315 111L325 111ZM340 120L335 111L345 111Z" fill="#c99700" /><path d="M300 140L295 149L305 149Z" fill="#b42318" /><path d="M390 180L385 189L395 189Z" fill="#b42318" /><path d="M425 240L434 235L434 245Z" fill="#5b7a99" /><path d="M360 150L370.7 146.9L363.9 139.5Z" fill="#13a89e" /></g>
+<rect x="310" y="72" width="40" height="8" fill="#fff7e0" stroke="#0b2545" stroke-width="1.5" />
+<rect x="400" y="80" width="45" height="25" rx="3" fill="#e6f6f4" stroke="#0b2545" stroke-width="1.5" />
+<g stroke="#0b2545" stroke-width="2.5"><circle cx="300" cy="190" r="9" fill="#fff" /><path d="M300 199V230M300 230L290 255M300 230L310 255M285 210H315" /></g>
+<rect x="370" y="215" width="40" height="30" fill="#eef1f6" stroke="#0b2545" stroke-width="1.5" />
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545">
+<text x="15" y="135">Solar gain</text>
+<text x="15" y="150">through glass</text>
+<text x="15" y="240">Wall</text>
+<text x="15" y="255">conduction</text>
+<text x="262" y="32">Roof conduction</text>
+<text x="360" y="104">Lights</text>
+<text x="230" y="215">People</text>
+<text x="395" y="172" text-anchor="middle">Equipment</text>
+<text x="465" y="262">Infiltration air</text>
+<text x="462" y="90">AC supply air</text>
+<text x="462" y="105">removes load</text>
+<text x="300" y="290" text-anchor="middle" font-size="11">Room held at indoor design temperature</text>
+</g>
+</svg>
+<figcaption>Heat gains that make up a room cooling load. Every arrow points into the space; the cool supply air removes the total.</figcaption>
+</figure>
+
+The external loads come through the building envelope:
+
+- **Conduction through walls and roof**, driven by the outdoor to indoor temperature difference and, in summer, by sun heating the outer surface.
+- **Conduction through glass**, the same mechanism with a much higher U value.
+- **Solar radiation through glass**, usually the largest single summer gain in a glazed room. It depends on orientation, time, glass type and shading.
+
+The internal loads come from inside the space:
+
+- **People** give off sensible and latent heat. ASHRAE tabulates both against activity; seated, very light office work is about 70 W sensible and 45 W latent per person.
+- **Lights** release their installed power as heat, adjusted by a use factor and a special allowance factor for ballasts.
+- **Equipment** such as computers, motors and cooking appliances adds sensible heat, and some also add moisture.
+
+Air brought in from outside makes up the rest:
+
+- **Infiltration** leaks in through cracks and openings. It carries both sensible and latent heat.
+- **Ventilation** is outdoor air brought in on purpose for air quality, at rates set by ASHRAE Standard 62.1. It is often a load on the cooling coil rather than on the room.
+
+## Equations used in an HVAC load calculation
+
+Conduction through any envelope element of area A and overall heat transfer coefficient U:
+
+$$
+q = U A \, \Delta T
+$$
+
+The U value comes from the thermal resistances of the layers in series, as covered under [Fourier's law of heat conduction](/mechanical-engineering/fouriers-law-of-heat-conduction/).
+
+Sensible and latent heat carried by an airflow Q (in L/s) at standard air conditions, from ASHRAE Fundamentals:
+
+$$
+q_s = 1.23 \, Q \, \Delta t \qquad q_l = 3010 \, Q \, \Delta W
+$$
+
+Here q is in W, Δt is the temperature difference in K and ΔW is the humidity ratio difference in kg of water per kg of dry air. In IP units the same relations are q_s = 1.08 × cfm × Δt and q_l = 4840 × cfm × ΔW, giving Btu/h.
+
+A simple estimate of solar heat gain through glazing uses the solar heat gain coefficient (SHGC) and the irradiance on the glass:
+
+$$
+q_{solar} = A \times SHGC \times E
+$$
+
+The supply air needed to absorb the room sensible load follows from the first airflow equation:
+
+$$
+Q_{supply} = \frac{q_s}{1.23 \, (t_{room} - t_{supply})}
+$$
+
+<More title="Heat gain is not cooling load">
+
+Part of each heat gain is radiant. Radiant heat is absorbed by the floor, walls and furniture and only reaches the room air later, by convection. That is why the peak cooling load lags the peak solar gain and is smaller than it.
+
+Older ASHRAE editions handled this with CLTD, CLF and SCL tables (cooling load temperature difference, cooling load factor and solar cooling load). The current Fundamentals handbook uses the **radiant time series (RTS)** method for design and the **heat balance method** as the reference. Both split each gain into radiant and convective parts and spread the radiant part over the following hours.
+
+</More>
+
+## Steps in a cooling load calculation
+
+<Steps>
+
+1. Set the indoor design condition, for example from the comfort ranges in ASHRAE Standard 55, and the outdoor design condition for the location from ASHRAE climatic design data.
+2. Take areas, orientations and U values for every wall, roof, floor and window from the drawings.
+3. List occupancy, lighting power density and equipment for each room, with their schedules.
+4. Estimate infiltration and the ventilation air required by Standard 62.1.
+5. Calculate each heat gain for each hour of the design day, sensible and latent separately.
+6. Convert heat gains to cooling loads (RTS or heat balance), find the peak hour for each room and for the whole building, and size airflow and equipment from those peaks.
+
+</Steps>
+
+Load software does steps 5 and 6, but most errors come from wrong areas, orientations or schedules rather than the arithmetic.
+
+## Worked example: office cooling load
+
+The example uses instantaneous heat gains and a simple temperature difference across the envelope, which is the quick hand estimate engineers do before running a full RTS calculation.
+
+<Example>
+<dl>
+<dt>Given</dt><dd>An office 6 m × 5 m × 3 m high on an intermediate floor, with one external wall.</dd>
+
+<dd>Outdoor 35 °C, humidity ratio 0.0180 kg/kg; indoor 24 °C, 0.0093 kg/kg. Net wall 15 m², U = 0.5 W/m²K.</dd>
+
+<dd>Window 3 m², U = 2.8 W/m²K, SHGC = 0.4, irradiance on glass 500 W/m². Four people at seated office work. Lighting 10 W/m². Equipment 400 W. Infiltration 0.5 air changes per hour. Supply air at 13 °C.</dd>
+
+<dt>Find</dt><dd>Sensible, latent and total cooling load, the load in tons of refrigeration, the sensible heat ratio and the supply airflow.</dd>
+
+<dt>Assumptions</dt><dd>Steady temperature difference of 11 K across wall and glass, no thermal storage delay, standard air, people at 70 W sensible and 45 W latent each, lighting use and allowance factors of 1. Ventilation air is handled separately at the air handler.</dd>
+
+<dt>Solution</dt><dd>Wall: 0.5 × 15 × 11 = 82.5 W. Glass conduction: 2.8 × 3 × 11 = 92.4 W. Solar: 3 × 0.4 × 500 = 600 W.</dd>
+
+<dd>People: 4 × 70 = 280 W sensible and 4 × 45 = 180 W latent. Lights: 30 m² × 10 = 300 W. Equipment: 400 W.</dd>
+
+<dd>Infiltration: volume 90 m³, so Q = 0.5 × 90 ÷ 3.6 = 12.5 L/s. Sensible 1.23 × 12.5 × 11 = 169.1 W. Latent 3010 × 12.5 × (0.0180 − 0.0093) = 327.3 W.</dd>
+
+<dd>Sensible total = 82.5 + 92.4 + 600 + 280 + 300 + 400 + 169.1 = 1924 W. Latent total = 180 + 327.3 = 507 W. Total = 2431 W.</dd>
+
+<dd>Tons: 2.431 ÷ 3.517 = 0.69 TR. SHR = 1924 ÷ 2431 = 0.79. Supply air: 1924 ÷ (1.23 × 11) = 142 L/s.</dd>
+
+<dt>Answer</dt><dd><strong>About 1.92 kW sensible, 0.51 kW latent, 2.43 kW total (0.69 TR), SHR 0.79, supply air about 142 L/s</strong></dd>
+
+<dt>Limitations</dt><dd>Using instantaneous gains overstates the solar peak and ignores sol-air temperature on the wall. A design calculation would use hourly RTS or heat balance results, actual schedules and a ventilation load at the coil.</dd>
+</dl>
+</Example>
+
+Solar gain through one 3 m² window is almost a third of the room's sensible load here. That is why shading and glass selection change the plant size so much. The total then feeds coil and equipment selection in the [vapour compression refrigeration cycle](/mechanical-engineering/vapour-compression-refrigeration-cycle/) that does the actual cooling.
+
+## Key formulas for HVAC load calculation
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Conduction | q = U × A × ΔT | U in W/m²K, A in m², ΔT in K, q in W |
+| Solar gain through glass (simple) | q = A × SHGC × E | E = irradiance on glass in W/m² |
+| Sensible air load (SI) | q_s = 1.23 × Q × Δt | Q in L/s, Δt in K, q in W |
+| Latent air load (SI) | q_l = 3010 × Q × ΔW | ΔW in kg water per kg dry air |
+| Sensible air load (IP) | q_s = 1.08 × cfm × Δt | Δt in °F, q in Btu/h |
+| Latent air load (IP) | q_l = 4840 × cfm × ΔW | ΔW in lb per lb, q in Btu/h |
+| Infiltration flow | Q = ACH × V ÷ 3.6 | ACH in air changes per hour, V in m³, Q in L/s |
+| Supply airflow | Q = q_s ÷ (1.23 × (t_room − t_supply)) | temperatures in °C, Q in L/s |
+| Sensible heat ratio | SHR = q_s ÷ (q_s + q_l) | dimensionless |
+| Refrigeration ton | 1 TR = 3.517 kW | 12,000 Btu/h |
+
+## Common mistakes
+
+- Adding safety factors at every step. Each one compounds, and the result is oversized plant that runs at part load and removes moisture badly.
+- Using the building peak for every room. Rooms on different faces peak at different hours, so zone airflows come from room peaks and the central plant from the building peak.
+- Forgetting latent load. Humid climates and densely occupied rooms need coils sized for moisture removal, not only temperature.
+- Treating ventilation air as a room load when it is conditioned at the air handler, or leaving it out altogether.
+
+The same envelope and airflow logic applies to [cold storage design](/agricultural-engineering/cold-storage-design-basics/), where the product load is added, and to [greenhouse climate control](/agricultural-engineering/greenhouse-climate-control/), where solar gain dominates.
+
+## HVAC load calculation interview and viva questions
+
+1. **What is the difference between sensible and latent load?** Sensible load changes the air temperature, while latent load changes its moisture content; the cooling coil must remove both.
+2. **Why do heating load calculations ignore internal and solar gains?** The design heating hour is usually cold, dark and unoccupied, so crediting those gains would undersize the heating plant.
+3. **Why does the peak cooling load lag the peak heat gain?** The radiant part of a heat gain is first absorbed by the building mass and furnishings and released to the air later.
+4. **Which methods does ASHRAE Fundamentals use for cooling loads?** The radiant time series method for design calculations and the heat balance method as the reference; CLTD and CLF tables came from older editions.
+5. **How is the supply airflow found from the room load?** Divide the room sensible load by 1.23 times the difference between room and supply air temperature, giving L/s.
