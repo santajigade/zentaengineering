@@ -3,6 +3,7 @@ title: "Finite Element Analysis (FEA): Basic Steps Explained"
 description: "Finite element analysis explained: elements, nodes and meshing, the stiffness method, pre-processing, solving, post-processing and how to verify results."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
+updatedDate: 2026-11-30
 discipline: mechanical-engineering
 subcategory: cad-cae-fea
 focusKeyword: "finite element analysis"
@@ -27,29 +28,33 @@ references:
   - text: "NAFEMS, How to Plan a Finite Element Analysis, NAFEMS"
 ---
 import Key from '../../../components/Key.astro';
+import Steps from '../../../components/Steps.astro';
+import Tabs from '../../../components/Tabs.astro';
 import Example from '../../../components/Example.astro';
 
 <Key title="Short answer">
 
-**Finite element analysis** (FEA) predicts how a part behaves under load by dividing it into many small, simple pieces called elements, connected at points called nodes. Simple equations are written for each element, assembled into one large system and solved by computer for the unknown displacements. Strains and stresses then follow. Every analysis has three stages: pre-processing (model, material, mesh, loads, supports), solution and post-processing (results and checks).
+**Finite element analysis** (FEA) predicts how a part behaves under load by dividing it into small, simple elements connected at nodes. Equations for each element are assembled into one large system and solved by computer for the nodal displacements, from which strains and stresses follow. Every analysis has three stages: pre-processing, solution and post-processing.
 
 </Key>
 
-Most real parts have shapes too complex for textbook formulas. Finite element analysis turns such a problem into a large but straightforward set of algebraic equations that a computer can solve. It is used for stress and deflection, heat transfer, vibration, fluid flow and electromagnetics. This article explains the basic idea and the steps every engineer should follow, so that results can be trusted rather than just admired.
+Most real parts have shapes too complex for textbook formulas. Finite element analysis turns such a problem into a large but straightforward set of algebraic equations that a computer can solve.
+
+It is used for stress and deflection, heat transfer, vibration, fluid flow and electromagnetics. This article explains the basic idea and the steps every engineer should follow, so that results can be trusted rather than just admired.
 
 ## The basic idea of finite element analysis
 
 A continuous body has infinitely many points, so its exact deformation is hard to find. FEA approximates it with a finite number of nodes. Within each element, displacement is assumed to vary in a simple way (linearly or quadratically) between the nodes, through **shape functions**. The problem then reduces to finding the displacements at the nodes.
 
-<figure>
+<figure class="anim">
 <svg width="560" height="250" viewBox="0 0 560 250" fill="none" role="img" aria-label="Cantilever beam fixed to a wall on the left, divided into a mesh of rectangular elements with nodes at the corners, and a downward point load at the free end on the right">
 <rect x="40" y="50" width="20" height="150" fill="#d8dee8" />
 <path d="M40 60L30 70M40 80L30 90M40 100L30 110M40 120L30 130M40 140L30 150M40 160L30 170M40 180L30 190" stroke="#0b2545" stroke-width="1.5" />
 <rect x="60" y="95" width="400" height="60" fill="#e6f6f4" stroke="#0b2545" stroke-width="2" />
 <path d="M110 95V155M160 95V155M210 95V155M260 95V155M310 95V155M360 95V155M410 95V155M60 125H460" stroke="#13a89e" stroke-width="1.5" />
 <g fill="#0b2545"><circle cx="60" cy="95" r="3" /><circle cx="110" cy="95" r="3" /><circle cx="160" cy="95" r="3" /><circle cx="210" cy="95" r="3" /><circle cx="260" cy="95" r="3" /><circle cx="310" cy="95" r="3" /><circle cx="360" cy="95" r="3" /><circle cx="410" cy="95" r="3" /><circle cx="460" cy="95" r="3" /><circle cx="60" cy="125" r="3" /><circle cx="110" cy="125" r="3" /><circle cx="160" cy="125" r="3" /><circle cx="210" cy="125" r="3" /><circle cx="260" cy="125" r="3" /><circle cx="310" cy="125" r="3" /><circle cx="360" cy="125" r="3" /><circle cx="410" cy="125" r="3" /><circle cx="460" cy="125" r="3" /><circle cx="60" cy="155" r="3" /><circle cx="110" cy="155" r="3" /><circle cx="160" cy="155" r="3" /><circle cx="210" cy="155" r="3" /><circle cx="260" cy="155" r="3" /><circle cx="310" cy="155" r="3" /><circle cx="360" cy="155" r="3" /><circle cx="410" cy="155" r="3" /><circle cx="460" cy="155" r="3" /></g>
-<path d="M460 40V88" stroke="#b42318" stroke-width="2.5" />
-<path d="M453 80L460 92L467 80" stroke="#b42318" stroke-width="2.5" />
+<g class="anim-pulse"><path d="M460 40V88" stroke="#b42318" stroke-width="2.5" />
+<path d="M453 80L460 92L467 80" stroke="#b42318" stroke-width="2.5" /></g>
 <text x="472" y="55" font-size="13" fill="#b42318" font-family="Open Sans Variable, Arial, sans-serif">Load F</text>
 <text x="20" y="225" font-size="13" fill="#0b2545" font-family="Open Sans Variable, Arial, sans-serif">Fixed support</text>
 <text x="185" y="185" font-size="13" fill="#0b2545" font-family="Open Sans Variable, Arial, sans-serif">Element</text>
@@ -66,7 +71,9 @@ $$
 [K]\{u\} = \{F\}
 $$
 
-K is the global stiffness matrix, u the vector of unknown nodal displacements and F the vector of applied nodal forces. It is the same idea as a spring, F = k x, scaled up to thousands or millions of equations. After the boundary conditions are applied, the solver finds u. Strains come from the derivatives of the displacements, and stresses from the material law, which for linear elastic materials is Hooke's law; see [stress and strain](/mechanical-engineering/stress-and-strain/).
+K is the global stiffness matrix, u the vector of unknown nodal displacements and F the vector of applied nodal forces. It is the same idea as a spring, F = k x, scaled up to thousands or millions of equations.
+
+After the boundary conditions are applied, the solver finds u. Strains come from the derivatives of the displacements, and stresses from the material law, which for linear elastic materials is Hooke's law; see [stress and strain](/mechanical-engineering/stress-and-strain/).
 
 ## Steps of a finite element analysis
 
@@ -85,7 +92,25 @@ Decide what question the analysis must answer: peak stress, deflection, natural 
 
 ### 3. Solution
 
-The software assembles and solves the equations. Linear static problems solve in one step. Nonlinear problems (large deflection, plasticity, contact) are solved in increments with iterations. Dynamic analyses find natural frequencies (modal) or the response over time. Thermal analyses solve for temperature using the [modes of heat transfer](/mechanical-engineering/modes-of-heat-transfer/) as boundary conditions; the temperature field can then be passed to a stress analysis.
+The software assembles and solves the equations. How it solves them depends on the type of analysis.
+
+<Tabs><div data-tab="Linear static">
+
+Linear static problems solve in one step.
+
+</div><div data-tab="Nonlinear">
+
+Nonlinear problems (large deflection, plasticity, contact) are solved in increments with iterations.
+
+</div><div data-tab="Dynamic">
+
+Dynamic analyses find natural frequencies (modal) or the response over time.
+
+</div><div data-tab="Thermal">
+
+Thermal analyses solve for temperature using the [modes of heat transfer](/mechanical-engineering/modes-of-heat-transfer/) as boundary conditions. The temperature field can then be passed to a stress analysis.
+
+</div></Tabs>
 
 ### 4. Post-processing
 
@@ -93,22 +118,40 @@ Review deformed shape, displacement, stress and reaction forces. For ductile met
 
 ### 5. Verify and validate
 
-- **Sanity checks:** does the deformed shape look physically right? Do reaction forces balance the applied loads?
-- **Mesh convergence:** refine the mesh and confirm the result of interest changes by only a few percent.
-- **Hand calculation:** compare with a simple formula for a simplified version of the problem.
-- **Test data:** strain gauge or deflection measurements on a prototype validate the model.
+<Steps>
+
+1. **Sanity checks:** does the deformed shape look physically right? Do reaction forces balance the applied loads?
+2. **Mesh convergence:** refine the mesh and confirm the result of interest changes by only a few percent.
+3. **Hand calculation:** compare with a simple formula for a simplified version of the problem.
+4. **Test data:** strain gauge or deflection measurements on a prototype validate the model.
+
+</Steps>
 
 <Example>
 <dl>
 <dt>Given</dt><dd>An FEA model of a steel cantilever, length 1 m, rectangular section 50 mm wide × 100 mm deep, E = 200 GPa, loaded by 1 kN at the free end, reports a tip deflection of 0.41 mm and a peak bending stress of 12.1 MPa away from the support.</dd>
+
 <dt>Find</dt><dd>Hand calculation values to check the model.</dd>
+
 <dt>Assumptions</dt><dd>Euler-Bernoulli beam theory, linear elastic material, shear deflection neglected, ideal fixed support.</dd>
+
 <dt>Solution</dt><dd>I = b h³ / 12 = 50 × 100³ / 12 = 4.167 × 10⁶ mm⁴<br />δ = F L³ / (3 E I) = 1000 × 1000³ / (3 × 200,000 × 4.167 × 10⁶) = 0.40 mm<br />M = F L = 1000 × 1000 = 10⁶ N·mm; σ = M (h/2) / I = 10⁶ × 50 / 4.167 × 10⁶ = 12.0 MPa</dd>
+
 <dt>Answer</dt><dd><strong>Hand values 0.40 mm and 12.0 MPa agree with the FEA within about 3 percent, so the model setup is credible</strong></dd>
+
 <dt>Limitations</dt><dd>The small extra FEA deflection is expected from shear deformation, which beam theory ignores. Stress right at the fixed edge is affected by the idealised support and should not be read directly.</dd>
 </dl>
 </Example>
 
+## Key formulas for finite element analysis
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Global stiffness system | K u = F (matrix form) | K = global stiffness matrix, u = nodal displacements, F = nodal forces |
+| Single spring | F = k x | F in N, k in N/mm, x in mm |
+| Second moment of area (rectangle) | I = b h³ / 12 | b = width, h = depth, I in mm⁴ |
+| Cantilever tip deflection | δ = F L³ / (3 E I) | F in N, L in mm, E in MPa, δ in mm |
+| Bending stress | σ = M (h/2) / I | M = F L in N·mm, σ in MPa |
 
 ## Common mistakes in FEA
 
@@ -121,6 +164,14 @@ Review deformed shape, displacement, stress and reaction forces. For ductile met
 ## Applications
 
 FEA is used across engineering: machine frames and shafts, pressure vessels, pump casings like that of a [centrifugal pump](/mechanical-engineering/centrifugal-pump-working-principle/), heat exchangers, vehicle crash structures, PCB thermal design and civil structures. It pairs with computational fluid dynamics, which applies similar numerical ideas to fluid flow governed by the same conservation laws behind the [Bernoulli equation](/mechanical-engineering/bernoulli-equation/).
+
+## Finite element analysis interview and viva questions
+
+1. **What is the difference between FEM and FEA?** FEM is the mathematical technique of dividing a domain into elements and solving approximate equations. FEA is the engineering use of that method, usually through software, to predict stress, deflection or temperature.
+2. **What are shape functions?** They describe how displacement varies inside an element between its nodes, usually linearly or quadratically, so the problem reduces to finding nodal displacements.
+3. **What is a mesh convergence study?** The mesh is refined in the critical region and the result of interest is compared each time; it is converged when the value changes by only a few percent.
+4. **Why does stress keep rising at a sharp corner as the mesh is refined?** A sharp re-entrant corner or a point load is a singularity where theoretical stress is infinite, so a real fillet or a spread load must be modelled.
+5. **Why is a hand calculation done before trusting FEA results?** It gives an expected answer for a simplified version of the problem, so errors in units, loads or boundary conditions show up as a large mismatch.
 
 ## Related reading
 

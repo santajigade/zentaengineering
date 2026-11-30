@@ -1,0 +1,263 @@
+---
+title: "Grid-Tied vs Off-Grid vs Hybrid Solar Systems"
+description: "Grid-tied vs off-grid vs hybrid solar systems: components, power flow, behaviour in a power cut, battery and array sizing, and a worked off-grid example."
+pubDate: 2026-11-30
+reviewedDate: 2026-11-30
+discipline: renewable-energy
+subcategory: microgrids
+focusKeyword: "grid-tied vs off-grid"
+image: { src: /images/featured/grid-tied-vs-off-grid-solar.webp, alt: "Grid-Tied vs Off-Grid vs Hybrid Solar Systems: featured diagram" }
+format: comparison
+pillar: false
+math: true
+tags: [solar-pv, grid-tied, off-grid, hybrid-solar, battery-sizing]
+faq:
+  - q: "Does a grid-tied solar system work during a power cut?"
+    a: "A plain grid-tied system without batteries does not. Its inverter must detect the loss of the grid and stop feeding power, so line workers are not put at risk. A hybrid system with a battery and an isolating transfer device can keep chosen loads running."
+  - q: "Can a grid-tied system be converted to hybrid later?"
+    a: "Usually yes. The common route is AC coupling: a battery inverter is added on the AC side of the existing installation, so the original PV inverter stays in place. Replacing the inverter with a hybrid inverter is the other option."
+  - q: "Why are off-grid systems sized for the worst month?"
+    a: "An off-grid system has no grid to make up a shortfall. If the array and battery are sized for an average month, the battery runs flat in the darkest weeks. Sizing for the month with the lowest sun hours against the load keeps supply reliable all year."
+references:
+  - text: "IEEE 1547-2018, Standard for Interconnection and Interoperability of Distributed Energy Resources with Associated Electric Power Systems Interfaces"
+    url: "https://standards.ieee.org/ieee/1547/5915/"
+  - text: "IEEE 1013-2019, Recommended Practice for Sizing Lead-Acid Batteries for Stand-Alone Photovoltaic (PV) Systems"
+    url: "https://standards.ieee.org/ieee/1013/7165/"
+  - text: "IEC 62109-1:2010, Safety of power converters for use in photovoltaic power systems, Part 1: General requirements"
+  - text: "IEC 62446-1:2016, Photovoltaic (PV) systems, Requirements for testing, documentation and maintenance, Part 1: Grid connected systems"
+    url: "https://webstore.iec.ch/publication/24057"
+  - text: "IEC 62548, Photovoltaic (PV) arrays: Design requirements"
+  - text: "A. Luque and S. Hegedus (eds.), Handbook of Photovoltaic Science and Engineering, 2nd ed., Wiley, 2011"
+---
+import Key from '../../../components/Key.astro';
+import Example from '../../../components/Example.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Steps from '../../../components/Steps.astro';
+import More from '../../../components/More.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+<Key title="Short answer">
+
+**Grid-tied vs off-grid** solar is a choice about the utility network. A grid-tied system feeds its inverter output into the grid and has no battery. An off-grid system runs alone from a battery bank charged by the panels. A hybrid system is grid connected and also has a battery for backup.
+
+</Key>
+
+The grid-tied vs off-grid decision sets almost everything else in a solar design: which inverter you buy, whether you need batteries, how big the array must be and what happens when the power goes out. The hybrid system is the third option. All three use the same PV modules; they differ in where the energy goes after the inverter and what stores it.
+
+
+<ArticleVideo slug="grid-tied-vs-off-grid-solar" title="How grid-tied, off-grid and hybrid solar work" uploadDate="2026-11-30" />
+
+## Grid-tied vs off-grid vs hybrid at a glance
+
+| Feature | Grid-tied | Off-grid | Hybrid |
+| --- | --- | --- | --- |
+| Grid connection | Yes | No | Yes |
+| Battery | None | Essential | Yes, sized for backup or self use |
+| Main power electronics | Grid-tie inverter | Charge controller and off-grid inverter | Hybrid inverter, or PV inverter plus battery inverter |
+| Surplus energy | Exported to the grid | Stored, or wasted when the battery is full | Stored first, then exported |
+| Supply in a grid outage | No, the inverter stops | Yes, until the battery is empty | Yes, for backed up loads |
+| Sizing basis | Annual energy target | Worst month and days of autonomy | Backup duration and self use target |
+| Relative cost | Lowest | Highest | Medium to high |
+| Typical use | Homes, businesses, solar farms | Remote homes, telecom sites, water pumping | Homes and businesses wanting backup |
+
+<figure class="anim">
+<svg width="720" height="330" viewBox="0 0 720 330" fill="none" role="img" aria-label="Power flow in three solar system types. Grid-tied: PV array to grid-tie inverter, then AC to loads and to the meter and grid. Off-grid: PV array to charge controller, onto a DC bus feeding the battery and an off-grid inverter, which supplies the loads. Hybrid: PV array to hybrid inverter, which supplies loads, charges the battery and exports to the grid.">
+<g fill="#f4f7fb" stroke="#c9d3e0" stroke-width="1.5">
+<rect x="10" y="40" width="220" height="265" rx="8" />
+<rect x="250" y="40" width="220" height="265" rx="8" />
+<rect x="490" y="40" width="220" height="265" rx="8" />
+</g>
+<g fill="#f5b800">
+<circle class="anim-pulse" cx="40" cy="71" r="10" />
+<circle class="anim-pulse" cx="280" cy="71" r="10" />
+<circle class="anim-pulse" cx="520" cy="71" r="10" />
+</g>
+<g stroke="#0b2545" stroke-width="2">
+<rect x="70" y="55" width="100" height="32" rx="3" fill="#0b2545" />
+<rect x="310" y="55" width="100" height="32" rx="3" fill="#0b2545" />
+<rect x="550" y="55" width="100" height="32" rx="3" fill="#0b2545" />
+<rect x="70" y="130" width="100" height="36" rx="5" fill="#e6f6f4" />
+<rect x="20" y="225" width="80" height="32" rx="4" fill="#fff7e0" />
+<rect x="140" y="225" width="80" height="32" rx="4" fill="#ffe9e7" />
+<rect x="310" y="111" width="100" height="36" rx="5" fill="#eef1f6" />
+<rect x="260" y="200" width="80" height="36" rx="4" fill="#eef1f6" />
+<rect x="380" y="200" width="80" height="36" rx="5" fill="#e6f6f4" />
+<rect x="380" y="265" width="80" height="30" rx="4" fill="#fff7e0" />
+<rect x="550" y="130" width="100" height="36" rx="5" fill="#e6f6f4" />
+<rect x="500" y="225" width="62" height="32" rx="4" fill="#eef1f6" />
+<rect x="569" y="225" width="62" height="32" rx="4" fill="#fff7e0" />
+<rect x="638" y="225" width="62" height="32" rx="4" fill="#ffe9e7" />
+</g>
+<g stroke="#b42318" stroke-width="2.5">
+<path d="M120 87V130" />
+<path d="M360 87V111M360 147V175M300 175H420M300 175V200M420 175V200" />
+<path d="M600 87V130" />
+<path d="M550 148H531V225" />
+</g>
+<g stroke="#13a89e" stroke-width="2.5">
+<path d="M120 166V195H60V225M120 195H180V225" />
+<path d="M420 236V265" />
+<path d="M600 166V195H669V225M600 195V225" />
+</g>
+<g stroke="#fff" stroke-width="2.5" fill="none">
+<path class="anim-flow" d="M120 87V130" />
+<path class="anim-flow" d="M120 166V195H60V225" />
+<path class="anim-flow" d="M120 166V195H180V225" />
+<path class="anim-flow" d="M360 87V111" />
+<path class="anim-flow" d="M360 147V175H300V200" />
+<path class="anim-flow" d="M360 147V175H420V200" />
+<path class="anim-flow" d="M420 236V265" />
+<path class="anim-flow" d="M600 87V130" />
+<path class="anim-flow" d="M550 148H531V225" />
+<path class="anim-flow" d="M600 166V225" />
+<path class="anim-flow" d="M600 166V195H669V225" />
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#0b2545">
+<text x="120" y="28" font-weight="700" font-size="14">Grid-tied</text>
+<text x="360" y="28" font-weight="700" font-size="14">Off-grid</text>
+<text x="600" y="28" font-weight="700" font-size="14">Hybrid</text>
+<text x="120" y="75" fill="#fff">PV array</text>
+<text x="360" y="75" fill="#fff">PV array</text>
+<text x="600" y="75" fill="#fff">PV array</text>
+<text x="120" y="145">Grid-tie</text><text x="120" y="160">inverter</text>
+<text x="60" y="245">Loads</text>
+<text x="180" y="239">Meter</text><text x="180" y="252">to grid</text>
+<text x="360" y="126">Charge</text><text x="360" y="141">controller</text>
+<text x="300" y="222">Battery</text>
+<text x="420" y="215">Off-grid</text><text x="420" y="230">inverter</text>
+<text x="420" y="284">Loads</text>
+<text x="360" y="191" font-size="11" fill="#b42318">DC bus</text>
+<text x="600" y="145">Hybrid</text><text x="600" y="160">inverter</text>
+<text x="531" y="245">Battery</text>
+<text x="600" y="245">Loads</text>
+<text x="669" y="245">Grid</text>
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545">
+<path d="M250 320H275" stroke="#b42318" stroke-width="2.5" />
+<text x="282" y="324">DC</text>
+<path d="M330 320H355" stroke="#13a89e" stroke-width="2.5" />
+<text x="362" y="324">AC</text>
+</g>
+</svg>
+<figcaption>Daytime power flow in grid-tied, off-grid and hybrid solar systems. Red lines carry DC, teal lines carry AC. In the hybrid system the battery connects to the DC side of the hybrid inverter.</figcaption>
+</figure>
+
+## How each system works
+
+<Tabs><div data-tab="Grid-tied">
+
+The array feeds a grid-tie inverter. It tracks the maximum power point of the array and converts DC to AC that is synchronised with the grid voltage and frequency.
+
+Local loads use the solar power first. Any surplus flows through the meter to the grid, and the grid supplies whatever the panels cannot cover, at night for example. The grid acts like an unlimited battery, which is why this is the cheapest design per kWh.
+
+</div><div data-tab="Off-grid">
+
+There is no grid at all. A charge controller, PWM or MPPT, takes the array output and charges a battery bank on a DC bus. An off-grid inverter draws from that bus and makes AC for the loads.
+
+The battery covers the night and cloudy days. When it is full and the loads are light, the controller cuts back the array, so energy is wasted. Many systems add a backup generator for long dull spells.
+
+</div><div data-tab="Hybrid">
+
+A hybrid system is grid connected and has a battery. A hybrid inverter, or a PV inverter working with a separate battery inverter, decides each moment whether solar power goes to the loads, the battery or the grid.
+
+The battery can store midday surplus for the evening, or be kept charged as backup. When the grid fails, the system disconnects from it and supplies the backed up loads from PV and battery.
+
+</div></Tabs>
+
+## What happens in a power cut
+
+A grid-tied inverter must not keep a dead network energised. IEEE 1547-2018 requires distributed generation to detect an unintentional island and cease to energize the utility within 2 seconds of the island forming. This protects line workers and equipment.
+
+So a plain grid-tied system goes dark in an outage, even on a sunny day. The panels are fine, but the inverter has nothing it is allowed to feed.
+
+An off-grid system never notices, because it has no grid to lose. A hybrid system opens a transfer switch or relay to separate from the grid, then forms its own local supply from the battery. That is an intentional island, which IEEE 1547-2018 treats separately from the unintentional case.
+
+<More title="AC coupled vs DC coupled batteries">
+
+In a DC coupled hybrid, the array charges the battery on the DC side through a charge controller or the hybrid inverter's own converter, so stored solar energy goes through one fewer DC to AC conversion.
+
+In an AC coupled hybrid, a battery inverter sits on the AC side next to an existing PV inverter. PV energy is converted to AC, then back to DC to charge the battery. It costs some efficiency but is the easy way to add storage to a grid-tied system that is already installed.
+
+</More>
+
+## Sizing: why off-grid needs more
+
+A grid-tied array is sized for an annual energy target, using the annual yield method $E = P_\text{peak} \times H \times PR$ from [how solar PV systems work](/renewable-energy/how-solar-pv-systems-work/). A shortfall in December is made up by the grid.
+
+An off-grid system must meet the load every day. IEEE 1013-2019 sizes the battery from the daily load, the number of days of autonomy (days the battery must carry the load without sun) and the allowed depth of discharge:
+
+$$
+C_\text{kWh} = \frac{E_\text{load} \times N_\text{aut}}{\eta_\text{inv} \times DoD}
+$$
+
+The array is then sized to recharge from the month with the lowest peak sun hours:
+
+$$
+P_\text{array} = \frac{E_\text{load} / \eta_\text{inv}}{PSH_\text{min} \times k}
+$$
+
+Here $k$ is a derating factor for temperature, soiling, wiring and controller losses. The [battery management system](/renewable-energy/what-is-battery-management-system/) then keeps the battery inside its safe limits.
+
+## Worked example: sizing a small off-grid system
+
+<Example>
+<dl>
+<dt>Given</dt><dd>A remote cabin uses 4.8 kWh of AC energy per day. System voltage 48 V DC. Inverter efficiency 0.92. Two days of autonomy. Allowed depth of discharge 0.8. Lowest monthly average 4.5 peak sun hours. Array derating factor 0.75.</dd>
+
+<dt>Find</dt><dd>Battery energy and capacity in Ah at 48 V, and the minimum array rating.</dd>
+
+<dt>Assumptions</dt><dd>Efficiency, depth of discharge, sun hours and derating are design values chosen for this example. Battery losses and ageing are not included.</dd>
+
+<dt>Solution</dt><dd>Battery: C = (4.8 × 2) ÷ (0.92 × 0.8) = 9.6 ÷ 0.736 = 13.04 kWh<br />Capacity at 48 V = 13 043 Wh ÷ 48 V = 271.7 Ah<br />DC energy needed per day = 4.8 ÷ 0.92 = 5.22 kWh<br />Array: P = 5.22 ÷ (4.5 × 0.75) = 5.22 ÷ 3.375 = 1.55 kWp</dd>
+
+<dt>Answer</dt><dd><strong>A battery of at least 13.0 kWh (about 272 Ah at 48 V) and an array of at least 1.55 kWp</strong></dd>
+
+<dt>Limitations</dt><dd>A real design adds battery round trip losses, temperature effects on capacity and ageing margin, and checks the charge controller and inverter ratings against peak loads.</dd>
+</dl>
+</Example>
+
+Check: the usable energy is 13.04 × 0.8 = 10.43 kWh, which equals the 5.22 kWh of DC energy per day for two days. A grid-tied version of the same cabin would need no battery at all.
+
+## Key formulas for grid-tied and off-grid solar
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Annual energy (grid-tied) | E = P_peak × H × PR | E in kWh, P_peak in kWp, H = peak sun hours per year, PR = performance ratio |
+| Battery energy (off-grid) | C_kWh = E_load × N_aut ÷ (η_inv × DoD) | E_load in kWh per day, N_aut = days of autonomy, η_inv = inverter efficiency, DoD as a fraction |
+| Battery capacity | C_Ah = C_Wh ÷ V_sys | C_Wh in Wh, V_sys = battery bank voltage in V |
+| Off-grid array rating | P_array = (E_load ÷ η_inv) ÷ (PSH_min × k) | P_array in kWp, PSH_min = lowest monthly peak sun hours per day, k = derating factor |
+
+## How to choose between grid-tied, off-grid and hybrid
+
+<Steps>
+
+1. Check whether a reliable grid connection exists at the site, and what it costs to connect.
+2. If there is no grid, or the connection cost is very high, the choice is off-grid.
+3. If the grid is reliable and the goal is lower bills, a grid-tied system gives the lowest cost per kWh.
+4. If outages are frequent or you want to use solar energy in the evening, add a battery and go hybrid.
+5. Check the local export rules, because they decide how much a grid-tied system earns for its surplus.
+
+</Steps>
+
+The [solar inverter types](/renewable-energy/solar-inverter-types/) article compares string, central and microinverters for the grid-tied case. For storage chemistry, see [lithium-ion vs lead-acid](/renewable-energy/lithium-ion-vs-lead-acid/).
+
+## Standards and safety
+
+Inverters and charge controllers for PV systems are covered for safety by IEC 62109-1. The array design, including string protection and cabling, follows IEC 62548. For grid connected systems, IEC 62446-1 sets the documentation, commissioning tests and inspection that should be handed over at the end of the job.
+
+Off-grid and hybrid systems add a large battery, which brings its own hazards: high fault current from the DC bus, and for lead-acid, hydrogen from charging. Good [electrical earthing](/electrical-engineering/electrical-earthing/) and correct DC protection matter in every type.
+
+## Related reading
+
+- [How solar PV systems work](/renewable-energy/how-solar-pv-systems-work/) covers cells, modules and annual yield.
+- [Battery energy storage systems](/renewable-energy/battery-energy-storage-systems/) explains larger storage installations.
+- [What is a microgrid](/renewable-energy/microgrid-explained/) shows how hybrid systems scale up to whole sites.
+- [MPPT explained](/renewable-energy/mppt-explained/) describes how controllers and inverters get the most from the array.
+
+## Grid-tied vs off-grid interview and viva questions
+
+1. **What is the main difference between grid-tied and off-grid solar?** A grid-tied system exchanges energy with the utility and needs no battery. An off-grid system has no grid connection and depends on a battery bank.
+2. **Why does a grid-tied inverter shut down during an outage?** Anti-islanding protection stops it energising a dead network. IEEE 1547-2018 requires it to cease to energize within 2 seconds of an unintentional island forming.
+3. **What are days of autonomy?** The number of days the battery must supply the load without any solar input. It is a direct multiplier in off-grid battery sizing.
+4. **Why is depth of discharge in the battery sizing formula?** Only part of the rated capacity may be used without shortening battery life, so the rated capacity must be larger than the energy actually drawn.
+5. **What is the difference between AC coupled and DC coupled storage?** DC coupled batteries charge on the DC side of the array. AC coupled batteries use a separate battery inverter on the AC side, which suits adding storage to an existing grid-tied system.
