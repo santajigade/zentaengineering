@@ -35,13 +35,14 @@ File path: `src/content/articles/<discipline>/<slug>.mdx`. Skip any slug that al
 Take the first 8 file paths in `upgrade-backlog.txt`. For each, bring it up to the current format without changing facts or slug: animate its diagram(s) per the animation rule (no change to geometry or text), rewrite the Short answer box to 40 to 60 words, add the Key formulas table if it uses equations, and add the interview and viva questions section. Use renewable-energy/how-solar-pv-systems-work.mdx as the model. Set `updatedDate` to today. Delete those 8 lines from `upgrade-backlog.txt`. Check them exactly like new articles (missing= must be empty). If the backlog is empty, skip this step.
 Lines with a `# GSC` note are Search Console quick wins: besides the upgrade, rewrite the title (under 60 characters) and description (under 155) so they contain the listed search terms naturally, keep the slug, and add 2 to 3 links to that article from related articles in the same or a nearby discipline.
 
-## 2c. Explainer videos (every new article, plus 6 from the backlog)
+## 2c. Explainer videos (every new article only)
+Owner decision, 30 Nov 2026: to save tokens, make videos only for the new articles of the day. Do NOT work through `video-backlog.txt` on daily runs; the owner may run backlog videos on weekends when tokens remain.
 Every article must have a blue-grid explainer video. Follow `scripts/video/README.md` exactly; it holds the owner's style rules.
-1. For each new article from step 2, and for the first 6 paths in `video-backlog.txt`, write `scripts/video/specs/<slug>.js` (copy an existing spec). Every fact, number and formula must come from that article. The drawing must be an accurate cutaway or schematic, and the motion must follow the real physics.
+1. For each new article from step 2, write `scripts/video/specs/<slug>.js` (copy an existing spec). Every fact, number and formula must come from that article. The drawing must be an accurate cutaway or schematic, and the motion must follow the real physics.
 2. `python3 scripts/video/make.py check <slugs>`, then open every `/tmp/videocheck/<slug>-*.png` with the Read tool and fix any overlap, clipping or wrong geometry. Repeat until clean.
 3. `python3 scripts/video/make.py web <slugs> --jobs 3` (writes `public/videos/<slug>-16x9.mp4`, `-9x16.mp4` and posters).
 4. `python3 scripts/video/insert.py <discipline>/<slug> "How a ... works"` for each article.
-5. Delete the finished backlog lines from `video-backlog.txt`.
+5. (Weekend backlog runs only, when the owner asks) delete the finished backlog lines from `video-backlog.txt`.
 If a video cannot be made right, skip it (leave the backlog line, and publish the new article without the video) rather than publish a wrong one. Mention it in the report.
 
 ## 3. Check and fix
