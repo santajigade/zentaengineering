@@ -153,7 +153,7 @@ export const MAIN_NAV: NavItem[] = [
   ] },
   { label: 'Projects and Tools', href: '/projects/', children: [
     { label: 'Engineering Projects', href: '/projects/', sub: 'Build guides with components list' },
-    { label: 'Free Engineering Tools', href: '/resources/#free-tools', sub: 'Excel calculators' },
+    { label: 'Free Engineering Tools', href: '/free-tools/', sub: 'Excel calculators' },
     { label: 'Resources', href: '/resources/', sub: 'Notes and reference guides' },
     { label: 'Toolkits and Ebooks', href: '/toolkits/', sub: 'Engineering toolkits and ebooks', soon: true },
   ] },

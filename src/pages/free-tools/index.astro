@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ItemCard from '../../components/ItemCard.astro';
+import { SITE } from '../../data/site';
+import { getDiscipline } from '../../data/disciplines';
+import { liveResources, resourceUrl } from '../../lib/content';
+const tools = (await liveResources()).filter((r) => r.data.type === 'free-tools').sort((a, b) => +b.data.pubDate - +a.data.pubDate);
+---
+<Base title={`Free Engineering Tools: Excel Calculators to Download | ${SITE.name}`} description="Free Excel engineering calculators to download, with worked examples, visible formulas and a guide on how to use each one. No sign-up needed." noindex={tools.length < 3}>
+  <div class="page-head"><div class="wrap">
+    <Breadcrumbs items={[['Free Engineering Tools']]} />
+    <h1>Free Engineering Tools</h1>
+    <p class="lead">Excel calculators you can download and use offline. Every tool shows its formulas, includes a worked example and has a page explaining how to use it. Free, no sign-up.</p>
+  </div></div>
+  <div class="wrap section">
+    {tools.length ? <div class="grid" style="--min:300px">{tools.map((r) => <ItemCard href={resourceUrl(r)} title={r.data.title} text={r.data.description} chips={[{ label: getDiscipline(r.data.discipline)?.short ?? 'Tool', cls: 'chip-teal' }]} />)}</div>
+      : <p class="empty">The first tools are being prepared.</p>}
+  </div>
+</Base>
