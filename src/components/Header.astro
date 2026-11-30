@@ -24,6 +24,13 @@ const inCategories = seg === 'engineering-categories' || DISCIPLINES.some((d) =>
             <button type="button" aria-expanded="false" aria-controls="mega" id="mega-btn"
               style={inCategories ? 'color:var(--ze-teal-700)' : undefined}>{item.label}<Icon name="chevron" size={14} stroke={2.2} /></button>
           </div>
+        ) : item.children ? (
+          <div class="dd">
+            <a href={item.href} class:list={[{ 'is-new': item.isNew }]} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}<Icon name="chevron" size={14} stroke={2.2} /></a>
+            <div class="dd-panel"><span class="dd-title">{item.label}</span><div class="dd-grid">
+              {item.children.map((c) => <a href={c.href}><b>{c.label}</b><span>{c.soon ? `${c.sub} · coming soon` : c.sub}</span></a>)}
+            </div></div>
+          </div>
         ) : (
           <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
         ),
@@ -65,7 +72,10 @@ const inCategories = seg === 'engineering-categories' || DISCIPLINES.some((d) =>
       ))}
       <a href="/engineering-categories/">All categories</a>
     </details>
-    {MAIN_NAV.filter((i) => !i.mega && i.href !== '/').map((i) => <a href={i.href}>{i.label}</a>)}
+    {MAIN_NAV.filter((i) => !i.mega).map((i) => i.children ? (
+      <details><summary>{i.label}</summary>{i.children.map((c) => <a href={c.href}>{c.label}{c.soon ? ' (coming soon)' : ''}</a>)}</details>
+    ) : <a href={i.href}>{i.label}</a>)}
+    <a href="/about/">About Us</a>
   </div>
 </header>
 <script>

@@ -129,15 +129,34 @@ export function authorFor(data: { author?: string; discipline: string }): Person
   return AUTHORS[DISCIPLINE_AUTHOR[data.discipline] ?? 'editorial-staff'];
 }
 
-// Main menu: exactly the 7 approved items (master plan, section C).
-export const MAIN_NAV = [
-  { label: 'Home', href: '/' },
+// Main menu (owner approved 30 Nov 2026): 6 items; "children" render as dropdowns.
+export type NavChild = { label: string; href: string; sub: string; soon?: boolean };
+export type NavItem = { label: string; href: string; mega?: boolean; isNew?: boolean; children?: NavChild[] };
+export const MAIN_NAV: NavItem[] = [
   { label: 'Engineering Categories', href: '/engineering-categories/', mega: true },
   { label: 'Tutorials and Guides', href: '/tutorials/' },
+  { label: 'Exam Prep', href: '/exam-prep/', isNew: true, children: [
+    { label: 'GATE', href: '/exam-prep/#gate', sub: 'ME, EE, EC, CE, CH, IN solutions', soon: true },
+    { label: 'ESE and PSU', href: '/exam-prep/#ese-psu', sub: 'Syllabus, practice sets', soon: true },
+    { label: 'Diploma and ITI', href: '/exam-prep/#diploma-iti', sub: 'Subject question banks', soon: true },
+    { label: 'Mock Tests', href: '/exam-prep/#mock-tests', sub: 'Timed tests with score', soon: true },
+    { label: 'Exam Calendar', href: '/exam-prep/#calendar', sub: 'Dates, patterns, cut-offs', soon: true },
+  ] },
   { label: 'Interview Questions', href: '/interview-questions/' },
-  { label: 'Engineering Projects', href: '/projects/' },
-  { label: 'Resources', href: '/resources/' },
-  { label: 'About Us', href: '/about/' },
+  { label: 'Engineering Data', href: '/engineering-data/', isNew: true, children: [
+    { label: 'Materials', href: '/engineering-data/#materials', sub: 'Metals, plastics, fluids', soon: true },
+    { label: 'Electrical', href: '/engineering-data/#electrical', sub: 'Cables, motors, MCB tables', soon: true },
+    { label: 'Mechanical', href: '/engineering-data/#mechanical', sub: 'Pipes, bolts, bearings, gears', soon: true },
+    { label: 'Units and Constants', href: '/engineering-data/#units', sub: 'Conversions, physical constants', soon: true },
+    { label: 'Symbols', href: '/engineering-data/#symbols', sub: 'Electrical, P&ID, welding, GD&T', soon: true },
+    { label: 'Standards', href: '/engineering-data/#standards', sub: 'IS, IEC, ASME quick reference', soon: true },
+  ] },
+  { label: 'Projects and Tools', href: '/projects/', children: [
+    { label: 'Engineering Projects', href: '/projects/', sub: 'Build guides with components list' },
+    { label: 'Free Engineering Tools', href: '/resources/#free-tools', sub: 'Excel calculators' },
+    { label: 'Resources', href: '/resources/', sub: 'Notes and reference guides' },
+    { label: 'Toolkits and Ebooks', href: '/resources/', sub: 'Coming soon', soon: true },
+  ] },
 ];
 
 /** Bio as HTML with known site names linked (instrumentationblog.in). */
