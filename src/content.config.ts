@@ -83,7 +83,7 @@ const resources = defineCollection({
   loader: md('./src/content/resources'),
   schema: z.object({
     ...common,
-    type: z.enum(['notes', 'reference-guides', 'terminology', 'standards-references', 'diagrams', 'software', 'external']),
+    type: z.enum(['free-tools', 'notes', 'reference-guides', 'terminology', 'standards-references', 'diagrams', 'software', 'external']),
     file: z.object({ href: z.string(), format: z.string(), sizeKb: z.number(), pages: z.number().optional() }).optional(),
   }),
 });
