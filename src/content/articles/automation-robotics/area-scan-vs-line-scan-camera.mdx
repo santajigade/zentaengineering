@@ -1,0 +1,230 @@
+---
+title: "Area Scan vs Line Scan Cameras: Industrial Camera Types"
+description: "Area scan vs line scan cameras compared: how each sensor builds an image, line rate and exposure, encoder sync, lighting and where each camera type fits."
+pubDate: 2026-11-30
+reviewedDate: 2026-11-30
+discipline: automation-robotics
+subcategory: machine-vision
+focusKeyword: "area scan vs line scan"
+image: { src: /images/featured/area-scan-vs-line-scan-camera.webp, alt: "Area Scan vs Line Scan Cameras: Industrial Camera Types: featured diagram" }
+format: comparison
+pillar: false
+math: true
+tags: [machine-vision, line-scan-camera, area-scan-camera, industrial-camera, inspection]
+faq:
+  - q: "Can a line scan camera inspect parts that are not moving?"
+    a: "Not on its own. A line scan camera sees only one line at a time, so either the part moves under the camera or the camera is moved over the part on a linear stage. For stationary single parts an area scan camera is usually simpler."
+  - q: "Why does a line scan camera need an encoder?"
+    a: "The encoder sends a trigger for each fixed distance travelled, so one image line is taken per step. The pixel size along the direction of motion then stays constant even if the conveyor or web speed changes, and the image is not stretched or squashed."
+  - q: "Is a line scan camera better than a high resolution area scan camera?"
+    a: "It depends on the task. Line scan suits continuous webs, wide objects and rotating cylinders, where it gives high resolution across the width and an image of any length. Area scan is simpler to set up and suits discrete parts, robot guidance and code reading."
+references:
+  - text: "EMVA 1288 Standard for Characterization of Image Sensors and Cameras, Release 4.0, European Machine Vision Association, 2021"
+  - text: "A. Hornberg (ed.), Handbook of Machine and Computer Vision: The Guide for Developers and Users, 2nd ed., Wiley-VCH, 2017"
+  - text: "C. Steger, M. Ulrich and C. Wiedemann, Machine Vision Algorithms and Applications, 2nd ed., Wiley-VCH, 2018"
+  - text: "B. G. Batchelor (ed.), Machine Vision Handbook, Springer, 2012"
+  - text: "Camera Link Specification, Version 2.0, Association for Advancing Automation (A3)"
+  - text: "GenICam Standard, European Machine Vision Association"
+---
+import Key from '../../../components/Key.astro';
+import Example from '../../../components/Example.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Steps from '../../../components/Steps.astro';
+import More from '../../../components/More.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+<Key title="Short answer">
+
+**Area scan vs line scan** is the choice between two industrial camera sensor layouts. An area scan camera has a 2D pixel array and captures a whole frame in one exposure. A line scan camera has one row of pixels and builds the image line by line while the object moves past, usually triggered by an encoder.
+
+</Key>
+
+Area scan vs line scan is one of the first decisions when a machine vision station is specified. Both cameras use the same kind of CMOS pixels, lenses and interfaces. What differs is the shape of the sensor, and that changes how the image is formed, how the part must move and how the light is arranged.
+
+The other parts of a vision station are covered in [machine vision components](/automation-robotics/machine-vision-components/).
+
+<figure class="anim">
+<svg width="640" height="300" viewBox="0 0 640 300" fill="none" role="img" aria-label="Area scan vs line scan camera: on the left an area scan camera with a 2D pixel array exposes the whole frame around a part on a conveyor in one shot; on the right a line scan camera with a single pixel row views one narrow line across a moving web, an encoder wheel rolling on the web triggers each line, and the image is built in memory one line at a time">
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545" text-anchor="middle">
+<text x="160" y="22" font-weight="700" font-size="13">Area scan camera</text>
+<text x="480" y="22" font-weight="700" font-size="13">Line scan camera</text>
+<text x="70" y="94">2D pixel array</text>
+<text x="400" y="80">1D pixel row</text>
+<text x="575" y="96" font-size="11">Image memory</text>
+<text x="362" y="187" text-anchor="end" font-size="11">Encoder</text>
+<text x="160" y="262">Part motion</text>
+<text x="480" y="262">Web motion</text>
+<text x="160" y="288" font-size="11">One exposure captures the whole frame</text>
+<text x="480" y="288" font-size="11">One line per encoder step</text>
+</g>
+<g stroke="#0b2545" stroke-width="1.5">
+<path d="M40 40h60v36h-60zM52 40v36M64 40v36M76 40v36M88 40v36M40 52h60M40 64h60" fill="#e6f6f4" />
+<path d="M360 50h80v14h-80zM370 50v14M380 50v14M390 50v14M400 50v14M410 50v14M420 50v14M430 50v14" fill="#e6f6f4" />
+</g>
+<rect x="135" y="38" width="50" height="40" rx="4" fill="#0b2545" />
+<rect x="148" y="78" width="24" height="16" fill="#3b3f46" />
+<rect x="455" y="38" width="50" height="40" rx="4" fill="#0b2545" />
+<rect x="468" y="78" width="24" height="16" fill="#3b3f46" />
+<g stroke="#f5b800" stroke-width="1.5" stroke-dasharray="4 3"><path d="M150 94L100 184M170 94L220 184" /><path d="M474 94L478 195M486 94L482 195" /></g>
+<rect x="30" y="215" width="260" height="14" rx="7" fill="#cfd8e3" stroke="#0b2545" stroke-width="1.5" />
+<rect x="125" y="190" width="70" height="25" rx="3" fill="#f5b800" />
+<rect class="anim-blink" x="100" y="184" width="120" height="36" fill="none" stroke="#13a89e" stroke-width="2.5" />
+<rect x="350" y="197" width="260" height="36" fill="#cfd8e3" stroke="#0b2545" stroke-width="1.5" />
+<path class="anim-pulse" d="M480 197V233" stroke="#f5b800" stroke-width="4" />
+<g stroke="#fff" stroke-width="1.5" fill="none"><path class="anim-flow" d="M352 206H608M352 224H608" /></g>
+<g class="anim-spin-rev"><circle cx="380" cy="185" r="12" fill="#eef1f6" stroke="#0b2545" stroke-width="1.5" /><path d="M380 175V195M370 185H390" stroke="#0b2545" stroke-width="1.5" /></g>
+<path d="M386 174L456 74" stroke="#13a89e" stroke-width="2" />
+<path class="anim-flow" d="M386 174L456 74" stroke="#fff" stroke-width="1.2" />
+<rect x="540" y="104" width="70" height="66" rx="3" fill="#eef1f6" stroke="#0b2545" stroke-width="1.5" />
+<g fill="#13a89e"><rect class="anim-blink" x="546" y="110" width="58" height="8" /><rect class="anim-blink anim-d1" x="546" y="122" width="58" height="8" /><rect class="anim-blink anim-d2" x="546" y="134" width="58" height="8" /><rect class="anim-blink anim-d3" x="546" y="146" width="58" height="8" /><rect class="anim-blink anim-d4" x="546" y="158" width="58" height="8" /></g>
+<path d="M505 58H530V137H540" stroke="#0b2545" stroke-width="1.5" />
+<g stroke="#0b2545" stroke-width="2" fill="none"><path d="M90 245H230M222 239L232 245L222 251" /><path d="M410 245H550M542 239L552 245L542 251" /></g>
+</svg>
+<figcaption>An area scan camera exposes a full frame at once; a line scan camera takes one line across the moving web for each encoder step and stacks the lines into an image.</figcaption>
+</figure>
+
+
+<ArticleVideo slug="area-scan-vs-line-scan-camera" title="How area scan and line scan cameras work" uploadDate="2026-11-30" />
+
+## How area scan vs line scan cameras form an image
+
+<Tabs><div data-tab="Area scan">
+
+The sensor is a rectangle of pixels, for example 2448 × 2048. One trigger starts one exposure, and the camera reads out the full 2D frame. The part can be stationary or moving.
+
+A **global shutter** exposes every pixel at the same time, so moving parts are not distorted. A **rolling shutter** exposes rows one after another, which skews fast moving objects.
+
+</div><div data-tab="Line scan">
+
+The sensor is a single row of pixels, often thousands long, such as 4096 or 8192. Each exposure captures one line across the object. The camera repeats this thousands of times per second while the object moves under it, and the lines are stacked into a 2D image.
+
+The image can be of any length, so a continuous web of paper, film or steel strip can be inspected without gaps. Without motion there is no image.
+
+</div></Tabs>
+
+Some line scan sensors have two, three or more rows. Colour line scan cameras use separate rows for red, green and blue.
+
+<More title="TDI line scan sensors">
+
+Time delay integration (TDI) sensors have many rows. As the object moves, the charge from one row is passed to the next in step with the motion, so the same point on the object is exposed many times and the signal adds up. This gives more sensitivity at high speed without longer exposure, but the line trigger must track the motion closely.
+
+</More>
+
+## Area scan vs line scan comparison table
+
+| Feature | Area scan camera | Line scan camera |
+| --- | --- | --- |
+| Sensor | 2D pixel array | One row (or a few rows) of pixels |
+| Image | One full frame per trigger | Built line by line, any length |
+| Motion needed | No | Yes, constant or measured motion |
+| Trigger | One trigger per part | One trigger per line, usually from an encoder |
+| Resolution across the object | Limited by sensor width | Very high, thousands of pixels in one line |
+| Lighting | Area lights, rings, domes, backlights | Narrow, intense line lights |
+| Set-up | Simple to focus and align | Camera, light and motion must be aligned |
+| Typical uses | Discrete parts, code reading, robot guidance | Webs, wide sheets, cylinders, high speed lines |
+
+## Line rate, pixel size and exposure
+
+A line scan camera has two pixel sizes on the object. Across the web, the pixel size comes from the field of view and the number of pixels:
+
+$$
+p_x = \frac{W}{N}
+$$
+
+where W is the field of view across the web in mm and N is the number of sensor pixels. Along the direction of motion, the pixel size is the distance the web moves between two lines. For square pixels both must be equal, which gives the line rate:
+
+$$
+f_{line} = \frac{v}{p_y}
+$$
+
+where v is the web speed in mm/s and p_y is the pixel size along the motion in mm. The exposure time cannot be longer than one line period:
+
+$$
+t_{exp} \le \frac{1}{f_{line}}
+$$
+
+For an area scan camera looking at a moving part, the motion blur in pixels is the distance moved during the exposure divided by the pixel size on the part:
+
+$$
+b = \frac{v \, t_{exp}}{p}
+$$
+
+Keeping b at or below about one pixel is a common target, which is why fast lines use short exposures and strobed light.
+
+<Example>
+<dl>
+<dt>Given</dt><dd>A paper web 1000 mm wide moves at 2 m/s. A 4096 pixel line scan camera views the full width.</dd>
+
+<dt>Find</dt><dd>The pixel size across the web, the line rate for square pixels and the longest possible exposure time.</dd>
+
+<dt>Assumptions</dt><dd>One camera covers the full width with no margin; web speed is constant; the lens resolves the pixel size.</dd>
+
+<dt>Solution</dt><dd>Pixel size across: p_x = 1000 / 4096 = 0.24414 mm, about 0.244 mm</dd>
+
+<dd>Speed: v = 2 m/s = 2000 mm/s</dd>
+
+<dd>Line rate: f_line = v / p_x = 2000 / 0.24414 = 8192 lines per second, about 8.2 kHz</dd>
+
+<dd>Longest exposure: t_exp = 1 / 8192 = 0.000122 s = 122 µs</dd>
+
+<dt>Answer</dt><dd><strong>Pixel size 0.244 mm, line rate about 8.2 kHz and exposure no longer than about 122 µs</strong></dd>
+
+<dt>Limitations</dt><dd>A real set-up adds margin at the web edges. If the web speed changes, an encoder trigger keeps p_y constant, but the line rate changes with speed and must stay within the camera's maximum.</dd>
+</dl>
+</Example>
+
+With only about 122 µs per line, a weak light gives a dark, noisy image, so line scan stations need bright line lights.
+
+## When to use area scan vs line scan
+
+<Tabs><div data-tab="Choose area scan">
+
+- Discrete parts that stop or move one at a time, such as bottles, castings or boxes.
+- Reading barcodes, 2D codes and printed text.
+- Guiding [industrial robots](/automation-robotics/types-of-industrial-robots/) to pick parts.
+- Presence and assembly checks where one frame shows everything.
+- Projects where set-up time and simplicity matter more than top resolution.
+
+</div><div data-tab="Choose line scan">
+
+- Continuous webs: paper, film, foil, textiles, steel and aluminium strip.
+- Wide objects where one area sensor cannot give enough pixels across.
+- Cylindrical parts rotated under the camera, which gives a flat, unwrapped image of the surface.
+- Printed sheets, glass and flat panels on fast conveyors.
+- Long objects that would need many area frames stitched together.
+
+</div></Tabs>
+
+Area scan cameras can also inspect moving parts, but a frame must be taken for each part, or often enough to cover a continuous product with overlap. That needs strobe lighting or a short exposure to stop motion blur.
+
+## Setting up a line scan station
+
+<Steps>
+
+1. Fix the field of view across the object and choose the sensor length and lens that give the pixel size you need.
+2. Calculate the line rate from the maximum speed and check it is within the camera's rating.
+3. Fit an encoder on the conveyor roller or the web so each line is triggered by distance, not by time.
+4. Mount a line light parallel to the sensor line and align both so the bright strip sits exactly on the line the camera sees.
+5. Set the exposure shorter than the line period at maximum speed and adjust the light intensity.
+6. Check square pixels with a test target: a circle should appear round, not stretched.
+
+</Steps>
+
+The trigger and result signals usually go to a PLC, as described in [PLC hardware selection](/automation-robotics/plc-hardware-selection/). Both camera types use the same interfaces, such as GigE Vision, USB3 Vision, CoaXPress and Camera Link, with GenICam for common configuration. Image quality figures such as quantum efficiency and noise can be compared between cameras with the EMVA 1288 standard.
+
+## Key formulas for area scan vs line scan
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Pixel size across the web | p_x = W ÷ N | W field of view in mm, N number of pixels |
+| Line rate for square pixels | f_line = v ÷ p_y | v speed in mm/s, p_y pixel size along motion in mm, f_line in lines per second |
+| Longest exposure (line scan) | t_exp ≤ 1 ÷ f_line | t_exp in s |
+| Motion blur (area scan) | b = v × t_exp ÷ p | b in pixels, p pixel size on the part in mm |
+
+## Area scan vs line scan interview and viva questions
+
+1. **What is the basic difference between area scan and line scan cameras?** An area scan camera has a 2D pixel array and captures a full frame in one exposure, while a line scan camera has one row of pixels and builds the image line by line as the object moves.
+2. **How do you calculate the line rate of a line scan camera?** Divide the object speed by the pixel size along the direction of motion; for square pixels this equals the pixel size across the object.
+3. **Why is an encoder used with a line scan camera?** It triggers one line per fixed distance travelled, so the pixel size along the motion stays constant when the speed changes.
+4. **Why does a line scan camera need intense lighting?** The exposure cannot be longer than one line period, which is very short at high line rates, so a bright line light is needed for enough signal.
+5. **What is the difference between a global and a rolling shutter?** A global shutter exposes all pixels at the same time; a rolling shutter exposes rows one after another, which skews fast moving objects.

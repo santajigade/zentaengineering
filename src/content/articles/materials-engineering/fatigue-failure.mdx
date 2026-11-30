@@ -3,6 +3,7 @@ title: "Fatigue Failure: Causes, S-N Curve and Prevention"
 description: "Fatigue failure explained: cyclic stress, crack initiation and growth, the S-N curve, endurance limit, Goodman line, stress concentrations and an example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
+updatedDate: 2026-11-30
 discipline: materials-engineering
 subcategory: failure-analysis
 focusKeyword: "fatigue failure"
@@ -27,10 +28,12 @@ references:
 ---
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
+import Steps from '../../../components/Steps.astro';
+import More from '../../../components/More.astro';
 
 <Key title="Short answer">
 
-**Fatigue failure** is the progressive cracking and eventual fracture of a material under **repeated or fluctuating stresses**, often far below its yield strength. It happens in three stages: **crack initiation** at a stress concentration or surface flaw, **crack propagation** with each load cycle, and **final fast fracture** when the remaining section can no longer carry the load. Fatigue life is described by the **S-N curve** (stress amplitude versus cycles to failure); steels show an **endurance limit** below which life is practically infinite. Prevention focuses on lowering stress ranges, removing **stress concentrations**, improving **surface finish**, introducing **compressive residual stress** and inspecting for cracks.
+**Fatigue failure** is the progressive cracking and final fracture of a material under **repeated or fluctuating stresses**, often far below its yield strength. It runs in three stages: crack initiation at a stress concentration, crack growth with each load cycle, and sudden final fracture. Fatigue life is described by the **S-N curve** of stress amplitude against cycles.
 
 </Key>
 
@@ -48,15 +51,19 @@ where σ_a is the stress amplitude, σ_m the mean stress and R the stress ratio.
 
 ## Stages of fatigue failure
 
+<Steps>
+
 1. **Crack initiation:** cyclic slip in favourably oriented grains forms tiny intrusions and extrusions at the surface, or a crack starts at an existing defect: a notch, scratch, inclusion, weld toe or corrosion pit.
 2. **Crack propagation:** the crack grows a small distance with each cycle, perpendicular to the main tensile stress. Growth rate follows the **Paris law**, da/dN = C(ΔK)^m, where ΔK is the stress intensity factor range.
 3. **Final fracture:** when the crack reaches a critical size, the remaining ligament fails suddenly by ductile overload or brittle fracture.
+
+</Steps>
 
 The fracture surface typically shows a smooth region with **beach marks** radiating from the origin, and a rougher final fracture zone. The relative size of the zones indicates the stress level: a small final zone means low nominal stress.
 
 ## The S-N curve
 
-<figure>
+<figure class="anim">
 <svg width="600" height="290" viewBox="0 0 600 290" fill="none" role="img" aria-label="S-N curves on log scale: stress amplitude versus number of cycles from 10 to the 3 to 10 to the 9; a steel curve falls and then becomes horizontal at the endurance limit around 10 to the 6 cycles; an aluminium curve keeps falling without a clear limit">
 <path d="M70 20V240H570" stroke="#0b2545" stroke-width="2" />
 <g font-family="Open Sans Variable, Arial, sans-serif" font-size="11" fill="#0b2545" text-anchor="middle">
@@ -67,6 +74,8 @@ The fracture surface typically shows a smooth region with **beach marks** radiat
 <path d="M70 45L320 135H570" stroke="#13a89e" stroke-width="3" fill="none" />
 <path d="M70 85L320 165L570 205" stroke="#f5b800" stroke-width="3" fill="none" />
 <path d="M320 135V240" stroke="#7b8794" stroke-width="1" stroke-dasharray="4 3" />
+<g stroke="#fff" stroke-width="1.5" fill="none"><path class="anim-flow-slow" d="M70 45L320 135H570" /><path class="anim-flow-slow" d="M70 85L320 165L570 205" /></g>
+<circle class="anim-pulse" cx="320" cy="135" r="5" fill="#13a89e" />
 <g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545">
 <text x="140" y="55" fill="#13a89e" font-weight="700">Steel</text><text x="400" y="127" fill="#13a89e">Endurance limit</text>
 <text x="150" y="150" fill="#b8860b" font-weight="700">Aluminium alloy</text><text x="440" y="208" fill="#b8860b">No clear limit</text>
@@ -100,7 +109,9 @@ $$
 <dt>Given</dt><dd>A steel shaft has UTS 600 MPa. Its corrected endurance limit, after surface, size and reliability factors, is 190 MPa. At a fillet, the bending stress cycles between 40 MPa and 160 MPa after applying the fatigue stress concentration factor.</dd>
 <dt>Find</dt><dd>Stress amplitude, mean stress and the Goodman safety factor.</dd>
 <dt>Assumptions</dt><dd>Infinite life design; modified Goodman criterion.</dd>
+
 <dt>Solution</dt><dd>σ_a = (160 − 40) ÷ 2 = 60 MPa<br />σ_m = (160 + 40) ÷ 2 = 100 MPa<br />1 ÷ n = 60 ÷ 190 + 100 ÷ 600 = 0.316 + 0.167 = 0.483<br />n = 2.07</dd>
+
 <dt>Answer</dt><dd><strong>Stress amplitude 60 MPa, mean 100 MPa, and a fatigue safety factor of about 2.1 for infinite life</strong></dd>
 <dt>Limitations</dt><dd>Real loading often varies in amplitude; cumulative damage methods such as Miner's rule and rainflow counting are then needed.</dd>
 </dl>
@@ -117,7 +128,11 @@ $$
 
 ## Variable amplitude loading and Miner's rule
 
-Real components rarely see constant amplitude cycles. Wind, waves, traffic, machine start-ups and road roughness produce a spectrum of stress ranges. Engineers count cycles with **rainflow counting** and combine damage with the **Palmgren-Miner rule**: each block of n_i cycles at a stress level with life N_i uses a fraction n_i/N_i of the life, and failure is predicted when the fractions add up to 1. The rule is simple and widely used in codes, although load sequence effects mean real damage sums at failure can range from well below to above 1, so design codes include safety margins.
+Real components rarely see constant amplitude cycles. Wind, waves, traffic, machine start-ups and road roughness produce a spectrum of stress ranges.
+
+Engineers count cycles with **rainflow counting** and combine damage with the **Palmgren-Miner rule**. Each block of n_i cycles at a stress level with life N_i uses a fraction n_i/N_i of the life, and failure is predicted when the fractions add up to 1.
+
+The rule is simple and widely used in codes. Load sequence effects mean real damage sums at failure can range from well below to above 1, so design codes include safety margins.
 
 ## Preventing fatigue failure
 
@@ -129,6 +144,32 @@ Real components rarely see constant amplitude cycles. Wind, waves, traffic, mach
 - **Corrosion protection** to avoid pits, as in [types of corrosion](/materials-engineering/types-of-corrosion/).
 - **Inspection:** periodic [NDT methods](/materials-engineering/ndt-methods/) to find cracks before they reach critical size, the basis of **damage tolerant** design in aircraft.
 
+## Key formulas for fatigue failure
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Stress amplitude | σ_a = (σ_max − σ_min) ÷ 2 | σ_max, σ_min = maximum and minimum stress in the cycle, MPa |
+| Mean stress | σ_m = (σ_max + σ_min) ÷ 2 | MPa |
+| Stress ratio | R = σ_min ÷ σ_max | dimensionless; R = −1 for fully reversed stress |
+| Corrected endurance limit | S_e = k_a k_b k_c k_d k_e S_e′ | k = Marin factors for surface, size, load, temperature, reliability; S_e′ = polished specimen limit, MPa |
+| Modified Goodman | σ_a ÷ S_e + σ_m ÷ S_ut = 1 ÷ n | S_ut = ultimate tensile strength, MPa; n = safety factor |
+| Paris law | da/dN = C(ΔK)^m | a = crack length, N = cycles, ΔK = stress intensity factor range, C and m = material constants |
+| Palmgren-Miner rule | Σ n_i ÷ N_i = 1 at failure | n_i = applied cycles, N_i = life at that stress level |
+
 ## Fatigue failure in practice
 
-Famous fatigue failures, from early railway axles in the 1840s to the de Havilland Comet aircraft in the 1950s, shaped modern engineering. Today, fatigue design combines S-N data, finite element stress analysis such as [FEA](/mechanical-engineering/finite-element-analysis-basics/), and realistic load spectra, applying an appropriate [factor of safety](/mechanical-engineering/factor-of-safety/). Good detailing and inspection remain the most effective defences against fatigue failure in real structures and machines.
+<More title="Fatigue failures that shaped engineering">
+
+Famous fatigue failures, from early railway axles in the 1840s to the de Havilland Comet aircraft in the 1950s, shaped modern engineering.
+
+</More>
+
+Today, fatigue design combines S-N data, finite element stress analysis such as [FEA](/mechanical-engineering/finite-element-analysis-basics/), and realistic load spectra, applying an appropriate [factor of safety](/mechanical-engineering/factor-of-safety/). Good detailing and inspection remain the most effective defences against fatigue failure in real structures and machines.
+
+## Fatigue failure interview and viva questions
+
+1. **What is fatigue failure?** It is progressive cracking and final fracture under repeated or fluctuating stress, often at stresses well below the yield strength.
+2. **Name the three stages of fatigue failure.** Crack initiation at a notch, flaw or slip band, crack propagation with each cycle, and final fast fracture of the remaining section.
+3. **What is the endurance limit?** It is the stress amplitude below which a steel shows practically infinite life; for many steels the polished specimen value is roughly half the ultimate tensile strength.
+4. **Why does mean tensile stress matter?** Mean tensile stress reduces fatigue life, so criteria such as the modified Goodman line combine stress amplitude and mean stress to give a safety factor.
+5. **How does shot peening improve fatigue life?** It introduces compressive residual stress at the surface, which resists crack initiation and early crack growth.

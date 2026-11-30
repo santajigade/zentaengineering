@@ -1,0 +1,233 @@
+---
+title: "GraphQL vs REST APIs Compared"
+description: "GraphQL vs REST compared: endpoints, queries, over-fetching, caching, versioning and errors, with a worked request count example and when to use each."
+pubDate: 2026-11-30
+reviewedDate: 2026-11-30
+discipline: computer-science
+subcategory: apis-backend
+focusKeyword: "graphql vs rest"
+image: { src: /images/featured/graphql-vs-rest.webp, alt: "GraphQL vs REST APIs Compared: featured diagram" }
+format: comparison
+pillar: false
+math: false
+tags: [graphql, rest-api, web-api, http, backend]
+faq:
+  - q: "Is GraphQL faster than REST?"
+    a: "Not by itself. GraphQL can cut the number of round trips and the amount of unused data a client downloads, which helps on slow mobile links. A well designed REST API with HTTP caching can be just as fast or faster for simple resource reads. Measure with your own screens and traffic."
+  - q: "Does GraphQL replace REST?"
+    a: "No. Both run over HTTP and many companies use both. A common pattern puts a GraphQL layer in front of existing REST services so that web and mobile clients get one flexible endpoint, while internal services keep talking REST."
+  - q: "Can a GraphQL API use HTTP GET?"
+    a: "Yes. Most servers accept queries by POST with a JSON body, and many also accept a query in the URL of a GET request. GET makes it easier to cache read queries in browsers and CDNs. Mutations should not be sent with GET because GET is meant to be a safe method."
+references:
+  - text: "GraphQL Foundation, GraphQL Specification, October 2021 Edition, spec.graphql.org"
+  - text: "R. T. Fielding, Architectural Styles and the Design of Network-based Software Architectures, PhD dissertation, University of California, Irvine, 2000"
+  - text: "IETF RFC 9110, HTTP Semantics, R. Fielding, M. Nottingham and J. Reschke (eds.), June 2022"
+  - text: "IETF RFC 9111, HTTP Caching, R. Fielding, M. Nottingham and J. Reschke (eds.), June 2022"
+  - text: "GraphQL Foundation, Learn GraphQL: Introduction, Queries, Caching and Best Practices, graphql.org/learn"
+  - text: "L. Richardson, M. Amundsen and S. Ruby, RESTful Web APIs, O'Reilly Media, 2013"
+---
+import Key from '../../../components/Key.astro';
+import Example from '../../../components/Example.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Steps from '../../../components/Steps.astro';
+import More from '../../../components/More.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+<Key title="Short answer">
+
+**GraphQL vs REST** compares two ways to build a web API. REST exposes many resource URLs, each returning a fixed representation through standard HTTP methods. GraphQL exposes one typed schema, usually at a single endpoint, where the client sends a query naming exactly the fields it wants and gets them back in one response.
+
+</Key>
+
+GraphQL vs REST is a common design choice when a team builds the API behind a web or mobile app. REST is an architectural style that Roy Fielding described in his 2000 dissertation. GraphQL is a query language and runtime created at Facebook and released publicly in 2015, now maintained by the GraphQL Foundation.
+
+Both normally run over HTTP and both usually return JSON. The difference is who decides the shape of the response: the server in REST, the client in GraphQL.
+
+
+<ArticleVideo slug="graphql-vs-rest" title="How GraphQL and REST work" uploadDate="2026-11-30" />
+
+## What REST and GraphQL mean
+
+A **REST API** models the system as resources, each named by a URL such as /users/42. Clients act on them with HTTP methods: GET reads, POST creates, PUT replaces, PATCH updates part of a resource and DELETE removes it. Our [REST API guide](/computer-science/rest-api-basics/) covers the basics.
+
+Fielding defined REST by its constraints: client-server, stateless requests, cacheable responses, a uniform interface, a layered system and optional code on demand.
+
+A **GraphQL API** is defined by a schema of types and fields. The client writes an operation, and the server runs a resolver function for each field it asks for. The specification defines three operation types: query (read), mutation (write) and subscription (a stream of results over time).
+
+## GraphQL vs REST comparison table
+
+| Feature | REST | GraphQL |
+| --- | --- | --- |
+| Endpoints | Many, one URL per resource or collection | Usually one, such as /graphql |
+| Response shape | Fixed by the server for each endpoint | Chosen by the client, field by field |
+| Fetching related data | Often several requests | Nested fields in one request |
+| Contract | Documentation or an OpenAPI description | Strongly typed schema, readable by introspection |
+| HTTP methods | GET, POST, PUT, PATCH, DELETE with their meaning | Mostly POST, sometimes GET for queries |
+| Caching | Standard HTTP caching by URL | Mainly client side caches keyed by object ID |
+| Errors | HTTP status codes such as 404 or 500 | An errors list in the response, often with partial data |
+| Versioning | Often a version in the URL, such as /v2/ | Evolve one schema, mark old fields @deprecated |
+| Real time | Separate mechanism (polling, WebSockets) | Subscription operation in the spec |
+
+<figure class="anim">
+<svg width="640" height="340" viewBox="0 0 640 340" fill="none" role="img" aria-label="GraphQL vs REST diagram: in the upper REST panel a client sends three separate HTTP GET requests to three resource URLs, /users/42, /users/42/posts and /posts/7/comments, and gets three fixed responses back. In the lower GraphQL panel the same client sends one POST query to a single /graphql endpoint, whose resolvers read users, posts and comments, and one JSON response with only the requested fields comes back.">
+<g stroke="#0b2545" stroke-width="2">
+<rect x="10" y="10" width="620" height="150" rx="10" fill="#f6f8fb" />
+<rect x="10" y="180" width="620" height="150" rx="10" fill="#f6f8fb" />
+<rect x="30" y="36" width="100" height="110" rx="8" fill="#eef1f6" />
+<rect x="30" y="230" width="100" height="60" rx="8" fill="#eef1f6" />
+<rect x="300" y="36" width="190" height="30" rx="6" fill="#e6f6f4" />
+<rect x="300" y="76" width="190" height="30" rx="6" fill="#e6f6f4" />
+<rect x="300" y="116" width="190" height="30" rx="6" fill="#e6f6f4" />
+<rect x="250" y="235" width="130" height="50" rx="8" fill="#fff7e0" />
+<rect x="480" y="200" width="130" height="30" rx="6" fill="#e6f6f4" />
+<rect x="480" y="245" width="130" height="30" rx="6" fill="#e6f6f4" />
+<rect x="480" y="290" width="130" height="30" rx="6" fill="#e6f6f4" />
+</g>
+<g stroke-width="2.5" fill="none">
+<path d="M130 46H300" stroke="#13a89e" /><path d="M130 86H300" stroke="#13a89e" /><path d="M130 126H300" stroke="#13a89e" />
+<path d="M300 56H130" stroke="#e8a33d" /><path d="M300 96H130" stroke="#e8a33d" /><path d="M300 136H130" stroke="#e8a33d" />
+<path d="M130 252H250" stroke="#13a89e" /><path d="M250 270H130" stroke="#e8a33d" />
+<path d="M380 250L480 215M380 260H480M380 270L480 305" stroke="#13a89e" />
+</g>
+<g stroke="#ffffff" stroke-width="2" fill="none">
+<path class="anim-flow" d="M130 46H300" /><path class="anim-flow" d="M130 86H300" /><path class="anim-flow" d="M130 126H300" />
+<path class="anim-flow anim-d2" d="M300 56H130" /><path class="anim-flow anim-d2" d="M300 96H130" /><path class="anim-flow anim-d2" d="M300 136H130" />
+<path class="anim-flow" d="M130 252H250" /><path class="anim-flow anim-d2" d="M250 270H130" />
+<path class="anim-flow-slow" d="M380 250L480 215M380 260H480M380 270L480 305" />
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545" text-anchor="middle">
+<text x="30" y="28" font-weight="700" text-anchor="start">REST</text>
+<text x="80" y="88" font-weight="700">Client</text><text x="80" y="105" font-size="11">app screen</text>
+<text x="395" y="56" font-size="11">GET /users/42</text>
+<text x="395" y="96" font-size="11">GET /users/42/posts</text>
+<text x="395" y="136" font-size="11">GET /posts/7/comments</text>
+<text x="560" y="62" font-size="11">3 requests,</text><text x="560" y="78" font-size="11">fixed response</text><text x="560" y="94" font-size="11">shapes</text>
+<text x="30" y="204" font-weight="700" text-anchor="start">GraphQL</text>
+<text x="80" y="258" font-weight="700">Client</text><text x="80" y="275" font-size="11">app screen</text>
+<text x="190" y="245" font-size="11">query</text><text x="190" y="286" font-size="11">JSON data</text>
+<text x="315" y="257" font-weight="700">POST /graphql</text><text x="315" y="274" font-size="11">one endpoint</text>
+<text x="545" y="220" font-size="11">users resolver</text>
+<text x="545" y="265" font-size="11">posts resolver</text>
+<text x="545" y="310" font-size="11">comments resolver</text>
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="11" fill="#0b2545">
+<text x="502" y="124" fill="#13a89e" font-weight="700">teal: request</text><text x="502" y="142" fill="#c47f12" font-weight="700">orange: response</text>
+</g>
+</svg>
+<figcaption>REST spreads one screen's data across several resource URLs, while GraphQL sends one query to a single endpoint whose resolvers gather the requested fields.</figcaption>
+</figure>
+
+## GraphQL vs REST differences explained
+
+### Over-fetching and under-fetching
+
+A REST endpoint returns the whole representation the server designed. If a list screen only needs a user's name and photo, it still downloads every other field. That is **over-fetching**.
+
+The opposite is **under-fetching**: one endpoint does not hold everything the screen needs, so the client makes more calls. GraphQL addresses both, because the query lists the exact fields, including nested related objects.
+
+### One request, one shape
+
+A GraphQL query mirrors the shape of the JSON it returns. This query asks for a user, the titles of their latest posts and a comment count:
+
+```graphql
+query {
+  user(id: "42") {
+    name
+    posts(last: 5) {
+      title
+      commentCount
+    }
+  }
+}
+```
+
+The response has a top level data object with the same nesting. If some fields fail, the specification lets the server return what it could resolve along with an errors list.
+
+### HTTP semantics and caching
+
+REST uses HTTP the way RFC 9110 defines it. GET and HEAD are safe, and PUT and DELETE are idempotent, so repeating them has the same effect as sending them once. Status codes carry the result, and the transport itself is covered in [how HTTP works](/computer-science/how-http-works/).
+
+RFC 9111 caching works on the request URL. A GET for /users/42 can be stored by the browser, a CDN or a proxy and reused until it expires.
+
+GraphQL usually sends every operation as a POST to one URL, so shared HTTP caches cannot tell queries apart. The graphql.org guidance is to give each object a globally unique ID so that client libraries can keep a normalized cache keyed by that ID.
+
+<More title="The N+1 problem on a GraphQL server">
+
+Each field has its own resolver. A naive server that resolves comments for each of 5 posts runs 1 query for the posts and then 5 more, one per post. The usual fix is batching: collect the IDs requested in one tick and load them in a single call, a pattern popularised by the DataLoader library listed on graphql.org.
+
+</More>
+
+### Versioning and schema evolution
+
+REST APIs often add /v2/ when a breaking change is needed and keep /v1/ running for old clients. GraphQL encourages one evolving schema instead. New fields are added freely, since old clients never ask for them, and old fields are marked with the @deprecated directive defined in the specification.
+
+## Fetching one screen: a worked example
+
+<Example>
+<dl>
+<dt>Given</dt><dd>A profile screen shows user 42, the user's 5 latest posts and the comments under each post. Network round trip time is 80 ms. The REST API has /users/42, /users/42/posts and /posts/id/comments endpoints.</dd>
+
+<dt>Find</dt><dd>The number of HTTP requests and the minimum network wait for REST and for GraphQL.</dd>
+
+<dt>Assumptions</dt><dd>The REST client must read the user before the posts list and the posts list before the comment calls, but sends the 5 comment calls in parallel. Server processing time and bandwidth are ignored.</dd>
+
+<dt>Solution</dt><dd>REST requests = 1 user + 1 posts list + 5 comment lists = 7 requests<br />REST sequential stages = user, then posts, then comments = 3 stages<br />REST network wait = 3 x 80 ms = 240 ms</dd>
+
+<dd>GraphQL requests = 1 query with nested fields = 1 request<br />GraphQL network wait = 1 x 80 ms = 80 ms<br />Saving = 240 ms minus 80 ms = 160 ms, and 7 minus 1 = 6 fewer requests</dd>
+
+<dt>Answer</dt><dd><strong>REST needs 7 requests and about 240 ms of network wait; GraphQL needs 1 request and about 80 ms</strong></dd>
+
+<dt>Limitations</dt><dd>The GraphQL server still has to fetch the same data, so its own work does not disappear. A REST API can also offer a combined endpoint or embed related data, and HTTP caching can serve repeat REST reads with no round trip at all.</dd>
+</dl>
+</Example>
+
+## How a GraphQL request is handled
+
+<Steps>
+
+1. The client sends an operation, usually as a POST with a JSON body holding the query text and any variables.
+2. The server parses the document and validates it against the schema, rejecting unknown fields or wrong argument types before running anything.
+3. Execution starts at the root type (Query, Mutation or Subscription) and calls the resolver for each requested field, working down the nesting.
+4. Resolved values are assembled into a data object that has the same shape as the query.
+5. The server returns the data, plus an errors list if any field could not be resolved.
+
+</Steps>
+
+## When to use GraphQL or REST
+
+<Tabs><div data-tab="Choose REST">
+
+- Resources map cleanly to URLs and clients mostly read or write whole resources.
+- You want plain HTTP caching through browsers, CDNs and proxies.
+- The API is public and must be easy to call with any HTTP tool.
+- File uploads, downloads and simple CRUD services dominate.
+
+</div><div data-tab="Choose GraphQL">
+
+- Many different clients, such as web, iOS and Android, need different slices of the same data.
+- Screens combine data from several services or deeply related objects.
+- Slow or metered mobile networks make extra round trips and unused fields costly.
+- You want a typed schema that tools can introspect for autocompletion and validation.
+
+</div><div data-tab="Use both">
+
+- Keep REST between internal services and add a GraphQL layer for front end clients.
+- Expose REST for public partners and GraphQL for your own apps.
+- The [frontend and backend](/computer-science/frontend-vs-backend/) teams then agree on one schema for the user interface.
+
+</div></Tabs>
+
+## Common mistakes
+
+- Treating GraphQL as a database query language. It queries the API schema, and resolvers decide where data comes from.
+- Leaving queries unbounded. A deeply nested query can be expensive, so servers usually limit depth or cost.
+- Designing REST as remote procedure calls, such as /getUser or /deleteUser, instead of resources with HTTP methods.
+- Returning 200 for every REST error, which hides failures from caches, proxies and monitoring tools.
+
+## GraphQL vs REST interview and viva questions
+
+1. **What is the main difference between GraphQL and REST?** REST exposes many resource URLs with fixed responses, while GraphQL exposes one typed schema where the client chooses the exact fields it wants.
+2. **What are over-fetching and under-fetching?** Over-fetching is downloading fields the client does not use; under-fetching is needing extra requests because one endpoint does not return everything a screen needs.
+3. **Name the three GraphQL operation types.** Query for reading, mutation for writing and subscription for receiving results over time.
+4. **Why is HTTP caching simpler with REST?** REST reads are GET requests on distinct URLs, which RFC 9111 caches can store and reuse, while GraphQL usually sends every operation as a POST to one URL.
+5. **What is the N+1 problem in GraphQL?** Resolving a list field and then one extra data fetch per item, which batching techniques such as DataLoader reduce to a single call.
