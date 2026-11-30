@@ -1,6 +1,6 @@
 # Daily publishing run
 
-Each day, write and publish the next 5 articles (owner changed from 6 to 5 on 2026-11-20) from `content-queue.txt`. Read `AUTHORING.md` first; every rule there applies. Copy the structure of an existing article in the same discipline (front matter, imports, Key, Example, SVG figure, FAQ, references).
+Each day, write and publish the next 3 articles (owner changed to 3 on 2026-11-30 for AdSense quality; fewer, deeper articles) from `content-queue.txt`. Read `AUTHORING.md` first; every rule there applies. Copy the structure of an existing article in the same discipline (front matter, imports, Key, Example, SVG figure, FAQ, references).
 
 ## 1. Pick topics
 ```
@@ -65,3 +65,13 @@ If an article cannot be made to pass all checks, leave it out of the push, keep 
 
 ## 5. Report
 Finish with a short summary: titles published, videos added (new and backlog, with the number left in `video-backlog.txt`), any skipped, and the gh run result. When `scripts/queue.py stats` shows fewer than 12 todo items, say the queue needs refilling.
+
+
+## Section item of the day (owner decision, 30 Nov 2026)
+Besides the 3 articles, publish exactly 1 item in ONE site section per day, rotating in this order:
+Tutorials and Guides, Interview Questions, Engineering Projects, Resources. The next section is the line after the last one used in `section-rotation.txt` (create it with the first section if missing); append today's section and slug after publishing.
+Quality over count: skip the item rather than publish a thin one. Same rules as articles (no dashes, humanize-writing, facts only from sources read in this run, real author by discipline).
+- Tutorials and Guides (`src/content/tutorials/<series>/<lesson>.md`): a step-by-step lesson in a series (for example "PLC basics", "Excel for engineers", "Reading P&IDs"), 1200 to 1800 words, numbered steps, a diagram, a practice task with answer, and links to related articles.
+- Interview Questions (`src/content/interview/`): one set per subject, 25 to 30 questions mixing descriptive, MCQ (with explanation) and scenario types, answers 40 to 80 words each linking to the matching article. Follow the project plan in claude/interview-questions-plan.md. Start with thermodynamics, transformers, strength of materials, pumps, induction motors.
+- Engineering Projects (`src/content/projects/`): a buildable student project with aim, block diagram (SVG), components list with specs and quantities, working principle, step-by-step build, testing and results, safety notes, viva questions. Diploma or undergraduate level.
+- Resources (`src/content/resources/`): a genuinely useful downloadable reference, for example a formula sheet, unit and symbols cheat sheet, or standards quick reference, built as a clean PDF (1 to 4 pages) with a page that explains how to use it. Never copy copyrighted tables.
