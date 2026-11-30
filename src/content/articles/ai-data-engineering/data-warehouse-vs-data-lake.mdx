@@ -1,0 +1,219 @@
+---
+title: "Data Warehouse vs Data Lake Compared"
+description: "Data warehouse vs data lake: schema on write vs schema on read, storage formats, users, cost, governance, lakehouse and a worked query cost example."
+pubDate: 2026-11-30
+reviewedDate: 2026-11-30
+discipline: ai-data-engineering
+subcategory: data-pipelines
+focusKeyword: "data warehouse vs data lake"
+image: { src: /images/featured/data-warehouse-vs-data-lake.webp, alt: "Data Warehouse vs Data Lake Compared: featured diagram" }
+format: comparison
+pillar: false
+math: true
+tags: [data-warehouse, data-lake, lakehouse, data-pipelines, data-engineering]
+faq:
+  - q: "Can a company have both a data lake and a data warehouse?"
+    a: "Yes, and many do. Raw data lands in the lake, where data scientists can explore it, and curated subsets are modelled and loaded into the warehouse for reporting. The lakehouse pattern goes further and serves both kinds of work from one copy of the data on object storage."
+  - q: "Is a data lake the same as a database?"
+    a: "No. A database such as an operational SQL system stores current records for an application and enforces a schema on every write. A data lake is a store of files in many formats, usually on object storage, where structure is applied only when the data is read."
+  - q: "What is a data swamp?"
+    a: "A data swamp is a data lake that has lost its usefulness because files were added without metadata, ownership or quality checks. Users cannot find data or trust it. A catalog, clear zones and access rules prevent it."
+references:
+  - text: "W. H. Inmon, Building the Data Warehouse, 4th ed., Wiley, 2005"
+  - text: "R. Kimball and M. Ross, The Data Warehouse Toolkit, 3rd ed., Wiley, 2013"
+  - text: "J. Reis and M. Housley, Fundamentals of Data Engineering, O'Reilly, 2022"
+  - text: "M. Armbrust et al., Lakehouse: A New Generation of Open Platforms that Unify Data Warehousing and Advanced Analytics, CIDR, 2021"
+  - text: "M. Fowler, DataLake, martinfowler.com bliki, 2015"
+    url: "https://martinfowler.com/bliki/DataLake.html"
+  - text: "Apache Parquet documentation, Apache Software Foundation"
+    url: "https://parquet.apache.org/docs/"
+---
+import Key from '../../../components/Key.astro';
+import Example from '../../../components/Example.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Steps from '../../../components/Steps.astro';
+import More from '../../../components/More.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+<Key title="Short answer">
+
+**Data warehouse vs data lake** compares two analytics stores. A data warehouse holds cleaned, structured data in modelled tables, with the schema applied on write, for fast SQL reporting. A data lake keeps raw data of any type as files on low cost storage, with the schema applied on read, for exploration and machine learning.
+
+</Key>
+
+The data warehouse vs data lake question comes up once a team has more data than one application database can serve. Both stores sit at the end of a data pipeline. They differ in what they accept, when structure is imposed and who uses them.
+
+
+<ArticleVideo slug="data-warehouse-vs-data-lake" title="How data warehouses and data lakes work" uploadDate="2026-11-30" />
+
+## What a data warehouse is
+
+Inmon defines a data warehouse as a subject oriented, integrated, nonvolatile and time variant collection of data that supports management decisions. Data from many systems is merged around business subjects such as customers or products, and kept as history rather than overwritten.
+
+Data is cleaned and shaped before it is stored. This is called **schema on write**. A row that does not fit the table definition is rejected or fixed in the pipeline.
+
+Kimball's dimensional modelling is the common design method. Measurements go into **fact tables** and descriptive context goes into **dimension tables**, arranged as a star schema. Business users then query it with SQL or a BI tool.
+
+## What a data lake is
+
+James Dixon, then at Pentaho, coined the term "data lake" around 2010. As Fowler describes it, a lake stores data in its raw form, so the store does not decide in advance how the data will be used.
+
+A lake accepts structured tables, semi structured JSON and logs, and unstructured images, audio and documents. Files usually sit on object storage or a distributed file system. Structure is applied by the query engine when the data is read, which is **schema on read**.
+
+Without a catalog, owners and quality checks, a lake turns into a "data swamp" that nobody trusts.
+
+<figure class="anim">
+<svg width="640" height="330" viewBox="0 0 640 330" fill="none" role="img" aria-label="Data warehouse vs data lake diagram: sources on the left send raw files into a data lake at the top, used by data science and machine learning, and send cleaned data through an ETL or ELT step into a data warehouse at the bottom, used by BI dashboards. A curated path also runs from the lake down to the warehouse.">
+<g stroke="#0b2545" stroke-width="2">
+<rect x="20" y="60" width="120" height="44" rx="6" fill="#eef1f6" />
+<rect x="20" y="143" width="120" height="44" rx="6" fill="#eef1f6" />
+<rect x="20" y="226" width="120" height="44" rx="6" fill="#eef1f6" />
+<rect class="anim-pulse" x="272" y="30" width="166" height="80" rx="8" fill="#e6f6f4" />
+<rect x="272" y="225" width="166" height="80" rx="8" fill="#e6f6f4" />
+<rect x="490" y="45" width="135" height="50" rx="6" fill="#fff7e0" />
+<rect x="490" y="240" width="135" height="50" rx="6" fill="#fff7e0" />
+<rect class="anim-blink anim-d2" x="182" y="250" width="74" height="30" rx="4" fill="#fff7e0" />
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545" text-anchor="middle">
+<text x="80" y="87">ERP and CRM</text>
+<text x="80" y="170">Logs and JSON</text>
+<text x="80" y="253">Images, sensors</text>
+<text x="355" y="62" font-weight="700">Data lake</text>
+<text x="355" y="82">raw files</text>
+<text x="355" y="99">schema on read</text>
+<text x="355" y="257" font-weight="700">Data warehouse</text>
+<text x="355" y="277">modelled tables</text>
+<text x="355" y="294">schema on write</text>
+<text x="557" y="75">Data science, ML</text>
+<text x="557" y="270">BI dashboards</text>
+<text x="219" y="270" font-size="12">ETL / ELT</text>
+<text x="364" y="170" font-size="12" text-anchor="start">curated load</text>
+</g>
+<g stroke="#13a89e" stroke-width="2">
+<path d="M140 82H266M140 165H165M140 248H165M165 82V265H182M256 265H266" />
+<path d="M438 70H484M438 265H484" />
+<path d="M355 110V219" />
+</g>
+<g fill="#13a89e">
+<path d="M266 77l8 5-8 5z" /><path d="M266 260l8 5-8 5z" /><path d="M484 65l8 5-8 5z" /><path d="M484 260l8 5-8 5z" /><path d="M350 219l5 8 5-8z" />
+</g>
+<g stroke="#fff" stroke-width="2" stroke-dasharray="6 12" fill="none">
+<path class="anim-flow" d="M140 82H266" /><path class="anim-flow" d="M140 165H165" /><path class="anim-flow" d="M140 248H165" />
+<path class="anim-flow-slow" d="M256 265H266" /><path class="anim-flow" d="M438 70H484" /><path class="anim-flow" d="M438 265H484" /><path class="anim-flow-slow" d="M355 110V219" />
+</g>
+</svg>
+<figcaption>Raw data lands in the lake; cleaned and modelled data reaches the warehouse, either straight from the sources or as a curated load from the lake.</figcaption>
+</figure>
+
+## Data warehouse vs data lake comparison table
+
+| Feature | Data warehouse | Data lake |
+| --- | --- | --- |
+| Data accepted | Structured, cleaned | Any: structured, semi structured, unstructured |
+| Schema | On write, defined before loading | On read, applied by the query |
+| Typical storage | Database tables, columnar inside the engine | Files on object storage (Parquet, ORC, JSON, CSV, images) |
+| Main users | Business analysts, finance, managers | Data scientists, data engineers |
+| Main workloads | SQL reporting, dashboards, KPIs | Exploration, machine learning, archiving raw history |
+| Data quality | High, checked in the pipeline | Varies, depends on zones and checks |
+| Agility for new questions | Lower, model changes needed | Higher, raw data is still there |
+| Risk | Rigid, costly to change models | Data swamp without governance |
+| Pipeline pattern | ETL or ELT into modelled tables | Mostly load raw first, transform later |
+
+## Differences explained
+
+<Tabs><div data-tab="Schema">
+
+In a warehouse, the table design is a contract. Pipelines must convert units, fix keys and handle nulls before the data arrives, so every query sees the same clean shape.
+
+In a lake, two teams can read the same raw file with different schemas. That helps exploration, but every reader has to repeat the cleaning unless a curated layer exists.
+
+</div><div data-tab="Storage">
+
+Lakes favour open file formats. Parquet, for example, is a columnar format: values from one column are stored together and compressed, so a query that needs a few columns reads only those.
+
+Warehouses manage storage inside the engine. Most analytic warehouses also store data by column, but the user sees tables, not files.
+
+</div><div data-tab="Users">
+
+A warehouse is built for people who ask known business questions in SQL and expect consistent numbers.
+
+A lake suits people who need raw detail, such as data scientists training models on sensor history, text or images that would never fit a star schema.
+
+</div></Tabs>
+
+## Worked example: query cost on raw and columnar files
+
+Many cloud query engines bill by the amount of data a query scans, so file format and layout decide cost. The prices below are assumed round figures for the arithmetic, not real vendor rates.
+
+<Example>
+<dl>
+<dt>Given</dt><dd>A sensor table of 2 TB stored as uncompressed CSV in a data lake, with 30 columns of similar size. A converted copy in Parquet with a 4 to 1 compression ratio. A monthly report query reads 3 of the 30 columns and runs 20 times a month.</dd>
+
+<dd>Assumed price: 5 per TB scanned and 20 per TB stored per month (any currency).</dd>
+
+<dt>Find</dt><dd>Data scanned per query and total monthly cost for CSV and for Parquet.</dd>
+
+<dt>Assumptions</dt><dd>CSV is row based, so every query reads the whole file. Parquet reads only the needed columns. Columns compress equally. No partition pruning or caching.</dd>
+
+<dt>Solution</dt><dd>CSV: scan per query = 2 TB, monthly scan = 20 × 2 = 40 TB, scan cost = 40 × 5 = 200, storage = 2 × 20 = 40, total = 240.</dd>
+
+<dd>Parquet: stored size = 2 / 4 = 0.5 TB, scan per query = 0.5 × 3/30 = 0.05 TB, monthly scan = 20 × 0.05 = 1 TB, scan cost = 1 × 5 = 5, storage = 0.5 × 20 = 10, total = 15.</dd>
+
+<dt>Answer</dt><dd><strong>CSV costs 240 per month and Parquet 15 per month; each Parquet query scans 40 times less data (0.05 TB instead of 2 TB).</strong></dd>
+
+<dt>Limitations</dt><dd>Real compression varies by column type, and real engines add minimum charges, caching and metadata reads. A warehouse that stores the same table by column would scan a similar amount.</dd>
+</dl>
+</Example>
+
+So a lake is cheap only when its data is laid out well. Raw CSV is fine as a landing format, but heavily queried data should be converted to a columnar format.
+
+## Key formulas for query scan cost
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Data scanned per query (columnar) | $V_s = \dfrac{V_r}{r} \cdot \dfrac{k}{n}$ | $V_r$ raw size (TB), $r$ compression ratio, $k$ columns read, $n$ total columns |
+| Monthly cost | $C_m = N V_s p_s + V_{st} p_{st}$ | $N$ queries per month, $p_s$ price per TB scanned, $V_{st}$ stored size (TB), $p_{st}$ price per TB month |
+
+$$
+V_s = \frac{2}{4} \times \frac{3}{30} = 0.05 \ \text{TB}
+$$
+
+## When to use which
+
+<Steps>
+
+1. If users need fixed KPIs and dashboards with agreed definitions, a warehouse is the core.
+2. Images, audio, free text and high volume logs belong in a lake, because they do not fit relational tables.
+3. SQL analysts work best on modelled warehouse tables; data scientists often want raw lake files.
+4. A lake needs a catalog, owners and zones (raw, cleaned, curated) from day one.
+5. Consider a lakehouse when you want one copy of data for both BI and machine learning.
+
+</Steps>
+
+## The data lakehouse
+
+Armbrust and co-authors describe the lakehouse as a platform that keeps data in open formats on low cost object storage, like a lake, and adds warehouse features on top. These include ACID transactions, schema enforcement, versioning and fast SQL.
+
+Open table formats such as Delta Lake, Apache Iceberg and Apache Hudi provide that table layer over Parquet files. The layered raw, cleaned and business ready structure (bronze, silver, gold) is often used inside a lakehouse.
+
+<More title="Why two copies of data cause trouble">
+
+With a separate lake and warehouse, data is copied from one to the other. Each copy needs its own pipeline, and the two can drift apart, so a dashboard and a model may disagree. Removing the second copy was a main motivation for the lakehouse in the Armbrust paper.
+
+</More>
+
+## Related reading
+
+- [ETL vs ELT](/ai-data-engineering/etl-vs-elt/) explains how data gets into either store.
+- [Big data and the five Vs](/ai-data-engineering/big-data-five-vs/) covers volume, variety and velocity, which push teams toward lakes.
+- [SQL vs NoSQL](/computer-science/sql-vs-nosql/) compares the databases that often feed these stores.
+- [Database normalization](/computer-science/database-normalization/) contrasts with the denormalized star schema used in warehouses.
+- [The data science workflow](/ai-data-engineering/data-science-workflow/) shows where lake data is explored and modelled.
+
+## Data warehouse vs data lake interview and viva questions
+
+1. **What is the main difference between a data warehouse and a data lake?** A warehouse stores cleaned, structured data with the schema applied on write. A lake stores raw data of any type with the schema applied on read.
+2. **What does schema on read mean?** Structure is applied by the query engine when data is read, not when it is stored, so different users can read the same raw file in different ways.
+3. **What are fact and dimension tables?** In Kimball's dimensional model, fact tables hold measurements and dimension tables hold the descriptive context, arranged as a star schema for SQL queries.
+4. **Why is Parquet cheaper to query than CSV on a scan based engine?** Parquet is columnar and compressed, so a query reads only the columns it needs. CSV is row based, so the whole file is read.
+5. **What is a data lakehouse?** It keeps data in open formats on object storage like a lake and adds warehouse features such as ACID transactions, schema enforcement and fast SQL through a table format layer.
