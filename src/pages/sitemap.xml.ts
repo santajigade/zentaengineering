@@ -15,8 +15,8 @@ export async function GET() {
   }
   const last = (x: { data: { pubDate: Date; updatedDate?: Date } }) => x.data.updatedDate ?? x.data.pubDate;
   articles.forEach((a) => urls.push([articleUrl(a), last(a)]));
-  if (lessons.length) urls.push(['/tutorials/']);
-  SERIES.filter((s) => lessons.some((l) => l.data.series === s.slug)).forEach((s) => urls.push([`/tutorials/${s.slug}/`]));
+  if (lessons.length >= 5) urls.push(['/tutorials/']);
+  SERIES.filter((s) => lessons.filter((l) => l.data.series === s.slug).length >= 5).forEach((s) => urls.push([`/tutorials/${s.slug}/`]));
   lessons.forEach((l) => urls.push([lessonUrl(l), last(l)]));
   if (sets.length) urls.push(['/interview-questions/']);
   [...new Set(sets.map((s) => s.data.discipline))].forEach((d) => urls.push([`/interview-questions/${d}/`]));

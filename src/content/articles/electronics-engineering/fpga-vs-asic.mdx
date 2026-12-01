@@ -1,0 +1,262 @@
+---
+title: "FPGA vs ASIC: Differences Explained"
+description: "FPGA vs ASIC compared: architecture, design flow, speed, area, power, NRE and unit cost, with a worked break-even volume example and how to choose."
+pubDate: 2026-12-01
+reviewedDate: 2026-12-01
+discipline: electronics-engineering
+subcategory: vlsi
+focusKeyword: "fpga vs asic"
+image: { src: /images/featured/fpga-vs-asic.webp, alt: "FPGA vs ASIC: Differences Explained: featured diagram" }
+format: comparison
+pillar: false
+math: true
+tags: [fpga, asic, vlsi, digital-design, verilog, standard-cell]
+faq:
+  - q: "Is an FPGA faster than an ASIC?"
+    a: "No. For the same logic in the same process generation, Kuon and Rose measured FPGA critical path delay at roughly three to four times that of a standard-cell ASIC. An FPGA can still beat a processor running software, because the logic runs in parallel hardware."
+  - q: "Can the same Verilog code be used for an FPGA and an ASIC?"
+    a: "Mostly, yes. Both flows start from RTL in Verilog, SystemVerilog or VHDL. Parts that target vendor primitives, such as block RAM, DSP slices or clock managers, must be replaced with ASIC memories and cells, and the timing constraints are rewritten for the new technology."
+  - q: "Why does an FPGA need external flash memory?"
+    a: "Most FPGAs, including the AMD 7 series, hold their configuration in volatile SRAM cells. The configuration is lost when power is removed, so the bitstream is stored in nonvolatile memory such as SPI flash and loaded every time the device powers up."
+references:
+  - text: "I. Kuon and J. Rose, Measuring the Gap Between FPGAs and ASICs, IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems, vol. 26, no. 2, 2007"
+  - text: "I. Kuon, R. Tessier and J. Rose, FPGA Architecture: Survey and Challenges, Foundations and Trends in Electronic Design Automation, vol. 2, no. 2, 2008"
+  - text: "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, 4th ed., Addison-Wesley, 2011"
+  - text: "M. J. S. Smith, Application-Specific Integrated Circuits, Addison-Wesley, 1997"
+  - text: "AMD (Xilinx), UG474: 7 Series FPGAs Configurable Logic Block User Guide"
+  - text: "AMD (Xilinx), UG470: 7 Series FPGAs Configuration User Guide"
+  - text: "AMD, UG892: Vivado Design Suite User Guide, Design Flows Overview"
+---
+import Key from '../../../components/Key.astro';
+import Example from '../../../components/Example.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Steps from '../../../components/Steps.astro';
+import More from '../../../components/More.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+<Key title="Short answer">
+
+**FPGA vs ASIC** is the choice between a ready-made chip you configure and a chip built for one design. An FPGA holds programmable logic blocks and routing that you load with a bitstream and can reprogram. An ASIC is fabricated with your circuit fixed in silicon: faster, smaller and lower power, but with high up-front cost.
+
+</Key>
+
+The FPGA vs ASIC question comes up as soon as a digital design outgrows a microcontroller. Both run your logic as real parallel hardware, and both start from the same RTL code. The difference is when the circuit gets fixed: on the bench, every time you load the FPGA, or in the fab, once, for an ASIC.
+
+
+<ArticleVideo slug="fpga-vs-asic" title="How an FPGA differs from an ASIC" uploadDate="2026-12-01" />
+
+## What an FPGA is
+
+A field programmable gate array is a chip full of small, identical logic blocks surrounded by programmable wiring. Kuon, Tessier and Rose describe three parts in every FPGA: logic blocks, programmable routing, and I/O blocks at the edge. Modern devices add hard blocks such as block RAM and multiply and accumulate (DSP) units.
+
+The logic block is built around a look-up table (LUT) and a flip-flop. A LUT is a tiny memory: a k-input LUT stores 2<sup>k</sup> bits, so it can produce any [logic function](/electronics-engineering/logic-gates/) of its k inputs. The [flip-flop](/electronics-engineering/flip-flops-explained/) next to it registers the output when the design needs state.
+
+In the AMD 7 series, for example, each configurable logic block (CLB) holds two slices, and each slice has four 6-input LUTs and eight storage elements (UG474). Switches in the routing connect these blocks into your circuit.
+
+<More title="Where the configuration lives">
+
+Most FPGAs store their configuration in SRAM cells. UG470 explains that 7 series configuration memory is volatile, so the bitstream must be loaded at every power-up, usually from an SPI or parallel flash chip or through JTAG.
+
+Kuon, Tessier and Rose also describe flash-based and antifuse FPGAs. Flash devices keep their configuration without power. Antifuse devices are programmed once and cannot be changed.
+
+</More>
+
+## What an ASIC is
+
+An application-specific integrated circuit is a chip designed for one product or function. Weste and Harris describe how most digital ASICs today are built from a library of standard cells: pre-designed gates, flip-flops and buffers with a common height, placed in rows and joined by metal wiring.
+
+Every gate in an ASIC is a real [CMOS](/electronics-engineering/cmos-inverter/) gate wired directly to the next one. There are no LUTs, no programmable switches and no configuration memory.
+
+Smith groups ASICs by how much of the chip is custom: full-custom, standard-cell and gate-array designs. In full-custom design every transistor is drawn by hand. In a gate array, only the metal wiring layers are customised on a prefabricated base of transistors.
+
+## How the design flows differ
+
+Both flows start the same way: describe the hardware in RTL, then synthesise it into logic. After that they split. The FPGA flow ends in a configuration file, and the ASIC flow ends in a set of masks for fabrication.
+
+<figure class="anim">
+<svg width="600" height="360" viewBox="0 0 600 360" fill="none" role="img" aria-label="FPGA vs ASIC design flow diagram: RTL in Verilog or VHDL goes through logic synthesis, then splits. The FPGA flow does place and route on the programmable fabric, generates a bitstream and loads it into the FPGA, with a loop back to edit the RTL and reload. The ASIC flow does place and route of standard cells, sign-off checks for timing, DRC and LVS, mask making and wafer fabrication, and ends with a fixed packaged chip.">
+<rect x="20" y="96" width="260" height="256" rx="8" fill="#e6f6f4" stroke="#13a89e" stroke-width="2" stroke-dasharray="6 4" />
+<rect x="320" y="96" width="260" height="256" rx="8" fill="#fff7e0" stroke="#f5b800" stroke-width="2" stroke-dasharray="6 4" />
+<g stroke="#0b2545" stroke-width="2">
+<rect x="190" y="8" width="220" height="32" rx="4" fill="#eef1f6" />
+<rect x="225" y="54" width="150" height="30" rx="4" fill="#eef1f6" />
+<rect x="60" y="136" width="180" height="32" rx="4" fill="#ffffff" />
+<rect x="60" y="186" width="180" height="32" rx="4" fill="#ffffff" />
+<rect x="60" y="236" width="180" height="32" rx="4" fill="#ffffff" />
+<rect x="60" y="286" width="180" height="32" rx="4" fill="#13a89e" />
+<rect x="360" y="136" width="180" height="32" rx="4" fill="#ffffff" />
+<rect x="360" y="186" width="180" height="32" rx="4" fill="#ffffff" />
+<rect x="360" y="236" width="180" height="32" rx="4" fill="#ffffff" />
+<rect x="360" y="286" width="180" height="32" rx="4" fill="#0b2545" />
+</g>
+<g stroke="#0b2545" stroke-width="2" fill="none">
+<path d="M300 40V52M300 84V100H150V132M300 100H450V132M150 168V182M150 218V232M150 268V282M450 168V182M450 218V232M450 268V282" />
+<path d="M60 302H38V24H186" />
+</g>
+<g fill="#0b2545">
+<path d="M295 49L300 54L305 49Z" /><path d="M145 129L150 135L155 129Z" /><path d="M445 129L450 135L455 129Z" />
+<path d="M145 179L150 185L155 179Z" /><path d="M145 229L150 235L155 229Z" /><path d="M145 279L150 285L155 279Z" />
+<path d="M445 179L450 185L455 179Z" /><path d="M445 229L450 235L455 229Z" /><path d="M445 279L450 285L455 279Z" />
+<path d="M183 19L189 24L183 29Z" />
+</g>
+<g stroke="#fff" stroke-width="1.5" fill="none">
+<path class="anim-flow" d="M300 84V100H150V128" />
+<path class="anim-flow" d="M300 100H450V128" />
+<path class="anim-flow" d="M150 168V178M150 218V228M150 268V278" />
+<path class="anim-flow-slow" d="M450 168V178M450 218V228M450 268V278" />
+<path class="anim-flow-slow" d="M60 302H38V24H182" />
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545" text-anchor="middle">
+<text x="300" y="29">RTL design (Verilog or VHDL)</text>
+<text x="300" y="74">Logic synthesis</text>
+<text x="50" y="118" text-anchor="start" font-weight="700">FPGA flow</text>
+<text x="570" y="118" text-anchor="end" font-weight="700">ASIC flow</text>
+<text x="150" y="157">Place and route on fabric</text>
+<text x="150" y="207">Generate bitstream</text>
+<text x="150" y="257">Load into FPGA</text>
+<text x="150" y="307" fill="#ffffff" font-weight="700">Working FPGA</text>
+<text x="450" y="157">Place and route cells</text>
+<text x="450" y="207">Sign-off: timing, DRC, LVS</text>
+<text x="450" y="257">Masks and wafer fab</text>
+<text x="450" y="307" fill="#ffffff" font-weight="700">Fixed ASIC chip</text>
+<text x="160" y="340" font-size="11">Change: edit RTL and reload</text>
+<text x="450" y="340" font-size="11">Change: new masks and new wafers</text>
+</g>
+</svg>
+<figcaption>FPGA and ASIC flows share RTL and synthesis. An FPGA change is a rebuild and reload; an ASIC change means new masks and a new fabrication run.</figcaption>
+</figure>
+
+<Tabs><div data-tab="FPGA flow">
+
+<Steps>
+
+1. Write the design in RTL (Verilog, SystemVerilog or VHDL) and simulate it.
+2. Synthesise it into LUTs, flip-flops, block RAM and DSP blocks of the chosen device.
+3. Place and route it on the device fabric, then check timing against the constraints.
+4. Generate the bitstream and load it into the FPGA through JTAG or the configuration flash.
+
+</Steps>
+
+AMD's Vivado documentation (UG892) describes this sequence as synthesis, implementation and bitstream generation. A bug found on the bench costs one rebuild, not a new chip.
+
+</div><div data-tab="ASIC flow">
+
+<Steps>
+
+1. Write and verify the RTL, usually far more thoroughly than for an FPGA.
+2. Synthesise it into standard cells from the foundry library.
+3. Floorplan, place the cells, build the clock tree and route the metal layers.
+4. Sign off: static timing analysis, design rule checks (DRC) and layout versus schematic (LVS).
+5. Tape out the layout, make the masks, fabricate wafers, then package and test the chips.
+
+</Steps>
+
+Weste and Harris stress that a mistake found after fabrication needs a respin, with new masks and new wafers, which is why ASIC verification is so thorough.
+
+</div></Tabs>
+
+## FPGA vs ASIC: side by side comparison
+
+| Feature | FPGA | ASIC |
+| --- | --- | --- |
+| What you buy | A standard chip, configured by you | A chip made for your design |
+| Logic | LUTs, flip-flops and programmable routing | Standard cells wired directly |
+| Change after build | Reload a new bitstream | New masks and a new fabrication run |
+| Up-front (NRE) cost | Low: tools, boards and engineering time | High: engineering, verification, tools and masks |
+| Cost per unit | Higher | Lower at high volume |
+| Time to first working hardware | Short | Long (design, fab and test) |
+| Speed, area, power | Slower, larger, more power | Faster, smaller, less power |
+| Typical use | Prototypes, low to medium volume, changing standards | High volume, lowest power, highest performance |
+
+## How big is the gap?
+
+Kuon and Rose measured the gap directly. They implemented the same benchmark circuits on a 90 nm FPGA and in a 90 nm standard-cell ASIC process and compared the results.
+
+- **Area:** for circuits using only LUT-based logic and flip-flops, the FPGA needed on average **35 times** the silicon area. Using the FPGA's hard multiplier and memory blocks cut this to as little as **18 times** for their benchmarks.
+- **Speed:** critical path delay on the FPGA was roughly **three to four times** that of the ASIC.
+- **Power:** dynamic power was about **14 times** higher on the FPGA, and the gap generally became smaller when hard blocks were used.
+
+The cause is the programmability itself. Each FPGA connection passes through programmable switches, and each logic function sits in a LUT sized for the general case.
+
+<More title="Reading these numbers carefully">
+
+These ratios come from one study in one process generation, for core logic. They are a guide to the size of the gap, not a rule for every design. Your own design can land anywhere from close to these values to well away from them, depending on how much of it maps onto hard blocks.
+
+</More>
+
+## Cost and the break-even volume
+
+An ASIC's high NRE is paid once, while its lower unit cost is saved on every chip. So the cheaper choice depends on how many units you will build. The total cost of each option is:
+
+$$
+C_{total} = C_{NRE} + N \times C_{unit}
+$$
+
+Setting the two totals equal gives the break-even volume. Above it the ASIC is cheaper overall:
+
+$$
+N_{be} = \frac{C_{NRE,ASIC} - C_{NRE,FPGA}}{C_{unit,FPGA} - C_{unit,ASIC}}
+$$
+
+<Example>
+<dl>
+<dt>Given</dt><dd>FPGA option: NRE of 50,000 cost units and 40 cost units per chip. ASIC option: NRE of 2,000,000 cost units and 5 cost units per chip.</dd>
+
+<dt>Find</dt><dd>The break-even volume, and the total cost of each option at 10,000 and 100,000 units.</dd>
+
+<dt>Assumptions</dt><dd>All four costs are assumed values chosen to show the method, not industry prices. Costs are in a generic currency unit. Unit costs stay constant with volume, and there is no respin.</dd>
+
+<dt>Solution</dt><dd>N = (2,000,000 minus 50,000) ÷ (40 minus 5) = 1,950,000 ÷ 35 = 55,714.3 units<br />At 10,000 units: FPGA = 50,000 + 40 × 10,000 = 450,000; ASIC = 2,000,000 + 5 × 10,000 = 2,050,000<br />At 100,000 units: FPGA = 50,000 + 40 × 100,000 = 4,050,000; ASIC = 2,000,000 + 5 × 100,000 = 2,500,000</dd>
+
+<dt>Answer</dt><dd><strong>Break-even at about 55,700 units.</strong> At 10,000 units the FPGA is cheaper by 1,600,000; at 100,000 units the ASIC is cheaper by 1,550,000.</dd>
+
+<dt>Limitations</dt><dd>Real decisions also weigh time to market, the risk and cost of a respin, power and board size. Unit prices change with volume and over the product life.</dd>
+</dl>
+</Example>
+
+## Key formulas for FPGA vs ASIC cost
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Total cost | C<sub>total</sub> = C<sub>NRE</sub> + N × C<sub>unit</sub> | C in currency units, N = number of units |
+| Break-even volume | N<sub>be</sub> = (C<sub>NRE,ASIC</sub> minus C<sub>NRE,FPGA</sub>) ÷ (C<sub>unit,FPGA</sub> minus C<sub>unit,ASIC</sub>) | N<sub>be</sub> in units |
+| LUT memory size | Bits = 2<sup>k</sup> | k = number of LUT inputs |
+
+## When to use which
+
+<Tabs><div data-tab="Choose an FPGA">
+
+- Volumes are low to medium, below the break-even point.
+- The design may change after shipping, for example because a standard or protocol is still evolving.
+- You need working hardware soon and cannot wait for fabrication.
+- You are prototyping a design that will later become an ASIC.
+
+</div><div data-tab="Choose an ASIC">
+
+- Volumes are high enough to pay back the NRE.
+- Power, speed or chip area must be as good as possible, such as in battery products.
+- The design is stable and fully verified.
+- You need cost per unit as low as possible.
+
+</div><div data-tab="Use both">
+
+A common path is to prove the design on an FPGA first, then move the same RTL to an ASIC once volumes and the specification are settled.
+
+</div></Tabs>
+
+An FPGA is not a microcontroller. A microcontroller runs instructions one after another, while an FPGA becomes the circuit itself. Our [microcontroller vs microprocessor](/electronics-engineering/microcontroller-vs-microprocessor/) guide covers the processor side of that choice.
+
+## FPGA vs ASIC interview and viva questions
+
+1. **What is the main difference between an FPGA and an ASIC?** An FPGA is a standard chip whose logic and routing you configure with a bitstream and can change later. An ASIC has your circuit fixed in silicon during fabrication.
+2. **What is a look-up table in an FPGA?** It is a small memory that stores the truth table of a logic function. A k-input LUT holds 2<sup>k</sup> bits and can implement any function of its k inputs.
+3. **Why is an FPGA slower and larger than an ASIC for the same logic?** Its signals pass through programmable switches and its functions sit in general-purpose LUTs. Kuon and Rose measured about 35 times the area for logic only and roughly three to four times the delay.
+4. **What is NRE and why does it matter in this choice?** Non-recurring engineering is the one-time cost of design, verification, tools and, for an ASIC, masks. A high NRE only pays off when it is spread over enough units.
+5. **Why do SRAM-based FPGAs need a configuration flash?** Their configuration memory is volatile, so the bitstream is lost at power-down. It is reloaded from flash at every power-up.
+
+## Related reading
+
+- [Logic Gates: Types and Truth Tables Explained](/electronics-engineering/logic-gates/)
+- [Flip-Flops Explained](/electronics-engineering/flip-flops-explained/)
+- [CMOS Inverter Working Principle](/electronics-engineering/cmos-inverter/)
+- [Microcontroller vs Microprocessor](/electronics-engineering/microcontroller-vs-microprocessor/)
