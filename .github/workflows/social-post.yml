@@ -1,0 +1,59 @@
+# Posts chosen articles to the Zenta Engineering Facebook Page and its Instagram account.
+# Makes public/social/<slug>.mp4, uploads only that folder to the live site, then posts.
+# Articles already posted (found in the last 50 posts) are skipped.
+name: Post articles to Facebook and Instagram (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      slugs:
+        description: "Article slugs separated by spaces (max 5)"
+        required: true
+      where:
+        description: "Where to post"
+        type: choice
+        options: [both, facebook, instagram]
+        default: both
+concurrency: deploy
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      HAS_SSH: ${{ secrets.SSH_HOST != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check slugs
+        env:
+          SLUGS: ${{ inputs.slugs }}
+        run: |
+          for s in $SLUGS; do case "$s" in *[!a-z0-9-]*) echo "Bad slug: $s"; exit 1;; esac; done
+          echo "SLUGS=$SLUGS" >> "$GITHUB_ENV"
+      - name: Make social video
+        run: |
+          command -v ffmpeg >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q ffmpeg; }
+          pip install -q pillow
+          python3 scripts/social/make_media.py $SLUGS
+          ls -la public/social
+      - name: Upload public/social over SSH
+        if: env.HAS_SSH == 'true'
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_KEY }}" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -p "${{ secrets.SSH_PORT }}" "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+          rsync -az -e "ssh -i ~/.ssh/id_deploy -p ${{ secrets.SSH_PORT }}" public/social/ "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:${{ secrets.SSH_PATH }}/social/"
+          rm -f ~/.ssh/id_deploy
+      - name: Upload public/social over FTP
+        if: env.HAS_SSH != 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./public/social/
+          server-dir: ./social/
+      - name: Post
+        env:
+          ZE_FB_PAGE_ID: ${{ secrets.ZE_FB_PAGE_ID }}
+          ZE_FB_PAGE_TOKEN: ${{ secrets.ZE_FB_PAGE_TOKEN }}
+          WHERE: ${{ inputs.where }}
+        run: python3 scripts/social/post.py --where "$WHERE" $SLUGS

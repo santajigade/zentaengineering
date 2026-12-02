@@ -1,0 +1,45 @@
+# Read-only check of the Facebook and Instagram connection. Posts nothing, never prints the token.
+name: Facebook and Instagram connection check
+on:
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Page, Instagram account and token
+        env:
+          ZE_FB_PAGE_ID: ${{ secrets.ZE_FB_PAGE_ID }}
+          ZE_FB_PAGE_TOKEN: ${{ secrets.ZE_FB_PAGE_TOKEN }}
+        shell: python
+        run: |
+          import datetime, json, os, sys, urllib.error, urllib.parse, urllib.request
+          page, tok = os.environ.get('ZE_FB_PAGE_ID', ''), os.environ.get('ZE_FB_PAGE_TOKEN', '')
+          print('ZE_FB_PAGE_ID is', 'set' if page else 'MISSING')
+          print('ZE_FB_PAGE_TOKEN is', 'set' if tok else 'MISSING')
+          if not (page and tok):
+              sys.exit(1)
+          def get(path, **p):
+              p['access_token'] = tok
+              try:
+                  with urllib.request.urlopen('https://graph.facebook.com/v27.0/' + path + '?' + urllib.parse.urlencode(p), timeout=30) as r:
+                      return json.loads(r.read())
+              except urllib.error.HTTPError as e:
+                  return {'error': json.loads(e.read().decode()).get('error', {})}
+          d = get(page, fields='name,instagram_business_account{id,username,name}')
+          if 'error' in d:
+              print('Error:', d['error'].get('message')); sys.exit(1)
+          print('Page:', d.get('name'))
+          ig = d.get('instagram_business_account')
+          print('Instagram:', ('@%s (id %s)' % (ig.get('username'), ig.get('id'))) if ig else 'NOT linked')
+          t = get('debug_token', input_token=tok).get('data', {})
+          exp = t.get('expires_at')
+          when = 'never' if exp == 0 else (datetime.datetime.utcfromtimestamp(exp).strftime('%Y-%m-%d') if exp else 'unknown')
+          print('Token type:', t.get('type'), '| app:', t.get('application'), '| valid:', t.get('is_valid'))
+          print('Expires:', when)
+          da = t.get('data_access_expires_at')
+          if da:
+              print('Data access expires:', datetime.datetime.utcfromtimestamp(da).strftime('%Y-%m-%d'))
+          print('Scopes:', ', '.join(t.get('scopes', [])))
+          need = {'pages_manage_posts', 'pages_read_engagement', 'pages_show_list', 'instagram_basic', 'instagram_content_publish'}
+          miss = need - set(t.get('scopes', []))
+          print('Missing scopes:', ', '.join(sorted(miss)) if miss else 'none')
