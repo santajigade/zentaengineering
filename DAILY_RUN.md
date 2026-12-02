@@ -1,6 +1,6 @@
 # Daily publishing run
 
-Each day, write and publish the next 3 articles (owner changed to 3 on 2026-11-30 for AdSense quality; fewer, deeper articles) from `content-queue.txt`. Read `AUTHORING.md` first; every rule there applies. Copy the structure of an existing article in the same discipline (front matter, imports, Key, Example, SVG figure, FAQ, references).
+Each day, write and publish the next 3 articles (plus 2 section items, see below) (owner changed to 3 on 2026-11-30 for AdSense quality; fewer, deeper articles) from `content-queue.txt`. Read `AUTHORING.md` first; every rule there applies. Copy the structure of an existing article in the same discipline (front matter, imports, Key, Example, SVG figure, FAQ, references).
 
 ## 1. Pick topics
 ```
@@ -69,8 +69,8 @@ Finish with a short summary: titles published, videos added (new and backlog, wi
 
 
 ## Section item of the day (owner decision, 30 Nov 2026)
-Besides the 3 articles, publish exactly 1 item in ONE site section per day, rotating in this order:
-Tutorials and Guides, Interview Questions, Engineering Projects, Resources, Exam Prep, Engineering Data. The next section is the line after the last one used in `section-rotation.txt` (create it with the first section if missing); append today's section and slug after publishing.
+Besides the 3 articles, publish 2 items per day, each in a different site section (owner raised this from 1 to 2 on 2 Dec 2026, because these sections get a good response), rotating in this order:
+Tutorials and Guides, Interview Questions, Engineering Projects, Resources, Exam Prep, Engineering Data. The next two sections are the two lines after the last one used in `section-rotation.txt` (create it with the first section if missing); append one line per item (section, date, slug) after publishing. If section-rotation.txt already has 2 entries for today, skip; if it has 1, do only the next one.
 Quality over count: skip the item rather than publish a thin one. Same rules as articles (no dashes, humanize-writing, facts only from sources read in this run, real author by discipline). Resources are always authored by Santaji Gadepatil (owner rule, 30 Nov 2026; set by default in src/pages/resources/[type]/[slug].astro).
 - Tutorials and Guides (`src/content/tutorials/<series>/<lesson>.md`): a step-by-step lesson in a series (for example "PLC basics", "Excel for engineers", "Reading P&IDs"), 1200 to 1800 words, numbered steps, a diagram, a practice task with answer, and links to related articles.
 - Interview Questions (`src/content/interview/`): one set per subject, 25 to 30 questions mixing descriptive, MCQ (with explanation) and scenario types, answers 40 to 80 words each linking to the matching article. Follow the project plan in claude/interview-questions-plan.md. Start with thermodynamics, transformers, strength of materials, pumps, induction motors.
@@ -81,7 +81,7 @@ Quality over count: skip the item rather than publish a thin one. Same rules as 
 - Engineering Data (`src/pages/engineering-data/`): one rich page per table family (for example "Copper cable current ratings"), with search, filters, unit switching, how-to-use notes, a worked example and the source of every value. Never one auto-generated page per item.
 
 ## Scaled content guardrails (owner decision, 30 Nov 2026)
-- Never more than 3 articles plus 1 section item per day. Exam Prep and Engineering Data at most 2 to 3 pages a week each.
+- Never more than 3 articles plus 2 section items per day. Exam Prep and Engineering Data at most 2 to 3 pages a week each.
 - Every page needs at least one thing no other page has (original diagram, worked example, tool, data table or field note). No shared template paragraphs between pages.
 - Hub pages stay noindex until they hold about 5 good pages; menu items show "coming soon" until then. When a hub reaches 5 pages, remove its noindex and the "soon" flags in MAIN_NAV.
 - Monthly: pages with 0 impressions after 60 days are improved, merged or noindexed.
