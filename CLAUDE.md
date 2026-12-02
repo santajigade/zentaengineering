@@ -8,5 +8,6 @@ Daily work: DAILY_RUN.md. Videos: scripts/video/README.md and VIDEO_RUN.md. Writ
 - Caption (`scripts/social/common.py`): title, description, 3 key points with ✅ (the video spec steps), article link on Facebook, "Full article: link in bio" on Instagram, spec hashtags plus #ZentaEngineering. No em or en dashes.
 - Which articles: `scripts/social/new_articles.py` (added in the push, or pubDate today on scheduled runs; live ones only). Max 5 per deploy, 20 s apart. `scripts/social/post.py` skips any article already in the last 50 posts.
 - Workflows: deploy.yml (steps "Make social media for new articles" and "Post new articles to Facebook and Instagram", both continue-on-error), "Post articles to Facebook and Instagram (manual)" (social-post.yml: slugs, where), "Facebook and Instagram connection check" (social-check.yml, read only).
+- Accounts: Facebook Page "Zenta Engineering" (id 1414176301779848), Instagram @zenta.engineering. First test post 2 Dec 2026 (weibull-analysis).
 - Secrets: ZE_FB_PAGE_ID, ZE_FB_PAGE_TOKEN (Page token from Meta app BRANDELLA, scopes pages_manage_posts, pages_read_engagement, pages_show_list, instagram_basic, instagram_content_publish). Posting is skipped quietly while they are missing. Never print or paste tokens.
 - Local test: `python3 scripts/social/make_media.py <slug>` and `python3 scripts/social/post.py --dry-run <slug>`.
