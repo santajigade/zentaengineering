@@ -1,0 +1,244 @@
+---
+title: "Weibull Analysis Explained for Engineers"
+description: "Weibull analysis explained: shape and scale parameters, failure patterns, probability plots, B10 life and a worked median rank regression example."
+pubDate: 2026-12-02
+reviewedDate: 2026-12-02
+discipline: safety-engineering
+subcategory: reliability-engineering
+focusKeyword: "weibull analysis"
+image: { src: /images/featured/weibull-analysis.webp, alt: "Weibull Analysis Explained for Engineers: featured diagram" }
+format: fundamentals
+pillar: false
+math: true
+tags: [weibull-analysis, reliability, failure-rate, b10-life, life-data-analysis]
+faq:
+  - q: "How many failures do I need for Weibull analysis?"
+    a: "Abernethy shows that a useful Weibull plot can be made with very few failures, even two or three, as long as the uncertainty is accepted. With small samples the estimates of beta and eta are rough, so confidence bounds should be reported and the fit updated as more failures arrive."
+  - q: "What does a Weibull shape parameter of 1 mean?"
+    a: "With beta equal to 1 the hazard rate is constant, so failures are random in time and the Weibull distribution becomes the exponential distribution. In that case the characteristic life eta equals the MTTF, and replacing a part early does not reduce its chance of failing."
+  - q: "What is the difference between eta and MTTF in a Weibull distribution?"
+    a: "Eta is the characteristic life, the time by which 63.2% of the population has failed, whatever the value of beta. The MTTF is the mean life, equal to eta multiplied by the gamma function of 1 plus 1 over beta. The two are equal only when beta is 1."
+references:
+  - text: "R. B. Abernethy, The New Weibull Handbook, 5th ed., R. B. Abernethy, North Palm Beach, 2006"
+  - text: "IEC 61649:2008, Weibull analysis, International Electrotechnical Commission"
+  - text: "P. D. T. O'Connor and A. Kleyner, Practical Reliability Engineering, 5th ed., Wiley, 2012"
+  - text: "NIST/SEMATECH e-Handbook of Statistical Methods, Section 8.1.6.2 Weibull, National Institute of Standards and Technology"
+    url: "https://www.itl.nist.gov/div898/handbook/apr/section1/apr162.htm"
+  - text: "C. E. Ebeling, An Introduction to Reliability and Maintainability Engineering, 3rd ed., Waveland Press, 2019"
+  - text: "ISO 281:2007, Rolling bearings: Dynamic load ratings and rating life"
+---
+import Key from '../../../components/Key.astro';
+import Example from '../../../components/Example.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Steps from '../../../components/Steps.astro';
+import More from '../../../components/More.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+<Key title="Short answer">
+
+**Weibull analysis** is the fitting of a Weibull distribution to failure times so you can predict reliability. The shape parameter beta shows whether the failure rate is falling (beta below 1), constant (beta equal to 1) or rising with wear (beta above 1), and the scale parameter eta is the life by which 63.2% of units fail.
+
+</Key>
+
+Weibull analysis turns a handful of failure times into a life prediction. You fit a Weibull distribution to the data, read two parameters off it, and then answer practical questions: how many parts will fail before the next overhaul, when to replace them, and whether a design change helped.
+
+Abernethy calls it the leading method for fitting life data, because it works with small samples and its parameters tell you what kind of failure you are dealing with. IEC 61649 sets out the same methods in standard form.
+
+
+<ArticleVideo slug="weibull-analysis" title="How Weibull analysis works" uploadDate="2026-12-02" />
+
+## What Weibull analysis tells you
+
+The two parameter Weibull distribution gives the probability F(t) that a unit has failed by time t:
+
+$$
+F(t) = 1 - e^{-(t/\eta)^{\beta}} \qquad R(t) = e^{-(t/\eta)^{\beta}}
+$$
+
+R(t) is the reliability, the fraction still working at time t. Time can be hours, cycles, starts or kilometres, whatever drives the failure.
+
+- Beta, the shape parameter, sets the shape of the curve and the failure pattern.
+- Eta, the scale parameter or characteristic life, sets the time scale. Put t = η into F(t) and you get 1 minus e to the power of minus 1, which is 0.632. So 63.2% of units have failed by t = η, whatever the value of beta.
+
+The hazard rate, the instantaneous failure rate of the units still running, is:
+
+$$
+h(t) = \frac{\beta}{\eta}\left(\frac{t}{\eta}\right)^{\beta-1}
+$$
+
+The power β − 1 decides whether the failure rate goes down, stays flat or climbs as the part ages.
+
+<figure class="anim">
+<svg width="700" height="400" viewBox="0 0 700 400" fill="none" role="img" aria-label="Weibull analysis diagram. Left: hazard rate against time for three shape parameters: beta 0.5 falls with time (early failures), beta 1 is a flat line (random failures) and beta 3 rises with time (wear-out). Right: Weibull probability plot of six failure times from 410 to 1580 hours on log time and log log unreliability axes, lying on a straight line of slope beta 2.17 that crosses 63.2 percent at eta 1106 hours.">
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" font-weight="700" fill="#0b2545" text-anchor="middle">
+<text x="190" y="40">Hazard rate h(t) by shape β</text><text x="550" y="40">Weibull probability plot</text>
+</g>
+<path d="M60 70V330H320" stroke="#0b2545" stroke-width="2" />
+<path d="M420 70V330H680" stroke="#0b2545" stroke-width="2" />
+<g stroke="#cbd2d9" stroke-width="1">
+<path d="M420 287H680M420 157H680M420 108H680M490 70V330M585 70V330" />
+</g>
+<path d="M64 71L65 116L68 155L72 190L77 213L86 234L95 247L112 262L129 271L155 280L181 286L216 291L251 295L285 297L320 300" stroke="#13a89e" stroke-width="3" />
+<path d="M60 256H320" stroke="#0b2545" stroke-width="3" />
+<path d="M60 330L70 329L81 327L91 323L102 317L112 310L122 301L133 291L143 279L154 265L164 250L174 233L185 214L195 194L206 173L216 149L226 125L237 98L247 70" stroke="#b42318" stroke-width="3" />
+<g stroke="#fff" stroke-width="1.5" stroke-dasharray="6 6">
+<path class="anim-flow" d="M64 71L65 116L68 155L72 190L77 213L86 234L95 247L112 262L129 271L155 280L181 286L216 291L251 295L285 297L320 300" />
+<path class="anim-flow" d="M60 256H320" />
+<path class="anim-flow" d="M60 330L70 329L81 327L91 323L102 317L112 310L122 301L133 291L143 279L154 265L164 250L174 233L185 214L195 194L206 173L216 149L226 125L237 98L247 70" />
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" font-weight="700">
+<text x="86" y="142" fill="#13a89e">β = 0.5: falling</text><text x="86" y="157" fill="#13a89e" font-weight="400">early failures</text>
+<text x="200" y="244" fill="#0b2545">β = 1: constant</text><text x="200" y="274" fill="#0b2545" font-weight="400">random failures</text>
+<text x="252" y="116" fill="#b42318">β = 3: rising</text><text x="252" y="131" fill="#b42318" font-weight="400">wear-out</text>
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="11" fill="#334e68">
+<text x="190" y="352" text-anchor="middle">Time t (in units of η), 0 to 1.5η</text>
+<text x="44" y="200" text-anchor="middle" transform="rotate(-90 44 200)">Hazard rate h(t)</text>
+<text x="490" y="348" text-anchor="middle">500 h</text><text x="585" y="348" text-anchor="middle">1000 h</text><text x="672" y="348" text-anchor="middle">2000 h</text>
+<text x="550" y="366" text-anchor="middle">Time to failure (log scale)</text>
+<text x="416" y="291" text-anchor="end">10%</text><text x="416" y="161" text-anchor="end">63.2%</text><text x="416" y="112" text-anchor="end">90%</text>
+<text x="380" y="200" text-anchor="middle" transform="rotate(-90 380 200)">Unreliability F(t)</text>
+</g>
+<path d="M420 321L680 82" stroke="#0b2545" stroke-width="2.5" />
+<path class="anim-flow-slow" d="M420 321L680 82" stroke="#fff" stroke-width="1.2" stroke-dasharray="5 5" />
+<path d="M599 157V330" stroke="#b42318" stroke-width="1.5" stroke-dasharray="4 3" />
+<g fill="#13a89e" stroke="#0b2545" stroke-width="1.5">
+<circle class="anim-blink" cx="463" cy="281" r="6" />
+<circle class="anim-blink anim-d1" cx="526" cy="225" r="6" />
+<circle class="anim-blink anim-d2" cx="558" cy="191" r="6" />
+<circle class="anim-blink anim-d3" cx="592" cy="165" r="6" />
+<circle class="anim-blink anim-d4" cx="618" cy="140" r="6" />
+<circle class="anim-blink anim-d5" cx="648" cy="111" r="6" />
+</g>
+<circle class="anim-pulse" cx="599" cy="157" r="5" fill="#b42318" />
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" font-weight="700">
+<text x="606" y="230" fill="#b42318">η = 1106 h</text>
+<text x="440" y="88" fill="#0b2545">Slope β = 2.17</text>
+<text x="440" y="104" fill="#334e68" font-weight="400">6 failures, r² = 0.999</text>
+</g>
+</svg>
+<figcaption>Left: how the shape parameter β changes the hazard rate. Right: the six failures from the worked example on a Weibull plot; the slope gives β and the 63.2% crossing gives η.</figcaption>
+</figure>
+
+## Shape parameter beta and failure patterns
+
+Beta is the first thing an engineer reads from a Weibull plot, because it points to the cause of failure and to the right maintenance response.
+
+<Tabs><div data-tab="β below 1">
+
+**Infant mortality.** The hazard rate falls with time, so a unit that survives early operation becomes less likely to fail.
+
+Abernethy links this to poor production quality, bad assembly, inadequate burn-in and maintenance errors after an overhaul. Replacing such parts on a schedule makes things worse, because every new part restarts the high early hazard.
+
+</div><div data-tab="β equal to 1">
+
+**Random failures.** The hazard rate is constant at 1/η, and the Weibull distribution becomes the exponential distribution used for MTBF work.
+
+Failures come from causes independent of age, such as external overloads or mixed failure modes. Age based replacement gives no benefit here; see [MTBF, MTTR and availability](/safety-engineering/mtbf-mttr-availability/) for the constant rate case.
+
+</div><div data-tab="β above 1">
+
+**Wear-out.** The hazard rate climbs with age. Fatigue, wear, corrosion and erosion typically give beta above 1.
+
+This is the only region where planned replacement before failure pays off. Higher beta means failures bunch tightly around one age; Abernethy notes that around beta 3 to 4 the Weibull curve looks much like a normal distribution.
+
+</div></Tabs>
+
+Plotted against age, these three regions make up the familiar bathtub curve: early failures, then a flat useful life, then wear-out.
+
+## How Weibull analysis is done: the probability plot
+
+Taking logs twice turns F(t) into a straight line:
+
+$$
+\ln\left[-\ln(1-F)\right] = \beta \ln t - \beta \ln \eta
+$$
+
+So if y = ln(−ln(1 − F)) is plotted against x = ln t, Weibull data fall on a line of slope β. Weibull paper is just graph paper with these two scales.
+
+The difficulty is that you do not know F for each failure. You estimate it from the rank of the failure with the median rank. Abernethy recommends Benard's approximation:
+
+$$
+F_i \approx \frac{i - 0.3}{n + 0.4}
+$$
+
+where i is the failure order number and n is the sample size.
+
+<Steps>
+
+1. Collect the time to failure of each unit and confirm all failures share one failure mode. Mixed modes should be split and analysed separately.
+2. Sort the times from shortest to longest and number them i = 1 to n.
+3. Work out the median rank F for each failure with Benard's approximation.
+4. Calculate x = ln t and y = ln(−ln(1 − F)) for each point.
+5. Fit a straight line by least squares. The slope is β, and η = exp(−intercept ÷ β).
+6. Check the fit. A high correlation coefficient means the points lie close to a line; a clear curve suggests mixed modes or a failure free period.
+7. Use β and η to answer the question: reliability at a given age, B10 life or a replacement interval.
+
+</Steps>
+
+Units that were still running at the end of the test, or that were removed for other reasons, are called suspensions. They carry real information, so they must not be thrown away. Abernethy adjusts the ranks of the failures to account for them (Johnson's method), and IEC 61649 also covers maximum likelihood estimation, which handles suspensions directly.
+
+<More title="Rank regression or maximum likelihood?">
+
+Rank regression on a Weibull plot is visual and simple, and Abernethy prefers it for small samples. Maximum likelihood estimation (MLE) finds the β and η that make the observed failures and suspensions most probable. IEC 61649 describes both, together with confidence bounds.
+
+Some software regresses x on y instead of y on x. With well aligned data, as in the example below, the two give almost the same answer.
+
+When the plot bends down at the left end, a third parameter, the failure free time t0, may be needed; t is then replaced by t − t0. Abernethy warns that this needs a physical reason and more data.
+
+</More>
+
+## Worked example: fitting a Weibull distribution
+
+<Example>
+<dl>
+<dt>Given</dt><dd>Six identical bearings were run to failure on a test rig, all failing by the same mode. Times to failure: 410, 650, 820, 1050, 1270 and 1580 h.</dd>
+
+<dt>Find</dt><dd>β and η by median rank regression, the B10 life, the reliability at 500 h and the mean life.</dd>
+
+<dt>Assumptions</dt><dd>Two parameter Weibull, no suspensions, one failure mode, least squares fit of y on x.</dd>
+
+<dt>Solution</dt><dd>Median ranks with n = 6: F = (i − 0.3) ÷ 6.4, giving 0.109, 0.266, 0.422, 0.578, 0.734 and 0.891.</dd>
+
+<dd>x = ln t: 6.016, 6.477, 6.709, 6.957, 7.147, 7.365<br />y = ln(−ln(1 − F)): −2.156, −1.175, −0.602, −0.147, 0.282, 0.794</dd>
+
+<dd>Least squares fit: slope β = 2.1735, intercept = −15.233, r² = 0.999<br />η = exp(15.233 ÷ 2.1735) = exp(7.009) = 1106 h</dd>
+
+<dd>B10 life: t = η × (−ln 0.9)^(1/β) = 1106 × (0.1054)^(0.460) = 393 h<br />R(500) = exp(−(500 ÷ 1106)^2.17) = 0.837<br />Mean life = η × Γ(1 + 1/β) = 1106 × Γ(1.460) = 980 h</dd>
+
+<dt>Answer</dt><dd><strong>β ≈ 2.17 (wear-out), η ≈ 1106 h, B10 ≈ 393 h, R(500 h) ≈ 84%, mean life ≈ 980 h</strong></dd>
+
+<dt>Limitations</dt><dd>Six failures give wide confidence bounds on β and η, so the B10 value is an estimate. The result holds only for the test load and conditions, and suspensions would change the ranks.</dd>
+</dl>
+</Example>
+
+Since β is above 1, the failures are wear driven and age based replacement can make sense here. A replacement before about 390 h would keep the expected failures in service to about 10% of the population.
+
+## Weibull analysis in practice
+
+- Bearings: rolling bearing life is quoted as a B10 or L10 life, the life 90% of bearings reach. ISO 281 bases its rating life on a Weibull model.
+- Maintenance planning: β decides whether preventive replacement is worth doing, and η and B lives set the interval.
+- Warranty and field data: returns plotted against age show early failures (β below 1) that point to manufacturing problems.
+- Design changes: plotting old and new designs on one Weibull plot shows whether a fix moved η or changed β.
+
+Weibull analysis fits naturally with [FMEA](/safety-engineering/fmea-explained/), where it gives occurrence ratings a measured basis, and with [fault tree analysis](/safety-engineering/fault-tree-analysis/), where it supplies the probabilities of basic events. When failures are found to be repeated, the [root cause analysis methods](/safety-engineering/root-cause-analysis-methods/) explain why.
+
+## Key formulas for Weibull analysis
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Unreliability (CDF) | F(t) = 1 − exp[−(t/η)^β] | t = age (h, cycles), η = scale (same units), β = shape |
+| Reliability | R(t) = exp[−(t/η)^β] | Fraction surviving to t |
+| Hazard rate | h(t) = (β/η)(t/η)^(β − 1) | Failures per unit time among survivors |
+| Linear form | ln[−ln(1 − F)] = β ln t − β ln η | Slope β on a Weibull plot |
+| Median rank (Benard) | F_i ≈ (i − 0.3) ÷ (n + 0.4) | i = failure order, n = sample size |
+| B life | t_p = η[−ln(1 − p)]^(1/β) | p = fraction failed, 0.10 for B10 |
+| Mean life | MTTF = η Γ(1 + 1/β) | Γ = gamma function |
+
+## Weibull analysis interview and viva questions
+
+1. **What do the two Weibull parameters represent?** Beta (shape) sets the failure pattern: falling, constant or rising hazard. Eta (scale) is the characteristic life, by which 63.2% of units have failed.
+2. **Why is 63.2% failed at t = η for every beta?** Putting t = η into F(t) gives 1 − e to the power of −1, which is 0.632, independent of β.
+3. **When is preventive replacement worthwhile?** Only when β is above 1, because the hazard rate then rises with age; with β at or below 1 a new part is no safer than an old one.
+4. **Why are median ranks used on a Weibull plot?** The true fraction failed at each failure time is unknown, so the median rank, for example Benard's (i − 0.3)/(n + 0.4), estimates it from the failure order.
+5. **What is a suspension and why keep it?** A unit removed or still running without failing. It shows the part survived that long, so dropping it would bias the life estimate low.

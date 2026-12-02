@@ -1,0 +1,229 @@
+---
+title: "Drone Batteries: LiPo Types, C Rating and Flight Time"
+description: "Drone batteries explained: LiPo and Li-ion cells, S and P counts, C rating, safe cell voltages, flight time formula and a worked 4S pack example."
+pubDate: 2026-12-02
+reviewedDate: 2026-12-02
+discipline: aerospace-engineering
+subcategory: uav
+focusKeyword: "drone batteries"
+image: { src: /images/featured/drone-batteries.webp, alt: "Drone Batteries: LiPo Types, C Rating and Flight Time: featured diagram" }
+format: fundamentals
+pillar: false
+math: true
+tags: [drone-batteries, lipo-battery, c-rating, flight-time, uav]
+faq:
+  - q: "Why do most drones use LiPo batteries?"
+    a: "A lithium polymer pack can deliver a very high current for its weight, which multirotors need because their motors draw heavy current all the time they are in the air. The flat pouch cells also pack tightly into light, compact shapes. Long endurance drones that fly gently sometimes use cylindrical Li-ion cells instead, because those store more energy per kilogram but deliver less current."
+  - q: "Can I take drone batteries on a passenger flight?"
+    a: "Under the IATA passenger rules, spare lithium ion batteries go in carry-on baggage only, never in checked bags, with the terminals protected against short circuit. Batteries up to 100 Wh are allowed without approval, batteries above 100 Wh and up to 160 Wh need airline approval, and larger ones are not allowed in passenger baggage. Always check the airline's own rules before travel."
+  - q: "What is the storage voltage of a LiPo cell?"
+    a: "LiPo packs are stored part charged, at about 3.8 V per cell, rather than full at 4.2 V or nearly empty. A full cell kept for weeks loses capacity faster, and an over discharged cell can be damaged. Most hobby chargers have a storage mode that charges or discharges each cell to this level."
+references:
+  - text: "T. B. Reddy (ed.), Linden's Handbook of Batteries, 4th ed., McGraw-Hill, 2011"
+  - text: "R. W. Beard and T. W. McLain, Small Unmanned Aircraft: Theory and Practice, Princeton University Press, 2012"
+  - text: "IATA, Lithium Battery Guidance Document and Passenger Lithium Battery guidance, International Air Transport Association"
+    url: "https://www.iata.org/en/programs/cargo/dangerous-goods/lithium-batteries/"
+  - text: "United Nations, Recommendations on the Transport of Dangerous Goods: Manual of Tests and Criteria, Section 38.3 (lithium metal and lithium ion batteries)"
+  - text: "IEC 62133-2:2017, Secondary cells and batteries containing alkaline or other non-acid electrolytes: Safety requirements for portable sealed secondary lithium cells and batteries, Part 2: Lithium systems"
+  - text: "ArduPilot Copter Documentation, Battery Failsafe and Power Module setup, ArduPilot Dev Team"
+    url: "https://ardupilot.org/copter/"
+---
+import Key from '../../../components/Key.astro';
+import Example from '../../../components/Example.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Steps from '../../../components/Steps.astro';
+import More from '../../../components/More.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+<Key title="Short answer">
+
+**Drone batteries** are rechargeable lithium packs, usually LiPo, made of cells in series to raise voltage. A cell is 3.7 V nominal and 4.2 V full, so a 4S pack gives 14.8 V. Capacity in mAh sets energy, the C rating sets maximum current, and flight time is usable energy divided by hover power.
+
+</Key>
+
+Drone batteries set how long the aircraft stays up and how hard the motors can push. Almost every small multirotor flies on a lithium polymer (LiPo) pack, and the label on that pack tells you nearly everything you need.
+
+A typical label reads "4S 5200 mAh 14.8 V 25C". From it you can work out the pack voltage, the stored energy and the maximum current, and with the hover current from a flight log, an estimate of flight time.
+
+
+<ArticleVideo slug="drone-batteries" title="How drone batteries work" uploadDate="2026-12-02" />
+
+## How drone batteries are built
+
+A single lithium cell is too low in voltage and capacity for a drone. Cells are therefore joined into a pack. Cells in series add their voltages; groups in parallel add their capacities.
+
+The pack name gives the layout. "S" is the number of cells in series and "P" the number in parallel. A 4S1P pack has four cells in a single string, and a 6S2P pack has six series groups of two parallel cells each.
+
+Every LiPo pack has two sets of leads. The thick main leads carry the motor current. The thin balance lead brings out every junction between cells so the charger can measure and balance each cell on its own.
+
+<figure class="anim">
+<svg width="700" height="370" viewBox="0 0 700 370" fill="none" role="img" aria-label="A 4S LiPo drone battery pack: four 3.7 volt cells connected in series give 14.8 volts nominal and 16.8 volts full. Thick main leads take current from the positive terminal through the ESC to the motor and back to the negative terminal, and a five wire balance lead taps every cell junction for the charger.">
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" font-weight="700" fill="#0b2545">
+<text x="270" y="30" text-anchor="middle">4S LiPo pack: 4 × 3.7 V = 14.8 V nominal</text>
+<text x="600" y="30" text-anchor="middle">ESCs</text>
+</g>
+<rect x="20" y="130" width="500" height="100" rx="10" fill="#f0f4f8" stroke="#7b8794" stroke-width="1.5" stroke-dasharray="6 4" />
+<g stroke="#0b2545" stroke-width="2">
+<rect x="70" y="150" width="80" height="60" rx="6" fill="#9fd8f5" />
+<rect x="180" y="150" width="80" height="60" rx="6" fill="#9fd8f5" />
+<rect x="290" y="150" width="80" height="60" rx="6" fill="#9fd8f5" />
+<rect x="400" y="150" width="80" height="60" rx="6" fill="#9fd8f5" />
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545" text-anchor="middle">
+<text x="110" y="176" font-weight="700">Cell 1</text><text x="110" y="194">3.7 V</text>
+<text x="220" y="176" font-weight="700">Cell 2</text><text x="220" y="194">3.7 V</text>
+<text x="330" y="176" font-weight="700">Cell 3</text><text x="330" y="194">3.7 V</text>
+<text x="440" y="176" font-weight="700">Cell 4</text><text x="440" y="194">3.7 V</text>
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" font-weight="700" text-anchor="middle">
+<text x="78" y="166" fill="#0b2545">−</text><text x="142" y="166" fill="#b42318">+</text>
+<text x="188" y="166" fill="#0b2545">−</text><text x="252" y="166" fill="#b42318">+</text>
+<text x="298" y="166" fill="#0b2545">−</text><text x="362" y="166" fill="#b42318">+</text>
+<text x="408" y="166" fill="#0b2545">−</text><text x="472" y="166" fill="#b42318">+</text>
+</g>
+<g stroke="#0b2545" stroke-width="4"><path d="M150 180H180M260 180H290M370 180H400" /></g>
+<path d="M480 180H535V120H560" stroke="#b42318" stroke-width="5" />
+<path d="M560 80H40V180H70" stroke="#0b2545" stroke-width="5" />
+<g stroke="#fff" stroke-width="2"><path class="anim-flow" d="M150 180H180M260 180H290M370 180H400M480 180H535V120H560M560 80H40V180H70" /></g>
+<rect x="560" y="60" width="90" height="80" rx="8" fill="#dfe5ec" stroke="#0b2545" stroke-width="2" />
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="11" fill="#0b2545" text-anchor="middle">
+<text x="605" y="96">Speed</text><text x="605" y="111">controllers</text>
+</g>
+<g stroke="#334e68" stroke-width="2"><path d="M590 140V240M605 140V240M620 140V240" /></g>
+<circle cx="605" cy="270" r="30" fill="#7b8794" stroke="#0b2545" stroke-width="2" />
+<g class="anim-spin"><path d="M545 270H665" stroke="#13a89e" stroke-width="7" stroke-linecap="round" /><circle cx="605" cy="270" r="6" fill="#0b2545" /></g>
+<text x="605" y="325" font-family="Open Sans Variable, Arial, sans-serif" font-size="11" fill="#0b2545" text-anchor="middle">Motor and propeller</text>
+<g stroke="#e0a100" stroke-width="2"><path d="M50 180V280M165 180V280M275 180V280M385 180V280M495 180V280" /></g>
+<g fill="#e0a100"><circle cx="50" cy="180" r="4" /><circle cx="165" cy="180" r="4" /><circle cx="275" cy="180" r="4" /><circle cx="385" cy="180" r="4" /><circle cx="495" cy="180" r="4" /></g>
+<rect x="30" y="280" width="485" height="26" rx="5" fill="#fff4d6" stroke="#e0a100" stroke-width="2" />
+<text x="272" y="297" font-family="Open Sans Variable, Arial, sans-serif" font-size="11" fill="#0b2545" text-anchor="middle">Balance plug, 5 pins: the charger reads every cell voltage</text>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="11" fill="#334e68">
+<text x="40" y="70">Main lead, negative</text>
+<text x="380" y="110" fill="#b42318">Main lead, positive</text>
+<text x="20" y="345">Full charge: 4 × 4.2 V = 16.8 V. Moving dashes show conventional current in flight.</text>
+</g>
+</svg>
+<figcaption>A 4S LiPo pack in a drone: four cells in series, thick main leads to the ESCs and motors, and a five wire balance lead to the charger. The moving dashes show conventional current during flight.</figcaption>
+</figure>
+
+## Drone batteries: LiPo and other cell types
+
+<Tabs><div data-tab="LiPo">
+
+Lithium polymer cells are lithium ion cells built in a flat, soft pouch instead of a metal can. The pouch is light and stacks tightly, and the cells can deliver very high current.
+
+A standard LiPo cell is 3.7 V nominal and 4.2 V when full. This mix of light weight and high current is why most multirotors and racing drones use LiPo.
+
+</div><div data-tab="LiHV">
+
+High voltage LiPo (LiHV) cells charge to 4.35 V instead of 4.2 V. The extra voltage gives a little more energy from the same weight.
+
+They need a charger set to the LiHV mode. Charging a standard LiPo to 4.35 V would overcharge it.
+
+</div><div data-tab="Li-ion">
+
+Cylindrical lithium ion cells in metal cans store more energy per kilogram than typical LiPo cells, but they deliver less current for their capacity. Linden's handbook describes this trade between energy and power across lithium designs.
+
+That makes them a good fit for long range and endurance drones that cruise gently, and a poor fit for a racing quad that pulls bursts of very high current.
+
+</div></Tabs>
+
+## Voltage, capacity and C rating of drone batteries
+
+Pack voltage is set by the series count. A 4S pack is 4 × 3.7 = 14.8 V nominal and 4 × 4.2 = 16.8 V full. A 6S pack is 22.2 V nominal.
+
+$$
+V_{pack} = N_s \times V_{cell}
+$$
+
+Capacity, in ampere hours (Ah) or milliampere hours (mAh), is the charge the pack can deliver. Multiplying by the nominal voltage gives the stored energy in watt hours, the number used for air transport rules.
+
+$$
+E = V_{pack} \times C_{Ah}
+$$
+
+The C rating tells you how much current the pack can supply continuously. One C is a current equal to the capacity in amperes, so a 5.2 Ah pack at 1C delivers 5.2 A.
+
+$$
+I_{max} = C \times C_{Ah}
+$$
+
+A 25C rating on a 5.2 Ah pack means 130 A continuous. If the motors draw more than the pack can supply, the voltage sags, the cells heat up and the pack ages quickly.
+
+## Estimating flight time
+
+Flight time is the usable energy divided by the power the drone needs. In hover that power is close to steady, which makes a simple estimate possible.
+
+$$
+t = \frac{f \times E}{P_{hover}} = \frac{f \times C_{Ah}}{I_{hover}}
+$$
+
+Here f is the fraction of capacity you plan to use. A LiPo should not be run flat, so you keep a reserve and land before the pack is empty. The hover current comes from the flight log or a bench thrust test.
+
+Climbing, fast forward flight, wind and cold weather all raise the current, so a real flight is shorter than the hover estimate. For where the hover thrust and power come from, see [how a quadcopter flies](/aerospace-engineering/how-a-quadcopter-flies/).
+
+<Example>
+<dl>
+<dt>Given</dt><dd>A survey quadcopter with a 4S 5200 mAh 25C LiPo pack. The flight log shows a hover current of 18 A. At full throttle each of the four motors draws up to 28 A.</dd>
+
+<dt>Find</dt><dd>Pack voltage and energy, hover flight time, maximum continuous current, and whether the pack can be carried in cabin baggage.</dd>
+
+<dt>Assumptions</dt><dd>Nominal 3.7 V per cell. Use 80% of rated capacity, so f = 0.8, keeping a 20% reserve. Hover current stays steady through the flight.</dd>
+
+<dt>Solution</dt><dd>Pack voltage: V = 4 × 3.7 = 14.8 V nominal; full charge 4 × 4.2 = 16.8 V.<br />Energy: E = 14.8 × 5.2 = 76.96 Wh, about 77 Wh.<br />Usable energy: 0.8 × 76.96 = 61.57 Wh.</dd>
+
+<dd>Hover power: P = 14.8 × 18 = 266.4 W.<br />Flight time: t = 61.57 ÷ 266.4 = 0.2311 h = 13.9 min.<br />Check with charge: 0.8 × 5.2 ÷ 18 = 0.2311 h, the same result.</dd>
+
+<dd>Maximum continuous current: 25 × 5.2 = 130 A.<br />Full throttle draw: 4 × 28 = 112 A, which is below 130 A, so the pack is adequate.<br />Air travel: 77 Wh is below the 100 Wh limit, so it may travel as a spare in cabin baggage without airline approval.</dd>
+
+<dt>Answer</dt><dd><strong>14.8 V, 77 Wh, about 14 minutes of hover, 130 A continuous rating</strong></dd>
+
+<dt>Limitations</dt><dd>Hover only. Climbs, wind, cold cells and an ageing pack all shorten the time, and the nominal voltage is an average over the discharge.</dd>
+</dl>
+</Example>
+
+## Charging, storage and safe use
+
+LiPo cells are unforgiving of abuse. Overcharging, deep discharge, punctures and short circuits can make a cell swell, vent or catch fire, which is why the transport tests in UN 38.3 and the safety rules in IEC 62133-2 exist.
+
+<Steps>
+
+1. Charge on a LiPo balance charger with both the main lead and the balance lead connected, so each cell stops at 4.2 V (4.35 V for LiHV).
+2. Charge at the rate the maker allows, commonly 1C. For a 5.2 Ah pack that is 5.2 A.
+3. Never leave a charging pack unattended, and charge on a fire resistant surface or in a LiPo bag.
+4. Set the flight controller's battery failsafe so the drone warns and lands before the cells are over discharged.
+5. Let a hot pack cool before charging it again.
+6. For storage longer than a few days, bring each cell to about 3.8 V with the charger's storage mode.
+7. Retire a pack that is swollen, damaged or no longer balances.
+
+</Steps>
+
+A [battery management system](/renewable-energy/what-is-battery-management-system/) does these cell checks automatically in larger packs. Small hobby LiPo packs leave the job to the charger and the flight controller.
+
+<More title="Rules for flying with drone batteries">
+
+IATA guidance for passengers says spare lithium ion batteries travel only in carry-on baggage, with terminals protected against short circuit. Batteries up to 100 Wh need no approval, batteries above 100 Wh and up to 160 Wh need airline approval, and larger ones may not go in passenger baggage.
+
+Shipping batteries as cargo is a separate set of rules. Every lithium cell and battery design must first pass the UN 38.3 tests, which cover altitude, temperature, vibration, shock, external short circuit and overcharge.
+
+</More>
+
+For a wider comparison of lithium chemistry against older batteries, see [lithium ion vs lead acid](/renewable-energy/lithium-ion-vs-lead-acid/).
+
+## Key formulas for drone batteries
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Pack voltage | V = Ns × Vcell | Ns = cells in series; Vcell = 3.7 V nominal, 4.2 V full |
+| Pack capacity | Ah = Np × Ah per cell | Np = cells in parallel |
+| Stored energy | E = V × Ah | E in Wh, V in V, capacity in Ah |
+| Maximum continuous current | Imax = C × Ah | C = C rating, current in A |
+| Hover flight time | t = f × E ÷ P = f × Ah ÷ I | t in h; f = usable fraction; P in W; I in A |
+
+## Drone batteries interview and viva questions
+
+1. **What does "4S" mean on a LiPo pack?** Four cells in series. The pack voltage is 4 × 3.7 = 14.8 V nominal and 16.8 V when fully charged.
+2. **What does the C rating tell you?** The maximum continuous current as a multiple of capacity. A 25C, 5.2 Ah pack can supply 130 A.
+3. **Why does a LiPo pack have a balance lead?** It brings out every cell junction so the charger can read and charge each cell to the same voltage, so no cell is overcharged.
+4. **Why is flight time not simply capacity divided by current?** You keep a reserve and do not use the full capacity, and real flight with climbs, wind and cold cells draws more than hover current.
+5. **Why are drone batteries rated in Wh for air travel?** Transport rules set limits on stored energy, such as 100 Wh and 160 Wh for passenger baggage, and Wh is voltage times capacity, so it compares packs of different voltage.
