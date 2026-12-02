@@ -155,6 +155,27 @@ def api(path, params, post=False):
         return json.loads(r.read())
 
 
+def api_multipart(path, fields, files):
+    """POST multipart/form-data (fields: dict, files: {name: local path})."""
+    import uuid
+    b = uuid.uuid4().hex
+    body = b''
+    for k, v in fields.items():
+        body += ('--%s\r\nContent-Disposition: form-data; name="%s"\r\n\r\n%s\r\n' % (b, k, v)).encode()
+    for k, fp in files.items():
+        body += ('--%s\r\nContent-Disposition: form-data; name="%s"; filename="%s"\r\nContent-Type: image/jpeg\r\n\r\n'
+                 % (b, k, os.path.basename(fp))).encode() + open(fp, 'rb').read() + b'\r\n'
+    body += ('--%s--\r\n' % b).encode()
+    req = urllib.request.Request(G + path, data=body, headers={'Content-Type': 'multipart/form-data; boundary=' + b})
+    with urllib.request.urlopen(req, timeout=180) as r:
+        return json.loads(r.read())
+
+
+def cover_path(slug):
+    p = os.path.join(ROOT, 'public/social', slug + '-cover.jpg')
+    return p if os.path.exists(p) else None
+
+
 def err(e):
     """Graph API error text without any token."""
     try:

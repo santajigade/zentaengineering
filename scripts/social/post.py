@@ -6,14 +6,15 @@
 Needs public/social/<slug>.mp4 already live on zentaengineering.com (make_media.py
 runs before the build). Secrets in env: ZE_FB_PAGE_ID, ZE_FB_PAGE_TOKEN (Page token with
 pages_manage_posts, instagram_basic, instagram_content_publish). Skips quietly if missing.
-Every post is a video: Facebook Page video + Instagram Reel (share_to_feed).
+Every post is a video: Facebook Page video + Instagram Reel (share_to_feed), with the cover
+public/social/<slug>-cover.jpg (the vertical poster) as thumbnail.
 Without --force, an article already posted (URL or title found in the last 50 posts) is skipped.
 At most 5 articles per run, 20 seconds apart. Tokens are never printed.
 """
 import os, sys, time, urllib.error
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import MAX_POSTS, api, article, caption, err, files_from_args, is_live, media_url  # noqa: E402
+from common import MAX_POSTS, SITE, api, api_multipart, article, cover_path, caption, err, files_from_args, is_live, media_url  # noqa: E402
 
 
 def recent_fb(page, token):
@@ -28,7 +29,9 @@ def recent_ig(ig, token):
 
 def post_fb(page, token, a, url, kind):
     msg = caption(a, 'facebook')
-    vid = api(page + '/videos', {'file_url': url, 'description': msg, 'title': a['title'], 'access_token': token}, post=True)['id']
+    fields = {'file_url': url, 'description': msg, 'title': a['title'], 'access_token': token}
+    cov = cover_path(a['slug'])
+    vid = (api_multipart(page + '/videos', fields, {'thumb': cov}) if cov else api(page + '/videos', fields, post=True))['id']
     link = None
     for _ in range(6):
         try:
@@ -45,6 +48,8 @@ def post_fb(page, token, a, url, kind):
 def post_ig(ig, token, a, url, kind):
     p = {'caption': caption(a, 'instagram'), 'access_token': token,
          'media_type': 'REELS', 'video_url': url, 'share_to_feed': 'true'}
+    if cover_path(a['slug']):
+        p['cover_url'] = '%s/social/%s-cover.jpg' % (SITE, a['slug'])
     cid = api(ig + '/media', p, post=True)['id']
     st = None
     for _ in range(60):  # up to 10 minutes for video processing

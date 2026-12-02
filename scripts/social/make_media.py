@@ -146,6 +146,7 @@ def image(a):
     full.paste(img, (0, 285))
     png = '/tmp/social_card_%s.png' % a['slug']
     full.save(png)
+    cover(a, full)
     out = os.path.join(OUT, a['slug'] + '.mp4')
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-loop', '1', '-framerate', '30', '-i', png,
                     '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', '12',
@@ -155,16 +156,32 @@ def image(a):
     return out
 
 
+def cover(a, card=None):
+    """public/social/<slug>-cover.jpg, 1080x1920: the vertical poster (title and full drawing)."""
+    out = os.path.join(OUT, a['slug'] + '-cover.jpg')
+    poster = os.path.join(ROOT, 'public/videos', a['slug'] + '-9x16-poster.webp')
+    if card is not None:
+        img = card
+    elif os.path.exists(poster):
+        img = Image.open(poster).convert('RGB').resize((1080, 1920), Image.LANCZOS)
+    else:
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-sseof', '-1', '-i', os.path.join(OUT, a['slug'] + '.mp4'),
+                        '-frames:v', '1', out], check=True)
+        return out
+    img.save(out, quality=90)
+    return out
+
+
 def make(path):
     a = article(path)
     os.makedirs(OUT, exist_ok=True)
     v9 = os.path.join(ROOT, 'public/videos', a['slug'] + '-9x16.mp4')
     v16 = os.path.join(ROOT, 'public/videos', a['slug'] + '-16x9.mp4')
     try:
-        if os.path.exists(v9):
-            return video(a, v9, True)
-        if os.path.exists(v16):
-            return video(a, v16, False)
+        if os.path.exists(v9) or os.path.exists(v16):
+            out = video(a, v9, True) if os.path.exists(v9) else video(a, v16, False)
+            cover(a)
+            return out
     except Exception as e:
         print('Video failed for', a['slug'], e, '(using card video)')
     return image(a)
