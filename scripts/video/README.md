@@ -40,6 +40,6 @@ Open every still with the Read tool (16x9, 9x16 and 1350 sizes) and fix overlap,
 python3 scripts/video/make.py web <slug> ... --jobs 3     # public/videos/<slug>-16x9.mp4, -9x16.mp4, posters
 python3 scripts/video/insert.py <discipline>/<slug> "How a ... works"
 ```
-`make.py social <slug>` makes the 22 s 1080x1920 and 1080x1350 files in /tmp/social/ when social videos are requested.
+`make.py social <slug>` makes the 22 s 1080x1920 and 1080x1350 files in /tmp/social/ when social videos are requested, and `python3 scripts/video/cover.py <slugs>` makes the matching cover JPGs. The post text for each day is already in `social-posts/<date>.md`, and the specs were checked on the daily run, so on demand just render and send.
 
 Rendering needs Chrome (google-chrome or chromium), ffmpeg, and Python packages playwright, numpy and scipy (`pip install --break-system-packages playwright numpy scipy`). Web rendering takes about 2 to 3 minutes per article.
