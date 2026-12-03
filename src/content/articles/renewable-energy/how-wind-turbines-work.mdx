@@ -3,6 +3,7 @@ title: "How Wind Turbines Generate Electricity"
 description: "How wind turbines generate electricity: blades and lift, rotor, gearbox, generator, yaw and pitch control, Betz limit, power curve and a power example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
+updatedDate: 2026-12-03
 discipline: renewable-energy
 subcategory: wind-energy
 focusKeyword: "wind turbines"
@@ -27,10 +28,13 @@ references:
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Calculator from '../../../components/Calculator.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Steps from '../../../components/Steps.astro';
+import More from '../../../components/More.astro';
 
 <Key title="Short answer">
 
-**Wind turbines** convert the kinetic energy of moving air into electricity. Wind flowing over the aerofoil shaped **blades** creates **lift**, which turns the **rotor**. The rotor drives a **generator**, often through a **gearbox** that raises the speed, housed in the **nacelle** on top of a tall **tower**. **Pitch control** adjusts blade angle to limit power in strong winds, and **yaw control** keeps the rotor facing the wind. Power rises with the **cube of wind speed**, but no turbine can capture more than **59.3%** of the wind's energy, the **Betz limit**.
+**Wind turbines** are machines converting the kinetic energy of wind into electricity. Lift on aerofoil blades turns a rotor that drives a generator, often through a gearbox in the nacelle. Pitch control limits power in strong winds; yaw control keeps the rotor facing the wind. Power rises with the cube of wind speed, capped by the Betz limit of 59.3%.
 
 </Key>
 
@@ -61,15 +65,21 @@ The **power coefficient** C_p cannot exceed the **Betz limit** of 16/27, or 59.3
 
 ## How the blades work
 
-Blades are long aerofoils, like aircraft wings. The wind seen by the blade combines the real wind and the blade's own motion. Air flows faster over the curved suction side, lowering pressure there, and the pressure difference produces **lift** roughly perpendicular to that relative flow. The component of lift in the direction of rotation produces **torque**. Blades are twisted along their length because the tip moves much faster than the root; the **tip speed ratio**, tip speed divided by wind speed, is typically around 7 to 9 for three blade turbines. Blades are made from glass or carbon fibre composites for strength and low weight.
+Blades are long aerofoils, like aircraft wings. The wind seen by the blade combines the real wind and the blade's own motion.
+
+Air flows faster over the curved suction side, lowering pressure there, and the pressure difference produces **lift** roughly perpendicular to that relative flow. The component of lift in the direction of rotation produces **torque**.
+
+Blades are twisted along their length because the tip moves much faster than the root. The **tip speed ratio**, tip speed divided by wind speed, is typically around 7 to 9 for three blade turbines. Blades are made from glass or carbon fibre composites for strength and low weight.
 
 ## Main components of wind turbines
 
-<figure>
+<figure class="anim">
 <svg width="600" height="320" viewBox="0 0 600 320" fill="none" role="img" aria-label="Wind turbine cutaway: three blades attached to a hub, the low speed shaft enters the nacelle to a gearbox, then a high speed shaft drives the generator; a controller, yaw drive and anemometer are on the nacelle; the tower carries power cables down to a transformer at the base">
 <g stroke="#0b2545" stroke-width="2">
+<g class="anim-spin" style="transform-box: view-box; transform-origin: 125px 140px; animation-duration: 6s">
 <path d="M120 130L105 20L130 125Z" fill="#eef1f6" /><path d="M118 142L20 200L122 150Z" fill="#eef1f6" /><path d="M132 145L210 230L125 152Z" fill="#eef1f6" />
 <circle cx="125" cy="140" r="14" fill="#fff7e0" />
+</g>
 <rect x="140" y="110" width="300" height="70" rx="12" fill="#ffffff" />
 <rect x="190" y="130" width="70" height="34" rx="4" fill="#e6f6f4" />
 <rect x="300" y="128" width="80" height="38" rx="4" fill="#fff7e0" />
@@ -79,12 +89,13 @@ Blades are long aerofoils, like aircraft wings. The wind seen by the blade combi
 </g>
 <g stroke="#0b2545" stroke-width="3"><path d="M139 147H190M260 147H300" /></g>
 <path d="M410 110V90M400 90H420" stroke="#0b2545" stroke-width="2" />
-<path d="M295 190V285H340" stroke="#b42318" stroke-width="2" stroke-dasharray="5 3" />
+<path class="anim-flow" d="M295 190V285H340" stroke="#b42318" stroke-width="2" stroke-dasharray="5 3" />
+<g stroke="#fff" stroke-width="1.5" fill="none"><path class="anim-flow-slow" d="M139 147H190" /><path class="anim-flow" d="M260 147H300" /></g>
 <path d="M270 180H320" stroke="#7b8794" stroke-width="2" />
 <g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545">
-<text x="140" y="25">Blade</text><text x="58" y="138">Hub</text>
+<text x="140" y="25">Blade</text><text x="58" y="138" stroke="#fff" stroke-width="4" paint-order="stroke">Hub</text>
 <text x="190" y="124">Gearbox</text><text x="320" y="122">Generator</text><text x="430" y="90">Anemometer</text><text x="440" y="150">Controller</text>
-<text x="150" y="200">Low speed shaft</text>
+<text x="150" y="200" stroke="#fff" stroke-width="4" paint-order="stroke">Low speed shaft</text>
 <text x="330" y="196">Yaw drive</text><text x="410" y="290">Transformer</text><text x="225" y="260">Tower</text><text x="160" y="104">Nacelle</text>
 </g>
 </svg>
@@ -103,35 +114,79 @@ Blades are long aerofoils, like aircraft wings. The wind seen by the blade combi
 
 ## The power curve
 
-A turbine's **power curve** shows electrical output against wind speed:
+A turbine's **power curve** shows electrical output against wind speed. As the wind rises, the turbine passes through these stages:
 
-- **Cut-in speed** (about 3 m/s): the rotor starts producing power.
-- **Region 2**: output rises roughly with the cube of wind speed; the controller varies rotor speed to keep the tip speed ratio, and C_p, at their best.
-- **Rated speed** (about 11 to 13 m/s): rated power is reached.
-- **Region 3**: pitch control sheds excess energy to hold output at rated power.
-- **Cut-out speed** (about 25 m/s): the turbine stops for protection.
+<Steps>
+
+1. **Cut-in speed** (about 3 m/s): the rotor starts producing power.
+2. **Region 2**: output rises roughly with the cube of wind speed; the controller varies rotor speed to keep the tip speed ratio, and C_p, at their best.
+3. **Rated speed** (about 11 to 13 m/s): rated power is reached.
+4. **Region 3**: pitch control sheds excess energy to hold output at rated power.
+5. **Cut-out speed** (about 25 m/s): the turbine stops for protection.
+
+</Steps>
 
 How the curve is measured and turned into annual energy and capacity factor is covered in [wind turbine power curve](/renewable-energy/wind-turbine-power-curve/).
 
 <Example>
 <dl>
 <dt>Given</dt><dd>A turbine has a rotor diameter of 120 m and C_p = 0.45. Air density is 1.225 kg/m³.</dd>
+
 <dt>Find</dt><dd>Power output at wind speeds of 6 m/s and 9 m/s.</dd>
+
 <dt>Assumptions</dt><dd>Below rated speed; drivetrain and electrical losses ignored.</dd>
+
 <dt>Solution</dt><dd>A = π × 60² = 11 310 m²<br />At 6 m/s: P = 0.5 × 1.225 × 11 310 × 216 × 0.45 = 673 kW<br />At 9 m/s: v³ = 729; P = 0.5 × 1.225 × 11 310 × 729 × 0.45 = 2273 kW</dd>
+
 <dt>Answer</dt><dd><strong>About 0.67 MW at 6 m/s and 2.27 MW at 9 m/s: a 50% rise in wind speed gives about 3.4 times the power</strong></dd>
+
 <dt>Limitations</dt><dd>C_p varies with wind speed; above rated speed output is capped by pitch control.</dd>
 </dl>
 </Example>
 
+## Key formulas for wind turbines
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Power in the wind | P_wind = ½ ρ A v³ | P in W, ρ = air density (about 1.225 kg/m³ at sea level), A in m², v in m/s |
+| Turbine power | P = ½ ρ A v³ C_p | C_p = power coefficient, about 0.45 to 0.50 at best |
+| Swept area | A = π R² | R = rotor radius in m |
+| Betz limit | C_p,max = 16/27 ≈ 0.593 | Maximum fraction of wind power any turbine can capture |
+| Tip speed ratio | λ = tip speed ÷ wind speed | Dimensionless, about 7 to 9 for three blade turbines |
+| Capacity factor | CF = annual energy ÷ (rated power × hours in a year) | Onshore about 25 to 40%, offshore about 40 to 50% |
+
 ## Wind resource and siting
 
-Because power depends on the cube of wind speed, careful site assessment is essential. Developers measure wind with met masts or lidar for at least a year, correlate with long term reference data, and model the **Weibull distribution** of wind speeds. Wind speed rises with height, often following a power law, so taller towers reach stronger, steadier winds. Turbines in a wind farm are spaced several rotor diameters apart, because each turbine leaves a slower, turbulent **wake** that reduces the output of turbines downwind. Terrain, obstacles, noise limits, bird and bat habitats, grid access and transport routes for blades also shape the layout.
+Because power depends on the cube of wind speed, careful site assessment is essential. Developers measure wind with met masts or lidar for at least a year, correlate with long term reference data, and model the **Weibull distribution** of wind speeds.
+
+Wind speed rises with height, often following a power law, so taller towers reach stronger, steadier winds. Turbines in a wind farm are spaced several rotor diameters apart, because each turbine leaves a slower, turbulent **wake** that reduces the output of turbines downwind.
+
+<More title="Other factors that shape a wind farm layout">
+
+Terrain, obstacles, noise limits, bird and bat habitats, grid access and transport routes for blades also shape the layout.
+
+</More>
 
 ## Onshore and offshore wind
 
-Onshore wind is the cheaper and more established option, limited by land use, transport of large blades and local acceptance. Offshore wind benefits from stronger, steadier winds and room for larger turbines, at the cost of complex foundations, subsea cables and marine operations. Floating foundations, similar in concept to [offshore platforms](/petroleum-engineering/offshore-platform-types/), open up deep water sites.
+<Tabs><div data-tab="Onshore">
+
+Onshore wind is the cheaper and more established option, limited by land use, transport of large blades and local acceptance.
+
+</div><div data-tab="Offshore">
+
+Offshore wind benefits from stronger, steadier winds and room for larger turbines, at the cost of complex foundations, subsea cables and marine operations. Floating foundations, similar in concept to [offshore platforms](/petroleum-engineering/offshore-platform-types/), open up deep water sites.
+
+</div></Tabs>
 
 ## Wind turbines and the grid
 
 Because wind varies, wind farms are combined with other generation, storage such as [battery energy storage systems](/renewable-energy/battery-energy-storage-systems/), and forecasting. Modern turbine converters provide grid support functions such as voltage control, fault ride through and fast frequency response. Like [solar PV systems](/renewable-energy/how-solar-pv-systems-work/), wind farms feed the [transmission and distribution network](/electrical-engineering/generation-transmission-distribution/) through step up [transformers](/electrical-engineering/transformer-working-principle/).
+
+## Wind turbines interview and viva questions
+
+1. **Why does wind power depend on the cube of wind speed?** Power in the wind is ½ ρ A v³, so doubling the wind speed gives eight times the power, which is why high wind sites and tall towers matter.
+2. **What is the Betz limit?** It is the maximum power coefficient of 16/27, or 59.3%, because the air must keep moving to leave the rotor. Modern turbines reach about 0.45 to 0.50.
+3. **Why are wind turbine blades twisted?** The tip moves much faster than the root, so the twist keeps each section at a good angle to the relative wind along the whole blade.
+4. **What does pitch control do above rated wind speed?** It turns the blades to shed excess energy and hold output at rated power, and it feathers them to stop the rotor above the cut-out speed.
+5. **Why do geared turbines need a gearbox?** The main shaft turns at only about 5 to 15 rpm, so the gearbox raises the speed to about 1000 to 1800 rpm for a conventional generator. Direct drive turbines use a large multipole generator instead.

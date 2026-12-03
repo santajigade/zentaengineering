@@ -3,6 +3,7 @@ title: "Solar Inverter Types: String, Central and Microinverters"
 description: "Solar inverter types compared: string, central, microinverters, power optimisers and hybrid inverters, MPPT, efficiency, shading and a string sizing example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
+updatedDate: 2026-12-03
 discipline: renewable-energy
 subcategory: inverters
 focusKeyword: "solar inverter types"
@@ -26,10 +27,12 @@ references:
 ---
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Steps from '../../../components/Steps.astro';
 
 <Key title="Short answer">
 
-The main **solar inverter types** are: **string inverters**, which convert power from one or more series strings of panels and are the most common choice for homes and businesses; **central inverters**, large units of hundreds of kW to several MW for utility solar plants; **microinverters**, small inverters mounted behind each panel; **string inverters with power optimisers**, which add DC electronics at each panel; and **hybrid inverters**, which also manage batteries. The choice depends on system size, shading, roof layout, monitoring needs, safety rules and budget.
+**Solar inverter types** are the main designs that convert DC from PV panels into AC. They are **string inverters**, **central inverters**, **microinverters**, string inverters with **power optimisers**, and **hybrid inverters**. String inverters suit most homes and businesses, central inverters serve utility plants, and module level designs handle shading. The choice depends on size, shading, safety rules and budget.
 
 </Key>
 
@@ -46,9 +49,11 @@ Solar panels produce DC electricity, but homes, factories and the grid use AC. T
 
 ## The PV operating point
 
-A PV array's current falls sharply as voltage approaches open circuit. Power, the product P = V × I, peaks at the **maximum power point** (V_mp, I_mp). MPPT algorithms keep the array there. One MPPT input works well only if all panels on it see similar conditions; a shaded panel in a string drags the whole string down, which is why inverter architecture matters.
+A PV array's current falls sharply as voltage approaches open circuit. Power, the product P = V × I, peaks at the **maximum power point** (V_mp, I_mp). MPPT algorithms keep the array there.
 
-<figure>
+One MPPT input works well only if all panels on it see similar conditions; a shaded panel in a string drags the whole string down, which is why inverter architecture matters.
+
+<figure class="anim">
 <svg width="600" height="290" viewBox="0 0 600 290" fill="none" role="img" aria-label="Three architectures: string inverter with panels in series feeding one inverter; microinverters with a small inverter behind each panel feeding an AC bus; central inverter with many strings combined in a combiner box feeding one large inverter">
 <g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" font-weight="700" fill="#0b2545" text-anchor="middle"><text x="100" y="20">String inverter</text><text x="300" y="20">Microinverters</text><text x="500" y="20">Central inverter</text></g>
 <g fill="#0b2545" fill-opacity="0.85">
@@ -60,6 +65,7 @@ A PV array's current falls sharply as voltage approaches open circuit. Power, th
 <g stroke="#0b2545" stroke-width="2"><rect x="80" y="215" width="60" height="40" rx="4" fill="#e6f6f4" /><rect x="285" y="40" width="20" height="18" fill="#e6f6f4" /><rect x="285" y="85" width="20" height="18" fill="#e6f6f4" /><rect x="285" y="130" width="20" height="18" fill="#e6f6f4" /><rect x="285" y="175" width="20" height="18" fill="#e6f6f4" /><rect x="465" y="150" width="50" height="24" fill="#eef1f6" /><rect x="455" y="195" width="70" height="50" rx="4" fill="#e6f6f4" /></g>
 <g stroke="#13a89e" stroke-width="2.5"><path d="M110 255V275M305 49H330V230M305 94H330M305 139H330M305 184H330M490 245V275" /></g>
 <path d="M490 174V195" stroke="#b42318" stroke-width="2" />
+<g stroke="#fff" stroke-width="1.5" fill="none"><path class="anim-flow" d="M60 177V215H100" /><path class="anim-flow" d="M443 105V125M475 105V125M507 105V125M539 105V125M443 125H490M539 125H490M490 125V150M490 174V195" /><path class="anim-flow" d="M110 255V275M305 49H330V230M305 94H330M305 139H330M305 184H330M490 245V275" /></g>
 <g font-family="Open Sans Variable, Arial, sans-serif" font-size="11" fill="#0b2545" text-anchor="middle">
 <text x="110" y="240">Inverter</text><text x="125" y="290">AC out</text><text x="350" y="250">AC bus</text><text x="330" y="270">Inverter per panel</text>
 <text x="490" y="166" font-size="10">Combiner</text><text x="490" y="224">Inverter</text><text x="490" y="238" font-size="10">MW scale</text><text x="540" y="290">AC out</text>
@@ -70,37 +76,39 @@ A PV array's current falls sharply as voltage approaches open circuit. Power, th
 
 ## Solar inverter types in detail
 
-### String inverters
+<Tabs><div data-tab="String">
 
 Panels are wired in series into strings of perhaps 8 to 25 modules, giving a few hundred to 1000 V or more DC. One string inverter, typically 2 to 350 kW, handles one or several strings, often with two or more MPPT inputs so that strings facing different directions can be tracked separately.
 
 - **Pros:** low cost per watt, high efficiency (about 97 to 99%), easy to service at ground level, proven.
 - **Cons:** shading or mismatch on one panel affects the string; high DC voltage on the roof; monitoring only at string level.
 
-### Central inverters
+</div><div data-tab="Central">
 
 Large inverters from several hundred kW to over 5 MW, fed by many strings through **combiner boxes**, usually in a container with a medium voltage transformer.
 
 - **Pros:** lowest cost per watt for large plants, few units to maintain, strong grid support capability.
 - **Cons:** a fault takes a large block offline; long DC cable runs; limited MPPT granularity. Many utility plants now use large string inverters instead for redundancy.
 
-### Microinverters
+</div><div data-tab="Microinverter">
 
 A small inverter, typically 300 to 800 W, under each panel (or pair of panels) converts DC to AC on the roof, so only AC cabling runs to the switchboard.
 
 - **Pros:** independent MPPT for every panel, so shading on one panel does not affect others; panel level monitoring; low DC voltage improves fire safety and simplifies rapid shutdown rules; easy to expand.
 - **Cons:** higher cost per watt; more electronics on the roof exposed to heat; replacements require roof access.
 
-### Power optimisers
+</div><div data-tab="Optimiser">
 
 DC to DC converters fitted to each panel perform module level MPPT and pass conditioned DC to a central string inverter.
 
 - **Pros:** most of the shading and monitoring benefits of microinverters, with a single inverter; supports rapid shutdown.
 - **Cons:** more components than a plain string system; still needs the central inverter.
 
-### Hybrid inverters
+</div><div data-tab="Hybrid">
 
 A hybrid (multimode) inverter combines PV MPPT inputs with a battery charger and inverter. It can store solar energy, supply backup power in outages, and manage grid import and export. See [battery energy storage systems](/renewable-energy/battery-energy-storage-systems/).
+
+</div></Tabs>
 
 ## Solar inverter types compared
 
@@ -127,17 +135,50 @@ $$
 
 where β is the voltage temperature coefficient (negative, per °C).
 
+<Steps>
+
+1. Read V_oc at STC and β from the panel datasheet.
+2. Calculate V_oc at the minimum site temperature with the formula above.
+3. Divide the inverter's maximum DC input voltage by that value and round down.
+4. Check that the operating voltage at high temperature stays above the minimum MPPT voltage.
+
+</Steps>
+
 <Example>
 <dl>
 <dt>Given</dt><dd>Panels with V_oc = 49.5 V at STC and β = −0.27%/°C. Minimum site temperature 0 °C. Inverter maximum DC input 1000 V.</dd>
+
 <dt>Find</dt><dd>The maximum number of panels per string.</dd>
+
 <dt>Assumptions</dt><dd>Cell temperature equals ambient at sunrise on the coldest day.</dd>
+
 <dt>Solution</dt><dd>V_oc,cold = 49.5 × [1 + (−0.0027)(0 − 25)] = 49.5 × 1.0675 = 52.8 V<br />Max panels = 1000 ÷ 52.8 = 18.9, round down to 18</dd>
+
 <dt>Answer</dt><dd><strong>Up to 18 panels per string (about 951 V at the coldest condition)</strong></dd>
+
 <dt>Limitations</dt><dd>Also check that the string's operating voltage at high temperature stays above the inverter's minimum MPPT voltage.</dd>
 </dl>
 </Example>
 
+## Key formulas for solar inverter types
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| PV power | P = V × I | V in V, I in A, P in W; maximum at V_mp, I_mp |
+| Cold open circuit voltage | V_oc,cold = V_oc,STC × [1 + β (T_min − 25)] | β = voltage temperature coefficient per °C (negative), T_min in °C |
+| Maximum panels per string | N_max = V_dc,max ÷ V_oc,cold, rounded down | V_dc,max = inverter maximum DC input in V |
+| DC to AC ratio | Ratio = P_array,DC ÷ P_inverter,AC | commonly about 1.1 to 1.3 |
+
 ## Choosing among solar inverter types
 
-Consider system size, shading and roof complexity, local safety codes such as rapid shutdown requirements, need for batteries or backup, warranty length (often 10 to 12 years for string inverters and 20 to 25 years for microinverters), service access and total cost over the system life. Good design and correct [cable sizing](/electrical-engineering/cable-sizing/) on both DC and AC sides matter as much as the inverter itself.
+Consider system size, shading and roof complexity, local safety codes such as rapid shutdown requirements, and the need for batteries or backup.
+
+Also weigh warranty length (often 10 to 12 years for string inverters and 20 to 25 years for microinverters), service access and total cost over the system life. Good design and correct [cable sizing](/electrical-engineering/cable-sizing/) on both DC and AC sides matter as much as the inverter itself.
+
+## Solar inverter types interview and viva questions
+
+1. **What does MPPT do in a solar inverter?** It continuously adjusts the array operating voltage to keep it at the maximum power point, where the product of voltage and current is highest as sunlight and temperature change.
+2. **Why does one shaded panel hurt a string inverter system more than a microinverter system?** Panels in a string share one MPPT input, so a shaded panel drags the whole string down, while microinverters track each panel independently.
+3. **Why is string voltage checked at the coldest site temperature?** Panel voltage rises in the cold, so the open circuit string voltage must stay below the inverter's maximum DC input on the coldest morning.
+4. **Why is weighted efficiency more useful than peak efficiency?** Weighted (European or CEC) efficiency averages performance over typical loading, while peak efficiency describes only the best operating point.
+5. **How does a power optimiser differ from a microinverter?** An optimiser is a DC to DC converter that performs module level MPPT and still feeds a string inverter, while a microinverter converts each panel's DC to AC on the roof.

@@ -3,6 +3,7 @@ title: "Solar Panel Efficiency: Factors and Calculation"
 description: "Solar panel efficiency explained: the formula, standard test conditions, cell versus module efficiency, temperature, shading, soiling and a worked example."
 pubDate: 2026-11-08
 reviewedDate: 2026-11-08
+updatedDate: 2026-12-03
 discipline: renewable-energy
 subcategory: solar-pv
 focusKeyword: "solar panel efficiency"
@@ -28,14 +29,18 @@ references:
 ---
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
+import Tabs from '../../../components/Tabs.astro';
+import More from '../../../components/More.astro';
 
 <Key title="Short answer">
 
-**Solar panel efficiency** is the fraction of sunlight power falling on a panel that it converts into electrical power. It is calculated as maximum power divided by irradiance times module area, measured at standard test conditions (1000 W/m², 25 °C cell temperature, AM1.5 spectrum). Real output is lower than the rating because cells run hot, sunlight varies, and dust, shading and wiring add losses.
+**Solar panel efficiency** is the fraction of incident sunlight power that a panel converts into electrical power. It equals maximum power divided by irradiance times module area, measured at standard test conditions of 1000 W/m², 25 °C cell temperature and the AM1.5 spectrum. Field output is lower because hot cells, weaker sunlight, dust, shading and wiring reduce it.
 
 </Key>
 
-Solar panel efficiency decides how many watts a given roof or ground area can produce. A more efficient module produces the same power from a smaller area, which saves mounting structure, cabling and land. Efficiency is also widely misunderstood: the number on a datasheet is a laboratory rating, and the panel rarely works at exactly those conditions. This article explains how efficiency is defined and measured, what reduces it in the field and how to estimate real output. For the full system picture, see [how solar PV systems work](/renewable-energy/how-solar-pv-systems-work/).
+Solar panel efficiency decides how many watts a given roof or ground area can produce. A more efficient module produces the same power from a smaller area, which saves mounting structure, cabling and land.
+
+Efficiency is also widely misunderstood: the number on a datasheet is a laboratory rating, and the panel rarely works at exactly those conditions. This article explains how efficiency is defined and measured, what reduces it in the field and how to estimate real output. For the full system picture, see [how solar PV systems work](/renewable-energy/how-solar-pv-systems-work/).
 
 ## How solar panel efficiency is calculated
 
@@ -55,17 +60,18 @@ Because output depends strongly on conditions, ratings are measured at **standar
 
 The rated power at STC is the "peak watt" (Wp) value printed on the nameplate. IEC 61853-1 extends the rating to a matrix of irradiances and temperatures, which gives a better picture of real performance.
 
-<figure>
+<figure class="anim">
 <svg width="600" height="280" viewBox="0 0 600 280" fill="none" role="img" aria-label="Left: sunlight of irradiance G falls on a module of area A and the module delivers maximum power Pmax, so efficiency equals Pmax divided by G times A. Right: a graph of relative maximum power against cell temperature, falling from 100 percent at 25 degrees Celsius to about 82.5 percent at 75 degrees, with 89.5 percent marked at 55 degrees.">
-<circle cx="50" cy="48" r="18" fill="#f5b800" />
-<g stroke="#f5b800" stroke-width="2.5"><path d="M78 70L120 112M98 54L150 106M70 92L106 128" /></g>
+<circle class="anim-pulse" cx="50" cy="48" r="18" fill="#f5b800" />
+<g stroke="#f5b800" stroke-width="2.5"><path class="anim-flow-slow" d="M78 70L120 112M98 54L150 106M70 92L106 128" /></g>
 <rect x="110" y="120" width="150" height="80" rx="3" fill="#0b2545" />
 <g stroke="#4a6fa5" stroke-width="1"><path d="M147 120V200M185 120V200M222 120V200M110 147H260M110 173H260" /></g>
 <path d="M260 160H298M298 160L290 154M298 160L290 166" stroke="#13a89e" stroke-width="2.5" />
+<path class="anim-flow" d="M260 160H290" stroke="#fff" stroke-width="1.5" />
 <g stroke="#0b2545" stroke-width="2"><path d="M360 50V220H575" /></g>
 <g stroke="#c5ccd8" stroke-width="1" stroke-dasharray="4 4"><path d="M360 135H575M486 139V220" /></g>
 <path d="M360 60L570 191" stroke="#e8590c" stroke-width="3" />
-<circle cx="486" cy="139" r="5" fill="#e8590c" />
+<circle class="anim-pulse" cx="486" cy="139" r="5" fill="#e8590c" />
 <g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545">
 <text x="80" y="34">Irradiance G, W/m²</text>
 <text x="185" y="218" text-anchor="middle">Module area A</text>
@@ -89,7 +95,13 @@ The rated power at STC is the "peak watt" (Wp) value printed on the nameplate. I
 
 **Cell efficiency** is measured on a single solar cell. **Module efficiency** is always lower, because a module includes gaps between cells, the frame, busbars and glass reflection, and small resistive and mismatch losses between cells. When comparing panels, use module efficiency from the datasheet, since that is what determines output per square metre of roof.
 
-There is also a physical upper limit. Shockley and Queisser showed in 1961 that a single junction cell cannot convert all of sunlight: photons with less energy than the band gap pass through unused, and the excess energy of high energy photons is lost as heat. For single junction cells under standard sunlight the limit is about one third. Multi junction cells, which stack materials with different band gaps, can exceed it but are expensive and mainly used in space and concentrator systems.
+<More title="The physical upper limit on cell efficiency">
+
+Shockley and Queisser showed in 1961 that a single junction cell cannot convert all of sunlight. Photons with less energy than the band gap pass through unused, and the excess energy of high energy photons is lost as heat.
+
+For single junction cells under standard sunlight the limit is about one third. Multi junction cells, which stack materials with different band gaps, can exceed it but are expensive and mainly used in space and concentrator systems.
+
+</More>
 
 Most panels today use crystalline silicon cells, with monocrystalline cells giving higher efficiency than polycrystalline ones. Thin film technologies such as cadmium telluride and CIGS are also used. Cell structures such as passivated emitter and rear cell (PERC), tunnel oxide passivated contact (TOPCon) and heterojunction (HJT) improve efficiency by reducing recombination losses at the surfaces.
 
@@ -103,7 +115,9 @@ $$
 
 The **fill factor** FF describes how square the curve is. A higher fill factor means lower internal resistive losses and leakage, and therefore higher efficiency for the same Voc and Isc. All four values are listed on the datasheet at STC, so the fill factor can be checked by dividing Pmax by Voc times Isc.
 
-In operation, the inverter's maximum power point tracker (MPPT) continuously adjusts the operating voltage to stay near Vmp as irradiance and temperature change. A tracker that drifts off the maximum power point wastes energy even when the module itself is performing well. Laboratory efficiency is measured with a calibrated solar simulator that sweeps the full I-V curve under controlled STC conditions.
+In operation, the inverter's maximum power point tracker (MPPT) continuously adjusts the operating voltage to stay near Vmp as irradiance and temperature change. A tracker that drifts off the maximum power point wastes energy even when the module itself is performing well.
+
+Laboratory efficiency is measured with a calibrated solar simulator that sweeps the full I-V curve under controlled STC conditions.
 
 ## Factors that affect solar panel efficiency in the field
 
@@ -115,28 +129,57 @@ $$
 
 With a NOCT of 45 °C, this formula puts the cell about 25 °C above ambient at 800 W/m².
 
+<Tabs><div data-tab="Irradiance">
+
 **Irradiance level.** Power is roughly proportional to irradiance, while efficiency changes only a little at moderate irradiance and falls at very low light.
+
+</div><div data-tab="Spectrum and angle">
 
 **Spectrum and angle.** Morning and evening light passes through more air, shifting the spectrum. Light striking the glass at a steep angle is partly reflected.
 
+</div><div data-tab="Shading">
+
 **Shading.** Shading even part of one cell can sharply cut the output of a whole string of cells. Bypass [diodes](/electronics-engineering/what-is-a-diode/) limit the loss and protect shaded cells from overheating, and module level electronics such as optimisers and microinverters, discussed in [solar inverter types](/renewable-energy/solar-inverter-types/), reduce mismatch losses.
+
+</div><div data-tab="Soiling">
 
 **Soiling.** Dust, bird droppings, pollen and snow block light. Losses depend strongly on site, tilt and rainfall, so cleaning schedules are site specific.
 
+</div><div data-tab="Degradation">
+
 **Degradation.** Output falls slowly with age. Jordan and Kurtz reported a median rate of about 0.5 percent per year for crystalline silicon modules in the field.
 
+</div><div data-tab="System losses">
+
 **System losses.** Cable resistance, module mismatch and inverter conversion losses reduce the energy delivered, even though they do not change module efficiency itself.
+
+</div></Tabs>
 
 <Example>
 <dl>
 <dt>Given</dt><dd>A 400 Wp module measuring 1.722 m by 1.134 m, temperature coefficient of Pmax -0.35 %/°C, NOCT 45 °C. Field conditions: irradiance 800 W/m², ambient temperature 30 °C.</dd>
+
 <dt>Find</dt><dd>The STC module efficiency and the estimated output under the field conditions.</dd>
+
 <dt>Assumptions</dt><dd>Power proportional to irradiance; linear temperature coefficient; no shading, soiling or wiring losses.</dd>
+
 <dt>Solution</dt><dd>Area A = 1.722 × 1.134 = 1.953 m²<br />η at STC = 400 / (1000 × 1.953) = 0.205, so 20.5 percent<br />Cell temperature = 30 + (45 − 20) / 800 × 800 = 55 °C<br />P = 400 × (800 / 1000) × (1 − 0.0035 × (55 − 25)) = 320 × 0.895 = 286.4 W</dd>
+
 <dt>Answer</dt><dd><strong>Module efficiency 20.5 percent at STC; about 286 W in the field, an effective efficiency of about 18.3 percent</strong></dd>
+
 <dt>Limitations</dt><dd>The NOCT model ignores wind and mounting differences, and real systems also lose energy to soiling, mismatch, cables and the inverter.</dd>
 </dl>
 </Example>
+
+## Key formulas for solar panel efficiency
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Module efficiency | η = Pmax ÷ (G × A) | Pmax in W, G = irradiance in W/m², A = module area in m² |
+| Maximum power | Pmax = Vmp × Imp = FF × Voc × Isc | V in V, I in A, FF = fill factor (dimensionless) |
+| Fill factor | FF = Pmax ÷ (Voc × Isc) | from datasheet values at STC |
+| Cell temperature (NOCT model) | T_cell = T_amb + (NOCT − 20) ÷ 800 × G | temperatures in °C, G in W/m² |
+| Field power | P = P_STC × (G ÷ 1000) × [1 + γ (T_cell − 25)] | γ = temperature coefficient of Pmax, about -0.003 to -0.005 per °C |
 
 ## How to get the most from solar panel efficiency
 
@@ -145,3 +188,11 @@ With a NOCT of 45 °C, this formula puts the cell about 25 °C above ambient at 
 - Compare temperature coefficients, not only STC efficiency, for hot climates.
 - Plan cleaning based on observed soiling at the site.
 - Monitor string and inverter output so faults show up early, and review consumption with an [energy audit](/renewable-energy/energy-audit-steps/) before sizing the system.
+
+## Solar panel efficiency interview and viva questions
+
+1. **What are standard test conditions for PV modules?** Irradiance of 1000 W/m² on the module plane, a cell temperature of 25 °C and the AM1.5 reference spectrum defined in IEC 60904-3.
+2. **Why is module efficiency lower than cell efficiency?** A module includes gaps between cells, the frame, busbars and glass reflection, plus small resistive and mismatch losses between cells.
+3. **What is the fill factor?** It is Pmax divided by Voc times Isc, and it shows how square the I-V curve is; a higher fill factor means lower internal resistive losses and leakage.
+4. **How does cell temperature affect output?** Silicon cell voltage falls as temperature rises, so Pmax drops by about 0.3 to 0.5 percent per °C for crystalline silicon.
+5. **What is NOCT used for?** The nominal operating cell temperature, measured at 800 W/m², 20 °C ambient and 1 m/s wind, is used to estimate how hot cells run in sunlight.

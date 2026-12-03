@@ -3,6 +3,7 @@ title: "What Is a Microgrid? Components and Operating Modes"
 description: "What is a microgrid: components, grid-connected and islanded modes, controllers, grid forming inverters, protection, uses and a worked sizing example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
+updatedDate: 2026-12-03
 discipline: renewable-energy
 subcategory: microgrids
 focusKeyword: "microgrid"
@@ -27,22 +28,28 @@ references:
 ---
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Steps from '../../../components/Steps.astro';
 
 <Key title="Short answer">
 
-A **microgrid** is a local group of electricity sources, storage and loads that operates as a single controllable system. It normally runs **grid-connected**, and can disconnect at a **point of common coupling** to run independently in **islanded mode** when the main grid fails or when it is economical. Typical components are **solar PV, wind, generators or CHP**, **battery storage**, **controllable loads**, **grid forming inverters**, **protection** and a **microgrid controller**. Microgrids improve resilience, cut energy costs and help integrate renewables.
+**Microgrids** are local groups of generation, storage and loads that operate as one controllable system. A microgrid normally runs grid-connected and can open its **point of common coupling** to run in **islanded mode** during a grid outage. A **microgrid controller** and **grid forming inverters** keep voltage and frequency stable, improving resilience and cutting energy costs.
 
 </Key>
 
-Large power systems are reliable, but storms, faults and overloads still cause outages. Hospitals, military bases, data centres, campuses, factories, islands and remote villages increasingly rely on microgrids to keep power on, use more local renewable energy and control costs.
+Large power systems are reliable, but storms, faults and overloads still cause outages.
+
+Hospitals, military bases, data centres, campuses, factories, islands and remote villages increasingly rely on microgrids to keep power on, use more local renewable energy and control costs.
 
 ## Defining a microgrid
 
-The US Department of Energy describes a microgrid as a group of interconnected loads and distributed energy resources within clearly defined electrical boundaries that acts as a single controllable entity with respect to the grid, and can connect and disconnect from the grid to operate in either grid-connected or island mode. Key ideas are **local**, **coordinated** and **able to island**.
+The US Department of Energy describes a microgrid as a group of interconnected loads and distributed energy resources within clearly defined electrical boundaries that acts as a single controllable entity with respect to the grid.
+
+It can connect and disconnect from the grid to operate in either grid-connected or island mode. Key ideas are **local**, **coordinated** and **able to island**.
 
 ## Microgrid components
 
-<figure>
+<figure class="anim">
 <svg width="600" height="300" viewBox="0 0 600 300" fill="none" role="img" aria-label="Microgrid single line: utility grid connects through a point of common coupling switch to a microgrid AC bus; connected to the bus are solar PV with inverter, battery storage with grid forming inverter, a diesel or gas generator, critical loads and non-critical loads; a microgrid controller communicates with all components">
 <g stroke="#0b2545" stroke-width="2">
 <ellipse cx="80" cy="60" rx="55" ry="25" fill="#eef1f6" />
@@ -52,7 +59,8 @@ The US Department of Energy describes a microgrid as a group of interconnected l
 <path d="M150 160V200M250 160V200M350 160V200M445 160V200M530 160V200" />
 <rect x="370" y="40" width="160" height="40" rx="6" fill="#e6f6f4" />
 </g>
-<g stroke="#7b8794" stroke-width="1.5" stroke-dasharray="4 3"><path d="M450 80V110H150V150M250 110V150M350 110V150M445 110V150M530 110V150M370 60H135V125H100" /></g>
+<g class="anim-blink" stroke="#7b8794" stroke-width="1.5" stroke-dasharray="4 3"><path d="M450 80V110H150V150M250 110V150M350 110V150M445 110V150M530 110V150M370 60H135V125H100" /></g>
+<g stroke="#fff" stroke-width="1.5" fill="none"><path class="anim-flow-slow" d="M80 85V110M80 140V160" /><path class="anim-flow" d="M150 200V160M250 200V160M350 200V160" /><path class="anim-flow" d="M80 160H530" /><path class="anim-flow" d="M445 160V200M530 160V200" /></g>
 <g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545" text-anchor="middle">
 <text x="80" y="65">Utility grid</text><text x="135" y="130" font-size="11">PCC switch</text>
 <text x="150" y="222">Solar PV</text><text x="150" y="238">+ inverter</text>
@@ -78,19 +86,21 @@ The US Department of Energy describes a microgrid as a group of interconnected l
 
 ## Microgrid operating modes
 
-### Grid-connected mode
+<Tabs><div data-tab="Grid-connected">
 
 The utility sets voltage and frequency. The controller optimises economics: using solar first, charging batteries from cheap or surplus power, discharging at peak tariff times, reducing demand charges, and providing services to the grid operator such as demand response or frequency support.
 
-### Islanded mode
+</div><div data-tab="Islanded">
 
 When the PCC opens, the microgrid must set its own voltage and frequency and match generation to load at every instant. A grid forming battery inverter or a generator takes that role. The controller sheds non-critical loads if needed, limits solar output if storage is full, and starts generators when battery charge falls.
 
-### Transitions
+</div><div data-tab="Transitions">
 
 - **Planned islanding:** the controller balances flows to near zero across the PCC, then opens it for a seamless transition.
 - **Unplanned islanding:** a grid fault trips the PCC; the microgrid either rides through with fast grid forming inverters or briefly blacks out and restarts (black start).
 - **Resynchronisation:** when the grid returns and is stable, the controller matches voltage, frequency and phase and closes the PCC.
+
+</div></Tabs>
 
 ## Types of microgrids
 
@@ -111,13 +121,26 @@ $$
 <Example>
 <dl>
 <dt>Given</dt><dd>A hospital wing has 200 kW of critical load. The microgrid must supply it for 8 hours overnight from batteries, with a generator as last resort. Battery usable depth of discharge 90%, discharge efficiency 94%.</dd>
+
 <dt>Find</dt><dd>The battery energy and the minimum inverter rating.</dd>
+
 <dt>Assumptions</dt><dd>Constant load; no solar at night; inverter must also handle motor starting surges, so add 50% power margin.</dd>
+
 <dt>Solution</dt><dd>Energy = 200 × 8 = 1600 kWh<br />E_battery = 1600 ÷ (0.90 × 0.94) = 1891 kWh<br />Inverter rating = 200 × 1.5 = 300 kW, grid forming</dd>
+
 <dt>Answer</dt><dd><strong>About 1.9 MWh of battery storage with a 300 kW grid forming inverter</strong></dd>
+
 <dt>Limitations</dt><dd>Real designs model daily load and solar profiles, battery ageing and generator dispatch with simulation tools.</dd>
 </dl>
 </Example>
+
+## Key formulas for microgrid sizing
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Energy for critical load | E = P_critical × t_autonomy | P_critical in kW, t_autonomy in h, E in kWh |
+| Battery energy | E_battery = P_critical × t_autonomy ÷ (DoD × η) | DoD = usable depth of discharge, η = discharge efficiency |
+| Grid forming inverter rating | P_inv = P_critical × (1 + margin) | margin for motor starting surges, 0.5 in the example |
 
 ## Control layers
 
@@ -129,9 +152,13 @@ Microgrid control is usually organised in three layers:
 
 ## Protection challenges
 
-Inverter based sources supply limited fault current, often only about 1.1 to 2 times rated current, compared with many times rated current from the grid. Overcurrent devices set for grid faults, such as a typical [overcurrent relay](/electrical-engineering/overcurrent-relay/), may not trip in island mode. Microgrids therefore use adaptive protection settings, differential or directional schemes and communication based protection, and careful [earthing](/electrical-engineering/electrical-earthing/) design for both modes.
+Inverter based sources supply limited fault current, often only about 1.1 to 2 times rated current, compared with many times rated current from the grid.
+
+Overcurrent devices set for grid faults, such as a typical [overcurrent relay](/electrical-engineering/overcurrent-relay/), may not trip in island mode. Microgrids therefore use adaptive protection settings, differential or directional schemes and communication based protection, and careful [earthing](/electrical-engineering/electrical-earthing/) design for both modes.
 
 ## Microgrid design steps
+
+<Steps>
 
 1. Define goals: resilience, cost savings, emissions or all three, and which loads are critical.
 2. Collect load profiles and site data, such as solar resource and existing generators.
@@ -140,6 +167,16 @@ Inverter based sources supply limited fault current, often only about 1.1 to 2 t
 5. Select a controller and specify use cases and tests, guided by IEEE 2030.7 and 2030.8.
 6. Commission with real islanding and resynchronisation tests, and train operators.
 
+</Steps>
+
 ## Benefits of a microgrid
 
 A well designed microgrid keeps critical services running through outages, lowers energy bills through optimisation, increases the share of local renewable energy, and supports the wider grid. As costs of solar, batteries and [EV charging](/renewable-energy/ev-charging-levels-and-connectors/) fall and controls mature, microgrids are moving from special projects to standard practice.
+
+## Microgrid interview and viva questions
+
+1. **What is the point of common coupling in a microgrid?** It is the switch or breaker, with protection relays, that connects the microgrid to the utility and opens to let it run in islanded mode.
+2. **How does a grid forming inverter differ from a grid following inverter?** A grid forming inverter creates voltage and frequency like a generator, while a grid following inverter only injects power into a voltage that already exists.
+3. **What happens during planned islanding?** The controller balances power flow across the PCC to near zero, then opens it so the transition is seamless.
+4. **What is droop control?** It is fast primary control in which frequency and voltage fall slightly as a source's output rises, so sources share load without communication.
+5. **Why can overcurrent protection fail in island mode?** Inverter based sources supply only about 1.1 to 2 times rated current in a fault, so devices set for grid fault levels may not trip, and adaptive or directional schemes are used instead.

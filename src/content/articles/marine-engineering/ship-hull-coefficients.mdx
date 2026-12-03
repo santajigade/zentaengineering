@@ -1,0 +1,241 @@
+---
+title: "Ship Hull Coefficients: Block, Midship and Prismatic"
+description: "Ship hull coefficients explained: block, midship, waterplane, prismatic and vertical prismatic coefficients, typical values and a worked example."
+pubDate: 2026-12-03
+reviewedDate: 2026-12-03
+discipline: marine-engineering
+subcategory: naval-architecture
+focusKeyword: "ship hull coefficients"
+image: { src: /images/featured/ship-hull-coefficients.webp, alt: "Ship Hull Coefficients: Block, Midship and Prismatic: featured diagram" }
+format: fundamentals
+pillar: false
+math: true
+tags: [hull-form, block-coefficient, prismatic-coefficient, waterplane-coefficient, naval-architecture]
+faq:
+  - q: "Which length is used in the block coefficient?"
+    a: "Usually the length between perpendiculars, LBP, but some designers and model basins use the waterline length, LWL. The two give slightly different values for the same hull, so always state which length a coefficient is based on before comparing ships."
+  - q: "Why does the block coefficient change with draught?"
+    a: "The underwater shape of a ship is not a box. As draught falls, the fine bow and stern ends make up a larger share of the immersed volume, so Cb usually drops. Hydrostatic tables list the coefficients at each draught for this reason."
+  - q: "Is a higher block coefficient better?"
+    a: "It depends on the ship's job. A full form carries more cargo for the same main dimensions, which suits slow tankers and bulk carriers. A fine form, with a lower Cb, has less wave-making resistance at high speed, which suits container ships and passenger vessels."
+references:
+  - text: "E. C. Tupper, Introduction to Naval Architecture, 5th ed., Butterworth-Heinemann, 2013"
+  - text: "C. B. Barrass and D. R. Derrett, Ship Stability for Masters and Mates, 7th ed., Butterworth-Heinemann, 2012"
+  - text: "E. V. Lewis (ed.), Principles of Naval Architecture, 2nd rev., Vol. I: Stability and Strength, SNAME, 1988"
+  - text: "A. F. Molland, S. R. Turnock and D. A. Hudson, Ship Resistance and Propulsion, 2nd ed., Cambridge University Press, 2017"
+  - text: "ITTC Symbols and Terminology List, International Towing Tank Conference, 2017 version"
+  - text: "C. B. Barrass, Ship Design and Performance for Masters and Mates, Elsevier Butterworth-Heinemann, 2004"
+---
+import Key from '../../../components/Key.astro';
+import Example from '../../../components/Example.astro';
+import Tabs from '../../../components/Tabs.astro';
+import More from '../../../components/More.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+<Key title="Short answer">
+
+**Ship hull coefficients** are ratios that describe how full or fine the underwater hull is. Each compares a real volume or area with a simple box or rectangle around it: block (Cb), midship (Cm), waterplane (Cwp), prismatic (Cp) and vertical prismatic (Cvp). They link hull shape to displacement, resistance and stability.
+
+</Key>
+
+Ship hull coefficients let a naval architect describe a curved hull with a few numbers. Two ships with the same length, beam and draught can carry very different displacements, and the coefficients show why.
+
+They are also called form coefficients or coefficients of fineness. Every one is a ratio between 0 and 1, so ships of any size can be compared directly.
+
+
+<ArticleVideo slug="ship-hull-coefficients" title="Ship hull coefficients explained" uploadDate="2026-12-03" />
+
+## Main dimensions behind the coefficients
+
+All the coefficients use the same small set of dimensions, measured at a given draught:
+
+- **L:** length, usually between perpendiculars (LBP) or on the waterline (LWL).
+- **B:** moulded breadth (beam) at the waterline.
+- **T:** moulded draught.
+- **∇:** volume of displacement, the immersed volume of the hull in m³.
+- **Am:** immersed area of the midship section in m².
+- **Awp:** area of the waterplane in m².
+
+<figure class="anim">
+<svg width="760" height="420" viewBox="0 0 760 420" fill="none" role="img" aria-label="Ship hull coefficients diagram: the waterplane area Awp in plan view inside its L by B rectangle, the midship section area Am inside its B by T rectangle, and the underwater profile of volume of displacement inside its L by T rectangle, with water flowing past the hull from bow to stern, and the five coefficient formulas listed">
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" font-weight="700" fill="#0b2545" text-anchor="middle">
+<text x="220" y="50">Waterplane (plan view)</text><text x="610" y="50">Midship section</text><text x="220" y="232">Profile (side view)</text><text x="590" y="232">Hull coefficients</text>
+</g>
+<path d="M44 80C40 100 40 140 44 160L120 170H280C350 170 385 145 400 120C385 95 350 70 280 70H120Z" fill="#9fd8f5" stroke="#0b2545" stroke-width="2" />
+<rect class="anim-blink" x="40" y="70" width="360" height="100" stroke="#b42318" stroke-width="1.5" stroke-dasharray="6 4" />
+<path d="M40 120H400" stroke="#7b8794" stroke-width="1" stroke-dasharray="10 4 2 4" />
+<text x="220" y="112" font-family="Open Sans Variable, Arial, sans-serif" font-size="15" font-weight="700" fill="#0b2545" text-anchor="middle">Awp</text>
+<path d="M520 70V112Q520 130 538 130H682Q700 130 700 112V70Z" fill="#9fd8f5" stroke="#0b2545" stroke-width="2" />
+<rect class="anim-blink anim-d2" x="520" y="70" width="180" height="60" stroke="#b42318" stroke-width="1.5" stroke-dasharray="6 4" />
+<path d="M500 70H720" stroke="#1f6feb" stroke-width="2" />
+<text x="610" y="106" font-family="Open Sans Variable, Arial, sans-serif" font-size="15" font-weight="700" fill="#0b2545" text-anchor="middle">Am</text>
+<text x="726" y="66" font-family="Open Sans Variable, Arial, sans-serif" font-size="10" fill="#1f6feb">WL</text>
+<path d="M40 260V290Q50 320 90 320H360Q395 318 400 290V260Z" fill="#9fd8f5" stroke="#0b2545" stroke-width="2" />
+<rect class="anim-blink anim-d4" x="40" y="260" width="360" height="60" stroke="#b42318" stroke-width="1.5" stroke-dasharray="6 4" />
+<path d="M25 260H415" stroke="#1f6feb" stroke-width="2" />
+<text x="220" y="296" font-family="Open Sans Variable, Arial, sans-serif" font-size="15" font-weight="700" fill="#0b2545" text-anchor="middle">∇</text>
+<g stroke="#1f6feb" stroke-width="1.5"><path class="anim-flow-slow" d="M415 336H25" /></g>
+<text x="220" y="356" font-family="Open Sans Variable, Arial, sans-serif" font-size="11" fill="#1f6feb" text-anchor="middle">Water flows past the hull from bow to stern</text>
+<text x="408" y="244" font-family="Open Sans Variable, Arial, sans-serif" font-size="10" fill="#334e68" text-anchor="end">Bow</text>
+<text x="32" y="244" font-family="Open Sans Variable, Arial, sans-serif" font-size="10" fill="#334e68">Stern</text>
+<g stroke="#0b2545" stroke-width="1.2">
+<path d="M40 190H400M40 185V195M400 185V195" />
+<path d="M26 70V170M21 70H31M21 170H31" />
+<path d="M520 150H700M520 145V155M700 145V155" />
+<path d="M715 70V130M710 70H720M710 130H720" />
+<path d="M425 260V320M420 260H430M420 320H430" />
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" font-weight="700" fill="#0b2545" text-anchor="middle">
+<text x="220" y="207">L</text><text x="13" y="125">B</text><text x="610" y="167">B</text><text x="732" y="105">T</text><text x="442" y="295">T</text>
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545">
+<text x="470" y="262">Cb = ∇ ÷ (L × B × T)</text>
+<text x="470" y="290">Cm = Am ÷ (B × T)</text>
+<text x="470" y="318">Cwp = Awp ÷ (L × B)</text>
+<text x="470" y="346">Cp = ∇ ÷ (Am × L) = Cb ÷ Cm</text>
+<text x="470" y="374">Cvp = ∇ ÷ (Awp × T) = Cb ÷ Cwp</text>
+</g>
+<text x="380" y="408" font-family="Open Sans Variable, Arial, sans-serif" font-size="11" fill="#b42318" text-anchor="middle">Dashed red boxes: the rectangle each area or volume is compared with</text>
+</svg>
+<figcaption>Ship hull coefficients compare the waterplane, the midship section and the underwater volume with their enclosing rectangles and box. Not to scale.</figcaption>
+</figure>
+
+## The five ship hull coefficients
+
+Tupper and Barrass both define the coefficients this way.
+
+<Tabs><div data-tab="Block Cb">
+
+The block coefficient compares the immersed volume with a box of the same length, beam and draught:
+
+$$
+C_b = \frac{\nabla}{L\,B\,T}
+$$
+
+It is the main measure of fullness. A box shaped barge has Cb close to 1, and a slender fast ship has a much lower value.
+
+</div><div data-tab="Midship Cm">
+
+The midship section coefficient compares the immersed midship area with the rectangle B × T:
+
+$$
+C_m = \frac{A_m}{B\,T}
+$$
+
+Most cargo ships have nearly vertical sides and a flat bottom amidships. Only the bilge radius takes area away, so Cm is close to 1.
+
+</div><div data-tab="Waterplane Cwp">
+
+The waterplane area coefficient compares the waterplane with the rectangle L × B:
+
+$$
+C_{wp} = \frac{A_{wp}}{L\,B}
+$$
+
+The waterplane shape controls how much the ship sinks per tonne of load and its transverse stability, so this coefficient matters for [ship stability](/marine-engineering/ship-stability-basics/).
+
+</div><div data-tab="Prismatic Cp">
+
+The prismatic coefficient compares the volume with a prism of midship section Am and length L:
+
+$$
+C_p = \frac{\nabla}{A_m\,L} = \frac{C_b}{C_m}
+$$
+
+It shows how the volume is spread along the length. A low Cp means fine ends with the volume packed amidships; a high Cp means full ends.
+
+</div><div data-tab="Vertical prismatic Cvp">
+
+The vertical prismatic coefficient compares the volume with a prism of waterplane area Awp and depth T:
+
+$$
+C_{vp} = \frac{\nabla}{A_{wp}\,T} = \frac{C_b}{C_{wp}}
+$$
+
+It shows how the volume is spread with depth, for example whether the sections are U shaped or V shaped.
+
+</div></Tabs>
+
+## How hull coefficients affect performance
+
+A high Cb packs more displacement into fixed main dimensions, but the blunt ends make bigger waves at speed.
+
+- **Resistance:** wave-making resistance depends strongly on the prismatic coefficient and the Froude number. Fast ships use a lower Cp; see [ship resistance and powering](/marine-engineering/ship-resistance-and-powering/).
+- **Displacement:** displacement Δ = ρ∇, so at fixed L, B and T a higher Cb means more mass carried.
+- **Immersion:** tonnes per centimetre immersion, TPC = Awp × ρ ÷ 100, grows with the waterplane coefficient.
+- **Stability:** a fuller waterplane has a larger second moment of area, which raises the metacentre.
+
+### Typical block coefficient values
+
+Barrass gives typical fully loaded values. They show the trade between speed and fullness:
+
+| Ship type | Typical Cb | Speed character |
+| --- | --- | --- |
+| Large oil tankers and bulk carriers | about 0.80 to 0.85 | Slow, full form |
+| General cargo ships | about 0.70 | Moderate |
+| Container ships and passenger liners | about 0.55 to 0.65 | Fast, fine form |
+| Tugs | about 0.50 | Short and powerful |
+
+The midship coefficient of full cargo ships is close to 1, typically about 0.98 to 0.99. Fine, fast hulls with rounded sections have lower values.
+
+<Example>
+<dl>
+<dt>Given</dt><dd>A cargo ship at its load draught: L = 180 m (LBP), B = 30 m, T = 10 m. Volume of displacement ∇ = 40 500 m³, midship section area Am = 297 m², waterplane area Awp = 4590 m². Sea water density ρ = 1.025 t/m³.</dd>
+
+<dt>Find</dt><dd>Cb, Cm, Cwp, Cp and Cvp; the displacement; the TPC; and the increase in draught when 940 t of cargo is loaded.</dd>
+
+<dt>Assumptions</dt><dd>Coefficients based on LBP. The waterplane area stays constant over the small change in draught, and the cargo is loaded at the centre of flotation so the ship sinks without trim.</dd>
+
+<dt>Solution</dt><dd>L × B × T = 180 × 30 × 10 = 54 000 m³<br />Cb = 40 500 ÷ 54 000 = 0.750<br />Cm = 297 ÷ (30 × 10) = 0.990<br />Cwp = 4590 ÷ (180 × 30) = 0.850</dd>
+
+<dd>Cp = 40 500 ÷ (297 × 180) = 0.758; check Cb ÷ Cm = 0.750 ÷ 0.990 = 0.758<br />Cvp = 40 500 ÷ (4590 × 10) = 0.882; check Cb ÷ Cwp = 0.750 ÷ 0.850 = 0.882</dd>
+
+<dd>Δ = 1.025 × 40 500 = 41 513 t<br />TPC = 4590 × 1.025 ÷ 100 = 47.0 t/cm<br />Sinkage = 940 ÷ 47.0 = 20.0 cm</dd>
+
+<dt>Answer</dt><dd><strong>Cb = 0.750, Cm = 0.990, Cwp = 0.850, Cp = 0.758, Cvp = 0.882; Δ = 41 513 t, TPC = 47.0 t/cm, and the ship sinks about 20 cm with 940 t loaded.</strong></dd>
+
+<dt>Limitations</dt><dd>Values hold at this draught only. For large changes in load, read Awp, TPC and the coefficients from the ship's hydrostatic tables at the new draught.</dd>
+</dl>
+</Example>
+
+The block coefficient of 0.75 sits between a general cargo ship and a bulk carrier in the Barrass table. The two cross checks agree, which is a quick way to catch a wrong area.
+
+## Common mistakes with hull coefficients
+
+- **Mixing lengths:** a Cb based on LWL is not comparable with one based on LBP. State the length.
+- **Using displacement in tonnes as ∇:** divide the mass by water density first to get volume.
+- **Moulded versus extreme dimensions:** coefficients use moulded dimensions, measured to the inside of the shell plating.
+- **One value for every draught:** the coefficients change with draught, so quote the condition.
+
+<More title="Where the hull coefficients come from in design">
+
+At the concept stage, a designer picks Cb and Cp from the required speed and the data of similar ships. Main dimensions then follow from the displacement Δ = ρ Cb L B T. Lines plans are drawn to match the chosen coefficients, and the areas and volume are later integrated from the offsets, for example with Simpson's rules, to give the hydrostatic tables.
+
+</More>
+
+## Key formulas for ship hull coefficients
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Block coefficient | Cb = ∇ ÷ (L B T) | ∇ in m³; L, B, T in m |
+| Midship section coefficient | Cm = Am ÷ (B T) | Am in m² |
+| Waterplane area coefficient | Cwp = Awp ÷ (L B) | Awp in m² |
+| Prismatic coefficient | Cp = ∇ ÷ (Am L) = Cb ÷ Cm | dimensionless |
+| Vertical prismatic coefficient | Cvp = ∇ ÷ (Awp T) = Cb ÷ Cwp | dimensionless |
+| Displacement | Δ = ρ ∇ | Δ in t, ρ in t/m³ (1.025 for sea water) |
+| Tonnes per cm immersion | TPC = Awp ρ ÷ 100 | t/cm |
+
+## Ship hull coefficients interview and viva questions
+
+1. **What does the block coefficient tell you?** It is the ratio of the immersed volume to the box L × B × T, so it measures how full the underwater hull is.
+2. **How are Cp, Cb and Cm related?** Cp = Cb ÷ Cm, because the prismatic coefficient divides the volume by Am × L and Am = Cm × B × T.
+3. **Why do fast ships have low block coefficients?** Fine ends reduce wave-making resistance, which dominates at high Froude number, so container ships and liners use about 0.55 to 0.65.
+4. **Why is the midship coefficient of a bulk carrier close to 1?** Its midship section is nearly a rectangle with vertical sides and a flat bottom, and only the bilge radius removes area.
+5. **How does the waterplane coefficient affect loading?** A fuller waterplane gives a larger Awp and so a larger TPC, so the ship sinks less for each tonne loaded.
+
+## Related reading
+
+- [Ship stability basics](/marine-engineering/ship-stability-basics/)
+- [Ship resistance and powering](/marine-engineering/ship-resistance-and-powering/)
+- [Marine propeller types](/marine-engineering/marine-propeller-types/)
+- [Fixed vs floating offshore structures](/marine-engineering/fixed-vs-floating-offshore-structures/)
