@@ -3,6 +3,7 @@ title: "Safety Integrity Level (SIL) Explained"
 description: "Safety integrity level explained: IEC 61508 and 61511, SIL 1 to 4, PFDavg and risk reduction, SIL determination with LOPA, SIF design and a PFDavg example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
+updatedDate: 2026-12-04
 discipline: safety-engineering
 subcategory: functional-safety
 focusKeyword: "safety integrity level"
@@ -28,14 +29,18 @@ references:
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Calculator from '../../../components/Calculator.astro';
+import Steps from '../../../components/Steps.astro';
+import Tabs from '../../../components/Tabs.astro';
 
 <Key title="Short answer">
 
-A **safety integrity level** (SIL) is a measure of the reliability required from a **safety instrumented function (SIF)**, defined in **IEC 61508** and, for process plants, **IEC 61511**. There are four levels, **SIL 1 to SIL 4**. For low demand functions, each level corresponds to a range of **average probability of failure on demand (PFDavg)** and **risk reduction factor (RRF)**: SIL 1 gives a risk reduction of 10 to 100, SIL 2 100 to 1000, SIL 3 1000 to 10 000 and SIL 4 10 000 to 100 000. The required SIL is set by risk assessment, often **LOPA**, and achieved through device selection, redundancy, testing and disciplined lifecycle management.
+A **safety integrity level** (SIL) is a measure of the reliability required from a **safety instrumented function**, defined in IEC 61508 and IEC 61511. There are four levels. In low demand mode each is a band of **PFDavg** and risk reduction, from 10 to 100 for SIL 1 up to 10 000 to 100 000 for SIL 4.
 
 </Key>
 
-Process plants rely on several layers of protection against hazards such as overpressure, overfilling, runaway reactions and toxic releases. One of the most important is the **safety instrumented system (SIS)**: sensors, a safety PLC and final elements such as valves that automatically bring the process to a safe state when a dangerous condition is detected. SIL tells engineers how dependable each of those functions must be.
+Process plants rely on several layers of protection against hazards such as overpressure, overfilling, runaway reactions and toxic releases. One of the most important is the **safety instrumented system (SIS)**: sensors, a safety PLC and final elements such as valves that automatically bring the process to a safe state when a dangerous condition is detected.
+
+SIL tells engineers how dependable each of those functions must be.
 
 ## Safety instrumented functions
 
@@ -47,7 +52,7 @@ A SIF has three parts:
 
 Example: "On high-high pressure in the separator (PT-101 above 18 barg), close the inlet shutdown valve XV-101 within 5 seconds."
 
-<figure>
+<figure class="anim">
 <svg width="600" height="260" viewBox="0 0 600 260" fill="none" role="img" aria-label="Safety instrumented function: a pressure transmitter on a vessel sends a signal to a safety PLC logic solver, which commands a solenoid and shutdown valve on the inlet line to close; the SIL of the function depends on the reliability of all three parts combined">
 <rect x="60" y="80" width="90" height="140" rx="40" fill="#eef1f6" stroke="#0b2545" stroke-width="2" />
 <circle cx="105" cy="45" r="20" fill="#e6f6f4" stroke="#0b2545" stroke-width="2" />
@@ -56,7 +61,8 @@ Example: "On high-high pressure in the separator (PT-101 above 18 barg), close t
 <path d="M480 150H560M150 150H400" stroke="#0b2545" stroke-width="3" />
 <g stroke="#0b2545" stroke-width="2" fill="#ffe9e7"><path d="M400 135L440 150L400 165Z" /><path d="M480 135L440 150L480 165Z" /></g>
 <path d="M440 150V110" stroke="#0b2545" stroke-width="2" /><rect x="425" y="90" width="30" height="20" fill="#ffe9e7" stroke="#0b2545" stroke-width="2" />
-<g stroke="#b42318" stroke-width="2" stroke-dasharray="5 3"><path d="M125 45H250" /><path d="M370 50H440V90" /></g>
+<path class="anim-flow-slow" d="M560 150H480M400 150H150" stroke="#fff" stroke-width="1.5" stroke-dasharray="6 12" />
+<g stroke="#b42318" stroke-width="2" stroke-dasharray="5 3"><path class="anim-flow" d="M125 45H250" /><path class="anim-flow" d="M370 50H440V90" /></g>
 <g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545" text-anchor="middle">
 <text x="105" y="49" font-weight="700">PT</text><text x="105" y="155">Separator</text><text x="310" y="47" font-weight="700">Safety PLC</text><text x="310" y="63">logic solver</text>
 <text x="440" y="182">Shutdown valve</text><text x="490" y="104">Solenoid</text><text x="520" y="140">Inlet</text>
@@ -88,9 +94,19 @@ $$
 
 The required SIL comes from hazard and risk analysis, usually after a [HAZOP study](/safety-engineering/hazop-study/):
 
-- **Layer of protection analysis (LOPA):** estimates the frequency of an initiating event, multiplies by the PFD of each independent protection layer (basic control, alarms with operator response, relief valves) and compares the result with a tolerable frequency. The gap is the risk reduction the SIF must provide.
-- **Risk graphs:** qualitative charts using consequence, occupancy, possibility of avoidance and demand rate.
-- **Risk matrices** calibrated for the purpose, as in [risk matrix](/safety-engineering/risk-matrix/).
+<Tabs><div data-tab="LOPA">
+
+Layer of protection analysis estimates the frequency of an initiating event, multiplies by the PFD of each independent protection layer (basic control, alarms with operator response, relief valves) and compares the result with a tolerable frequency. The gap is the risk reduction the SIF must provide.
+
+</div><div data-tab="Risk graphs">
+
+Qualitative charts using consequence, occupancy, possibility of avoidance and demand rate.
+
+</div><div data-tab="Risk matrices">
+
+Risk matrices calibrated for the purpose, as in [risk matrix](/safety-engineering/risk-matrix/).
+
+</div></Tabs>
 
 $$
 RRF_\text{required} = \frac{f_\text{unmitigated}}{f_\text{tolerable}}
@@ -114,22 +130,60 @@ $$
 
 <Example>
 <dl>
-<dt>Given</dt><dd>LOPA shows an overpressure scenario with an unmitigated frequency (after other layers) of 0.05 per year and a tolerable frequency of 10⁻⁴ per year. The proposed SIF has a transmitter with λ_DU = 3 × 10⁻⁷ per hour, a safety PLC with PFDavg = 5 × 10⁻⁵, and a shutdown valve with solenoid with λ_DU = 2 × 10⁻⁶ per hour. Proof test interval is one year (8760 h).</dd>
+<dt>Given</dt><dd>LOPA shows an overpressure scenario with an unmitigated frequency (after other layers) of 0.05 per year and a tolerable frequency of 10⁻⁴ per year. The proposed SIF has a transmitter with λ_DU = 3 × 10⁻⁷ per hour, a safety PLC with PFDavg = 5 × 10⁻⁵, and a shutdown valve with solenoid with λ_DU = 2 × 10⁻⁶ per hour.</dd>
+
+<dd>Proof test interval is one year (8760 h).</dd>
+
 <dt>Find</dt><dd>The required SIL and whether the 1oo1 design meets it.</dd>
+
 <dt>Assumptions</dt><dd>Simplified formula; perfect proof tests; architectural and systematic requirements met separately.</dd>
-<dt>Solution</dt><dd>Required RRF = 0.05 ÷ 10⁻⁴ = 500, so SIL 2 (RRF 100 to 1000)<br />Transmitter PFD = 3 × 10⁻⁷ × 8760 ÷ 2 = 1.31 × 10⁻³<br />Valve PFD = 2 × 10⁻⁶ × 8760 ÷ 2 = 8.76 × 10⁻³<br />Total PFDavg = 1.31 × 10⁻³ + 5 × 10⁻⁵ + 8.76 × 10⁻³ = 1.01 × 10⁻²; RRF ≈ 99</dd>
+
+<dt>Solution</dt><dd>Required RRF = 0.05 ÷ 10⁻⁴ = 500, so SIL 2 (RRF 100 to 1000)</dd>
+
+<dd>Transmitter PFD = 3 × 10⁻⁷ × 8760 ÷ 2 = 1.31 × 10⁻³<br />Valve PFD = 2 × 10⁻⁶ × 8760 ÷ 2 = 8.76 × 10⁻³<br />Total PFDavg = 1.31 × 10⁻³ + 5 × 10⁻⁵ + 8.76 × 10⁻³ = 1.01 × 10⁻²; RRF ≈ 99</dd>
+
 <dt>Answer</dt><dd><strong>SIL 2 with RRF 500 is required, but the design gives only about 99, so it fails; testing the valve every 6 months or adding a second valve (1oo2) would bring it within SIL 2</strong></dd>
+
 <dt>Limitations</dt><dd>Real calculations include common cause failures, diagnostic coverage, partial stroke testing, test effectiveness and repair times.</dd>
 </dl>
 </Example>
 
+## Key formulas for safety integrity level
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Risk reduction factor | RRF = 1 ÷ PFDavg | PFDavg average probability of failure on demand, dimensionless |
+| Required risk reduction | RRF required = f unmitigated ÷ f tolerable | f event frequency, per year |
+| PFDavg of a 1oo1 device | PFDavg ≈ λDU × TI ÷ 2 | λDU dangerous undetected failure rate per hour, TI proof test interval in hours |
+| PFDavg of a SIF | PFD(sensor) + PFD(logic) + PFD(final element) | sum of the three subsystems |
+
 ## The safety lifecycle
 
-IEC 61511 defines a lifecycle: hazard and risk assessment, allocation of safety functions to protection layers, **safety requirements specification (SRS)**, design and engineering, installation and commissioning, **validation**, operation and maintenance including **proof testing**, management of change and decommissioning. **Functional safety assessments** at key stages and competent personnel are required throughout. Many SIL failures come not from hardware but from poor specifications, bypasses left active and missed proof tests.
+IEC 61511 defines a lifecycle:
+
+<Steps>
+
+1. Hazard and risk assessment.
+2. Allocation of safety functions to protection layers.
+3. **Safety requirements specification (SRS)**.
+4. Design and engineering.
+5. Installation and commissioning.
+6. **Validation**.
+7. Operation and maintenance including **proof testing**.
+8. Management of change.
+9. Decommissioning.
+
+</Steps>
+
+**Functional safety assessments** at key stages and competent personnel are required throughout. Many SIL failures come not from hardware but from poor specifications, bypasses left active and missed proof tests.
 
 ## Proof testing and operation
 
-During operation, many dangerous failures stay hidden until the SIF is called on. **Proof tests** at planned intervals reveal these hidden failures so they can be repaired. A good proof test exercises the whole function from sensor to final element, for example applying a test pressure to the transmitter and confirming that the valve closes fully within the required time. Partial stroke testing of valves between full tests improves PFD. Records of every test, demand, failure and bypass show whether the assumed failure rates are realistic.
+During operation, many dangerous failures stay hidden until the SIF is called on. **Proof tests** at planned intervals reveal these hidden failures so they can be repaired.
+
+A good proof test exercises the whole function from sensor to final element, for example applying a test pressure to the transmitter and confirming that the valve closes fully within the required time.
+
+Partial stroke testing of valves between full tests improves PFD. Records of every test, demand, failure and bypass show whether the assumed failure rates are realistic.
 
 ## Practical tips
 
@@ -140,3 +194,11 @@ During operation, many dangerous failures stay hidden until the SIF is called on
 - Use [MTBF and availability](/safety-engineering/mtbf-mttr-availability/) data carefully: functional safety relies on dangerous undetected failure rates, not total failure rates.
 
 A correctly specified and maintained safety integrity level gives a plant a quantified, auditable level of protection, closing the gap between the risk that exists and the risk that is tolerable.
+
+## Safety integrity level interview and viva questions
+
+1. **Is a SIL given to a device or a function?** Strictly to a safety instrumented function; devices are described as SIL capable or certified for use up to a certain SIL.
+2. **What are the three parts of a SIF?** Sensors that detect the hazardous condition, a logic solver such as a certified safety PLC, and final elements such as shutdown valves.
+3. **What three groups of requirements must a SIF meet in verification?** Probability of failure (PFDavg), architectural constraints (hardware fault tolerance) and systematic capability.
+4. **Why does a longer proof test interval worsen PFDavg?** For a 1oo1 device PFDavg ≈ λDU × TI ÷ 2, so dangerous undetected failures stay hidden longer as TI grows.
+5. **What does IEC 61511 recommend if SIL 4 seems necessary?** Redesign the process or add other protection layers so the requirement falls to SIL 3 or below.

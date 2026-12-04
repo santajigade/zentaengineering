@@ -1,0 +1,197 @@
+---
+import Content from '../../layouts/Content.astro';
+
+const data = {
+  title: 'GATE ME Thermodynamics Practice Problems with Solutions',
+  description: 'Nine original GATE ME style thermodynamics problems with full step by step solutions, the shortcut for each, common traps and links to the theory.',
+  pubDate: new Date('2026-12-04'),
+  reviewedDate: new Date('2026-12-04'),
+  discipline: 'mechanical-engineering',
+  faq: [
+    { q: 'Are these questions from a real GATE paper?', a: 'No. They are original practice problems written in the style of GATE Mechanical Engineering numerical answer questions. For the real papers, download them from the official website of the GATE organising institute for that year.' },
+    { q: 'Which steam table should I use for GATE?', a: 'In the exam, use the property values given with the question. For practice, any table based on IAPWS-IF97 or IAPWS-95 gives answers that agree to about three significant figures.' },
+    { q: 'How many decimal places should a numerical answer have?', a: 'Carry at least four significant figures through the working and round only at the end, because numerical answer questions accept a range around the exact value. Early rounding is a common reason a correct method lands outside that range.' },
+  ],
+  references: [
+    { text: 'Y. A. Cengel and M. A. Boles, Thermodynamics: An Engineering Approach, 9th ed., McGraw-Hill, 2019' },
+    { text: 'P. K. Nag, Engineering Thermodynamics, 6th ed., McGraw-Hill Education (India), 2017' },
+    { text: 'M. J. Moran, H. N. Shapiro, D. D. Boettner and M. B. Bailey, Fundamentals of Engineering Thermodynamics, 9th ed., Wiley, 2018' },
+    { text: 'IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam', url: 'http://www.iapws.org/relguide/IF97-Rev.html' },
+  ],
+};
+const headings = [
+  { depth: 2, slug: 'how-to-use', text: 'How to use this practice set' },
+  { depth: 2, slug: 'formulas', text: 'Formulas you need' },
+  { depth: 2, slug: 'first-law', text: 'First law problems' },
+  { depth: 3, slug: 'p1', text: 'Problem 1: polytropic compression work' },
+  { depth: 3, slug: 'p2', text: 'Problem 2: steady flow nozzle' },
+  { depth: 2, slug: 'second-law', text: 'Second law and entropy problems' },
+  { depth: 3, slug: 'p3', text: 'Problem 3: maximum work from a heat source' },
+  { depth: 3, slug: 'p4', text: 'Problem 4: checking an engine with the Clausius inequality' },
+  { depth: 3, slug: 'p5', text: 'Problem 5: entropy change of air' },
+  { depth: 3, slug: 'p6', text: 'Problem 6: entropy generation and lost work' },
+  { depth: 2, slug: 'steam', text: 'Steam and cycle problems' },
+  { depth: 3, slug: 'p7', text: 'Problem 7: simple Rankine cycle' },
+  { depth: 3, slug: 'p8', text: 'Problem 8: heating wet steam in a rigid tank' },
+  { depth: 3, slug: 'p9', text: 'Problem 9: Otto and Brayton efficiency' },
+  { depth: 2, slug: 'traps', text: 'Common traps in GATE thermodynamics' },
+];
+---
+<Content data={data} type="Exam Prep" headings={headings} crumbs={[['Exam Prep', '/exam-prep/'], ['GATE ME thermodynamics practice']]} chips={[{ label: 'GATE ME', cls: 'chip-navy', href: '/exam-prep/' }]}>
+  <div class="key"><b style="color:var(--ze-navy)">What this page gives you</b>
+    <p>Nine original thermodynamics problems in the style of GATE Mechanical Engineering numerical questions. Each one is fully solved, followed by a faster route for the exam hall and a common mistake to avoid. Steam property values come from our <a href="/engineering-data/saturated-steam-table/">saturated steam table</a>.</p>
+  </div>
+
+  <h2 id="how-to-use">How to use this practice set</h2>
+  <p>Give yourself about 3 minutes per problem before you read the solution. Write the answer to 3 or 4 significant figures. Then compare your method with ours as well as the number.</p>
+  <p>These are not reprinted GATE questions. They cover the core ideas of the GATE ME thermodynamics syllabus: boundary work, steady flow energy, Carnot limits, entropy generation, wet steam and air standard cycles. If an idea is new, read the theory first in <a href="/mechanical-engineering/laws-of-thermodynamics/">laws of thermodynamics</a> and <a href="/mechanical-engineering/carnot-cycle/">Carnot cycle</a>.</p>
+
+  <h2 id="formulas">Formulas you need</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Quantity</th><th>Formula</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Polytropic work (pV<sup>n</sup> = constant)</td><td>W = (p<sub>2</sub>V<sub>2</sub> − p<sub>1</sub>V<sub>1</sub>)/(1 − n)</td><td>Work done by the gas, n ≠ 1</td></tr>
+      <tr><td>Steady flow energy, adiabatic nozzle</td><td>h<sub>1</sub> + V<sub>1</sub>²/2 = h<sub>2</sub> + V<sub>2</sub>²/2</td><td>h in J/kg when V is in m/s</td></tr>
+      <tr><td>Carnot efficiency</td><td>η = 1 − T<sub>L</sub>/T<sub>H</sub></td><td>Temperatures in kelvin</td></tr>
+      <tr><td>Clausius inequality</td><td>∮ δQ/T ≤ 0</td><td>= 0 reversible, &lt; 0 irreversible, &gt; 0 impossible</td></tr>
+      <tr><td>Ideal gas entropy change</td><td>Δs = c<sub>p</sub> ln(T<sub>2</sub>/T<sub>1</sub>) − R ln(p<sub>2</sub>/p<sub>1</sub>)</td><td>Constant specific heats</td></tr>
+      <tr><td>Lost work (Gouy Stodola)</td><td>I = T<sub>0</sub> S<sub>gen</sub></td><td>T<sub>0</sub> is the surroundings temperature</td></tr>
+      <tr><td>Wet steam property</td><td>h = h<sub>f</sub> + x h<sub>fg</sub></td><td>Same form for s; v and u use (g − f)</td></tr>
+      <tr><td>Otto and Brayton efficiency</td><td>1 − 1/r<sup>γ−1</sup>, 1 − 1/r<sub>p</sub><sup>(γ−1)/γ</sup></td><td>Air standard, γ = 1.4</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="first-law">First law problems</h2>
+
+  <h3 id="p1">Problem 1: polytropic compression work</h3>
+  <p>Air in a piston cylinder is compressed from 100 kPa and 0.4 m³ to 0.1 m³ following pV<sup>1.3</sup> = constant. Find the final pressure and the boundary work.</p>
+  <div class="example"><div class="label">Solution</div>
+    <dl>
+      <dt>Step 1</dt><dd>p<sub>2</sub> = p<sub>1</sub>(V<sub>1</sub>/V<sub>2</sub>)<sup>1.3</sup> = 100 × 4<sup>1.3</sup> = 606.29 kPa.</dd>
+      <dt>Step 2</dt><dd>W = (p<sub>2</sub>V<sub>2</sub> − p<sub>1</sub>V<sub>1</sub>)/(1 − n) = (606.29 × 0.1 − 100 × 0.4)/(1 − 1.3) = 20.629/(−0.3) = −68.76 kJ.</dd>
+      <dt>Answer</dt><dd>p<sub>2</sub> = 606.3 kPa. W = −68.76 kJ, so 68.76 kJ of work is done on the air.</dd>
+      <dt>Shortcut</dt><dd>kPa × m³ is already kJ, so no unit conversion is needed.</dd>
+      <dt>Trap</dt><dd>Using V<sub>2</sub>/V<sub>1</sub> instead of V<sub>1</sub>/V<sub>2</sub> gives a pressure below 100 kPa, which is impossible for a compression.</dd>
+    </dl>
+  </div>
+
+  <h3 id="p2">Problem 2: steady flow nozzle</h3>
+  <p>Air enters an adiabatic nozzle at 10 m/s, and its enthalpy drops by 120 kJ/kg across the nozzle. Find the exit velocity.</p>
+  <div class="example"><div class="label">Solution</div>
+    <dl>
+      <dt>Step 1</dt><dd>With no heat, no work and no change in height, the steady flow energy equation becomes V<sub>2</sub>² = V<sub>1</sub>² + 2(h<sub>1</sub> − h<sub>2</sub>).</dd>
+      <dt>Step 2</dt><dd>V<sub>2</sub> = √(10² + 2 × 120 000) = √240 100 = 490 m/s.</dd>
+      <dt>Answer</dt><dd>V<sub>2</sub> = 490 m/s.</dd>
+      <dt>Shortcut</dt><dd>When the inlet velocity is small, V<sub>2</sub> ≈ 44.72 √Δh with Δh in kJ/kg. Here that gives 489.9 m/s.</dd>
+      <dt>Trap</dt><dd>Leaving Δh in kJ/kg gives 18.4 m/s. Convert to J/kg first.</dd>
+    </dl>
+  </div>
+
+  <h2 id="second-law">Second law and entropy problems</h2>
+
+  <h3 id="p3">Problem 3: maximum work from a heat source</h3>
+  <p>A source at 800 K supplies 1000 kJ of heat to an engine that rejects heat to surroundings at 300 K. Find the largest possible work output.</p>
+  <div class="example"><div class="label">Solution</div>
+    <dl>
+      <dt>Step 1</dt><dd>The best possible engine is reversible: η = 1 − 300/800 = 0.625.</dd>
+      <dt>Step 2</dt><dd>W<sub>max</sub> = 0.625 × 1000 = 625 kJ.</dd>
+      <dt>Answer</dt><dd>625 kJ.</dd>
+      <dt>Shortcut</dt><dd>W<sub>max</sub> = Q(1 − T<sub>L</sub>/T<sub>H</sub>) in one line. As a heat pump the same pair of temperatures gives COP = T<sub>H</sub>/(T<sub>H</sub> − T<sub>L</sub>) = 1.6.</dd>
+      <dt>Trap</dt><dd>If the question gives 527 °C and 27 °C, putting those numbers straight in gives 0.949, which is wrong. Convert to kelvin first.</dd>
+    </dl>
+  </div>
+
+  <h3 id="p4">Problem 4: checking an engine with the Clausius inequality</h3>
+  <p>An inventor claims an engine takes 1000 kJ from a reservoir at 500 K and rejects 700 kJ to a reservoir at 300 K. Is it reversible, irreversible or impossible?</p>
+  <div class="example"><div class="label">Solution</div>
+    <dl>
+      <dt>Step 1</dt><dd>∮ δQ/T = 1000/500 − 700/300 = 2.000 − 2.333 = −0.333 kJ/K.</dd>
+      <dt>Step 2</dt><dd>The result is negative, so the cycle is possible but irreversible.</dd>
+      <dt>Answer</dt><dd>Irreversible, and possible.</dd>
+      <dt>Shortcut</dt><dd>Compare efficiencies. The claim is 1 − 700/1000 = 0.30 and the Carnot limit is 1 − 300/500 = 0.40. Below the limit means possible, equal means reversible, above means impossible.</dd>
+      <dt>Trap</dt><dd>Heat rejected carries a minus sign. Adding both terms gives +4.33 kJ/K and the wrong verdict.</dd>
+    </dl>
+  </div>
+
+  <h3 id="p5">Problem 5: entropy change of air</h3>
+  <p>Air is heated at constant pressure from 300 K to 600 K. Take c<sub>p</sub> = 1.005 kJ/kg·K. Find the change in specific entropy.</p>
+  <div class="example"><div class="label">Solution</div>
+    <dl>
+      <dt>Step 1</dt><dd>At constant pressure the R ln(p<sub>2</sub>/p<sub>1</sub>) term is zero.</dd>
+      <dt>Step 2</dt><dd>Δs = 1.005 × ln(600/300) = 1.005 × 0.6931 = 0.6966 kJ/kg·K.</dd>
+      <dt>Answer</dt><dd>0.6966 kJ/kg·K.</dd>
+      <dt>Shortcut</dt><dd>Remember ln 2 = 0.693. Any doubling of absolute temperature at constant pressure adds about 0.70 c<sub>p</sub>.</dd>
+      <dt>Trap</dt><dd>Using c<sub>v</sub> = 0.718 instead of c<sub>p</sub> gives 0.498 kJ/kg·K, the constant volume answer.</dd>
+    </dl>
+  </div>
+
+  <h3 id="p6">Problem 6: entropy generation and lost work</h3>
+  <p>1000 kJ of heat flows directly from a reservoir at 500 K to a reservoir at 300 K. The surroundings are at 300 K. Find the entropy generated and the work potential lost.</p>
+  <div class="example"><div class="label">Solution</div>
+    <dl>
+      <dt>Step 1</dt><dd>The hot reservoir loses 1000/500 = 2.000 kJ/K. The cold reservoir gains 1000/300 = 3.333 kJ/K.</dd>
+      <dt>Step 2</dt><dd>S<sub>gen</sub> = 3.333 − 2.000 = 1.333 kJ/K.</dd>
+      <dt>Step 3</dt><dd>Lost work I = T<sub>0</sub>S<sub>gen</sub> = 300 × 1.3333 = 400 kJ.</dd>
+      <dt>Answer</dt><dd>S<sub>gen</sub> = 1.333 kJ/K, I = 400 kJ.</dd>
+      <dt>Shortcut</dt><dd>The 400 kJ is exactly what a Carnot engine between 500 K and 300 K would have produced from the same heat: 1000 × (1 − 300/500).</dd>
+      <dt>Trap</dt><dd>Rounding S<sub>gen</sub> to 1.33 too early gives 399 kJ, which can fall outside a tight answer range.</dd>
+    </dl>
+  </div>
+
+  <h2 id="steam">Steam and cycle problems</h2>
+  <p>Problems 7 and 8 use IAPWS-IF97 saturation values from the <a href="/engineering-data/saturated-steam-table/">steam table</a>. In the exam, use the values printed with the question.</p>
+
+  <h3 id="p7">Problem 7: simple Rankine cycle</h3>
+  <p>Dry saturated steam at 200 °C enters a turbine and expands isentropically to a condenser at 45 °C. Saturated liquid leaves the condenser and is pumped back to boiler pressure. Find the turbine exit dryness, the net work and the cycle efficiency.</p>
+  <div class="example"><div class="label">Solution</div>
+    <dl>
+      <dt>Data</dt><dd>At 200 °C: P = 1554.7 kPa, h<sub>g</sub> = 2792.06 kJ/kg, s<sub>g</sub> = 6.4303 kJ/kg·K. At 45 °C: P = 9.5944 kPa, h<sub>f</sub> = 188.44, h<sub>fg</sub> = 2394.02 kJ/kg, s<sub>f</sub> = 0.6386, s<sub>fg</sub> = 7.5248 kJ/kg·K, v<sub>f</sub> = 0.0010099 m³/kg.</dd>
+      <dt>Step 1</dt><dd>Turbine exit: x<sub>2</sub> = (6.4303 − 0.6386)/7.5248 = 0.7697. h<sub>2</sub> = 188.44 + 0.7697 × 2394.02 = 2031.07 kJ/kg.</dd>
+      <dt>Step 2</dt><dd>Turbine work w<sub>T</sub> = 2792.06 − 2031.07 = 760.99 kJ/kg.</dd>
+      <dt>Step 3</dt><dd>Pump work w<sub>P</sub> = v<sub>f</sub>ΔP = 0.0010099 × (1554.7 − 9.5944) = 1.56 kJ/kg, so the pump exit enthalpy is 190.00 kJ/kg.</dd>
+      <dt>Step 4</dt><dd>Heat in q<sub>in</sub> = 2792.06 − 190.00 = 2602.06 kJ/kg. η = (760.99 − 1.56)/2602.06 = 0.2919.</dd>
+      <dt>Answer</dt><dd>x<sub>2</sub> = 0.770, net work 759.4 kJ/kg, η = 29.2 %.</dd>
+      <dt>Shortcut</dt><dd>Pump work is under 0.3 % of turbine work here. If the options are far apart, drop it and you still get 29.2 %.</dd>
+      <dt>Trap</dt><dd>Pressures for the pump term must be in kPa to give kJ/kg. Using bar gives a pump work 100 times too small.</dd>
+    </dl>
+  </div>
+
+  <h3 id="p8">Problem 8: heating wet steam in a rigid tank</h3>
+  <p>A rigid 0.5 m³ vessel holds wet steam at 120 °C with dryness fraction 0.6. It is heated until the steam is just dry saturated. Find the mass, the final temperature and pressure, and the heat added.</p>
+  <div class="example"><div class="label">Solution</div>
+    <dl>
+      <dt>Step 1</dt><dd>At 120 °C: v = 0.0010603 + 0.6 × (0.8913 − 0.0010603) = 0.5352 m³/kg. m = 0.5/0.5352 = 0.9342 kg.</dd>
+      <dt>Step 2</dt><dd>The tank is rigid and closed, so v stays 0.5352 m³/kg. Find where v<sub>g</sub> = 0.5352: between 138 °C (0.53642) and 139 °C (0.52225). Interpolating gives T = 138.09 °C and P = 342.4 kPa.</dd>
+      <dt>Step 3</dt><dd>u<sub>1</sub> = 503.57 + 0.6 × (2528.86 − 503.57) = 1718.74 kJ/kg. u<sub>2</sub> = u<sub>g</sub> at 138.09 °C = 2547.73 kJ/kg.</dd>
+      <dt>Step 4</dt><dd>No boundary work, so Q = m(u<sub>2</sub> − u<sub>1</sub>) = 0.9342 × (2547.73 − 1718.74) = 774.5 kJ.</dd>
+      <dt>Answer</dt><dd>m = 0.934 kg, T = 138.1 °C, P = 342.4 kPa, Q = 774.5 kJ.</dd>
+      <dt>Shortcut</dt><dd>In a rigid tank, specific volume is the property that does not change. Use it to find the final state, then use u, never h.</dd>
+      <dt>Trap</dt><dd>Using enthalpy treats the process as constant pressure. Here the pressure rises from 198.7 kPa to 342.4 kPa, so h gives the wrong heat.</dd>
+    </dl>
+  </div>
+
+  <h3 id="p9">Problem 9: Otto and Brayton efficiency</h3>
+  <p>Find the air standard efficiency of an Otto cycle with compression ratio 8 and of a Brayton cycle with pressure ratio 10. Take γ = 1.4.</p>
+  <div class="example"><div class="label">Solution</div>
+    <dl>
+      <dt>Otto</dt><dd>η = 1 − 1/8<sup>0.4</sup> = 1 − 1/2.297 = 0.5647.</dd>
+      <dt>Brayton</dt><dd>η = 1 − 1/10<sup>0.4/1.4</sup> = 1 − 1/1.931 = 0.4821.</dd>
+      <dt>Answer</dt><dd>Otto 56.5 %, Brayton 48.2 %.</dd>
+      <dt>Shortcut</dt><dd>Both efficiencies equal 1 − T<sub>1</sub>/T<sub>2</sub> across the isentropic compression. Find the compression temperature ratio once and you have the efficiency.</dd>
+      <dt>Trap</dt><dd>Pressure ratio is not compression ratio. Putting 10 into the Otto formula gives 0.602, not the Brayton answer.</dd>
+    </dl>
+  </div>
+
+  <h2 id="traps">Common traps in GATE thermodynamics</h2>
+  <details class="zmore" open><summary>Six common mistakes</summary><div class="zmore-b">
+    <ol>
+      <li>Celsius in a Carnot, Clausius or entropy formula. Only kelvin works in a ratio of temperatures.</li>
+      <li>Mixed kJ and J in kinetic energy terms. V²/2 in m²/s² is J/kg.</li>
+      <li>Sign of work and heat. Decide early whether W is work done by or on the system and stick to it.</li>
+      <li>Enthalpy in a closed rigid tank. Closed constant volume processes use internal energy.</li>
+      <li>c<sub>p</sub> and c<sub>v</sub> swapped. Constant pressure processes use c<sub>p</sub>, constant volume ones use c<sub>v</sub>.</li>
+      <li>Rounding in the middle of a calculation. Keep four significant figures until the last line.</li>
+    </ol>
+  </div></details>
+  <p>For quick revision of the theory behind these problems, try the <a href="/interview-questions/mechanical-engineering/thermodynamics-interview-questions/">thermodynamics interview questions</a>. The <a href="/mechanical-engineering/vapour-compression-refrigeration-cycle/">vapour compression refrigeration cycle</a> covers the reversed cycle that GATE also tests.</p>
+</Content>

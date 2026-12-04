@@ -1,0 +1,245 @@
+---
+title: "Harmonics in Power Systems: Causes and Effects"
+description: "Harmonics in power systems explained: what causes them, THD and TDD, IEEE 519 limits, effects on transformers, motors and capacitors, and how to reduce them."
+pubDate: 2026-12-04
+reviewedDate: 2026-12-04
+discipline: electrical-engineering
+subcategory: power-quality
+focusKeyword: "harmonics in power systems"
+image: { src: /images/featured/harmonics-in-power-systems.webp, alt: "Harmonics in Power Systems: Causes and Effects: featured diagram" }
+format: fundamentals
+pillar: false
+math: true
+tags: [harmonics, thd, power-quality, ieee-519, harmonic-filter]
+faq:
+  - q: "Which harmonics does a six-pulse drive produce?"
+    a: "A six-pulse rectifier produces characteristic harmonics of order h = 6k ± 1, that is the 5th, 7th, 11th, 13th and so on. In the ideal case each has a magnitude of about I1/h, so the 5th is the largest at about 20% of the fundamental."
+  - q: "What is the difference between THD and TDD?"
+    a: "THD divides the harmonic RMS current by the fundamental current at the moment of measurement, so it looks large at light load. TDD divides by the maximum demand load current IL, which is why IEEE 519 uses TDD for its current limits."
+  - q: "Why do triplen harmonics overload the neutral?"
+    a: "The 3rd, 9th and 15th harmonics are zero sequence: in a balanced three-phase four-wire system they are in phase in all three lines, so instead of cancelling they add in the neutral, which carries three times the triplen current of one phase."
+references:
+  - text: "IEEE 519-2022, IEEE Standard for Harmonic Control in Electric Power Systems"
+  - text: "IEC 61000-3-2:2018, Electromagnetic compatibility (EMC), Part 3-2: Limits for harmonic current emissions (equipment input current up to and including 16 A per phase)"
+  - text: "IEC 61000-2-4:2002, Electromagnetic compatibility (EMC), Part 2-4: Environment, Compatibility levels in industrial plants for low-frequency conducted disturbances"
+  - text: "IEEE C57.110-2018, IEEE Recommended Practice for Establishing Liquid-Immersed and Dry-Type Power and Distribution Transformer Capability When Supplying Nonsinusoidal Load Currents"
+  - text: "R. C. Dugan, M. F. McGranaghan, S. Santoso and H. W. Beaty, Electrical Power Systems Quality, 3rd ed., McGraw-Hill"
+  - text: "J. Arrillaga and N. R. Watson, Power System Harmonics, 2nd ed., Wiley"
+---
+import Key from '../../../components/Key.astro';
+import Example from '../../../components/Example.astro';
+import Calculator from '../../../components/Calculator.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Steps from '../../../components/Steps.astro';
+import More from '../../../components/More.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+<Key title="Short answer">
+
+**Harmonics in power systems** are voltage and current components at whole multiples of the supply frequency, such as 250 Hz and 350 Hz on a 50 Hz network. Nonlinear loads like drives, rectifiers and LED drivers cause them. They heat transformers, motors and cables, overload neutrals, and can trigger resonance with capacitor banks.
+
+</Key>
+
+Harmonics in power systems show up wherever electronics convert AC to DC. The supply voltage is a clean sine wave, but a rectifier draws current in short pulses, and that current is no longer sinusoidal. Fourier analysis splits the distorted wave into a fundamental plus a set of harmonics.
+
+Problems start when those harmonic currents flow back through the network. They heat equipment sized for sine waves and distort the voltage that other customers receive.
+
+
+<ArticleVideo slug="harmonics-in-power-systems" title="How harmonics distort a power system" uploadDate="2026-12-04" />
+
+## What a harmonic is
+
+Any periodic wave can be written as a sum of sine waves at the fundamental frequency f1 and at integer multiples h × f1. The number h is the harmonic order. On a 50 Hz system the 3rd harmonic is 150 Hz, the 5th is 250 Hz and the 7th is 350 Hz.
+
+Most power electronic loads draw half-wave symmetric current, which contains only odd harmonics. Even harmonics appear only with half-wave asymmetry, for example from half-wave rectifiers or a transformer core during inrush.
+
+$$
+i(t) = \sum_{h=1}^{\infty} \sqrt{2}\, I_h \sin(h \omega_1 t + \theta_h)
+$$
+
+Here I_h is the RMS value of the h-th harmonic current and θ_h its phase angle.
+
+<figure class="anim">
+<svg width="640" height="300" viewBox="0 0 640 300" fill="none" role="img" aria-label="Harmonics in power systems: a grid source feeds a point of common coupling through its source impedance; a linear load and a six-pulse drive are connected there. Fundamental current flows from the grid to the loads while harmonic current flows from the drive back through the source impedance. Below, a 50 Hz fundamental plus a 250 Hz fifth harmonic add up to a distorted current wave.">
+<g stroke="#0b2545" stroke-width="2">
+<circle cx="50" cy="90" r="26" fill="#eef1f6" />
+<rect x="120" y="78" width="70" height="24" rx="4" fill="#fff7e0" />
+<rect x="480" y="32" width="120" height="36" rx="5" fill="#e6f6f4" />
+<rect class="anim-pulse" x="480" y="112" width="120" height="36" rx="5" fill="#ffe9e7" />
+</g>
+<path d="M38 90C44 80 50 80 50 90S56 100 62 90" stroke="#0b2545" stroke-width="2" />
+<g stroke="#1d4e89" stroke-width="3"><path d="M76 90H120M190 90H400V50H480M400 90V130H480" /></g>
+<g stroke="#fff" stroke-width="2" stroke-dasharray="6 6"><path class="anim-flow" d="M76 90H120M190 90H400V50H480M400 90V130H480" /></g>
+<path d="M480 142H390V112H70" stroke="#e8590c" stroke-width="2.5" />
+<path class="anim-flow" d="M480 142H390V112H70" stroke="#fff" stroke-width="1.5" />
+<circle cx="300" cy="90" r="5" fill="#0b2545" />
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545" text-anchor="middle">
+<text x="50" y="52">Grid</text>
+<text x="155" y="94">Z source</text>
+<text x="155" y="68">Source impedance</text>
+<text x="300" y="76" font-weight="700">PCC</text>
+<text x="540" y="54">Linear load</text>
+<text x="540" y="134">Drive (6-pulse)</text>
+<text x="230" y="132" fill="#e8590c">Harmonic current Ih flows back to the source</text>
+<text x="300" y="25" fill="#1d4e89">Fundamental current, grid to loads</text>
+<text x="230" y="155" fill="#e8590c">Voltage distortion at PCC: Vh = Ih × Zh</text>
+</g>
+<path d="M30 225H200M240 225H410M450 225H620" stroke="#cbd2d9" stroke-width="1" />
+<g class="anim-blink anim-d1"><path d="M30.0 225.0 L31.4 223.0 L32.8 221.0 L34.2 219.1 L35.7 217.1 L37.1 215.2 L38.5 213.3 L39.9 211.4 L41.3 209.5 L42.8 207.7 L44.2 206.0 L45.6 204.3 L47.0 202.7 L48.4 201.1 L49.8 199.6 L51.2 198.1 L52.7 196.8 L54.1 195.5 L55.5 194.3 L56.9 193.1 L58.3 192.1 L59.8 191.1 L61.2 190.3 L62.6 189.5 L64.0 188.9 L65.4 188.3 L66.8 187.8 L68.2 187.5 L69.7 187.2 L71.1 187.1 L72.5 187.0 L73.9 187.1 L75.3 187.2 L76.8 187.5 L78.2 187.8 L79.6 188.3 L81.0 188.9 L82.4 189.5 L83.8 190.3 L85.2 191.1 L86.7 192.1 L88.1 193.1 L89.5 194.3 L90.9 195.5 L92.3 196.8 L93.8 198.1 L95.2 199.6 L96.6 201.1 L98.0 202.7 L99.4 204.3 L100.8 206.0 L102.2 207.7 L103.7 209.5 L105.1 211.4 L106.5 213.3 L107.9 215.2 L109.3 217.1 L110.8 219.1 L112.2 221.0 L113.6 223.0 L115.0 225.0 L116.4 227.0 L117.8 229.0 L119.2 230.9 L120.7 232.9 L122.1 234.8 L123.5 236.7 L124.9 238.6 L126.3 240.5 L127.7 242.3 L129.2 244.0 L130.6 245.7 L132.0 247.3 L133.4 248.9 L134.8 250.4 L136.2 251.9 L137.7 253.2 L139.1 254.5 L140.5 255.7 L141.9 256.9 L143.3 257.9 L144.8 258.9 L146.2 259.7 L147.6 260.5 L149.0 261.1 L150.4 261.7 L151.8 262.2 L153.2 262.5 L154.7 262.8 L156.1 262.9 L157.5 263.0 L158.9 262.9 L160.3 262.8 L161.8 262.5 L163.2 262.2 L164.6 261.7 L166.0 261.1 L167.4 260.5 L168.8 259.7 L170.2 258.9 L171.7 257.9 L173.1 256.9 L174.5 255.7 L175.9 254.5 L177.3 253.2 L178.8 251.9 L180.2 250.4 L181.6 248.9 L183.0 247.3 L184.4 245.7 L185.8 244.0 L187.2 242.3 L188.7 240.5 L190.1 238.6 L191.5 236.7 L192.9 234.8 L194.3 232.9 L195.8 230.9 L197.2 229.0 L198.6 227.0 L200.0 225.0" stroke="#1d4e89" stroke-width="2" /></g>
+<g class="anim-blink anim-d2"><path d="M240.0 225.0 L241.4 223.0 L242.8 221.2 L244.2 219.6 L245.7 218.4 L247.1 217.7 L248.5 217.4 L249.9 217.7 L251.3 218.4 L252.8 219.6 L254.2 221.2 L255.6 223.0 L257.0 225.0 L258.4 227.0 L259.8 228.8 L261.2 230.4 L262.7 231.6 L264.1 232.3 L265.5 232.6 L266.9 232.3 L268.3 231.6 L269.8 230.4 L271.2 228.8 L272.6 227.0 L274.0 225.0 L275.4 223.0 L276.8 221.2 L278.2 219.6 L279.7 218.4 L281.1 217.7 L282.5 217.4 L283.9 217.7 L285.3 218.4 L286.8 219.6 L288.2 221.2 L289.6 223.0 L291.0 225.0 L292.4 227.0 L293.8 228.8 L295.2 230.4 L296.7 231.6 L298.1 232.3 L299.5 232.6 L300.9 232.3 L302.3 231.6 L303.8 230.4 L305.2 228.8 L306.6 227.0 L308.0 225.0 L309.4 223.0 L310.8 221.2 L312.2 219.6 L313.7 218.4 L315.1 217.7 L316.5 217.4 L317.9 217.7 L319.3 218.4 L320.8 219.6 L322.2 221.2 L323.6 223.0 L325.0 225.0 L326.4 227.0 L327.8 228.8 L329.2 230.4 L330.7 231.6 L332.1 232.3 L333.5 232.6 L334.9 232.3 L336.3 231.6 L337.8 230.4 L339.2 228.8 L340.6 227.0 L342.0 225.0 L343.4 223.0 L344.8 221.2 L346.2 219.6 L347.7 218.4 L349.1 217.7 L350.5 217.4 L351.9 217.7 L353.3 218.4 L354.8 219.6 L356.2 221.2 L357.6 223.0 L359.0 225.0 L360.4 227.0 L361.8 228.8 L363.2 230.4 L364.7 231.6 L366.1 232.3 L367.5 232.6 L368.9 232.3 L370.3 231.6 L371.8 230.4 L373.2 228.8 L374.6 227.0 L376.0 225.0 L377.4 223.0 L378.8 221.2 L380.2 219.6 L381.7 218.4 L383.1 217.7 L384.5 217.4 L385.9 217.7 L387.3 218.4 L388.8 219.6 L390.2 221.2 L391.6 223.0 L393.0 225.0 L394.4 227.0 L395.8 228.8 L397.2 230.4 L398.7 231.6 L400.1 232.3 L401.5 232.6 L402.9 232.3 L404.3 231.6 L405.8 230.4 L407.2 228.8 L408.6 227.0 L410.0 225.0" stroke="#e8590c" stroke-width="2" /></g>
+<g class="anim-blink anim-d3"><path d="M450.0 225.0 L451.4 225.0 L452.8 224.8 L454.2 224.4 L455.7 223.7 L457.1 222.5 L458.5 220.9 L459.9 218.7 L461.3 216.1 L462.8 213.1 L464.2 209.8 L465.6 206.3 L467.0 202.7 L468.4 199.1 L469.8 195.8 L471.2 192.8 L472.7 190.2 L474.1 188.1 L475.5 186.7 L476.9 185.8 L478.3 185.5 L479.8 185.8 L481.2 186.5 L482.6 187.6 L484.0 188.9 L485.4 190.3 L486.8 191.6 L488.2 192.8 L489.7 193.8 L491.1 194.4 L492.5 194.6 L493.9 194.4 L495.3 193.8 L496.8 192.8 L498.2 191.6 L499.6 190.3 L501.0 188.9 L502.4 187.6 L503.8 186.5 L505.2 185.8 L506.7 185.5 L508.1 185.8 L509.5 186.7 L510.9 188.1 L512.3 190.2 L513.8 192.8 L515.2 195.8 L516.6 199.1 L518.0 202.7 L519.4 206.3 L520.8 209.8 L522.2 213.1 L523.7 216.1 L525.1 218.7 L526.5 220.9 L527.9 222.5 L529.3 223.7 L530.8 224.4 L532.2 224.8 L533.6 225.0 L535.0 225.0 L536.4 225.0 L537.8 225.2 L539.2 225.6 L540.7 226.3 L542.1 227.5 L543.5 229.1 L544.9 231.3 L546.3 233.9 L547.8 236.9 L549.2 240.2 L550.6 243.7 L552.0 247.3 L553.4 250.9 L554.8 254.2 L556.2 257.2 L557.7 259.8 L559.1 261.9 L560.5 263.3 L561.9 264.2 L563.3 264.5 L564.8 264.2 L566.2 263.5 L567.6 262.4 L569.0 261.1 L570.4 259.7 L571.8 258.4 L573.2 257.2 L574.7 256.2 L576.1 255.6 L577.5 255.4 L578.9 255.6 L580.3 256.2 L581.8 257.2 L583.2 258.4 L584.6 259.7 L586.0 261.1 L587.4 262.4 L588.8 263.5 L590.2 264.2 L591.7 264.5 L593.1 264.2 L594.5 263.3 L595.9 261.9 L597.3 259.8 L598.8 257.2 L600.2 254.2 L601.6 250.9 L603.0 247.3 L604.4 243.7 L605.8 240.2 L607.2 236.9 L608.7 233.9 L610.1 231.3 L611.5 229.1 L612.9 227.5 L614.3 226.3 L615.8 225.6 L617.2 225.2 L618.6 225.0 L620.0 225.0" stroke="#b42318" stroke-width="2.5" /></g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545" text-anchor="middle">
+<text x="220" y="230" font-size="18">+</text><text x="430" y="230" font-size="18">=</text>
+<text x="115" y="285">Fundamental, 50 Hz</text>
+<text x="325" y="285">5th harmonic, 250 Hz (20%)</text>
+<text x="535" y="285">Distorted current</text>
+</g>
+</svg>
+<figcaption>A nonlinear load draws harmonic current that flows back through the source impedance and distorts the voltage at the point of common coupling (PCC). The waveforms show how a fundamental and its 5th harmonic add up.</figcaption>
+</figure>
+
+## Causes of harmonics in power systems
+
+A load is linear when its current is proportional to the applied voltage, like a resistor heater or an induction motor running on a sine wave. A load is nonlinear when it draws current that does not follow the voltage. Nonlinear loads act as **harmonic current sources**: they inject harmonic currents into the network regardless of the supply impedance.
+
+<Tabs><div data-tab="Six-pulse rectifiers">
+
+Variable frequency drives, DC drives, UPS rectifiers and battery chargers often use a three-phase six-pulse bridge. A p-pulse converter produces characteristic harmonics of order h = kp ± 1, so a six-pulse bridge gives the 5th, 7th, 11th, 13th and higher. In the ideal case the magnitude of each is I1/h.
+
+</div><div data-tab="Single-phase electronics">
+
+Computers, LED drivers, TVs and phone chargers use a diode bridge and a smoothing capacitor. The capacitor charges only near the voltage peak, so current flows in narrow pulses rich in the 3rd harmonic. IEC 61000-3-2 limits the harmonic emissions of such equipment up to 16 A per phase.
+
+</div><div data-tab="Arc and magnetic devices">
+
+Arc furnaces and welders draw erratic current. Saturated iron cores in transformers and reactors also draw distorted magnetising current, mainly 3rd harmonic, and an energising transformer draws inrush current that contains even harmonics.
+
+</div></Tabs>
+
+The supply voltage becomes distorted when these currents flow through the source impedance. At each harmonic the voltage drop is V_h = I_h × Z_h, and the source reactance rises with frequency, so a weak supply with a high impedance shows more voltage distortion for the same load.
+
+## Measuring harmonics: THD and TDD
+
+Total harmonic distortion (THD) compares the RMS sum of all harmonics with the fundamental. It is used for both voltage and current.
+
+$$
+THD_I = \frac{\sqrt{\sum_{h=2}^{\infty} I_h^2}}{I_1}
+$$
+
+At light load the fundamental is small, so a modest harmonic current gives a large current THD that does no harm. That is why IEEE 519 uses **total demand distortion (TDD)**, which divides by the maximum demand load current I_L rather than the present fundamental.
+
+$$
+TDD = \frac{\sqrt{\sum_{h=2}^{\infty} I_h^2}}{I_L}
+$$
+
+The true RMS current, which heats cables and windings, rises with THD:
+
+$$
+I_{rms} = I_1 \sqrt{1 + THD_I^2}
+$$
+
+<Calculator path="electrical/thd" title="Total Harmonic Distortion (THD) Calculator" />
+
+## Effects of harmonics on equipment
+
+In a balanced three-phase system the order sets the phase sequence. The 7th, 13th and 19th are positive sequence, the 5th, 11th and 17th are negative sequence, and the triplens (3rd, 9th, 15th) are zero sequence.
+
+- Transformers: harmonic currents raise winding eddy current losses, which grow roughly with the square of the harmonic order, so a transformer may need derating. IEEE C57.110 gives the method; K-rated transformers are built for this duty. See [transformer losses](/electrical-engineering/transformer-losses-and-efficiency/).
+- Motors: extra copper and iron losses heat [induction motors](/electrical-engineering/induction-motor-working-principle/). Negative sequence harmonics such as the 5th create a field rotating against the rotor and produce torque pulsations.
+- Neutral conductors: in four-wire systems the zero sequence triplens add in the neutral instead of cancelling. With balanced loads the neutral carries three times the 3rd harmonic current of one phase.
+- Capacitor banks: capacitor reactance falls with frequency, so capacitors draw extra harmonic current, and they can form a parallel resonance with the source inductance.
+- Cables and breakers: higher RMS current means more I²R loss, and skin effect raises resistance at high frequency, which matters when [sizing cables](/electrical-engineering/cable-sizing/).
+- Protection and metering: distorted waveforms can cause nuisance tripping of some relays and errors in meters that are not true RMS.
+
+### Parallel resonance with capacitors
+
+A [power factor](/electrical-engineering/power-factor/) correction capacitor and the inductive source form a parallel resonant circuit. Its resonant harmonic order is approximately
+
+$$
+h_r = \sqrt{\frac{S_{sc}}{Q_c}}
+$$
+
+where S_sc is the short circuit power at the capacitor bus and Q_c the capacitor rating. If h_r lands near a harmonic that the loads inject, such as the 5th or 7th, the voltage and current at that harmonic are amplified.
+
+## IEEE 519 limits
+
+IEEE 519-2022 sets limits at the point of common coupling (PCC), the point where the utility meets the customer. The utility is responsible for voltage distortion, and the customer for the current it injects.
+
+| Bus voltage at PCC | Individual harmonic (%) | Voltage THD (%) |
+| --- | --- | --- |
+| 1 kV and below | 5.0 | 8.0 |
+| Above 1 kV to 69 kV | 3.0 | 5.0 |
+| Above 69 kV to 161 kV | 1.5 | 2.5 |
+| Above 161 kV | 1.0 | 1.5 |
+
+Current limits depend on I_sc/I_L, the short circuit current at the PCC divided by the maximum demand load current; a stiffer supply is allowed more harmonic current. For systems from 120 V to 69 kV the TDD limit runs from 5.0% at I_sc/I_L below 20 up to 20.0% above 1000.
+
+<More title="IEEE 519 current limits for 120 V to 69 kV (odd harmonics, % of I_L)">
+
+| I_sc/I_L | h 3 to 11 | 11 to 17 | 17 to 23 | 23 to 35 | 35 to 50 | TDD |
+| --- | --- | --- | --- | --- | --- | --- |
+| below 20 | 4.0 | 2.0 | 1.5 | 0.6 | 0.3 | 5.0 |
+| 20 to 50 | 7.0 | 3.5 | 2.5 | 1.0 | 0.5 | 8.0 |
+| 50 to 100 | 10.0 | 4.5 | 4.0 | 1.5 | 0.7 | 12.0 |
+| 100 to 1000 | 12.0 | 5.5 | 5.0 | 2.0 | 1.0 | 15.0 |
+| above 1000 | 15.0 | 7.0 | 6.0 | 2.5 | 1.4 | 20.0 |
+
+Even harmonics are limited to 25% of the odd harmonic limits above them.
+
+</More>
+
+## Worked example: a six-pulse drive at the PCC
+
+<Example>
+<dl>
+<dt>Given</dt><dd>A six-pulse drive draws a fundamental current I1 = 100 A. Its harmonics follow the ideal I1/h rule: I5 = 20 A, I7 = 14.3 A, I11 = 9.1 A and I13 = 7.7 A. The maximum demand load current at the PCC is I_L = 150 A and I_sc/I_L = 40. The bus also has a capacitor bank of Q_c = 500 kvar where S_sc = 20 MVA.</dd>
+
+<dt>Find</dt><dd>THD, RMS current, TDD, IEEE 519 compliance and the resonant order of the capacitor bank.</dd>
+
+<dt>Assumptions</dt><dd>Harmonics above the 13th ignored; balanced three-phase load; bus voltage between 120 V and 69 kV.</dd>
+
+<dt>Solution</dt><dd>Harmonic RMS = √(20² + 14.3² + 9.1² + 7.7²) = √746.6 = 27.3 A<br />THD = 27.3 ÷ 100 = 27.3%<br />I_rms = 100 × √(1 + 0.273²) = 103.7 A</dd>
+
+<dd>TDD = 27.3 ÷ 150 = 18.2%, limit for I_sc/I_L of 20 to 50 is 8.0%<br />I5 = 20 ÷ 150 = 13.3% of I_L, limit for h below 11 is 7.0%</dd>
+
+<dd>h_r = √(20000 ÷ 500) = √40 = 6.3</dd>
+
+<dt>Answer</dt><dd><strong>THD 27.3%, I_rms 103.7 A and TDD 18.2%. Both TDD and the 5th harmonic exceed the IEEE 519 limits, and the capacitor bank resonates near the 6.3rd harmonic, between the 5th and 7th, so mitigation is needed before adding it.</strong></dd>
+
+<dt>Limitations</dt><dd>Real drives without line reactors usually have a larger 5th than the ideal I1/h value, and the resonance formula ignores damping from resistive load. A harmonic study with measured spectra gives a firmer answer.</dd>
+</dl>
+</Example>
+
+## Reducing harmonics
+
+<Steps>
+
+1. Measure first with a power quality analyser at the PCC and at the main loads to record the spectrum, THD and TDD over a full operating cycle.
+2. Add line reactors or DC chokes to drives. They lengthen the current pulses and cut the 5th and 7th harmonics at low cost.
+3. Use multi-pulse rectifiers. A 12-pulse drive fed from a phase shifting transformer cancels the 5th and 7th, leaving harmonics of order 12k ± 1.
+4. Fit filters. Passive tuned filters sink a chosen harmonic. Active harmonic filters measure the load current and inject an equal and opposite harmonic current.
+5. Detune capacitor banks. A series reactor of 7% moves the bank's resonance to about 3.78 times the fundamental (189 Hz on 50 Hz), below the 5th harmonic.
+6. For the distortion that remains, use delta windings to trap triplens, K-rated transformers, and an oversized neutral where single-phase electronic loads dominate.
+
+</Steps>
+
+## Key formulas for harmonics in power systems
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Harmonic frequency | f_h = h × f1 | h = harmonic order, f1 = 50 or 60 Hz |
+| Characteristic harmonics | h = kp ± 1 | p = pulse number, k = 1, 2, 3 |
+| Ideal harmonic magnitude | I_h = I1 ÷ h | A, for an ideal p-pulse converter |
+| Current THD | THD = √(Σ I_h²) ÷ I1 | sum over h = 2 and above, result in % |
+| Total demand distortion | TDD = √(Σ I_h²) ÷ I_L | I_L = maximum demand load current, A |
+| RMS current | I_rms = I1 √(1 + THD²) | A |
+| Harmonic voltage | V_h = I_h × Z_h | Z_h = source impedance at order h, Ω |
+| Resonant order | h_r = √(S_sc ÷ Q_c) | S_sc in kVA, Q_c in kvar |
+
+## Harmonics in power systems interview and viva questions
+
+1. **Why does a nonlinear load cause harmonics?** Its current does not follow the sinusoidal voltage, so the current wave contains components at multiples of the fundamental frequency. It acts as a harmonic current source.
+2. **Which harmonics does a six-pulse rectifier inject?** Orders h = 6k ± 1, that is the 5th, 7th, 11th and 13th, each ideally about I1/h.
+3. **Why does IEEE 519 use TDD instead of THD for current?** TDD divides by the maximum demand current, so it does not exaggerate distortion at light load the way current THD does.
+4. **Why can the neutral current exceed the phase current?** Triplen harmonics are zero sequence and add in the neutral, which carries three times the 3rd harmonic current of each phase.
+5. **How does a detuned reactor protect a capacitor bank?** It shifts the series resonance below the lowest dominant harmonic, so the bank looks inductive to the 5th and cannot form a resonance with the supply there.

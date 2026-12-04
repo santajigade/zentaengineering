@@ -1,0 +1,243 @@
+---
+import Content from '../../layouts/Content.astro';
+import rows from '../../data/engineering-data/saturated-steam-if97.json';
+
+// Columns: T (°C), P (kPa), vf, vg (m³/kg), uf, ug, hf, hfg, hg (kJ/kg), sf, sfg, sg (kJ/kg·K)
+// Generated from IAPWS-IF97 (IAPWS R7-97(2012)) with the Python package iapws, 1 °C steps.
+const data = {
+  title: 'Saturated Steam Table (IAPWS-IF97) with Lookup Tool',
+  description: 'Searchable saturated steam table from 0.01 to 373 °C: pressure, specific volume, internal energy, enthalpy and entropy, with unit switching and lookup.',
+  pubDate: new Date('2026-12-04'),
+  reviewedDate: new Date('2026-12-04'),
+  discipline: 'mechanical-engineering',
+  faq: [
+    { q: 'Why does this table give 101.42 kPa at 100 °C and not 101.325 kPa?', a: 'Water boils at exactly 101.325 kPa at about 99.97 °C on the ITS-90 temperature scale, which IAPWS-IF97 uses. At exactly 100 °C the saturation pressure is therefore slightly higher, 101.42 kPa.' },
+    { q: 'Why are internal energy, enthalpy and entropy zero at 0.01 °C?', a: 'Steam tables need a reference state. IAPWS sets the internal energy and entropy of saturated liquid at the triple point, 0.01 °C, to zero. Only differences in these properties have physical meaning, so the choice does not change any energy balance.' },
+    { q: 'Can I use this table for superheated steam or compressed water?', a: 'No. Every row is on the saturation line. For superheated steam you need a superheated table at the same pressure, and for compressed liquid the usual approximation is to take the saturated liquid values at the same temperature.' },
+  ],
+  references: [
+    { text: 'IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam, International Association for the Properties of Water and Steam', url: 'http://www.iapws.org/relguide/IF97-Rev.html' },
+    { text: 'W. Wagner and H.-J. Kretzschmar, International Steam Tables, 2nd ed., Springer, 2008' },
+    { text: 'Y. A. Cengel and M. A. Boles, Thermodynamics: An Engineering Approach, 9th ed., McGraw-Hill, 2019 (Chapter 3, property tables and interpolation)' },
+    { text: 'A. Thompson and B. N. Taylor, NIST Special Publication 811, Guide for the Use of the International System of Units (SI), 2008 (conversion factors)', url: 'https://www.nist.gov/pml/special-publication-811' },
+    { text: 'J. M. Romera, iapws Python library (implementation of IAPWS-IF97 used to generate the values)', url: 'https://pypi.org/project/iapws/' },
+  ],
+};
+const headings = [
+  { depth: 2, slug: 'quick-lookup', text: 'Quick lookup by temperature or pressure' },
+  { depth: 2, slug: 'table', text: 'Saturated steam table' },
+  { depth: 2, slug: 'columns', text: 'What each column means' },
+  { depth: 2, slug: 'how-to-use', text: 'How to use a saturated steam table' },
+  { depth: 2, slug: 'worked-example', text: 'Worked example: wet steam at 150 °C' },
+  { depth: 2, slug: 'accuracy', text: 'Source and accuracy of the values' },
+  { depth: 2, slug: 'limitations', text: 'Limitations' },
+];
+const staticRows = (rows as number[][]).filter((r) => r[0] === 0.01 || r[0] % 5 === 0);
+const fmt = (v: number, i: number) => (i === 0 ? String(v) : i === 1 ? (v < 10 ? v.toFixed(4) : v < 1000 ? v.toFixed(2) : v.toFixed(0)) : i === 2 ? v.toFixed(6) : i === 3 ? (v < 1 ? v.toFixed(5) : v.toPrecision(5)) : i >= 9 ? v.toFixed(4) : v.toFixed(2));
+---
+<Content data={data} type="Engineering Data" headings={headings} crumbs={[['Engineering Data', '/engineering-data/'], ['Saturated steam table']]} chips={[{ label: 'Engineering Data', cls: 'chip-navy', href: '/engineering-data/' }]}>
+  <div class="key"><b style="color:var(--ze-navy)">Short answer</b>
+    <p>A saturated steam table lists the properties of water and steam at the boiling point: saturation pressure, specific volume, internal energy, enthalpy and entropy of the liquid and the vapour. This table has 374 rows, one per degree from 0.01 to 373 °C, calculated from the IAPWS-IF97 formulation.</p>
+  </div>
+
+  <p>Use the lookup box to get the properties at any temperature or pressure, or filter the full table below. Values update when you switch units. Every number on this page comes from IAPWS-IF97, the formulation IAPWS released for industrial calculations.</p>
+
+  <h2 id="quick-lookup">Quick lookup by temperature or pressure</h2>
+  <div class="st-tool" id="st-tool">
+    <div class="st-row">
+      <label>Units
+        <select id="st-sys"><option value="si">SI (°C, kJ/kg)</option><option value="us">US customary (°F, Btu/lb)</option></select>
+      </label>
+      <label>Pressure unit
+        <select id="st-pu"><option value="kPa">kPa</option><option value="bar">bar</option><option value="MPa">MPa</option><option value="psi">psi</option></select>
+      </label>
+    </div>
+    <div class="st-row">
+      <label>Look up by
+        <select id="st-by"><option value="T">Temperature</option><option value="P">Pressure</option></select>
+      </label>
+      <label><span>Value, <span id="st-unit">°C</span></span>
+        <input id="st-val" type="number" step="any" value="150" inputmode="decimal" />
+      </label>
+    </div>
+    <div id="st-out" class="st-out" aria-live="polite"></div>
+  </div>
+
+  <h2 id="table">Saturated steam table</h2>
+  <p>The table opens with every 5 °C row. Change the step to 1 °C for the full set, or narrow the temperature range.</p>
+  <div class="st-row st-filters">
+    <label><span>From, <span class="st-tu">°C</span></span> <input id="st-min" type="number" value="0" /></label>
+    <label><span>To, <span class="st-tu">°C</span></span> <input id="st-max" type="number" value="373" /></label>
+    <label>Row step
+      <select id="st-step"><option value="1">1 °C</option><option value="5" selected>5 °C</option><option value="10">10 °C</option><option value="20">20 °C</option></select>
+    </label>
+  </div>
+  <p class="muted" id="st-count" style="font-size:14px">{staticRows.length} rows</p>
+  <div class="table-wrap st-wrap">
+    <table class="st-table">
+      <thead><tr>
+        <th>T<br /><span class="st-tu">°C</span></th><th>P<sub>sat</sub><br /><span class="st-pu">kPa</span></th>
+        <th>v<sub>f</sub><br /><span class="st-vu">m³/kg</span></th><th>v<sub>g</sub><br /><span class="st-vu">m³/kg</span></th>
+        <th>u<sub>f</sub><br /><span class="st-eu">kJ/kg</span></th><th>u<sub>g</sub><br /><span class="st-eu">kJ/kg</span></th>
+        <th>h<sub>f</sub><br /><span class="st-eu">kJ/kg</span></th><th>h<sub>fg</sub><br /><span class="st-eu">kJ/kg</span></th><th>h<sub>g</sub><br /><span class="st-eu">kJ/kg</span></th>
+        <th>s<sub>f</sub><br /><span class="st-su">kJ/kg·K</span></th><th>s<sub>fg</sub><br /><span class="st-su">kJ/kg·K</span></th><th>s<sub>g</sub><br /><span class="st-su">kJ/kg·K</span></th>
+      </tr></thead>
+      <tbody id="st-body">
+        {staticRows.map((r) => <tr>{r.map((v, i) => (i === 0 ? <th scope="row">{fmt(v, i)}</th> : <td>{fmt(v, i)}</td>))}</tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted" style="font-size:14px">Subscript f is saturated liquid, g is saturated vapour and fg is the difference between them (the latent value).</p>
+
+  <h2 id="columns">What each column means</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Symbol</th><th>Property</th><th>SI unit</th></tr></thead>
+    <tbody>
+      <tr><td>T</td><td>Saturation temperature (boiling point at P<sub>sat</sub>)</td><td>°C</td></tr>
+      <tr><td>P<sub>sat</sub></td><td>Saturation pressure at T</td><td>kPa</td></tr>
+      <tr><td>v<sub>f</sub>, v<sub>g</sub></td><td>Specific volume of saturated liquid and saturated vapour</td><td>m³/kg</td></tr>
+      <tr><td>u<sub>f</sub>, u<sub>g</sub></td><td>Specific internal energy of liquid and vapour</td><td>kJ/kg</td></tr>
+      <tr><td>h<sub>f</sub>, h<sub>fg</sub>, h<sub>g</sub></td><td>Specific enthalpy of liquid, latent heat of vaporisation, enthalpy of vapour</td><td>kJ/kg</td></tr>
+      <tr><td>s<sub>f</sub>, s<sub>fg</sub>, s<sub>g</sub></td><td>Specific entropy of liquid, entropy of vaporisation, entropy of vapour</td><td>kJ/kg·K</td></tr>
+    </tbody>
+  </table></div>
+  <p>The table stops at 373 °C because liquid and vapour become identical at the critical point, 373.946 °C and 22.064 MPa. There h<sub>fg</sub> and s<sub>fg</sub> fall to zero. In the last rows h<sub>fg</sub> drops to about 253 kJ/kg.</p>
+
+  <h2 id="how-to-use">How to use a saturated steam table</h2>
+  <p>First decide whether the water is a saturated mixture at all. Compare the known temperature with the saturation temperature at the known pressure. If they match, the state is on the saturation line and this table applies.</p>
+  <div class="zsteps"><ol>
+    <li>Find the row for the known temperature, or look up by pressure. Between rows, interpolate linearly; the lookup box does this for you.</li>
+    <li>For wet steam, find the dryness fraction x, the mass fraction of vapour. It ranges from 0 (saturated liquid) to 1 (dry saturated vapour).</li>
+    <li>Combine the liquid and latent values: h = h<sub>f</sub> + x·h<sub>fg</sub>, s = s<sub>f</sub> + x·s<sub>fg</sub>, v = v<sub>f</sub> + x·(v<sub>g</sub> − v<sub>f</sub>), u = u<sub>f</sub> + x·(u<sub>g</sub> − u<sub>f</sub>).</li>
+    <li>If you know v, h or s instead of x, run the same equation backwards, for example x = (h − h<sub>f</sub>)/h<sub>fg</sub>. A result above 1 means superheated steam; below 0 means compressed liquid.</li>
+  </ol></div>
+  <p>The same rules are used in the <a href="/mechanical-engineering/laws-of-thermodynamics/">first law energy balances</a> for boilers, condensers and turbines. They also appear in the <a href="/exam-prep/gate-thermodynamics-practice-solutions/">GATE thermodynamics practice set</a>, where problems 7 and 8 use this table.</p>
+
+  <h2 id="worked-example">Worked example: wet steam at 150 °C</h2>
+  <div class="example"><div class="label">Worked example</div>
+    <dl>
+      <dt>Given</dt><dd>2 kg of wet steam at 150 °C with dryness fraction x = 0.9.</dd>
+      <dt>Find</dt><dd>The pressure, specific enthalpy, total volume, and the heat needed at constant pressure to make it dry saturated.</dd>
+      <dt>Assumptions</dt><dd>Equilibrium saturated mixture; the 150 °C row of the table above.</dd>
+      <dt>Solution</dt><dd>From the table at 150 °C: P<sub>sat</sub> = 476.1 kPa, v<sub>f</sub> = 0.0010905 m³/kg, v<sub>g</sub> = 0.3925 m³/kg, h<sub>f</sub> = 632.25 kJ/kg, h<sub>fg</sub> = 2113.67 kJ/kg.<br />
+        h = 632.25 + 0.9 × 2113.67 = 2534.55 kJ/kg.<br />
+        v = 0.0010905 + 0.9 × (0.3925 − 0.0010905) = 0.3534 m³/kg, so the volume is 2 × 0.3534 = 0.7067 m³.<br />
+        At constant pressure, the heat equals the enthalpy rise: Q = m(1 − x)h<sub>fg</sub> = 2 × 0.1 × 2113.67 = 422.7 kJ.</dd>
+      <dt>Answer</dt><dd>P = 476.1 kPa, h = 2534.55 kJ/kg, V = 0.7067 m³, Q = 422.7 kJ.</dd>
+      <dt>Limitations</dt><dd>Holds only while the steam stays saturated. Any heat beyond 422.7 kJ superheats it, and then you need a superheated steam table.</dd>
+    </dl>
+  </div>
+  <p>Type 150 in the lookup box and the same row appears, with the mixture values for any dryness fraction you enter.</p>
+
+  <h2 id="accuracy">Source and accuracy of the values</h2>
+  <p>We computed every value from IAPWS-IF97, using the open source <code>iapws</code> Python package, at whole degrees from 1 to 373 °C plus the triple point at 0.01 °C. Then we checked the output against points every engineering student knows: 1 MPa gives a saturation temperature of 179.89 °C, and 101.325 kPa gives 99.97 °C.</p>
+  <p>Printed textbook tables often follow the scientific formulation IAPWS-95, so expect small differences in the last digit. At 1 MPa, for example, Cengel and Boles list h<sub>f</sub> = 762.51 kJ/kg and IF97 gives 762.68 kJ/kg. The difference is about 0.02 %.</p>
+  <details class="zmore"><summary>How accurate is the interpolation in the lookup box?</summary><div class="zmore-b">
+    <p>The lookup interpolates linearly between 1 °C rows. At 1000 kPa it returns a saturation temperature of 179.886 °C and h<sub>f</sub> = 762.69 kJ/kg, while a direct IF97 calculation gives 179.886 °C and 762.68 kJ/kg. Above about 350 °C the properties curve sharply toward the critical point, so treat the last digit of interpolated values there with care.</p>
+  </div></details>
+
+  <h2 id="limitations">Limitations</h2>
+  <ul>
+    <li>Saturation line only. No superheated steam or compressed liquid data.</li>
+    <li>No rows between 373 °C and the critical point at 373.946 °C, where the IF97 saturation equations become very steep.</li>
+    <li>Below 0.01 °C water freezes, and ice to vapour equilibrium is outside IF97 region 4.</li>
+    <li>Values are thermodynamic properties only. Transport properties such as viscosity and thermal conductivity are not included.</li>
+  </ul>
+  <p>For the cycles that use these numbers, see the <a href="/mechanical-engineering/carnot-cycle/">Carnot cycle</a> and the <a href="/mechanical-engineering/vapour-compression-refrigeration-cycle/">vapour compression refrigeration cycle</a>.</p>
+
+  <script type="application/json" id="st-data" set:html={JSON.stringify(rows)}></script>
+</Content>
+
+<style>
+  .st-tool { border: 1px solid var(--ze-line); border-radius: var(--ze-radius); padding: 16px; background: #fff; }
+  .st-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+  .st-row label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; flex: 1 1 140px; }
+  .st-row input, .st-row select { font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid var(--ze-line); border-radius: 8px; background: #fff; }
+  .st-out { font-size: 15px; }
+  .st-out table { margin: 8px 0 0; }
+  .st-wrap { max-height: 640px; overflow: auto; }
+  .st-table { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .st-table thead th { position: sticky; top: 0; background: var(--ze-teal-100, #e6f4f3); z-index: 1; }
+  .st-table th[scope='row'] { font-weight: 700; }
+  .st-table td, .st-table th { text-align: right; padding: 6px 8px; }
+</style>
+
+<script>
+  const R: number[][] = JSON.parse(document.getElementById('st-data')!.textContent!);
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const sys = $<HTMLSelectElement>('st-sys'), pu = $<HTMLSelectElement>('st-pu'), by = $<HTMLSelectElement>('st-by'), val = $<HTMLInputElement>('st-val');
+  const mn = $<HTMLInputElement>('st-min'), mx = $<HTMLInputElement>('st-max'), step = $<HTMLSelectElement>('st-step');
+  // Conversion factors, NIST SP 811: 1 Btu(IT)/lb = 2.326 kJ/kg, 1 Btu/(lb·°R) = 4.1868 kJ/(kg·K), 1 ft³/lb = 0.062428 m³/kg, 1 psi = 6.894757 kPa.
+  const PF: Record<string, number> = { kPa: 1, bar: 0.01, MPa: 0.001, psi: 1 / 6.894757 };
+  const us = () => sys.value === 'us';
+  const tC = (c: number) => (us() ? c * 1.8 + 32 : c);
+  const tIn = (t: number) => (us() ? (t - 32) / 1.8 : t);
+  const conv = (i: number, v: number) => {
+    if (i === 0) return tC(v);
+    if (i === 1) return v * PF[pu.value];
+    if (!us()) return v;
+    if (i <= 3) return v / 0.062428;
+    if (i <= 8) return v / 2.326;
+    return v / 4.1868;
+  };
+  const f = (i: number, v: number) => {
+    const x = conv(i, v);
+    if (i === 0) return us() ? x.toFixed(1) : String(+x.toFixed(2));
+    if (i === 1) return x.toPrecision(5);
+    if (i === 2) return x.toPrecision(5);
+    if (i === 3) return x.toPrecision(5);
+    if (i >= 9) return x.toFixed(4);
+    return x.toFixed(2);
+  };
+  const units = () => {
+    document.querySelectorAll('.st-tu').forEach((e) => (e.textContent = us() ? '°F' : '°C'));
+    document.querySelectorAll('.st-pu').forEach((e) => (e.textContent = pu.value));
+    document.querySelectorAll('.st-vu').forEach((e) => (e.textContent = us() ? 'ft³/lb' : 'm³/kg'));
+    document.querySelectorAll('.st-eu').forEach((e) => (e.textContent = us() ? 'Btu/lb' : 'kJ/kg'));
+    document.querySelectorAll('.st-su').forEach((e) => (e.textContent = us() ? 'Btu/lb·°R' : 'kJ/kg·K'));
+    [...step.options].forEach((o) => (o.textContent = us() ? `${+(+o.value * 1.8).toFixed(1)} °F (${o.value} °C)` : `${o.value} °C`));
+    $('st-unit').textContent = by.value === 'T' ? (us() ? '°F' : '°C') : pu.value;
+  };
+  const interp = (col: number, x: number): number[] | null => {
+    for (let k = 1; k < R.length; k++) {
+      const a = R[k - 1], b = R[k];
+      if (x >= a[col] && x <= b[col]) { const t = (x - a[col]) / (b[col] - a[col]); return a.map((v, i) => v + t * (b[i] - v)); }
+    }
+    return null;
+  };
+  const lookup = () => {
+    const raw = parseFloat(val.value), out = $('st-out');
+    if (!isFinite(raw)) { out.textContent = 'Enter a number.'; return; }
+    const r = by.value === 'T' ? interp(0, tIn(raw)) : interp(1, raw / PF[pu.value]);
+    if (!r) { out.textContent = 'Outside the table range (0.01 to 373 °C, 0.61166 to 21813 kPa).'; return; }
+    const names = ['Saturation temperature', 'Saturation pressure', 'vf', 'vg', 'uf', 'ug', 'hf', 'hfg', 'hg', 'sf', 'sfg', 'sg'];
+    const u = [us() ? '°F' : '°C', pu.value, ...Array(2).fill(us() ? 'ft³/lb' : 'm³/kg'), ...Array(5).fill(us() ? 'Btu/lb' : 'kJ/kg'), ...Array(3).fill(us() ? 'Btu/lb·°R' : 'kJ/kg·K')];
+    const x = parseFloat(($('st-x') as HTMLInputElement | null)?.value ?? '0.9');
+    const xs = isFinite(x) && x >= 0 && x <= 1 ? x : 0.9;
+    const h = r[6] + xs * r[7], s = r[9] + xs * r[10], v = r[2] + xs * (r[3] - r[2]);
+    out.innerHTML = `<div class="table-wrap"><table><tbody>${r.map((v2, i) => `<tr><th>${names[i]}</th><td>${f(i, v2)} ${u[i]}</td></tr>`).join('')}</tbody></table></div>
+      <p style="margin:12px 0 4px"><label style="font-weight:600">Wet steam, dryness fraction x <input id="st-x" type="number" min="0" max="1" step="0.01" value="${xs}" style="width:90px;font:inherit;padding:4px 8px;border:1px solid var(--ze-line);border-radius:8px" /></label></p>
+      <p style="margin:0">h = ${f(6, h)} ${u[6]}, s = ${f(9, s)} ${u[9]}, v = ${f(3, v)} ${u[3]}</p>`;
+    $('st-x').addEventListener('change', lookup);
+  };
+  const table = () => {
+    const lo = tIn(parseFloat(mn.value)), hi = tIn(parseFloat(mx.value)), st = parseInt(step.value);
+    const sel = R.filter((r) => (r[0] === 0.01 || r[0] % st === 0) && (!isFinite(lo) || r[0] >= lo - 1e-9) && (!isFinite(hi) || r[0] <= hi + 1e-9));
+    $('st-body').innerHTML = sel.map((r) => `<tr>${r.map((v, i) => (i === 0 ? `<th scope="row">${f(i, v)}</th>` : `<td>${f(i, v)}</td>`)).join('')}</tr>`).join('');
+    $('st-count').textContent = `${sel.length} rows`;
+  };
+  let prevUs = us();
+  sys.addEventListener('change', () => {
+    // keep the same physical range and lookup value when switching °C and °F
+    const c = (t: number) => (prevUs ? (t - 32) / 1.8 : t), o = (t: number) => (us() ? t * 1.8 + 32 : t);
+    mn.value = String(+o(c(parseFloat(mn.value))).toFixed(1)); mx.value = String(+o(c(parseFloat(mx.value))).toFixed(1));
+    if (by.value === 'T') val.value = String(+o(c(parseFloat(val.value))).toFixed(2));
+    prevUs = us(); units(); table(); lookup();
+  });
+  let prevPu = pu.value;
+  pu.addEventListener('change', () => { if (by.value === 'P') val.value = String(+(parseFloat(val.value) / PF[prevPu] * PF[pu.value]).toPrecision(6)); prevPu = pu.value; units(); table(); lookup(); });
+  by.addEventListener('change', () => { val.value = by.value === 'T' ? (us() ? '302' : '150') : String(+(1000 * PF[pu.value]).toPrecision(6)); units(); lookup(); });
+  [val].forEach((e) => e.addEventListener('input', lookup));
+  [mn, mx, step].forEach((e) => e.addEventListener('input', table));
+  units(); table(); lookup();
+</script>
