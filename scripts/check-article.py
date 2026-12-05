@@ -21,5 +21,6 @@ for f in sys.argv[1:]:
         ('Short answer 40-60 words', 40 <= sa_words <= 60),
         ('interview/viva H2', bool(re.search(r'^## .*(interview|viva)', body, re.M | re.I))),
         ('Key formulas H2', not math or bool(re.search(r'^## .*formula', body, re.M | re.I))),
+        ('v2 format (design: v2, <Featured>)', bool(re.search(r'^design:\s*v2', fm, re.M)) and '<Featured' in body),
     ] if not ok]
     print(f"{f.split('/')[-1]}: {words} words, dashes={dashes}, bad calculators={bad}, missing={missing}")

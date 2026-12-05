@@ -29,7 +29,9 @@ interface Props {
   schemaType?: string;
 }
 const { data, crumbs, headings, chips = [], type, schemaType = 'Article' } = Astro.props;
-const v2 = data.design === 'v2';
+// v2 look for every article (owner approved 5 Dec 2026); design: v2 marks an article fully converted (intro and <Featured> in the body).
+const full = data.design === 'v2';
+const v2 = full || type === 'Article';
 const d = getDiscipline(data.discipline)!;
 const author = authorFor(data);
 const reviewer = data.reviewedDate ? data.reviewedBy ?? REVIEWER_DEFAULT : null;
@@ -58,6 +60,7 @@ const schema = {
         {chips.map((c) => <span class="v2-pill v2-pill-teal">{c.label}</span>)}
         {data.pillar && <span class="v2-pill">Pillar guide</span>}
       </div>
+      {!data.reviewedDate && <span class="v2-pill v2-draft">Draft: awaiting technical review</span>}
       <h1>{data.title}</h1>
       <p class="v2-desc">{data.description}</p>
       <div class="v2-by">
@@ -88,7 +91,7 @@ const schema = {
       </div>
       </>}
       <ShareBar url={url} title={data.title} image={image} />
-      {data.image && !v2 && (
+      {data.image && !full && (
         <figure style="margin:20px 0 0">
           <img src={ver(data.image.src)} alt={data.image.alt} width="1200" height="630" style="width:100%;height:auto;border-radius:var(--ze-radius);display:block" fetchpriority="high" />
         </figure>

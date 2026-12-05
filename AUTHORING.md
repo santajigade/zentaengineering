@@ -93,6 +93,15 @@ text
   - Tables for comparisons and values; `<Key>` for the one fact to remember.
 - Import them like the other components: `import Tabs from '../../../components/Tabs.astro';` (same for Steps, More).
 
+## v2 article format (owner approved 5 Dec 2026)
+Every article page now shows the v2 look (navy title banner, numbered teal section badges, one 16px text size, card styles; see `src/styles/v2.css`). A fully converted article also uses the v2 content blocks. Model: `electronics-engineering/pcb-design-basics.mdx`.
+- Front matter: `design: v2` (never `layout:`, MDX reserves it) and optional `quickFacts` (2 to 5 `["label", "value"]` pairs for the sidebar card, values from the article).
+- Intro: 2 short paragraphs before the featured image, written as an engineer talking to a student ("you", "we"), starting from something the reader has seen, then what they will do in the article. Focus keyword in the first paragraph. Facts only from the article.
+- Then `<Featured src="/images/featured/<slug>.webp" alt="..." />`, then the Short answer: `<Key title="Short answer" term="<focus keyword>" kind="noun, <field>" lead="...">` holding the one-sentence definition and a markdown list of up to 5 short points (40 to 60 words in total).
+- Blocks (import from `../../../components/v2/`): `LayerStack` (layers or parts, open by default), `Stats` (up to 3 key numbers), `Cards` (icon cards; icons trace, pad, via, plane, relief, or none), `FormulaCard` (main equation in $$ with a symbol legend), `WorkedExample` (Given, Find, Assumptions, steps, answer, limitations), `QA` (interview and viva questions, open by default). `Steps` shows as a timeline.
+- Wrappers around a markdown list or table (blank lines inside): `<div class="v2-do">` good practice, `<div class="v2-dont">` common mistakes ("**Name:** text"), `<div class="v2-chips">`, `<div class="v2-tiles">` applications, `<div class="v2-related">` related reading, `<div class="v2-ftable">` key formulas table. Compare cards: `<div class="v2-compare not-prose">` with `v2-card` children.
+- No `style="..."` strings and no raw `<a>` tags inside component props in MDX; Cards text takes `[text](url)` links.
+
 ## Components (MDX)
 ```mdx
 import Key from '../../../components/Key.astro';
