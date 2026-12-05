@@ -34,6 +34,7 @@ import Steps from '../../../components/Steps.astro';
 import More from '../../../components/More.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import QA from '../../../components/v2/QA.astro';
 
 GraphQL vs REST is a common design choice when a team builds the API behind a web or mobile app. REST is an architectural style that Roy Fielding described in his 2000 dissertation. GraphQL is a query language and runtime created at Facebook and released publicly in 2015, now maintained by the GraphQL Foundation.
 
@@ -222,15 +223,21 @@ REST APIs often add /v2/ when a breaking change is needed and keep /v1/ running 
 
 ## Common mistakes
 
+<div class="v2-dont">
+
 - Treating GraphQL as a database query language. It queries the API schema, and resolvers decide where data comes from.
 - Leaving queries unbounded. A deeply nested query can be expensive, so servers usually limit depth or cost.
 - Designing REST as remote procedure calls, such as /getUser or /deleteUser, instead of resources with HTTP methods.
 - Returning 200 for every REST error, which hides failures from caches, proxies and monitoring tools.
 
+</div>
+
 ## GraphQL vs REST interview and viva questions
 
-1. **What is the main difference between GraphQL and REST?** REST exposes many resource URLs with fixed responses, while GraphQL exposes one typed schema where the client chooses the exact fields it wants.
-2. **What are over-fetching and under-fetching?** Over-fetching is downloading fields the client does not use; under-fetching is needing extra requests because one endpoint does not return everything a screen needs.
-3. **Name the three GraphQL operation types.** Query for reading, mutation for writing and subscription for receiving results over time.
-4. **Why is HTTP caching simpler with REST?** REST reads are GET requests on distinct URLs, which RFC 9111 caches can store and reuse, while GraphQL usually sends every operation as a POST to one URL.
-5. **What is the N+1 problem in GraphQL?** Resolving a list field and then one extra data fetch per item, which batching techniques such as DataLoader reduce to a single call.
+<QA items={[
+  {"q": "What is the main difference between GraphQL and REST?", "a": "REST exposes many resource URLs with fixed responses, while GraphQL exposes one typed schema where the client chooses the exact fields it wants."},
+  {"q": "What are over-fetching and under-fetching?", "a": "Over-fetching is downloading fields the client does not use; under-fetching is needing extra requests because one endpoint does not return everything a screen needs."},
+  {"q": "Name the three GraphQL operation types.", "a": "Query for reading, mutation for writing and subscription for receiving results over time."},
+  {"q": "Why is HTTP caching simpler with REST?", "a": "REST reads are GET requests on distinct URLs, which RFC 9111 caches can store and reuse, while GraphQL usually sends every operation as a POST to one URL."},
+  {"q": "What is the N+1 problem in GraphQL?", "a": "Resolving a list field and then one extra data fetch per item, which batching techniques such as DataLoader reduce to a single call."},
+]} />

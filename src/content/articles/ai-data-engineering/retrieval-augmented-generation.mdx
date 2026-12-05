@@ -30,6 +30,7 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import QA from '../../../components/v2/QA.astro';
 
 Retrieval augmented generation lets a language model answer from your own documents instead of only from what it memorised during training. A plain LLM stores its knowledge in its weights, which are fixed at training time and cannot point to where a fact came from. RAG adds a search step in front of the model: find the passages that match the question, paste them into the prompt, and let the model write the answer from them.
 
@@ -176,6 +177,8 @@ Most RAG systems built today on general purpose LLMs skip the joint training and
 
 ## Key formulas for retrieval augmented generation
 
+<div class="v2-ftable">
+
 | Quantity | Formula | Symbols and units |
 | --- | --- | --- |
 | Cosine similarity | cos θ = (q · d) ÷ (‖q‖ ‖d‖) | q = query vector, d = chunk vector; result from −1 to 1, dimensionless |
@@ -183,10 +186,14 @@ Most RAG systems built today on general purpose LLMs skip the joint training and
 | RAG-Sequence output | p(y ∣ x) ≈ Σ p_η(z ∣ x) p_θ(y ∣ x, z) | x = input, y = output, z = retrieved document, sum over top-k documents; η = retriever, θ = generator parameters |
 | Chunk budget | n = floor((C − P − R) ÷ L) | C = context window, P = prompt and question, R = reserved answer tokens, L = tokens per chunk |
 
+</div>
+
 ## Retrieval augmented generation interview and viva questions
 
-1. **What are parametric and non-parametric memory in RAG?** Parametric memory is the knowledge stored in the generator's weights. Non-parametric memory is the external index of passages that the retriever searches at question time.
-2. **Why must the query and the chunks use the same embedding model?** Similarity scores are only meaningful when both vectors come from the same vector space, so a query embedded with a different model would not match the stored chunks correctly.
-3. **What is the difference between RAG-Sequence and RAG-Token?** RAG-Sequence uses the same retrieved document for the whole output and combines over documents, while RAG-Token can use a different document for each generated token.
-4. **How does dense retrieval differ from BM25?** BM25 scores exact keyword matches, while dense retrieval such as DPR compares learned vectors and can match passages that share meaning but not words. DPR beat BM25 by 9% to 19% absolute in top-20 retrieval accuracy in its paper.
-5. **How can a RAG system's knowledge be updated?** Add, change or remove documents, re-embed the affected chunks and update the index. The generator does not need retraining.
+<QA items={[
+  {"q": "What are parametric and non-parametric memory in RAG?", "a": "Parametric memory is the knowledge stored in the generator's weights. Non-parametric memory is the external index of passages that the retriever searches at question time."},
+  {"q": "Why must the query and the chunks use the same embedding model?", "a": "Similarity scores are only meaningful when both vectors come from the same vector space, so a query embedded with a different model would not match the stored chunks correctly."},
+  {"q": "What is the difference between RAG-Sequence and RAG-Token?", "a": "RAG-Sequence uses the same retrieved document for the whole output and combines over documents, while RAG-Token can use a different document for each generated token."},
+  {"q": "How does dense retrieval differ from BM25?", "a": "BM25 scores exact keyword matches, while dense retrieval such as DPR compares learned vectors and can match passages that share meaning but not words. DPR beat BM25 by 9% to 19% absolute in top-20 retrieval accuracy in its paper."},
+  {"q": "How can a RAG system's knowledge be updated?", "a": "Add, change or remove documents, re-embed the affected chunks and update the index. The generator does not need retraining."},
+]} />

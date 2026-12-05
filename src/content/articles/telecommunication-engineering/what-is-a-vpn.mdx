@@ -37,6 +37,7 @@ import Steps from '../../../components/Steps.astro';
 import More from '../../../components/More.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import QA from '../../../components/v2/QA.astro';
 
 A VPN lets a laptop in a hotel reach a file server in the office, or lets two plants share one private address plan over the public internet. Nobody on the networks in between can read or alter the traffic without being detected.
 
@@ -198,12 +199,16 @@ $$
 L_{max} = MTU - O \qquad MSS = L_{max} - 40 \qquad \eta = \frac{L}{L + O}
 $$
 
+<div class="v2-ftable">
+
 | Quantity | Formula | Symbols and units |
 | --- | --- | --- |
 | ESP tunnel overhead | O = H_IP + 8 + IV + P + 2 + ICV | H_IP outer IP header (20 B for IPv4), 8 B SPI and sequence number, IV (8 B for AES-GCM), P padding, 2 B pad length and next header, ICV tag (16 B), all in bytes |
 | Largest inner packet | L_max = MTU minus O | MTU of the outside path, bytes |
 | TCP maximum segment size | MSS = L_max minus 40 | 20 B inner IPv4 header plus 20 B TCP header |
 | Efficiency | η = L / (L + O) | L inner packet length, bytes |
+
+</div>
 
 ESP padding is chosen so that the encrypted part, from the inner packet to the 2 byte trailer, ends on a 4 byte boundary (RFC 4303). RFC 4106 fixes the AES-GCM IV at 8 bytes and allows an ICV of 8, 12 or 16 bytes.
 
@@ -241,8 +246,10 @@ A VPN complements network segmentation such as [VLANs](/telecommunication-engine
 
 ## VPN interview and viva questions
 
-1. **What is a VPN?** A virtual private network is an encrypted, authenticated tunnel across a shared network that carries private packets inside new outer packets between a client and a gateway or between two sites.
-2. **What is the difference between IPsec tunnel mode and transport mode?** Tunnel mode encrypts the whole original IP packet and adds a new outer IP header, while transport mode keeps the original header and protects only the payload.
-3. **Why does ESP carry a sequence number?** It gives anti-replay protection, so the receiver drops a recorded copy of a packet that an attacker sends again.
-4. **What does IKEv2 do?** It authenticates the two peers and sets up the security associations that hold the keys and algorithms ESP uses for data packets.
-5. **Why is the TCP MSS clamped on a VPN gateway?** VPN headers make every packet bigger, so clamping the MSS keeps full size TCP segments small enough to fit the path MTU after encapsulation.
+<QA items={[
+  {"q": "What is a VPN?", "a": "A virtual private network is an encrypted, authenticated tunnel across a shared network that carries private packets inside new outer packets between a client and a gateway or between two sites."},
+  {"q": "What is the difference between IPsec tunnel mode and transport mode?", "a": "Tunnel mode encrypts the whole original IP packet and adds a new outer IP header, while transport mode keeps the original header and protects only the payload."},
+  {"q": "Why does ESP carry a sequence number?", "a": "It gives anti-replay protection, so the receiver drops a recorded copy of a packet that an attacker sends again."},
+  {"q": "What does IKEv2 do?", "a": "It authenticates the two peers and sets up the security associations that hold the keys and algorithms ESP uses for data packets."},
+  {"q": "Why is the TCP MSS clamped on a VPN gateway?", "a": "VPN headers make every packet bigger, so clamping the MSS keeps full size TCP segments small enough to fit the path MTU after encapsulation."},
+]} />

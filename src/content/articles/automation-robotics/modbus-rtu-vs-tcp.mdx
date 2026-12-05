@@ -30,6 +30,7 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import QA from '../../../components/v2/QA.astro';
 
 Modbus, introduced by Modicon in 1979 for its PLCs, is one of the oldest and most widely supported industrial protocols. Meters, drives, PLCs, transmitters, analysers and gateways from almost every manufacturer speak it. Its two most common forms, Modbus RTU and Modbus TCP, are often found in the same plant, so engineers need to understand both.
 
@@ -137,15 +138,21 @@ Classic Modbus has no authentication or encryption: any device on the network ca
 
 ## Troubleshooting tips
 
+<div class="v2-do">
+
 - RTU: check matching baud rate, parity and stop bits; correct A and B polarity; termination only at the two ends; unique addresses; adequate timeout.
 - TCP: check IP address, subnet and gateway; port 502 open; unit ID required by gateways; register address offsets (some manuals count from 1, others from 0).
+
+</div>
 
 The serial bit framing used by RTU is the same idea as UART communication, and choosing PLC communication ports is covered in [PLC hardware selection](/automation-robotics/plc-hardware-selection/).
 
 ## Modbus RTU vs Modbus TCP interview and viva questions
 
-1. **What is the main difference between Modbus RTU and Modbus TCP?** Both use the same data model and function codes, but RTU sends binary frames over a serial line such as RS-485 with a CRC, while TCP carries the messages inside TCP/IP packets on Ethernet with an MBAP header.
-2. **Why does a Modbus TCP frame have no CRC?** Error checking is handled by the Ethernet and TCP layers, so the Modbus CRC is not needed.
-3. **What is the unit ID in the MBAP header used for?** It addresses a serial slave behind a Modbus gateway, so a TCP client can reach RTU devices.
-4. **How are Modbus RTU frames separated?** By a silence of at least 3.5 character times on the line.
-5. **Which function code reads holding registers?** Function code 03 reads holding registers, and 04 reads input registers.
+<QA items={[
+  {"q": "What is the main difference between Modbus RTU and Modbus TCP?", "a": "Both use the same data model and function codes, but RTU sends binary frames over a serial line such as RS-485 with a CRC, while TCP carries the messages inside TCP/IP packets on Ethernet with an MBAP header."},
+  {"q": "Why does a Modbus TCP frame have no CRC?", "a": "Error checking is handled by the Ethernet and TCP layers, so the Modbus CRC is not needed."},
+  {"q": "What is the unit ID in the MBAP header used for?", "a": "It addresses a serial slave behind a Modbus gateway, so a TCP client can reach RTU devices."},
+  {"q": "How are Modbus RTU frames separated?", "a": "By a silence of at least 3.5 character times on the line."},
+  {"q": "Which function code reads holding registers?", "a": "Function code 03 reads holding registers, and 04 reads input registers."},
+]} />

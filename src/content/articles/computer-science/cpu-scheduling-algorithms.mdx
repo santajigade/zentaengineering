@@ -29,6 +29,7 @@ references:
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import QA from '../../../components/v2/QA.astro';
 
 CPU scheduling algorithms decide how a single processor core is shared among many ready programs. A modern computer keeps dozens or hundreds of processes alive at once, but each core can execute only one thread at a time. The scheduler picks the next one, and its choice shapes how fast programs finish, how responsive the desktop feels and whether any job is left waiting forever.
 
@@ -159,6 +160,8 @@ This matches the textbook result that SJF minimizes average waiting time, and sh
 
 ## Key formulas for CPU scheduling algorithms
 
+<div class="v2-ftable">
+
 | Quantity | Formula | Symbols and units |
 | --- | --- | --- |
 | Turnaround time | TAT = completion time − arrival time | ms |
@@ -168,6 +171,8 @@ This matches the textbook result that SJF minimizes average waiting time, and sh
 | Throughput | X = n ÷ total time | processes per unit time |
 | Burst prediction | τ_(n+1) = α t_n + (1 − α) τ_n | t_n = last burst, τ_n = last prediction, 0 ≤ α ≤ 1 |
 | Round robin worst wait for next turn | (n − 1) × q | q = time quantum |
+
+</div>
 
 $$
 \text{TAT} = t_\text{completion} - t_\text{arrival}, \qquad \text{WT} = \text{TAT} - t_\text{burst}
@@ -192,15 +197,21 @@ Linux used the **Completely Fair Scheduler (CFS)** from kernel 2.6.23. CFS track
 
 ## CPU scheduling algorithms interview and viva questions
 
-1. **Why is SJF called optimal?** For a given set of processes it gives the minimum average waiting time, because running shorter jobs first reduces their wait by more than it delays longer jobs.
-2. **What is the convoy effect?** In FCFS, a long CPU bound process at the front of the queue makes many short processes wait behind it, lowering CPU and device utilization.
-3. **How does the time quantum affect round robin?** A very large quantum turns RR into FCFS, while a very small one spends too much time on context switches; a common guideline is that about 80% of CPU bursts should be shorter than the quantum.
-4. **What is the difference between turnaround time and response time?** Turnaround runs from arrival to completion, while response time runs from arrival to the first time the process gets the CPU.
-5. **How does aging prevent starvation?** It gradually raises the priority of processes that have waited a long time, so even low priority processes eventually run.
+<QA items={[
+  {"q": "Why is SJF called optimal?", "a": "For a given set of processes it gives the minimum average waiting time, because running shorter jobs first reduces their wait by more than it delays longer jobs."},
+  {"q": "What is the convoy effect?", "a": "In FCFS, a long CPU bound process at the front of the queue makes many short processes wait behind it, lowering CPU and device utilization."},
+  {"q": "How does the time quantum affect round robin?", "a": "A very large quantum turns RR into FCFS, while a very small one spends too much time on context switches; a common guideline is that about 80% of CPU bursts should be shorter than the quantum."},
+  {"q": "What is the difference between turnaround time and response time?", "a": "Turnaround runs from arrival to completion, while response time runs from arrival to the first time the process gets the CPU."},
+  {"q": "How does aging prevent starvation?", "a": "It gradually raises the priority of processes that have waited a long time, so even low priority processes eventually run."},
+]} />
 
 ## Related reading
+
+<div class="v2-related">
 
 - [Process vs thread](/computer-science/process-vs-thread/)
 - [Stack vs queue](/computer-science/stack-vs-queue/)
 - [Big O notation](/computer-science/big-o-notation/)
 - [Von Neumann vs Harvard architecture](/computer-science/von-neumann-vs-harvard-architecture/)
+
+</div>

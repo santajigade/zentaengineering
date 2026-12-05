@@ -31,6 +31,7 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import QA from '../../../components/v2/QA.astro';
 
 PROFINET vs EtherNet/IP is a choice most automation engineers face when a new line is specified. Both connect PLCs to remote I/O, drives, robots and instruments over 100 Mbit/s Ethernet, both are standardised in IEC 61158 and IEC 61784-2, and both have safety and motion extensions. They differ in how the data is packed, how devices are addressed and how they handle redundancy and precise timing.
 
@@ -155,11 +156,15 @@ Both carry safety data over the same cable as standard data using a black channe
 
 ## Key formulas for PROFINET vs EtherNet/IP
 
+<div class="v2-ftable">
+
 | Quantity | Formula | Symbols and units |
 | --- | --- | --- |
 | PROFINET update time | t_update = t_send × RR | t_send send clock in ms (1 ms default), RR reduction ratio (1, 2, 4, 8 and so on) |
 | EtherNet/IP frame rate per connection | N = 2 / RPI | N in frames per second, RPI in s |
 | Link load | Load = N_total × L × 8 | Load in bit/s, N_total frames per second, L bytes on the wire per frame |
+
+</div>
 
 ## When to use each
 
@@ -171,8 +176,10 @@ The controller side is covered in [PLC hardware selection](/automation-robotics/
 
 ## PROFINET vs EtherNet/IP interview and viva questions
 
-1. **Why does PROFINET RT data not use IP?** Cyclic I/O is placed directly in Ethernet frames with EtherType 0x8892, which keeps frames short and avoids IP and UDP processing in the devices.
-2. **What are implicit and explicit messaging in EtherNet/IP?** Implicit messaging is cyclic I/O data over UDP port 2222 at a set RPI; explicit messaging is request and response traffic over TCP port 44818 for configuration and diagnostics.
-3. **How is a PROFINET update time set?** It is the send clock multiplied by the reduction ratio, for example 1 ms × 4 = 4 ms.
-4. **Which ring redundancy protocols do the two networks use?** PROFINET uses MRP from IEC 62439-2 with recovery up to 200 ms; EtherNet/IP uses DLR, with recovery under 3 ms for a 50-node ring.
-5. **What device description files are used?** PROFINET uses GSDML files and EtherNet/IP uses EDS files.
+<QA items={[
+  {"q": "Why does PROFINET RT data not use IP?", "a": "Cyclic I/O is placed directly in Ethernet frames with EtherType 0x8892, which keeps frames short and avoids IP and UDP processing in the devices."},
+  {"q": "What are implicit and explicit messaging in EtherNet/IP?", "a": "Implicit messaging is cyclic I/O data over UDP port 2222 at a set RPI; explicit messaging is request and response traffic over TCP port 44818 for configuration and diagnostics."},
+  {"q": "How is a PROFINET update time set?", "a": "It is the send clock multiplied by the reduction ratio, for example 1 ms × 4 = 4 ms."},
+  {"q": "Which ring redundancy protocols do the two networks use?", "a": "PROFINET uses MRP from IEC 62439-2 with recovery up to 200 ms; EtherNet/IP uses DLR, with recovery under 3 ms for a 50-node ring."},
+  {"q": "What device description files are used?", "a": "PROFINET uses GSDML files and EtherNet/IP uses EDS files."},
+]} />

@@ -30,6 +30,7 @@ references:
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import QA from '../../../components/v2/QA.astro';
 
 Every supervised learning model is trained on a finite sample of data, but it is used on data it has never seen. What matters is the error on that new data, called the **generalisation error**. Overfitting and underfitting describe the two directions in which a model can miss this goal. Understanding them is essential before trusting any model, whether it predicts house prices, classifies images or flags failing machines in [predictive maintenance](/ai-data-engineering/predictive-maintenance-machine-learning/).
 
@@ -148,6 +149,8 @@ A model can look well fitted and still fail in service if information from the v
 
 ## Key formulas for overfitting and underfitting
 
+<div class="v2-ftable">
+
 | Quantity | Formula | Symbols and units |
 | --- | --- | --- |
 | Error decomposition (squared error loss) | Expected error = Bias² + Variance + Irreducible noise | All terms in the squared units of the target, for example kW² |
@@ -156,14 +159,18 @@ A model can look well fitted and still fail in service if information from the v
 | Generalisation gap | Gap = validation error − training error | Same units as the error, for example MSE in kW² |
 | k-fold cross validation estimate | CV error = (sum of the k fold errors) / k | k = number of folds, commonly 5 or 10 |
 
+</div>
+
 ## Summary
 
 Overfitting and underfitting apply to every [supervised learning](/ai-data-engineering/supervised-vs-unsupervised-learning/) method, from linear regression to large networks. Always judge a model on unseen data, read the gap between training and validation error, and adjust complexity, data and regularisation until both errors are low and close together.
 
 ## Overfitting and underfitting interview and viva questions
 
-1. **What is the difference between overfitting and underfitting?** An overfitted model fits the noise in its training data, giving low training error but much higher validation error. An underfitted model is too simple, so both errors are high and close together.
-2. **How do bias and variance relate to these two problems?** Underfitting is high bias, caused by assumptions that are too rigid. Overfitting is high variance, meaning the model would change a lot if trained on a different sample.
-3. **What is early stopping?** Training is stopped at the epoch where validation error is lowest, before the model starts to memorise the training set. It is one of the most common forms of regularisation in deep learning.
-4. **How does L2 regularisation reduce overfitting?** It adds a penalty on the sum of squared weights to the training loss, with λ setting its strength. This pushes weights towards smaller values and makes the model less sensitive to noise.
-5. **What is data leakage and why does it matter?** Leakage is information from validation or test data reaching training, for example scaling fitted on the whole dataset before splitting. It makes a model look well fitted when it will fail on new data.
+<QA items={[
+  {"q": "What is the difference between overfitting and underfitting?", "a": "An overfitted model fits the noise in its training data, giving low training error but much higher validation error. An underfitted model is too simple, so both errors are high and close together."},
+  {"q": "How do bias and variance relate to these two problems?", "a": "Underfitting is high bias, caused by assumptions that are too rigid. Overfitting is high variance, meaning the model would change a lot if trained on a different sample."},
+  {"q": "What is early stopping?", "a": "Training is stopped at the epoch where validation error is lowest, before the model starts to memorise the training set. It is one of the most common forms of regularisation in deep learning."},
+  {"q": "How does L2 regularisation reduce overfitting?", "a": "It adds a penalty on the sum of squared weights to the training loss, with λ setting its strength. This pushes weights towards smaller values and makes the model less sensitive to noise."},
+  {"q": "What is data leakage and why does it matter?", "a": "Leakage is information from validation or test data reaching training, for example scaling fitted on the whole dataset before splitting. It makes a model look well fitted when it will fail on new data."},
+]} />

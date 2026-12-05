@@ -30,6 +30,7 @@ references:
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import QA from '../../../components/v2/QA.astro';
 
 Without a VLAN, every device connected to a group of switches is in one broadcast domain: a broadcast from any computer reaches all the others. As networks grow, this wastes bandwidth and mixes traffic that should be kept apart, such as office PCs, IP phones, cameras and building controllers. VLANs solve this in software, letting engineers group ports by function rather than by physical location.
 
@@ -166,6 +167,8 @@ Check the result with `show vlan brief` and `show interfaces trunk`. Good practi
 
 ## Key formulas for VLAN
 
+<div class="v2-ftable">
+
 | Quantity | Formula | Symbols and units |
 | --- | --- | --- |
 | Usable VLAN IDs | N = 2¹² − 2 = 4094 | 12 bit VID; 0 and 4095 reserved |
@@ -173,14 +176,18 @@ Check the result with `show vlan brief` and `show interfaces trunk`. Good practi
 | Maximum tagged frame | 14 + 4 + 1500 + 4 = 1522 | bytes: header, tag, payload, FCS |
 | Tag overhead | 4 ÷ frame size | Fraction of frame length |
 
+</div>
+
 ## Beyond 4094 VLANs
 
 Service providers and large data centres can run out of 4094 VLAN IDs. **IEEE 802.1ad (Q-in-Q)** adds an outer service tag, with TPID 0x88A8, around the customer tag. **VXLAN**, defined in RFC 7348, carries Layer 2 frames inside UDP packets with a 24 bit network identifier, giving about 16 million segments across routed data centre networks.
 
 ## VLAN interview and viva questions
 
-1. **What is a VLAN?** It is a logical group of switch ports that forms its own broadcast domain, separate from other VLANs on the same physical switches.
-2. **How many VLANs can 802.1Q support and why?** 4094, because the VLAN ID field is 12 bits (4096 values) and the values 0 and 4095 are reserved.
-3. **What is the difference between an access port and a trunk port?** An access port carries untagged frames for one VLAN; a trunk port carries tagged frames for many VLANs.
-4. **What is the native VLAN?** It is the VLAN whose frames cross a trunk without a tag; both ends must use the same native VLAN.
-5. **How do devices in different VLANs communicate?** Through inter-VLAN routing, using a router on a stick with subinterfaces or a Layer 3 switch with one SVI per VLAN.
+<QA items={[
+  {"q": "What is a VLAN?", "a": "It is a logical group of switch ports that forms its own broadcast domain, separate from other VLANs on the same physical switches."},
+  {"q": "How many VLANs can 802.1Q support and why?", "a": "4094, because the VLAN ID field is 12 bits (4096 values) and the values 0 and 4095 are reserved."},
+  {"q": "What is the difference between an access port and a trunk port?", "a": "An access port carries untagged frames for one VLAN; a trunk port carries tagged frames for many VLANs."},
+  {"q": "What is the native VLAN?", "a": "It is the VLAN whose frames cross a trunk without a tag; both ends must use the same native VLAN."},
+  {"q": "How do devices in different VLANs communicate?", "a": "Through inter-VLAN routing, using a router on a stick with subinterfaces or a Layer 3 switch with one SVI per VLAN."},
+]} />

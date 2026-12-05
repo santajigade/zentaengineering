@@ -35,6 +35,7 @@ import Tabs from '../../../components/Tabs.astro';
 import Steps from '../../../components/Steps.astro';
 import More from '../../../components/More.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import QA from '../../../components/v2/QA.astro';
 
 UART vs SPI vs I2C is one of the first choices in any [microcontroller](/electronics-engineering/microcontroller-vs-microprocessor/) design, because sensors, memories, displays and radio modules each offer one or more of these interfaces.
 
@@ -183,6 +184,8 @@ where t_r is the maximum rise time (1000 ns in Standard-mode, 300 ns in Fast-mod
 
 ## Key formulas for UART vs SPI vs I2C
 
+<div class="v2-ftable">
+
 | Quantity | Formula | Symbols and units |
 | --- | --- | --- |
 | UART byte rate | bytes/s = baud ÷ bits per frame | 10 bits per frame for 8N1 |
@@ -191,6 +194,8 @@ where t_r is the maximum rise time (1000 ns in Standard-mode, 300 ns in Fast-mod
 | I2C transfer time | t = ((N + 1) × 9 + 2) ÷ f_SCL | one address byte, 9 clocks per byte, f_SCL in Hz |
 | I2C maximum pull-up | R_p(max) = t_r ÷ (0.8473 × C_b) | t_r in s, C_b in F, R in Ω |
 | I2C minimum pull-up | R_p(min) = (V_DD − V_OL(max)) ÷ I_OL | voltages in V, I_OL in A |
+
+</div>
 
 ## When to use which interface
 
@@ -228,8 +233,10 @@ I2C faults are usually missing or wrong pull-ups, duplicate addresses, too much 
 
 ## UART vs SPI vs I2C interview and viva questions
 
-1. **Why does UART not need a clock line?** Both ends agree on the baud rate in advance, and the receiver resynchronises on the start bit of every frame and samples each bit near its middle.
-2. **What do CPOL and CPHA mean in SPI?** CPOL sets the idle level of the clock and CPHA sets whether data is sampled on the first or second clock edge, giving four SPI modes.
-3. **How is a target selected on an I2C bus?** The controller sends a START condition, then the 7-bit or 10-bit address with a read or write bit, and only the matching target acknowledges.
-4. **Why is SPI faster than I2C?** It uses push-pull outputs and has no address or acknowledge overhead, whereas I2C rise times are set by pull-up resistors charging the bus capacitance.
-5. **What limits the I2C pull-up resistor value?** The maximum value is set by the allowed rise time and the bus capacitance, and the minimum value by the sink current the outputs can take at the low level voltage.
+<QA items={[
+  {"q": "Why does UART not need a clock line?", "a": "Both ends agree on the baud rate in advance, and the receiver resynchronises on the start bit of every frame and samples each bit near its middle."},
+  {"q": "What do CPOL and CPHA mean in SPI?", "a": "CPOL sets the idle level of the clock and CPHA sets whether data is sampled on the first or second clock edge, giving four SPI modes."},
+  {"q": "How is a target selected on an I2C bus?", "a": "The controller sends a START condition, then the 7-bit or 10-bit address with a read or write bit, and only the matching target acknowledges."},
+  {"q": "Why is SPI faster than I2C?", "a": "It uses push-pull outputs and has no address or acknowledge overhead, whereas I2C rise times are set by pull-up resistors charging the bus capacitance."},
+  {"q": "What limits the I2C pull-up resistor value?", "a": "The maximum value is set by the allowed rise time and the bus capacitance, and the minimum value by the sink current the outputs can take at the low level voltage."},
+]} />

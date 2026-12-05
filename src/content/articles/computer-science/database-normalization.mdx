@@ -30,6 +30,7 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import QA from '../../../components/v2/QA.astro';
 
 A relational database stores data in tables of rows and columns. Poor table design repeats the same information in many rows, so a single change must be made in many places and mistakes creep in. Normalization, introduced by Edgar Codd in the early 1970s, is a set of rules for splitting tables so that data stays consistent.
 
@@ -133,6 +134,8 @@ Joins have a cost. Reporting databases, data warehouses (star schemas) and cache
 
 ## Database normalization tips in practice
 
+<div class="v2-do">
+
 - Identify entities (things) and their relationships before creating tables.
 - Give every table a primary key and declare foreign keys so the database enforces integrity.
 - Use surrogate keys (such as an auto-incrementing ID) where natural keys may change.
@@ -142,12 +145,16 @@ Joins have a cost. Reporting databases, data warehouses (star schemas) and cache
 - Review the design whenever a new requirement adds attributes: ask which entity each new attribute really describes, and place it there.
 - Test schema changes and queries with realistic data as part of [software testing](/computer-science/types-of-software-testing/).
 
+</div>
+
 Databases normally sit behind an application layer that exposes data through a [REST API](/computer-science/rest-api-basics/), and good normalization makes that API simpler because each resource maps to clean, consistent tables. The way rows are stored and scanned in memory links back to [arrays vs linked lists](/computer-science/arrays-vs-linked-lists/).
 
 ## Database normalization interview and viva questions
 
-1. **What is the purpose of database normalization?** It stores each fact in exactly one place, which removes redundancy and the update, insert and delete anomalies that redundancy causes.
-2. **What does first normal form require?** Every column holds atomic values and there are no repeating groups.
-3. **When is a table in second normal form?** It is in 1NF and no non-key attribute depends on only part of a composite primary key.
-4. **What does third normal form remove?** It removes transitive dependencies, where a non-key attribute depends on another non-key attribute instead of directly on the key.
-5. **Why might a designer denormalize?** To speed up read heavy workloads such as reporting, accepting some redundancy that must then be kept consistent.
+<QA items={[
+  {"q": "What is the purpose of database normalization?", "a": "It stores each fact in exactly one place, which removes redundancy and the update, insert and delete anomalies that redundancy causes."},
+  {"q": "What does first normal form require?", "a": "Every column holds atomic values and there are no repeating groups."},
+  {"q": "When is a table in second normal form?", "a": "It is in 1NF and no non-key attribute depends on only part of a composite primary key."},
+  {"q": "What does third normal form remove?", "a": "It removes transitive dependencies, where a non-key attribute depends on another non-key attribute instead of directly on the key."},
+  {"q": "Why might a designer denormalize?", "a": "To speed up read heavy workloads such as reporting, accepting some redundancy that must then be kept consistent."},
+]} />

@@ -31,6 +31,7 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import QA from '../../../components/v2/QA.astro';
 
 PCB grounding is about where current goes after it has done its work. Every current that leaves a driver comes back to its source, and on most boards it comes back through ground. If that path is long, narrow or shared with other circuits, the returning current develops a voltage across it, and that voltage shows up as noise, ground bounce or radiated emissions.
 
@@ -151,6 +152,8 @@ Circuit ground (0 V) is not the same as chassis or protective earth. Cables leav
 
 ## Key formulas for PCB grounding
 
+<div class="v2-ftable">
+
 | Quantity | Formula | Symbols and units |
 | --- | --- | --- |
 | Ground voltage drop | V = I R + L di/dt | I in A, R in Ω, L in H, di/dt in A/s |
@@ -159,7 +162,11 @@ Circuit ground (0 V) is not the same as chassis or protective earth. Cables leav
 | ADC step size | LSB = V_ref ÷ 2ⁿ | n = number of bits |
 | Loop radiated field (Ott) | E = 263 × 10⁻¹⁶ f² A I ÷ r | E in V/m, f in Hz, A in m², I in A, r in m |
 
+</div>
+
 ## Common PCB grounding mistakes
+
+<div class="v2-dont">
 
 - Routing a fast signal across a gap between two planes.
 - Sharing one ground trace between a high-current load and a precision sensor.
@@ -167,16 +174,24 @@ Circuit ground (0 V) is not the same as chassis or protective earth. Cables leav
 - Splitting the plane under a converter and then routing digital lines across the split.
 - Leaving a cable shield or I/O ground with no low impedance bond to chassis.
 
+</div>
+
 ## PCB grounding interview and viva questions
 
-1. **Why does high-frequency return current flow under the signal trace?** At high frequency inductance dominates the impedance, and the path directly under the trace gives the smallest loop and so the lowest inductance.
-2. **What is ground bounce?** It is the voltage that appears on a ground connection when fast-changing current flows through its inductance, given by L di/dt, which shifts the reference seen by logic gates.
-3. **When is single-point grounding preferred?** At low frequency, below about 1 MHz according to Ott, where resistance dominates and keeping return currents separate matters more than inductance.
-4. **How should the AGND and DGND pins of an ADC be connected?** For most boards both go to the analog ground plane close to the chip, with one solid plane partitioned by component placement (Analog Devices MT-031).
-5. **Why should a ground via sit next to a signal via?** It lets the return current change reference planes along with the signal, keeping the loop small.
+<QA items={[
+  {"q": "Why does high-frequency return current flow under the signal trace?", "a": "At high frequency inductance dominates the impedance, and the path directly under the trace gives the smallest loop and so the lowest inductance."},
+  {"q": "What is ground bounce?", "a": "It is the voltage that appears on a ground connection when fast-changing current flows through its inductance, given by L di/dt, which shifts the reference seen by logic gates."},
+  {"q": "When is single-point grounding preferred?", "a": "At low frequency, below about 1 MHz according to Ott, where resistance dominates and keeping return currents separate matters more than inductance."},
+  {"q": "How should the AGND and DGND pins of an ADC be connected?", "a": "For most boards both go to the analog ground plane close to the chip, with one solid plane partitioned by component placement (Analog Devices MT-031)."},
+  {"q": "Why should a ground via sit next to a signal via?", "a": "It lets the return current change reference planes along with the signal, keeping the loop small."},
+]} />
 
 ## Related reading
+
+<div class="v2-related">
 
 - [PCB Design Basics: Layers, Traces and Design Rules](/electronics-engineering/pcb-design-basics/)
 - [Buck Converter: Working Principle and Design](/electronics-engineering/buck-converter/)
 - [Active vs Passive Filters](/electronics-engineering/active-vs-passive-filters/)
+
+</div>

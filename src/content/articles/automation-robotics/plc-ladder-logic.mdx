@@ -30,6 +30,7 @@ references:
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import QA from '../../../components/v2/QA.astro';
 
 PLC ladder logic grew out of the relay panels it replaced. Plant electricians already read relay drawings, so early PLC makers gave them a programming language with the same look. Today Ladder Diagram (LD) is one of the programming languages standardised in IEC 61131-3, and it is still the most common choice for discrete control of motors, conveyors, valves and machines. This article explains the symbols, how the PLC executes them, the standard building blocks and a worked timing example.
 
@@ -148,18 +149,24 @@ Rung 2 in the figure uses a TON block: the fan starts only after the motor bit h
 
 ## Good practice for readable ladder programs
 
+<div class="v2-do">
+
 - Write each output coil in one rung only. Use internal bits to combine conditions.
 - Keep a standard order: inputs and conditioning first, then sequence logic, then outputs and alarms.
 - Comment every rung with what it does and why, not just the tag names.
 - Use interlocks for opposing outputs, such as forward and reverse contactors, both in the program and in hardware.
 - Test with forced inputs or a simulator before connecting real actuators.
 
+</div>
+
 ## PLC ladder logic interview and viva questions
 
-1. **How are AND and OR functions built in ladder logic?** AND is made by placing contacts in series on a rung, and OR by placing contacts in parallel branches. A normally closed contact gives NOT.
-2. **What are the stages of the PLC scan cycle?** The PLC reads inputs into an input image table, solves the rungs from top to bottom, writes the output image table to the output modules, then performs communication and diagnostics before repeating.
-3. **What is a seal-in circuit?** It is a start and stop rung in which a contact of the motor bit is placed in parallel with the momentary start button, so the rung stays true after the button is released until STOP or an overload breaks the series path.
-4. **Why should an output coil be written in only one rung?** Rungs are solved in order, so a later rung writing the same coil overwrites the earlier result and the actual output follows only the last rung, which makes the logic hard to follow.
-5. **What is the difference between TON and TOF timers?** A TON output turns on after its input has been true for the preset time, while a TOF output turns on with the input and stays on for the preset time after the input turns off.
+<QA items={[
+  {"q": "How are AND and OR functions built in ladder logic?", "a": "AND is made by placing contacts in series on a rung, and OR by placing contacts in parallel branches. A normally closed contact gives NOT."},
+  {"q": "What are the stages of the PLC scan cycle?", "a": "The PLC reads inputs into an input image table, solves the rungs from top to bottom, writes the output image table to the output modules, then performs communication and diagnostics before repeating."},
+  {"q": "What is a seal-in circuit?", "a": "It is a start and stop rung in which a contact of the motor bit is placed in parallel with the momentary start button, so the rung stays true after the button is released until STOP or an overload breaks the series path."},
+  {"q": "Why should an output coil be written in only one rung?", "a": "Rungs are solved in order, so a later rung writing the same coil overwrites the earlier result and the actual output follows only the last rung, which makes the logic hard to follow."},
+  {"q": "What is the difference between TON and TOF timers?", "a": "A TON output turns on after its input has been true for the preset time, while a TOF output turns on with the input and stays on for the preset time after the input turns off."},
+]} />
 
 Ladder programs run on the CPU and I/O chosen during [PLC hardware selection](/automation-robotics/plc-hardware-selection/), and the internal CPU is a dedicated [microcontroller or microprocessor](/electronics-engineering/microcontroller-vs-microprocessor/) running the scan. Operators usually monitor the logic through an HMI or a [SCADA system](/automation-robotics/scada-system-architecture/). More PLC programming topics are collected in the [PLC category](https://www.instrumentationblog.in/category/automation/plc-programmable-logic-controller/) on InstrumentationBlog.in.

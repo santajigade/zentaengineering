@@ -31,6 +31,7 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import QA from '../../../components/v2/QA.astro';
 
 Large language models write text, answer questions, summarise documents, translate languages and generate code. They can seem mysterious, but the core loop is simple: read the text so far, predict what comes next, repeat. This article explains each stage in plain terms.
 
@@ -149,15 +150,21 @@ LLMs are a powerful layer on top of the [machine learning](/ai-data-engineering/
 
 ## Key formulas for how large language models work
 
+<div class="v2-ftable">
+
 | Quantity | Formula | Symbols and units |
 | --- | --- | --- |
 | Scaled dot product attention | Attention(Q, K, V) = softmax(QKᵀ ÷ √d_k) V | Q = query, K = key, V = value matrices; d_k = key vector dimension (dimensionless) |
 | Next token probability with temperature | P_i = e^(z_i ÷ T) ÷ Σ e^(z_j ÷ T) | z_i = logit (raw score) of token i, T = temperature (dimensionless), sum over all candidate tokens |
 
+</div>
+
 ## How large language models work: interview and viva questions
 
-1. **What does a large language model actually predict?** It predicts a probability for every token in its vocabulary as the next token. One token is chosen, appended to the text and the whole sequence is fed back in, which is called autoregressive generation.
-2. **What are the query, key and value vectors in attention?** The query says what a token is looking for, the key says what each token contains and the value carries the information passed on. Attention scores come from query and key dot products, scaled and passed through softmax.
-3. **How does temperature change the output?** Temperature divides the logits before softmax. A low temperature sharpens the distribution for focused output, and a high temperature flattens it for more varied but more error prone text.
-4. **Why is pre-training called self-supervised learning?** The text supplies its own labels, because the target at each position is simply the next token, so no manual labelling is needed.
-5. **Why do LLMs hallucinate?** They generate the most plausible continuation of the text rather than looking up facts, so a fluent but false answer can still be likely. Retrieval augmented generation, tools and human review reduce the problem.
+<QA items={[
+  {"q": "What does a large language model actually predict?", "a": "It predicts a probability for every token in its vocabulary as the next token. One token is chosen, appended to the text and the whole sequence is fed back in, which is called autoregressive generation."},
+  {"q": "What are the query, key and value vectors in attention?", "a": "The query says what a token is looking for, the key says what each token contains and the value carries the information passed on. Attention scores come from query and key dot products, scaled and passed through softmax."},
+  {"q": "How does temperature change the output?", "a": "Temperature divides the logits before softmax. A low temperature sharpens the distribution for focused output, and a high temperature flattens it for more varied but more error prone text."},
+  {"q": "Why is pre-training called self-supervised learning?", "a": "The text supplies its own labels, because the target at each position is simply the next token, so no manual labelling is needed."},
+  {"q": "Why do LLMs hallucinate?", "a": "They generate the most plausible continuation of the text rather than looking up facts, so a fluent but false answer can still be likely. Retrieval augmented generation, tools and human review reduce the problem."},
+]} />

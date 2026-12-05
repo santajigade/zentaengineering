@@ -30,6 +30,7 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import QA from '../../../components/v2/QA.astro';
 
 Computers cannot read words; they work with numbers. Natural language processing (NLP) therefore needs a reliable way to convert text into numbers that keep its meaning. Tokenization and embeddings do exactly that, and they sit underneath search engines, chatbots, translation and [large language models](/ai-data-engineering/how-large-language-models-work/).
 
@@ -131,6 +132,8 @@ A value near 1 means very similar direction (similar meaning), near 0 means unre
 
 ## Key formulas for tokenization and embeddings
 
+<div class="v2-ftable">
+
 | Quantity | Formula | Symbols and units |
 | --- | --- | --- |
 | One-hot vector | e_i = [0, ..., 1, ..., 0] | length V (vocabulary size), 1 at position i (token ID) |
@@ -138,6 +141,8 @@ A value near 1 means very similar direction (similar meaning), near 0 means unre
 | Dot product | a · b = Σ a_k b_k | sum over the d dimensions |
 | Vector length | ‖a‖ = √(Σ a_k²) | Euclidean norm |
 | Cosine similarity | cos θ = (a · b) ÷ (‖a‖ ‖b‖) | ranges from −1 (opposite) to 1 (same direction) |
+
+</div>
 
 ## Where tokenization and embeddings are used
 
@@ -149,6 +154,8 @@ A value near 1 means very similar direction (similar meaning), near 0 means unre
 
 ## Practical tips
 
+<div class="v2-do">
+
 - Always use the **same tokenizer** the model was trained with; a mismatch produces garbage.
 - Count **tokens, not words**, when working with model context limits and API costs.
 - Domain jargon, part numbers and tag names often split into many tokens; check how your text tokenizes.
@@ -156,12 +163,16 @@ A value near 1 means very similar direction (similar meaning), near 0 means unre
 - Normalise text consistently (case, Unicode, whitespace) before tokenizing for classical models.
 - For search, choose an embedding model trained for retrieval, and store vectors in a vector database or index.
 
+</div>
+
 Tokenization and embeddings are where language becomes mathematics. Understanding them makes the behaviour of modern language models, including their limits, much easier to reason about.
 
 ## Tokenization and embeddings interview and viva questions
 
-1. **What is subword tokenization and why is it preferred?** It keeps common words as single tokens and splits rare words into smaller known pieces, so any text can be represented without a huge vocabulary or unknown tokens.
-2. **How does Byte Pair Encoding build its vocabulary?** It starts from characters or bytes and repeatedly merges the most frequent adjacent pair into a new token until the vocabulary reaches the target size.
-3. **Why are token IDs not used directly as model inputs?** IDs are arbitrary labels with no meaning, so numerical closeness of two IDs says nothing about the words. An embedding layer maps each ID to a learned dense vector that does capture meaning.
-4. **What is the difference between static and contextual embeddings?** Static embeddings such as Word2Vec give one fixed vector per word, while contextual embeddings from transformers compute a different vector for each occurrence based on surrounding words.
-5. **Why is cosine similarity used to compare embeddings?** It measures the angle between vectors, so it compares direction, which reflects meaning, rather than vector length.
+<QA items={[
+  {"q": "What is subword tokenization and why is it preferred?", "a": "It keeps common words as single tokens and splits rare words into smaller known pieces, so any text can be represented without a huge vocabulary or unknown tokens."},
+  {"q": "How does Byte Pair Encoding build its vocabulary?", "a": "It starts from characters or bytes and repeatedly merges the most frequent adjacent pair into a new token until the vocabulary reaches the target size."},
+  {"q": "Why are token IDs not used directly as model inputs?", "a": "IDs are arbitrary labels with no meaning, so numerical closeness of two IDs says nothing about the words. An embedding layer maps each ID to a learned dense vector that does capture meaning."},
+  {"q": "What is the difference between static and contextual embeddings?", "a": "Static embeddings such as Word2Vec give one fixed vector per word, while contextual embeddings from transformers compute a different vector for each occurrence based on surrounding words."},
+  {"q": "Why is cosine similarity used to compare embeddings?", "a": "It measures the angle between vectors, so it compares direction, which reflects meaning, rather than vector length."},
+]} />

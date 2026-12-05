@@ -31,6 +31,7 @@ import Example from '../../../components/Example.astro';
 import Calculator from '../../../components/Calculator.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import QA from '../../../components/v2/QA.astro';
 
 Exploratory data analysis is where you find out what your data actually contains, as opposed to what the data dictionary says it contains. John Tukey made the case for it in his 1977 book: look at the data with simple summaries and plots first, and let what you see suggest the questions and the models. It is step 4 of the [data science workflow](/ai-data-engineering/data-science-workflow/).
 
@@ -126,6 +127,8 @@ Tukey's box plot rule flags a value as a possible outlier when it lies more than
 
 ## Key formulas for exploratory data analysis
 
+<div class="v2-ftable">
+
 | Quantity | Formula | Symbols and units |
 | --- | --- | --- |
 | Sample mean | x̄ = Σx ÷ n | x = values, n = number of values; same unit as x |
@@ -134,6 +137,8 @@ Tukey's box plot rule flags a value as a possible outlier when it lies more than
 | Outlier fences | Q1 − 1.5 × IQR and Q3 + 1.5 × IQR | values outside are possible outliers |
 | z-score | z = (x − x̄) ÷ s | dimensionless |
 | Pearson correlation | r = Σ(x − x̄)(y − ȳ) ÷ √[Σ(x − x̄)² Σ(y − ȳ)²] | dimensionless, from −1 to +1 |
+
+</div>
 
 The IQR fences in symbols:
 
@@ -167,18 +172,24 @@ $$
 
 ## Common mistakes in exploratory data analysis
 
+<div class="v2-dont">
+
 - Trusting summary statistics without plots. Anscombe's quartet is the classic warning.
 - Deleting outliers automatically. In maintenance data, the outlier is often the early sign of the failure you want to predict.
 - Exploring the test set. Decisions made after looking at test data leak information and give an over-optimistic score; see [overfitting and underfitting](/ai-data-engineering/overfitting-and-underfitting/).
 - Ignoring time. Shuffled sensor data hides drift, outages and changes of operating mode.
 - Not writing anything down. Unrecorded cleaning choices cannot be repeated or reviewed.
 
+</div>
+
 EDA also tells you what kind of model is worth trying. A clear target column points to [supervised learning](/ai-data-engineering/supervised-vs-unsupervised-learning/); groups that appear in scatter plots without a label suggest clustering. With very large tables, work on a representative sample first, as discussed in [the five Vs of big data](/ai-data-engineering/big-data-five-vs/).
 
 ## Exploratory data analysis interview and viva questions
 
-1. **What is the purpose of exploratory data analysis?** To understand the structure, quality, distributions and relationships in a dataset before modelling, so that problems are fixed and modelling choices are based on what the data actually shows.
-2. **What does Anscombe's quartet demonstrate?** Four datasets with the same mean, correlation and regression line look completely different when plotted, so summary statistics must always be checked with plots.
-3. **How does the box plot rule flag outliers?** A value more than 1.5 times the interquartile range below Q1 or above Q3 is flagged as a possible outlier.
-4. **Why can a z-score test miss an outlier in a small sample?** The outlier raises the mean and the standard deviation it is measured against, so its z-score shrinks; in the worked example a clear outlier scored only 2.80.
-5. **Why should you not explore the test set?** Choices made after seeing test data leak information into the model, so the test score no longer gives a fair estimate of performance on new data.
+<QA items={[
+  {"q": "What is the purpose of exploratory data analysis?", "a": "To understand the structure, quality, distributions and relationships in a dataset before modelling, so that problems are fixed and modelling choices are based on what the data actually shows."},
+  {"q": "What does Anscombe's quartet demonstrate?", "a": "Four datasets with the same mean, correlation and regression line look completely different when plotted, so summary statistics must always be checked with plots."},
+  {"q": "How does the box plot rule flag outliers?", "a": "A value more than 1.5 times the interquartile range below Q1 or above Q3 is flagged as a possible outlier."},
+  {"q": "Why can a z-score test miss an outlier in a small sample?", "a": "The outlier raises the mean and the standard deviation it is measured against, so its z-score shrinks; in the worked example a clear outlier scored only 2.80."},
+  {"q": "Why should you not explore the test set?", "a": "Choices made after seeing test data leak information into the model, so the test score no longer gives a fair estimate of performance on new data."},
+]} />

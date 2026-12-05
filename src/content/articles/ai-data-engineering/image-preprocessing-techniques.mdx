@@ -29,6 +29,7 @@ references:
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import QA from '../../../components/v2/QA.astro';
 
 Image preprocessing decides what a computer vision model actually sees. Cameras deliver images of different sizes, lighting, colour orders and noise levels, while a model expects one fixed input format. Good preprocessing makes training faster and more stable, and a mismatch between training and deployment preprocessing is one of the most common reasons a model that scored well in testing fails in the field.
 
@@ -151,6 +152,8 @@ Each change must keep the label valid. A horizontal flip is fine for cats but wr
 
 ## Key formulas for image preprocessing
 
+<div class="v2-ftable">
+
 | Quantity | Formula | Symbols and units |
 | --- | --- | --- |
 | Scaling | x_s = x ÷ 255 | x = 8 bit pixel value, 0 to 255 |
@@ -160,7 +163,11 @@ Each change must keep the label valid. A horizontal flip is fine for cats but wr
 | Histogram equalization | s_k = (L − 1) × Σ p_r(r_j), j = 0 to k | L = number of grey levels, p_r = normalized histogram |
 | Input tensor memory | Bytes = N × C × H × W × b | N batch size, C channels, H × W pixels, b bytes per value (4 for float32) |
 
+</div>
+
 ## Common image preprocessing mistakes
+
+<div class="v2-dont">
 
 - **Training and inference mismatch:** different resize method, crop, channel order or normalization in deployment than in training.
 - **Normalizing twice** or forgetting to divide by 255, so inputs are far outside the expected range.
@@ -168,12 +175,16 @@ Each change must keep the label valid. A horizontal flip is fine for cats but wr
 - **Augmenting validation data,** which makes accuracy noisy and not repeatable.
 - **Label breaking augmentation,** such as flipping digits or rotating images where orientation is the label.
 
+</div>
+
 Image preprocessing is one stage of the wider [data science workflow](/ai-data-engineering/data-science-workflow/), and it should be versioned and tested like any other code. The choice of task, explained in [classification vs detection vs segmentation](/ai-data-engineering/classification-vs-detection-vs-segmentation/), also decides how labels must be transformed.
 
 ## Image preprocessing interview and viva questions
 
-1. **Why are pixel values normalized before training a neural network?** Small, zero centred inputs keep activations and gradients in a good range, so training converges faster and more stably.
-2. **What is the difference between BGR and RGB, and why does it matter?** They store the same channels in opposite order; OpenCV loads BGR, while most pretrained models expect RGB, so a missing conversion swaps red and blue.
-3. **Which interpolation should be used to shrink an image?** The OpenCV documentation recommends area interpolation for shrinking because it reduces aliasing; label masks must use nearest neighbour.
-4. **Why is augmentation applied only to training data?** Random changes regularize training, but evaluation needs fixed, repeatable inputs so that measured accuracy is meaningful.
-5. **When is a median filter preferred over a Gaussian filter?** For salt and pepper noise, because the median removes isolated extreme pixels while keeping edges sharper.
+<QA items={[
+  {"q": "Why are pixel values normalized before training a neural network?", "a": "Small, zero centred inputs keep activations and gradients in a good range, so training converges faster and more stably."},
+  {"q": "What is the difference between BGR and RGB, and why does it matter?", "a": "They store the same channels in opposite order; OpenCV loads BGR, while most pretrained models expect RGB, so a missing conversion swaps red and blue."},
+  {"q": "Which interpolation should be used to shrink an image?", "a": "The OpenCV documentation recommends area interpolation for shrinking because it reduces aliasing; label masks must use nearest neighbour."},
+  {"q": "Why is augmentation applied only to training data?", "a": "Random changes regularize training, but evaluation needs fixed, repeatable inputs so that measured accuracy is meaningful."},
+  {"q": "When is a median filter preferred over a Gaussian filter?", "a": "For salt and pepper noise, because the median removes isolated extreme pixels while keeping edges sharper."},
+]} />

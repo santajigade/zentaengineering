@@ -32,6 +32,7 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import QA from '../../../components/v2/QA.astro';
 
 A battery management system sits between the cells and everything that uses them: the motor inverter, the charger and the vehicle controller. Lithium-ion cells give high energy density, but each cell has to stay inside a narrow voltage and temperature window. An EV pack strings around a hundred cells in series, and the BMS watches each one, because the pack voltage alone cannot reveal one weak or overcharged cell.
 
@@ -178,6 +179,8 @@ When the bus voltage is close to the pack voltage, the BMS closes K+ and opens t
 
 ## Key formulas for battery management system
 
+<div class="v2-ftable">
+
 | Quantity | Formula | Symbols and units |
 | --- | --- | --- |
 | SoC by coulomb counting | SoC(t) = SoC(0) − (1/Qn) ∫ η i dt | Qn = present capacity (Ah), i = discharge current (A), η = coulombic efficiency |
@@ -186,6 +189,8 @@ When the bus voltage is close to the pack voltage, the BMS closes K+ and opens t
 | Passive bleed current | Ibleed = Vcell ÷ Rbleed | A; Vcell in V, Rbleed in Ω |
 | Bleed power | P = Vcell² ÷ Rbleed | W |
 | Precharge time constant | τ = Rpre × Clink | s; R in Ω, C in F |
+
+</div>
 
 ## Worked example: SoC update and balancing time
 
@@ -213,8 +218,10 @@ The BMS controller itself is an embedded board, so choosing its [microcontroller
 
 ## Battery management system interview and viva questions
 
-1. **What are the main functions of a battery management system?** Sensing cell voltages, current and temperatures; protection against over and under voltage, overcurrent and temperature limits; SoC and SoH estimation; cell balancing; and contactor control and communication with the vehicle or charger.
-2. **Why is coulomb counting alone not enough for SoC?** Current sensor offset and an uncertain starting SoC add up over time, so the estimate drifts; it has to be corrected with the OCV and a cell model.
-3. **Why is SoC estimation harder for LFP cells?** The LFP open circuit voltage curve is almost flat in the middle of the SoC range, so voltage carries little information about SoC there.
-4. **What is the difference between passive and active balancing?** Passive balancing burns the extra charge of high cells in a bleed resistor; active balancing moves charge from high cells to low cells with capacitors, inductors or transformers.
-5. **Why does a BMS use a precharge resistor?** To charge the inverter DC link capacitor slowly before the main contactor closes, which avoids a large inrush current that would damage the contactors and capacitor.
+<QA items={[
+  {"q": "What are the main functions of a battery management system?", "a": "Sensing cell voltages, current and temperatures; protection against over and under voltage, overcurrent and temperature limits; SoC and SoH estimation; cell balancing; and contactor control and communication with the vehicle or charger."},
+  {"q": "Why is coulomb counting alone not enough for SoC?", "a": "Current sensor offset and an uncertain starting SoC add up over time, so the estimate drifts; it has to be corrected with the OCV and a cell model."},
+  {"q": "Why is SoC estimation harder for LFP cells?", "a": "The LFP open circuit voltage curve is almost flat in the middle of the SoC range, so voltage carries little information about SoC there."},
+  {"q": "What is the difference between passive and active balancing?", "a": "Passive balancing burns the extra charge of high cells in a bleed resistor; active balancing moves charge from high cells to low cells with capacitors, inductors or transformers."},
+  {"q": "Why does a BMS use a precharge resistor?", "a": "To charge the inverter DC link capacitor slowly before the main contactor closes, which avoids a large inrush current that would damage the contactors and capacitor."},
+]} />

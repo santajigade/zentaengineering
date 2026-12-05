@@ -36,6 +36,7 @@ import Steps from '../../../components/Steps.astro';
 import More from '../../../components/More.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import QA from '../../../components/v2/QA.astro';
 
 The data warehouse vs data lake question comes up once a team has more data than one application database can serve. Both stores sit at the end of a data pipeline. They differ in what they accept, when structure is imposed and who uses them.
 
@@ -172,10 +173,14 @@ So a lake is cheap only when its data is laid out well. Raw CSV is fine as a lan
 
 ## Key formulas for query scan cost
 
+<div class="v2-ftable">
+
 | Quantity | Formula | Symbols and units |
 | --- | --- | --- |
 | Data scanned per query (columnar) | $V_s = \dfrac{V_r}{r} \cdot \dfrac{k}{n}$ | $V_r$ raw size (TB), $r$ compression ratio, $k$ columns read, $n$ total columns |
 | Monthly cost | $C_m = N V_s p_s + V_{st} p_{st}$ | $N$ queries per month, $p_s$ price per TB scanned, $V_{st}$ stored size (TB), $p_{st}$ price per TB month |
+
+</div>
 
 $$
 V_s = \frac{2}{4} \times \frac{3}{30} = 0.05 \ \text{TB}
@@ -215,8 +220,10 @@ With a separate lake and warehouse, data is copied from one to the other. Each c
 
 ## Data warehouse vs data lake interview and viva questions
 
-1. **What is the main difference between a data warehouse and a data lake?** A warehouse stores cleaned, structured data with the schema applied on write. A lake stores raw data of any type with the schema applied on read.
-2. **What does schema on read mean?** Structure is applied by the query engine when data is read, not when it is stored, so different users can read the same raw file in different ways.
-3. **What are fact and dimension tables?** In Kimball's dimensional model, fact tables hold measurements and dimension tables hold the descriptive context, arranged as a star schema for SQL queries.
-4. **Why is Parquet cheaper to query than CSV on a scan based engine?** Parquet is columnar and compressed, so a query reads only the columns it needs. CSV is row based, so the whole file is read.
-5. **What is a data lakehouse?** It keeps data in open formats on object storage like a lake and adds warehouse features such as ACID transactions, schema enforcement and fast SQL through a table format layer.
+<QA items={[
+  {"q": "What is the main difference between a data warehouse and a data lake?", "a": "A warehouse stores cleaned, structured data with the schema applied on write. A lake stores raw data of any type with the schema applied on read."},
+  {"q": "What does schema on read mean?", "a": "Structure is applied by the query engine when data is read, not when it is stored, so different users can read the same raw file in different ways."},
+  {"q": "What are fact and dimension tables?", "a": "In Kimball's dimensional model, fact tables hold measurements and dimension tables hold the descriptive context, arranged as a star schema for SQL queries."},
+  {"q": "Why is Parquet cheaper to query than CSV on a scan based engine?", "a": "Parquet is columnar and compressed, so a query reads only the columns it needs. CSV is row based, so the whole file is read."},
+  {"q": "What is a data lakehouse?", "a": "It keeps data in open formats on object storage like a lake and adds warehouse features such as ACID transactions, schema enforcement and fast SQL through a table format layer."},
+]} />

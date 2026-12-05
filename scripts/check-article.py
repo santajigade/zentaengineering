@@ -4,6 +4,7 @@ cal = open('scripts/zentacalculator-list.txt').read()
 calc = {f"{l.split(':')[0]}/{s}" for l in cal.splitlines() for s in l.split(':')[1].split()}
 for f in sys.argv[1:]:
     s = open(f).read(); fm, body = s.split('---', 2)[1:]
+    body = re.sub(r'<QA items=\{\[(.*?)\]\} />', lambda m: '\n'.join('- ' + q + ' ' + a for q, a in re.findall(r'"q": "(.*?)", "a": "(.*?)"', m.group(1))), body, flags=re.S)  # count QA text
     b = re.sub(r'<svg.*?</svg>', '', body, flags=re.S); b = re.sub(r'\$\$.*?\$\$', '', b, flags=re.S)
     b = re.sub(r'^import .*$', '', b, flags=re.M); b = re.sub(r'<[^>]+>', ' ', b)
     words = len(re.findall(r"[A-Za-z0-9][A-Za-z0-9'.,/%]*", b))

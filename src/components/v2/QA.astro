@@ -2,13 +2,16 @@
 // v2 layout: interview and viva questions as cards, open by default; the reader can hide answers to self-test.
 interface Props { items: { q: string; a: string }[] }
 const { items } = Astro.props;
+// Answers and questions may use **bold** and [text](url); everything else is escaped.
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const md = (s: string) => esc(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>');
 ---
 <div class="v2-qa not-prose">
   <div class="v2-qabar"><span>Tap a question to hide its answer and test yourself.</span><button type="button" class="v2-qaall">Hide all answers</button></div>
   {items.map((x, i) => (
     <details open class="v2-q">
-      <summary><span class="v2-qn">Q{i + 1}</span><span class="v2-qt">{x.q}</span><span class="v2-qs" aria-hidden="true"></span></summary>
-      <p set:html={x.a}></p>
+      <summary><span class="v2-qn">Q{i + 1}</span><span class="v2-qt" set:html={md(x.q)}></span><span class="v2-qs" aria-hidden="true"></span></summary>
+      <p set:html={md(x.a)}></p>
     </details>
   ))}
 </div>
