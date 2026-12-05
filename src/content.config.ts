@@ -20,6 +20,7 @@ const common = {
   image: z.object({ src: z.string(), alt: z.string() }).optional(), // 1200x630
   math: z.boolean().default(false), // true loads KaTeX styles for $$ equations
   design: z.enum(['v1', 'v2']).default('v1'), // v2 = redesigned reading layout (navy hero, numbered sections, card blocks); first used on pcb-design-basics, 5 Dec 2026
+  featuredInline: z.boolean().default(false), // true = the body places <Featured> after the intro, so the layout skips the top image
   quickFacts: z.array(z.tuple([z.string(), z.string()])).optional(), // v2 sidebar card: [label, value]
   faq: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
   references: z.array(z.object({ text: z.string(), url: z.string().url().optional() })).default([]),
