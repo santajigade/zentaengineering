@@ -18,6 +18,7 @@ import { SITE, authorFor, REVIEWER_DEFAULT } from '../data/site';
 import { getDiscipline } from '../data/disciplines';
 import { formatDate } from '../lib/content';
 import diagrams from '../../public/images/diagrams/manifest.json';
+import '../styles/v2.css';
 
 interface Props {
   data: any; // the entry's data (common fields)
@@ -28,6 +29,7 @@ interface Props {
   schemaType?: string;
 }
 const { data, crumbs, headings, chips = [], type, schemaType = 'Article' } = Astro.props;
+const v2 = data.design === 'v2';
 const d = getDiscipline(data.discipline)!;
 const author = authorFor(data);
 const reviewer = data.reviewedDate ? data.reviewedBy ?? REVIEWER_DEFAULT : null;
@@ -48,10 +50,29 @@ const schema = {
 ---
 <Base title={((t) => (`${t} | ${SITE.name}`.length <= 65 ? `${t} | ${SITE.name}` : t))(data.seoTitle ?? data.title)} description={data.description} ogType="article"
   image={data.image?.src.replace(/\.webp$/, '.jpg')} jsonld={[schema]} math={data.math}>
-  <div class="wrap" style="padding-top:20px"><Breadcrumbs items={crumbs} /></div>
-  <div class="wrap layout">
+  {v2 ? (
+    <section class="v2-hero" data-pagefind-ignore><div class="wrap">
+      <Breadcrumbs items={crumbs} />
+      <div class="v2-chips-top">
+        <a class="v2-pill" href={`/${d.slug}/`}>{d.name}</a>
+        {chips.map((c) => <span class="v2-pill v2-pill-teal">{c.label}</span>)}
+        {data.pillar && <span class="v2-pill">Pillar guide</span>}
+      </div>
+      <h1>{data.title}</h1>
+      <p class="v2-desc">{data.description}</p>
+      <div class="v2-by">
+        {author.photo ? <img src={author.photo} alt="" width="36" height="36" /> : <Logo size={36} class="mark" />}
+        <span><a href={`/author/${author.slug}/`}>{author.name}</a>{reviewer && <> · Reviewed by {reviewer}</>} · Published <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>{data.updatedDate && <> · Updated <time datetime={data.updatedDate.toISOString()}>{formatDate(data.updatedDate)}</time></>}</span>
+      </div>
+    </div></section>
+  ) : (
+    <div class="wrap" style="padding-top:20px"><Breadcrumbs items={crumbs} /></div>
+  )}
+  <div class={`wrap layout${v2 ? ' v2' : ''}`}>
     <article class="main" data-pagefind-body data-pagefind-filter={`type:${type}`} data-pagefind-meta={`discipline:${d.short}`}>
       <span data-pagefind-filter="discipline" hidden>{d.short}</span>
+      {v2 && <span hidden data-pagefind-meta="title">{data.title}</span>}
+      {!v2 && <>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px" data-pagefind-ignore>
         <a class={`chip chip-fam fam-${d.family}`} href={`/${d.slug}/`}>{d.name}</a>
         {chips.map((c) => (c.href ? <a class={`chip ${c.cls ?? ''}`} href={c.href}>{c.label}</a> : <span class={`chip ${c.cls ?? ''}`}>{c.label}</span>))}
@@ -65,14 +86,15 @@ const schema = {
         <span>Published <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time></span>
         {data.updatedDate && <span>Updated <time datetime={data.updatedDate.toISOString()}>{formatDate(data.updatedDate)}</time></span>}
       </div>
+      </>}
       <ShareBar url={url} title={data.title} image={image} />
-      {data.image && (
+      {data.image && !v2 && (
         <figure style="margin:20px 0 0">
           <img src={ver(data.image.src)} alt={data.image.alt} width="1200" height="630" style="width:100%;height:auto;border-radius:var(--ze-radius);display:block" fetchpriority="high" />
         </figure>
       )}
       <slot name="top" />
-      <div class="prose" style="margin-top:20px"><slot /></div>
+      <div class={`prose${v2 ? ' v2body' : ''}`} style="margin-top:20px"><slot /></div>
       <slot name="after" />
       <div class="prose" style="margin-top:12px"><Faq items={data.faq} /><References items={data.references} /></div>
       <Newsletter variant="inline" />
@@ -85,7 +107,11 @@ const schema = {
       <Newsletter variant="side" />
       {type === 'Article' && <SidePopular current={Astro.url.pathname} />}
       <AdSlot slot="sidebar" minHeight={600} />
-      <div class="side-sticky"><Toc headings={headings} /></div>
+      <div class="side-sticky"><Toc headings={headings} />
+        {v2 && data.quickFacts && (
+          <div class="card v2-facts"><span class="toc-label">Quick facts</span>{data.quickFacts.map(([k, v]: [string, string]) => <div><span>{k}</span><b>{v}</b></div>)}</div>
+        )}
+      </div>
     </aside>
   </div>
   <slot name="below" />

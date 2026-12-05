@@ -1,0 +1,23 @@
+---
+// v2 layout: interview and viva questions as cards, open by default; the reader can hide answers to self-test.
+interface Props { items: { q: string; a: string }[] }
+const { items } = Astro.props;
+---
+<div class="v2-qa not-prose">
+  <div class="v2-qabar"><span>Tap a question to hide its answer and test yourself.</span><button type="button" class="v2-qaall">Hide all answers</button></div>
+  {items.map((x, i) => (
+    <details open class="v2-q">
+      <summary><span class="v2-qn">Q{i + 1}</span><span class="v2-qt">{x.q}</span><span class="v2-qs" aria-hidden="true"></span></summary>
+      <p set:html={x.a}></p>
+    </details>
+  ))}
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('.v2-qa').forEach((box) => {
+    const btn = box.querySelector<HTMLButtonElement>('.v2-qaall')!;
+    const qs = [...box.querySelectorAll<HTMLDetailsElement>('details')];
+    const sync = () => { btn.textContent = qs.every((d) => d.open) ? 'Hide all answers' : 'Show all answers'; };
+    btn.addEventListener('click', () => { const open = !qs.every((d) => d.open); qs.forEach((d) => (d.open = open)); sync(); });
+    qs.forEach((d) => d.addEventListener('toggle', sync));
+  });
+</script>

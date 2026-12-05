@@ -9,15 +9,15 @@ for f in sys.argv[1:]:
     words = len(re.findall(r"[A-Za-z0-9][A-Za-z0-9'.,/%]*", b))
     dashes = len(re.findall('[–—]', s))
     bad = [p for p in re.findall(r'<Calculator path="([^"]+)"', body) if p not in calc]
-    sa = re.search(r'<Key title="Short answer">(.*?)</Key>', body, re.S)
+    sa = re.search(r'<Key title="Short answer"[^>]*>(.*?)</Key>', body, re.S)
     sa_words = len(sa.group(1).split()) if sa else 0
     math = re.search(r'^math:\s*true', fm, re.M)
     paras = [x for x in re.split(r'\n\s*\n', b) if x.strip() and not re.match(r'\s*([-*|#>]|\d+\.)', x)]
     longp = sum(1 for x in paras if len(x.split()) > 70)
-    blocks = len(re.findall(r'<(Tabs|Steps|More)\b', body))
+    blocks = len(re.findall(r'<(Tabs|Steps|More|LayerStack|Cards|WorkedExample|QA|FormulaCard)\b', body))
     missing = [n for n, ok in [
         (f'{longp} paragraph(s) over 70 words', longp == 0),
-        ('2 interactive blocks (Tabs/Steps/More)', blocks >= 2),
+        ('2 interactive blocks (Tabs/Steps/More or v2 blocks)', blocks >= 2),
         ('Short answer 40-60 words', 40 <= sa_words <= 60),
         ('interview/viva H2', bool(re.search(r'^## .*(interview|viva)', body, re.M | re.I))),
         ('Key formulas H2', not math or bool(re.search(r'^## .*formula', body, re.M | re.I))),

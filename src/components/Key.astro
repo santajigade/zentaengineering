@@ -1,5 +1,17 @@
 ---
-interface Props { title?: string }
-const { title = 'Key points' } = Astro.props;
+// Highlight box. With term (v2 article layout) and title "Short answer" it renders the navy short answer card:
+// slot = definition paragraph, then a markdown list of up to 5 points shown as a numbered row under `lead`.
+interface Props { title?: string; term?: string; kind?: string; lead?: string }
+const { title = 'Key points', term, kind, lead } = Astro.props;
 ---
-<div class="key"><b style="color:var(--ze-navy)">{title}</b><slot /></div>
+{term ? (
+  <div class="key sa-v2 not-prose" style={lead ? `--sa-lead:${JSON.stringify(lead)}` : undefined}>
+    <div class="sa-top">
+      <div class="sa-label"><span>{title}</span><i></i></div>
+      <div class="sa-term"><b>{term}</b>{kind && <em>{kind}</em>}</div>
+      <div class="sa-body"><slot /></div>
+    </div>
+  </div>
+) : (
+  <div class="key"><b style="color:var(--ze-navy)">{title}</b><slot /></div>
+)}
