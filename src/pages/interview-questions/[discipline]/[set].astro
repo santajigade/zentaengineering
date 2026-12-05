@@ -12,21 +12,22 @@ const { Content: Body, headings } = await render(s);
 const qa = s.data.questions.filter((q) => q.type !== 'mcq');
 const mcq = s.data.questions.filter((q) => q.type === 'mcq' && q.options && q.correct !== undefined);
 const paras = (t: string) => t.split(/\n\s*\n/);
+const allHeadings = [...headings, ...(qa.length ? [{ depth: 2, slug: 'questions-and-answers', text: 'Questions and answers' }] : []), ...(mcq.length ? [{ depth: 2, slug: 'practice-mcqs', text: 'Practice MCQs' }] : [])];
 const lvl = (x?: string) => (x ? x[0].toUpperCase() + x.slice(1) : '');
 ---
-<Content data={{ ...s.data, author: s.data.author ?? 'santaji-gadepatil' }} type="Interview" headings={headings}
+<Content data={{ ...s.data, author: s.data.author ?? 'santaji-gadepatil' }} type="Interview" headings={allHeadings}
   crumbs={[['Interview Questions', '/interview-questions/'], [d.name, `/interview-questions/${d.slug}/`], [s.data.title]]}
   chips={[{ label: `${s.data.questions.length} questions`, cls: 'chip-teal' }, { label: lvl(s.data.difficulty) }]}>
   <Body />
   <div slot="after" class="qa">
-    {qa.length > 0 && <h2 id="questions-and-answers" style="font-size:var(--ze-h2);margin:40px 0 0">Questions and answers</h2>}
+    {qa.length > 0 && <h2 id="questions-and-answers" style="margin:40px 0 16px">Questions and answers</h2>}
     {qa.map((q, i) => (
       <details class="card" open={i === 0}>
         <summary><span style="color:var(--ze-teal-700)">Q{i + 1}.</span><span style="flex:1">{q.q}</span>{q.difficulty && <span class="chip">{lvl(q.difficulty)}</span>}</summary>
         <div style="margin:10px 0 0 34px;font-size:17px;line-height:1.7">{paras(q.a).map((p) => <p style="margin:0 0 10px">{p}</p>)}{q.related && <a href={q.related} style="font-size:15px">Read the full explanation</a>}</div>
       </details>
     ))}
-    {mcq.length > 0 && <h2 id="practice-mcqs" style="font-size:var(--ze-h2);margin:40px 0 0">Practice MCQs</h2>}
+    {mcq.length > 0 && <h2 id="practice-mcqs" style="margin:40px 0 16px">Practice MCQs</h2>}
     {mcq.map((q, i) => (
       <div class="card mcq" data-correct={q.correct}>
         <b style="font-size:17px;color:var(--ze-navy)">Q{qa.length + i + 1}. {q.q}</b>
