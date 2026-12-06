@@ -3,15 +3,15 @@ title: "Big O Notation Explained with Examples"
 description: "Big O notation explained with examples: what it measures, common complexity classes from O(1) to O(2^n), rules for simplifying, space complexity and pitfalls."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-19
+updatedDate: 2026-12-06
 discipline: computer-science
 subcategory: algorithms
 focusKeyword: "Big O notation"
 image: { src: /images/featured/big-o-notation.webp, alt: "Big O Notation Explained with Examples: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
 math: true
+design: v2
 tags: [big-o, time-complexity, algorithms, asymptotic-analysis, space-complexity]
 faq:
   - q: "What is the difference between Big O, Big Omega and Big Theta?"
@@ -28,15 +28,24 @@ references:
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
 import QA from '../../../components/v2/QA.astro';
 
-Two programs that solve the same problem may both finish instantly on 100 items, yet one takes seconds and the other hours on 10 million. Big O notation explains why. It is the standard language for discussing algorithm efficiency in textbooks, documentation and technical interviews.
+You may have seen two programs that solve the same problem both finish instantly on 100 items, yet on 10 million one takes seconds and the other hours. **Big O notation** explains why. It is the standard language for discussing algorithm efficiency in textbooks, documentation and technical interviews.
+
+In this article we will define it, go through the common complexity classes, and learn rules for finding the Big O of your own code. You will also time linear search, binary search and a pairwise check on a million items to see that the growth rate decides feasibility.
 
 <Featured src="/images/featured/big-o-notation.webp" alt="Big O Notation Explained with Examples: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Big O notation" kind="noun, computer science" lead="Common classes">
 
-**Big O notation** describes how an algorithm's running time or memory grows as the input size n grows, ignoring constant factors and lower order terms. Common classes are O(1) constant, O(log n) logarithmic, O(n) linear, O(n log n), O(n²) quadratic and O(2ⁿ) exponential. It compares algorithms independently of hardware.
+**Big O notation** describes how an algorithm's running time or memory grows as the input size n grows, ignoring constant factors and lower order terms. It compares algorithms independently of hardware.
+
+- O(1) constant
+- O(log n) logarithmic
+- O(n) linear, O(n log n)
+- O(n²) quadratic, O(2ⁿ) exponential
 
 </Key>
 
@@ -44,9 +53,13 @@ Two programs that solve the same problem may both finish instantly on 100 items,
 
 Big O counts how the number of basic steps (comparisons, assignments, arithmetic operations) grows with the input size n, for large n. Formally, a function f(n) is O(g(n)) if there are positive constants c and n₀ such that:
 
+<FormulaCard title="Definition of Big O" legend={[['f(n)', 'step count of the algorithm'], ['g(n)', 'bounding function'], ['c, n₀', 'positive constants']]}>
+
 $$
 f(n) \le c \cdot g(n) \quad \text{for all } n \ge n_0
 $$
+
+</FormulaCard>
 
 In words, beyond some input size, f grows no faster than a constant multiple of g. That is why constants and lower order terms disappear: 3n² + 5n + 20 is O(n²), because for large n the n² term dominates.
 
@@ -91,12 +104,16 @@ Related notations are **Big Omega** (Ω, a lower bound) and **Big Theta** (Θ, a
 
 ## How to find the Big O of code
 
+<Steps>
+
 1. **Count loops.** A single loop over n items is O(n). Two nested loops over n are O(n²). A loop that halves the problem each step is O(log n).
 2. **Add sequential parts, then keep the largest.** O(n) + O(n²) = O(n²).
 3. **Multiply nested parts.** An O(log n) operation inside an O(n) loop gives O(n log n).
 4. **Drop constants.** O(2n) is O(n); O(n/2) is O(n).
 5. **Use different letters for different inputs.** Looping over a list of length a and another of length b nested gives O(a × b), not O(n²).
 6. **Recursion:** set up a recurrence. Merge sort satisfies T(n) = 2T(n/2) + O(n), which solves to O(n log n).
+
+</Steps>
 
 ```python
 def has_duplicate_pairwise(items):      # O(n^2): compares every pair
@@ -118,10 +135,15 @@ def has_duplicate_set(items):           # O(n) on average: one pass with a hash 
 <Example>
 <dl>
 <dt>Given</dt><dd>A sorted list of one million items and a computer that performs about one comparison per nanosecond.</dd>
+
 <dt>Find</dt><dd>Worst case comparisons and time for linear search, binary search and an O(n²) pairwise check.</dd>
+
 <dt>Assumptions</dt><dd>Each comparison costs the same; other overheads ignored.</dd>
+
 <dt>Solution</dt><dd>Linear search: up to 10⁶ comparisons, about 1 ms<br />Binary search: about log₂(10⁶) ≈ 20 comparisons, about 20 ns<br />Pairwise check: n(n − 1)/2 ≈ 5 × 10¹¹ comparisons, about 500 s</dd>
+
 <dt>Answer</dt><dd><strong>About 1 ms, 20 ns and over 8 minutes respectively: the growth rate, not the hardware, decides feasibility</strong></dd>
+
 <dt>Limitations</dt><dd>Real timings depend on memory access, caches and language overheads, but the ratios between growth classes stay huge.</dd>
 </dl>
 </Example>
@@ -140,7 +162,9 @@ Knowing these costs lets you choose a structure by looking at which operations y
 
 ## Space complexity
 
-Big O also describes memory. The set based duplicate check above uses O(n) extra space; the pairwise check uses O(1) extra space. Many design decisions trade time for space, for example caching results (memoisation) or building an index. The memory overhead of [arrays vs linked lists](/computer-science/arrays-vs-linked-lists/) is a practical example.
+Big O also describes memory. The set based duplicate check above uses O(n) extra space; the pairwise check uses O(1) extra space.
+
+Many design decisions trade time for space, for example caching results (memoisation) or building an index. The memory overhead of [arrays vs linked lists](/computer-science/arrays-vs-linked-lists/) is a practical example.
 
 ## Amortised complexity
 
@@ -165,14 +189,16 @@ Some operations are usually cheap but occasionally expensive. Appending to a dyn
 
 <div class="v2-dont">
 
-- Treating Big O as exact running time; it hides constants that matter for small n.
-- Forgetting hidden loops inside library calls, such as searching a list with the in operator inside another loop.
-- Ignoring the cost of data movement and memory access patterns.
-- Quoting the average case when inputs may be adversarial; quicksort is O(n²) in the worst case.
+- **Exact time:** treating Big O as exact running time; it hides constants that matter for small n.
+- **Hidden loops:** forgetting hidden loops inside library calls, such as searching a list with the in operator inside another loop.
+- **Memory access:** ignoring the cost of data movement and memory access patterns.
+- **Average case only:** quoting the average case when inputs may be adversarial; quicksort is O(n²) in the worst case.
 
 </div>
 
-Big O thinking applies across computer science: from choosing data structures to designing database queries, where good [normalization](/computer-science/database-normalization/) and indexes avoid scanning whole tables. Language implementation affects only constant factors, as explained in [compiled vs interpreted languages](/computer-science/compiled-vs-interpreted-languages/), while the choice of algorithm changes the growth rate itself. Writing [unit tests](/computer-science/types-of-software-testing/) for edge cases helps confirm that a faster algorithm still gives correct results.
+Big O thinking applies across computer science: from choosing data structures to designing database queries, where good [normalization](/computer-science/database-normalization/) and indexes avoid scanning whole tables.
+
+Language implementation affects only constant factors, as explained in [compiled vs interpreted languages](/computer-science/compiled-vs-interpreted-languages/), while the choice of algorithm changes the growth rate itself. Writing [unit tests](/computer-science/types-of-software-testing/) for edge cases helps confirm that a faster algorithm still gives correct results.
 
 ## Big O notation interview and viva questions
 

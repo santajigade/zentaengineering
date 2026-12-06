@@ -3,15 +3,15 @@ title: "Power Factor Explained: Causes, Effects and Correction"
 description: "What power factor is, the power triangle, why low power factor costs money, and how to size capacitors for power factor correction with a worked example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-21
+updatedDate: 2026-12-06
 discipline: electrical-engineering
 subcategory: power-quality
 focusKeyword: "power factor"
 image: { src: /images/featured/power-factor.webp, alt: "Power Factor Explained: Causes, Effects and Correction: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
 math: true
+design: v2
 tags: [power-factor, reactive-power, capacitor-bank, kvar, apfc]
 faq:
   - q: "What is a good power factor?"
@@ -28,18 +28,26 @@ references:
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Calculator from '../../../components/Calculator.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
 
-If you have seen a capacitor panel in a factory switch room, you have seen power factor correction at work. Power factor is the ratio of real power, which does useful work, to the apparent power the supply must deliver, and a low value means more current for the same work.
+If you have seen a capacitor panel in a factory switch room, you have seen power factor correction at work. **Power factor** is the ratio of real power, which does useful work, to the apparent power the supply must deliver, and a low value means more current for the same work.
 
 We will start with real, reactive and apparent power, then look at the causes and effects of low power factor. You will learn how it is measured, how capacitors correct it, where to install them and the practical cautions that come with correction.
 
 <Featured src="/images/featured/power-factor.webp" alt="Power Factor Explained: Causes, Effects and Correction: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Power factor" kind="noun, electrical engineering" lead="Four things to remember">
 
-**Power factor** is the ratio of real power (kW), which does useful work, to apparent power (kVA), which the supply must deliver. For sinusoidal voltage and current it equals cos φ, where φ is the phase angle between them. A low power factor means more current for the same useful power, raising losses and costs; capacitors usually correct it.
+**Power factor** is the ratio of real power (kW), which does useful work, to apparent power (kVA), which the supply must deliver.
+
+- Equals cos φ for sine waves
+- φ: angle between voltage and current
+- Low PF: more current, same work
+- Raises losses and costs
+- Capacitors usually correct it
 
 </Key>
 
@@ -68,9 +76,13 @@ They form the **power triangle**:
 <figcaption>The power triangle for a lagging (inductive) load: real power P and reactive power Q combine to give apparent power S, and the angle φ between P and S sets the power factor cos φ.</figcaption>
 </figure>
 
+<FormulaCard title="Power triangle and power factor" legend={[['P', 'real power, kW'], ['Q', 'reactive power, kvar'], ['S', 'apparent power, kVA'], ['φ', 'phase angle between voltage and current']]}>
+
 $$
 S^2 = P^2 + Q^2, \qquad \text{PF} = \frac{P}{S} = \cos\varphi
 $$
+
+</FormulaCard>
 
 In a three-phase system, S = √3 × V × I, where V is the line voltage and I the line current.
 
@@ -87,10 +99,12 @@ When the load current contains harmonics, as with drives and rectifiers, the **t
 
 For the same real power, a lower power factor means a higher current, because I is proportional to 1 / PF. This causes:
 
-- **Higher I²R losses** in [cables](/electrical-engineering/cable-sizing/), transformers and switchgear.
-- **Larger voltage drop,** which can affect equipment performance.
-- **Reduced capacity:** transformers, generators and cables are rated in kVA or amperes, so less real power can be supplied.
-- **Higher bills:** many tariffs include kVA maximum demand charges or penalties for low power factor or excess reactive energy.
+<Cards items={[
+  { icon: '', title: 'Higher I²R losses', text: 'In [cables](/electrical-engineering/cable-sizing/), transformers and switchgear.' },
+  { icon: '', title: 'Larger voltage drop', text: 'Which can affect equipment performance.' },
+  { icon: '', title: 'Reduced capacity', text: 'Transformers, generators and cables are rated in kVA or amperes, so less real power can be supplied.' },
+  { icon: '', title: 'Higher bills', text: 'Many tariffs include kVA maximum demand charges or penalties for low power factor or excess reactive energy.' },
+]} />
 
 ## Power factor correction
 
@@ -103,10 +117,15 @@ $$
 <Example>
 <dl>
 <dt>Given</dt><dd>Three-phase plant load of 500 kW at 415 V with power factor 0.75 lagging. Target power factor 0.95 lagging.</dd>
+
 <dt>Find</dt><dd>Capacitor rating needed and the change in line current.</dd>
+
 <dt>Assumptions</dt><dd>Balanced sinusoidal load; real power unchanged by the correction; harmonics ignored.</dd>
+
 <dt>Solution</dt><dd>tan φ1 = tan(cos⁻¹ 0.75) = 0.882; tan φ2 = tan(cos⁻¹ 0.95) = 0.329<br />Qc = 500 × (0.882 − 0.329) = 277 kvar<br />Before: S = 500 / 0.75 = 667 kVA, I = 667,000 / (1.732 × 415) = 928 A<br />After: S = 500 / 0.95 = 526 kVA, I = 526,000 / (1.732 × 415) = 732 A</dd>
+
 <dt>Answer</dt><dd><strong>About 277 kvar of capacitors; current falls from 928 A to 732 A, and I²R losses in the supply cables fall by about 38 percent</strong></dd>
+
 <dt>Limitations</dt><dd>Choose the nearest standard bank size and split it into steps. Where harmonics are present, capacitors need detuning reactors to avoid resonance.</dd>
 </dl>
 </Example>
@@ -117,9 +136,11 @@ $$
 
 Power factor can be found in several ways:
 
-- **Power analysers and multifunction meters** measure voltage and current waveforms and calculate P, Q, S and power factor directly. Good instruments report both displacement and true power factor.
-- **Energy bills** often show active energy (kWh) and reactive energy (kvarh) for the billing period. The average power factor is kWh / √(kWh² + kvarh²).
-- **Motor nameplates** give the power factor at rated load. It is lower at part load, so measured values are more reliable for sizing correction.
+<Cards items={[
+  { icon: '', title: 'Power analysers and multifunction meters', text: 'Measure voltage and current waveforms and calculate P, Q, S and power factor directly. Good instruments report both displacement and true power factor.' },
+  { icon: '', title: 'Energy bills', text: 'Often show active energy (kWh) and reactive energy (kvarh) for the billing period. The average power factor is kWh / √(kWh² + kvarh²).' },
+  { icon: '', title: 'Motor nameplates', text: 'Give the power factor at rated load. It is lower at part load, so measured values are more reliable for sizing correction.' },
+]} />
 
 A load survey over at least one typical working week shows how much the power factor and reactive demand vary, which decides whether fixed or automatic correction is needed.
 
@@ -168,10 +189,14 @@ Typical power factor values help when estimating correction, but measured values
 
 ## Practical cautions
 
+<div class="v2-do">
+
 - **Avoid over-correction.** Fixed capacitors sized for full load can make the power factor leading at light load.
 - **Watch for resonance.** Capacitors and the supply inductance form a resonant circuit. If it is tuned near a harmonic produced by the plant, voltages and currents can rise sharply and damage capacitors.
 - **Discharge before work.** Capacitors hold charge after disconnection. They are fitted with discharge resistors, and the discharge time must elapse before anyone touches them.
 - **Switching transients.** Use capacitor-duty contactors with pre-insertion resistors or thyristor switching for frequently switched steps.
+
+</div>
 
 ## Power factor interview and viva questions
 

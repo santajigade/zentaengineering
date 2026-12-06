@@ -3,15 +3,15 @@ title: "Shear Force and Bending Moment Diagrams Explained"
 description: "Shear force and bending moment explained: sign conventions, how to draw SFD and BMD, standard beam cases, load, shear and moment relations and an example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-18
+updatedDate: 2026-12-06
 discipline: civil-engineering
 subcategory: structural-analysis
 focusKeyword: "shear force and bending moment"
 image: { src: /images/featured/shear-force-and-bending-moment.webp, alt: "Shear Force and Bending Moment Diagrams Explained: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
 math: true
+design: v2
 tags: [shear-force, bending-moment, sfd, bmd, beams, structural-analysis]
 faq:
   - q: "What is the difference between shear force and bending moment?"
@@ -31,15 +31,25 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Calculator from '../../../components/Calculator.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
+import Cards from '../../../components/v2/Cards.astro';
 import QA from '../../../components/v2/QA.astro';
 
-Every beam design, whether in steel, concrete or timber, starts with shear force and bending moment. These two quantities tell the designer how much the beam must resist at each point along its length. The shear force and bending moment diagrams turn a set of loads and supports into a picture of where the beam is most stressed, which then drives the section size and reinforcement.
+Every beam you will ever design, whether in steel, concrete or timber, starts with **shear force and bending moment**. These two quantities tell you how much the beam must resist at each point along its length.
+
+In this article we will set up the sign convention and the relations between load, shear and moment. Then you will draw the SFD and BMD, use the standard beam cases, and work a 6 m beam to see where it is most stressed, which drives the section size and reinforcement.
 
 <Featured src="/images/featured/shear-force-and-bending-moment.webp" alt="Shear Force and Bending Moment Diagrams Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Shear force and bending moment" kind="noun, structural analysis" lead="Four things to remember">
 
-**Shear force and bending moment** are the internal forces a loaded beam carries. At any section, the shear force V is the sum of vertical forces on one side, and the bending moment M is the sum of their moments about that section. Plotted along the beam they give the SFD and BMD, with maximum moment where shear is zero.
+**Shear force and bending moment** are the internal forces a loaded beam carries at any section.
+
+- V: sum of vertical forces
+- M: sum of their moments
+- Plotted as SFD and BMD
+- Maximum moment where shear is zero
 
 </Key>
 
@@ -65,9 +75,13 @@ Simply supported beams under downward load sag, so their moments are positive. C
 
 For a beam carrying a distributed load w per unit length (taken positive downwards), equilibrium of a small slice gives two key relations:
 
+<FormulaCard title="Load, shear and moment relations" legend={[['V', 'shear force, kN'], ['M', 'bending moment, kN·m'], ['w', 'distributed load, kN/m (positive downwards)'], ['x', 'distance along the beam, m']]}>
+
 $$
 \frac{dV}{dx} = -w \qquad \frac{dM}{dx} = V
 $$
+
+</FormulaCard>
 
 These relations make the diagrams easy to sketch:
 
@@ -79,11 +93,15 @@ These relations make the diagrams easy to sketch:
 
 ## How to draw SFD and BMD
 
+<Steps>
+
 1. **Find the support reactions** using ΣFy = 0 and ΣM = 0 for the whole beam.
 2. **Mark key points:** supports, point loads, start and end of distributed loads.
 3. **Calculate shear force** just left and right of each key point and join the values with straight lines (or sloping lines under UDL).
 4. **Calculate bending moment** at each key point and at the point of zero shear.
 5. **Draw the diagrams** directly below the beam, to the same horizontal scale, and mark the peak values.
+
+</Steps>
 
 <figure class="anim">
 <svg width="540" height="400" viewBox="0 0 540 400" fill="none" role="img" aria-label="Simply supported beam with a uniformly distributed load; the shear force diagram falls linearly from plus wL over 2 at the left support to minus wL over 2 at the right support, and the bending moment diagram is a parabola with maximum wL squared over 8 at midspan">
@@ -126,10 +144,19 @@ These results appear constantly in design. For example, a quick check of a floor
 <Example>
 <dl>
 <dt>Given</dt><dd>A simply supported beam of span 6 m carries a UDL of 20 kN/m over the full span and a point load of 30 kN at midspan.</dd>
+
 <dt>Find</dt><dd>Support reactions, maximum shear force and maximum bending moment.</dd>
+
 <dt>Assumptions</dt><dd>Self weight included in the UDL; simple supports; loads act vertically through the beam centreline.</dd>
-<dt>Solution</dt><dd>Total load = 20 × 6 + 30 = 150 kN; by symmetry RA = RB = 75 kN<br />Maximum shear = 75 kN at the supports. Just left of midspan V = 75 − 20 × 3 = 15 kN; just right V = 15 − 30 = −15 kN, so shear changes sign at midspan<br />Mmax = wL²/8 + PL/4 = 20 × 6² / 8 + 30 × 6 / 4 = 90 + 45 = 135 kN·m</dd>
+
+<dt>Solution</dt><dd>Total load = 20 × 6 + 30 = 150 kN; by symmetry RA = RB = 75 kN</dd>
+
+<dd>Maximum shear = 75 kN at the supports. Just left of midspan V = 75 − 20 × 3 = 15 kN; just right V = 15 − 30 = −15 kN, so shear changes sign at midspan</dd>
+
+<dd>Mmax = wL²/8 + PL/4 = 20 × 6² / 8 + 30 × 6 / 4 = 90 + 45 = 135 kN·m</dd>
+
 <dt>Answer</dt><dd><strong>Reactions 75 kN each; maximum shear 75 kN; maximum bending moment 135 kN·m (sagging) at midspan</strong></dd>
+
 <dt>Limitations</dt><dd>These are working (unfactored) values. Limit state design multiplies loads by partial safety factors before sizing the section.</dd>
 </dl>
 </Example>
@@ -140,10 +167,12 @@ The bending moment is then converted into bending stress with σ = M y / I, whic
 
 ## How the diagrams are used in design
 
-- **Concrete beams:** the BMD shows where tension steel is needed (bottom in sagging, top in hogging), and the SFD shows where stirrups must be closer. See [limit state design of RCC](/civil-engineering/limit-state-design-rcc/).
-- **Steel beams:** peak moment selects the section modulus from the range of [steel sections](/civil-engineering/steel-sections-types/), and peak shear is checked against web capacity.
-- **Bridges:** moving vehicle loads produce envelopes of maximum shear and moment, using influence lines. See [types of bridges](/civil-engineering/types-of-bridges/).
-- **Deflection:** integrating the bending moment twice (M = EI d²y/dx²) gives the deflected shape.
+<Cards items={[
+  { icon: '', title: 'Concrete beams', text: 'The BMD shows where tension steel is needed (bottom in sagging, top in hogging), and the SFD shows where stirrups must be closer. See [limit state design of RCC](/civil-engineering/limit-state-design-rcc/).' },
+  { icon: '', title: 'Steel beams', text: 'Peak moment selects the section modulus from the range of [steel sections](/civil-engineering/steel-sections-types/), and peak shear is checked against web capacity.' },
+  { icon: '', title: 'Bridges', text: 'Moving vehicle loads produce envelopes of maximum shear and moment, using influence lines. See [types of bridges](/civil-engineering/types-of-bridges/).' },
+  { icon: '', title: 'Deflection', text: 'Integrating the bending moment twice (M = EI d²y/dx²) gives the deflected shape.' },
+]} />
 
 Bending moment produces normal stress and shear force produces shear stress in the section, so the diagrams link directly to [stress and strain](/mechanical-engineering/stress-and-strain/) in the material. For complex frames and continuous structures, software using the stiffness method or [finite element analysis](/mechanical-engineering/finite-element-analysis-basics/) produces the same diagrams automatically.
 
@@ -151,10 +180,10 @@ Bending moment produces normal stress and shear force produces shear stress in t
 
 <div class="v2-dont">
 
-- Forgetting a support reaction or getting its direction wrong.
-- Mixing sign conventions between the SFD and BMD.
-- Missing the point of zero shear under a UDL, so the true maximum moment is not found.
-- Using working loads where factored design loads are required.
+- **Missed reaction:** forgetting a support reaction or getting its direction wrong.
+- **Mixed signs:** mixing sign conventions between the SFD and BMD.
+- **Missed zero shear:** missing the point of zero shear under a UDL, so the true maximum moment is not found.
+- **Wrong loads:** using working loads where factored design loads are required.
 
 </div>
 

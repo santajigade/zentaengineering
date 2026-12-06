@@ -3,15 +3,15 @@ title: "Overcurrent Relay: Working Principle and Characteristics"
 description: "How an overcurrent relay works: pickup setting, instantaneous, definite time and IDMT characteristics, the IEC curve equation and time grading, with an example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-21
+updatedDate: 2026-12-06
 discipline: electrical-engineering
 subcategory: protection-relays
 focusKeyword: "overcurrent relay"
 image: { src: /images/featured/overcurrent-relay.webp, alt: "Overcurrent Relay: Working Principle and Characteristics: featured diagram" }
-featuredInline: true
 format: working-principle
 pillar: true
 math: true
+design: v2
 tags: [overcurrent-relay, idmt, protection, relay-coordination, 50-51]
 faq:
   - q: "What do ANSI codes 50 and 51 mean?"
@@ -28,18 +28,27 @@ references:
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Calculator from '../../../components/Calculator.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
 
-When a fault hits a feeder, something has to decide quickly which breaker should open. An overcurrent relay does that job: it watches the current through a CT and trips the breaker when the current stays above its pickup setting for long enough.
+When a fault hits a feeder, something has to decide quickly which breaker should open. An **overcurrent relay** does that job: it watches the current through a CT and trips the breaker when the current stays above its pickup setting for long enough.
 
 In this article we will see why overcurrent protection is needed and how the relay works. You will learn the operating characteristics, the IEC IDMT equation, time grading between relays, how settings are chosen and how the CTs are selected.
 
 <Featured src="/images/featured/overcurrent-relay.webp" alt="Overcurrent Relay: Working Principle and Characteristics: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Overcurrent relay" kind="noun, power system protection" lead="Five things to remember">
 
-An **overcurrent relay** is a protection device that measures circuit current through a current [transformer](/electrical-engineering/transformer-working-principle/) (CT) and trips the [circuit breaker](/electrical-engineering/circuit-breaker-working-principle/) when the current stays above a set pickup value for long enough. Its operating time can be instantaneous, definite time or inverse (IDMT), so heavier faults are cleared faster.
+An **overcurrent relay** is a protection device that trips the [circuit breaker](/electrical-engineering/circuit-breaker-working-principle/) when current stays above a set pickup value for long enough.
+
+- Measures current via a current [transformer](/electrical-engineering/transformer-working-principle/)
+- Compares it with the pickup
+- Instantaneous or definite time
+- Inverse time (IDMT)
+- Heavier faults cleared faster
 
 </Key>
 
@@ -49,11 +58,15 @@ Short circuits and overloads cause currents far above normal. Without protection
 
 ## How an overcurrent relay works
 
+<Steps>
+
 1. **Measurement.** A CT reduces the primary current to a standard secondary value, usually 1 A or 5 A at rated current. The relay measures this secondary current.
 2. **Comparison.** The relay compares the measured current with its **current setting** Is (also called the plug setting or pickup).
 3. **Timing.** If the current exceeds Is, the relay calculates its operating time from the chosen characteristic and starts a timer.
 4. **Tripping.** If the current is still above the setting when the timer runs out, the relay closes its output contact. This energises the trip coil of the circuit breaker, which opens the faulty circuit.
 5. **Reset.** If the current falls below the reset level before the timer expires, the relay resets without tripping.
+
+</Steps>
 
 Modern numerical relays do all of this in software and record the fault current and time for later analysis.
 
@@ -103,9 +116,13 @@ Modern numerical relays do all of this in software and record the fault current 
 
 IEC 60255-151 defines the inverse time curves with one equation:
 
+<FormulaCard title="IEC IDMT operating time" legend={[['t', 'operating time, s'], ['TMS', 'time multiplier setting'], ['I', 'measured current, A'], ['Is', 'current setting, A'], ['k, α', 'curve constants']]}>
+
 $$
 t = \text{TMS} \times \frac{k}{\left( I / I_s \right)^{\alpha} - 1}
 $$
+
+</FormulaCard>
 
 Here t is the operating time in seconds, TMS is the time multiplier setting, I is the measured current and Is is the current setting. The ratio I / Is is called the **plug setting multiplier** (PSM).
 
@@ -121,10 +138,15 @@ Very and extremely inverse curves are useful where the fault current falls sharp
 <Example>
 <dl>
 <dt>Given</dt><dd>Feeder relay with CT ratio 400/1 A, current setting 100 percent (Is = 400 A primary), IEC standard inverse curve, TMS = 0.1. Fault current 4000 A.</dd>
+
 <dt>Find</dt><dd>Relay operating time.</dd>
+
 <dt>Assumptions</dt><dd>CT does not saturate; fault current stays constant during the fault.</dd>
+
 <dt>Solution</dt><dd>PSM = 4000 / 400 = 10<br />10^0.02 = 1.0471, so the denominator is 0.0471<br />t = 0.1 × 0.14 / 0.0471 = 0.297 s</dd>
+
 <dt>Answer</dt><dd><strong>The relay trips in about 0.30 s, plus the circuit breaker opening time</strong></dd>
+
 <dt>Limitations</dt><dd>Real fault current decays in some cases, and CT saturation at very high currents can lengthen the operating time. Check the relay manual for its curve definitions and any added fixed delay.</dd>
 </dl>
 </Example>
@@ -152,7 +174,9 @@ Settings should be recorded in a protection settings schedule and re-checked whe
 
 ## Numerical relay features
 
-Modern numerical relays combine several functions in one device. Besides phase and earth fault overcurrent, a typical feeder relay offers negative sequence overcurrent for broken conductors, thermal overload, breaker failure protection, auto-reclosing, event and disturbance recording, and communication with SCADA over protocols such as IEC 61850 or Modbus. Settings groups allow the relay to switch between different settings for different network configurations.
+Modern numerical relays combine several functions in one device.
+
+Besides phase and earth fault overcurrent, a typical feeder relay offers negative sequence overcurrent for broken conductors, thermal overload, breaker failure protection, auto-reclosing, event and disturbance recording, and communication with SCADA over protocols such as IEC 61850 or Modbus. Settings groups allow the relay to switch between different settings for different network configurations.
 
 ## CT selection
 
@@ -177,10 +201,12 @@ The CT must deliver an accurate current to the relay up to the maximum fault cur
 
 ## Applications
 
-- **Distribution feeders:** IDMT phase and earth fault protection with an instantaneous element for close-in faults.
-- **Transformers:** overcurrent protection on the primary as backup to differential protection.
-- **Motors:** overcurrent and earth fault elements, combined with thermal overload protection.
-- **Transmission lines:** backup to distance and differential protection.
+<Cards items={[
+  { icon: '', title: 'Distribution feeders', text: 'IDMT phase and earth fault protection with an instantaneous element for close-in faults.' },
+  { icon: '', title: 'Transformers', text: 'Overcurrent protection on the primary as backup to differential protection.' },
+  { icon: '', title: 'Motors', text: 'Overcurrent and earth fault elements, combined with thermal overload protection.' },
+  { icon: '', title: 'Transmission lines', text: 'Backup to distance and differential protection.' },
+]} />
 
 ## Overcurrent relay interview and viva questions
 

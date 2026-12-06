@@ -3,15 +3,19 @@ title: "ETL vs ELT: Data Pipeline Approaches Compared"
 description: "ETL vs ELT compared: extract, transform and load order, data warehouses and lakes, tools, cost, speed, governance, worked example and how to choose a pipeline."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-13
+updatedDate: 2026-12-06
 discipline: ai-data-engineering
 subcategory: data-pipelines
 focusKeyword: "etl vs elt"
 image: { src: /images/featured/etl-vs-elt.webp, alt: "ETL vs ELT: Data Pipeline Approaches Compared: featured diagram" }
-featuredInline: true
 format: comparison
 pillar: true
 math: false
+design: v2
+quickFacts:
+  - ["ETL order", "extract, transform, load"]
+  - ["ELT order", "extract, load, transform"]
+  - ["Common layers", "bronze, silver, gold"]
 tags: [data-pipelines, etl, elt, data-warehouse, data-engineering]
 faq:
   - q: "Is ELT replacing ETL?"
@@ -31,14 +35,23 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Steps from '../../../components/Steps.astro';
+import Tabs from '../../../components/Tabs.astro';
 
-Every analytics dashboard, machine learning model and report depends on data that has been moved from where it is created to where it is analysed. That movement is a **data pipeline**. ETL and ELT are the two main patterns for building one, and the choice affects cost, speed, flexibility and governance.
+Every dashboard, machine learning model and report you have used depends on data moved from where it is created to where it is analysed. That movement is a **data pipeline**, and ETL vs ELT is the choice between its two main patterns.
+
+The choice affects cost, speed, flexibility and governance. In this article we will go through the three steps, compare the two patterns with their pros and cons, and pick one for a plant energy dashboard.
 
 <Featured src="/images/featured/etl-vs-elt.webp" alt="ETL vs ELT: Data Pipeline Approaches Compared: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="ETL vs ELT" kind="noun, data engineering" lead="Four things to remember">
 
-**ETL vs ELT** compares two data pipeline patterns that differ in where and when data is transformed. **ETL (extract, transform, load)** cleans and reshapes data on a separate server before loading it into the warehouse. **ELT (extract, load, transform)** loads raw data first and transforms it inside the warehouse, which suits cloud analytics and large volumes.
+**ETL vs ELT** compares two data pipeline patterns that differ in where and when data is transformed.
+
+- ETL transforms before loading
+- ETL uses a separate server
+- ELT loads raw data first
+- ELT transforms inside the warehouse
 
 </Key>
 
@@ -46,9 +59,13 @@ Every analytics dashboard, machine learning model and report depends on data tha
 
 ## The three steps
 
-- **Extract:** read data from source systems such as ERP, CRM, plant historians, SCADA databases, IoT platforms, files and APIs. Extraction can be a full copy or incremental, taking only new or changed records.
-- **Transform:** clean, standardise, join, aggregate and reshape data. Examples: convert units, fix timestamps, remove duplicates, map codes to names, mask personal data, compute daily totals.
-- **Load:** write the data to the target, usually a data warehouse, data lake or lakehouse.
+<Steps>
+
+1. **Extract:** read data from source systems such as ERP, CRM, plant historians, SCADA databases, IoT platforms, files and APIs. Extraction can be a full copy or incremental, taking only new or changed records.
+2. **Transform:** clean, standardise, join, aggregate and reshape data. Examples: convert units, fix timestamps, remove duplicates, map codes to names, mask personal data, compute daily totals.
+3. **Load:** write the data to the target, usually a data warehouse, data lake or lakehouse.
+
+</Steps>
 
 The order of the last two steps is the whole difference between the patterns.
 
@@ -80,37 +97,43 @@ The order of the last two steps is the whole difference between the patterns.
 
 ETL is the traditional approach, dating from the early days of data warehousing when warehouse storage and compute were expensive. A dedicated integration engine extracts data, applies transformations in its own memory or staging area, and loads only the finished, structured result.
 
-**Advantages:**
+<Tabs><div data-tab="Advantages">
 
 - Only clean, approved data reaches the warehouse.
 - Sensitive fields can be masked or removed before they leave the processing layer, which helps with privacy rules.
 - Less storage is needed in the target.
 - Works well when the target is an operational system that expects a fixed format.
 
-**Disadvantages:**
+</div><div data-tab="Disadvantages">
 
 - Transformations must be designed up front; new questions may need the pipeline rebuilt.
 - The raw data is often not kept, so it cannot be reprocessed later.
 - The transform server can become a bottleneck at high volumes.
 
+</div></Tabs>
+
 Classic ETL tools include Informatica PowerCenter, IBM DataStage, Microsoft SSIS and Talend.
 
 ## ELT: extract, load, transform
 
-ELT became popular with cloud data warehouses such as Snowflake, Google BigQuery, Amazon Redshift and Databricks, which separate storage from compute and scale on demand. Raw data is loaded quickly, often by managed connectors, and transformation is written as SQL that runs inside the warehouse. Tools such as dbt manage these SQL models with version control and testing.
+ELT became popular with cloud data warehouses such as Snowflake, Google BigQuery, Amazon Redshift and Databricks, which separate storage from compute and scale on demand.
 
-**Advantages:**
+Raw data is loaded quickly, often by managed connectors, and transformation is written as SQL that runs inside the warehouse. Tools such as dbt manage these SQL models with version control and testing.
+
+<Tabs><div data-tab="Advantages">
 
 - Faster ingestion; data is available as soon as it lands.
 - Raw data is kept, so transformations can be changed and rerun at any time.
 - Scales with the warehouse's compute.
 - Analysts who know SQL can build and own transformations.
 
-**Disadvantages:**
+</div><div data-tab="Disadvantages">
 
 - Raw, possibly sensitive data sits in the warehouse and needs strong access control.
 - Compute costs can grow if transformations are inefficient or rerun too often.
 - Without discipline the warehouse can fill with messy, poorly documented tables.
+
+</div></Tabs>
 
 ## ETL vs ELT: comparison
 
@@ -138,7 +161,11 @@ ELT became popular with cloud data warehouses such as Snowflake, Google BigQuery
 
 ## Hybrid pipelines
 
-In practice many organisations use both patterns. A common design applies light ETL at the edge or in the ingestion layer, such as filtering, compression, unit conversion and masking of personal data, and then uses ELT inside the warehouse for business logic. Streaming platforms also blur the line: events can be enriched in flight and then transformed again after loading. The useful question is not which label applies, but where each transformation is cheapest, safest and easiest to change.
+In practice many organisations use both patterns.
+
+A common design applies light ETL at the edge or in the ingestion layer, such as filtering, compression, unit conversion and masking of personal data, and then uses ELT inside the warehouse for business logic.
+
+Streaming platforms also blur the line: events can be enriched in flight and then transformed again after loading. The useful question is not which label applies, but where each transformation is cheapest, safest and easiest to change.
 
 ## Good pipeline practice
 

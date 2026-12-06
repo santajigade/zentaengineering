@@ -2,15 +2,20 @@
 title: "Orbital Mechanics Basics: Kepler's Laws"
 description: "Orbital mechanics basics for students: Kepler's three laws, orbital period, the vis-viva equation, orbit types and a worked example for an elliptical orbit."
 pubDate: 2026-11-27
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-27
 discipline: aerospace-engineering
 subcategory: spacecraft
 focusKeyword: "orbital mechanics"
 image: { src: /images/featured/orbital-mechanics-basics.webp, alt: "Orbital Mechanics Basics: Kepler's Laws: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Earth μ", "398 600.4418 km³/s²"]
+  - ["Escape speed at surface", "about 11.2 km/s"]
+  - ["GEO altitude", "35 786 km"]
 tags: [orbital-mechanics, keplers-laws, vis-viva, orbital-period, satellites]
 faq:
   - q: "Why does a satellite in orbit not fall to the ground?"
@@ -35,14 +40,22 @@ import More from '../../../components/More.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Orbital mechanics, also called astrodynamics, tells engineers where a satellite will be, how fast it moves and how much velocity change it needs to reach a new orbit. Mission design, launch windows and ground station planning all build on it, starting with Kepler's three laws and the few equations behind them.
+Every satellite you have seen in a weather map or a GPS fix follows the same few rules. **Orbital mechanics**, also called astrodynamics, tells engineers where a satellite will be, how fast it moves and how much velocity change it needs to reach a new orbit. Mission design, launch windows and ground station planning all build on it.
+
+In this article we will start from Newton's gravity and Kepler's three laws, then use the period and vis-viva equations. You will also solve a full elliptical orbit from two altitudes, step by step.
 
 <Featured src="/images/featured/orbital-mechanics-basics.webp" alt="Orbital Mechanics Basics: Kepler's Laws: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Orbital mechanics" kind="noun, aerospace engineering" lead="Kepler's three laws">
 
-**Orbital mechanics** is the study of how satellites, spacecraft and planets move under gravity. Kepler's three laws describe the result: orbits are ellipses with the central body at one focus, a line to the body sweeps equal areas in equal times, and the square of the period is proportional to the cube of the semi-major axis.
+**Orbital mechanics** is the study of how satellites, spacecraft and planets move under gravity, described by Kepler's three laws.
+
+- Orbits are ellipses
+- Central body at one focus
+- Equal areas in equal times
+- T² proportional to a³
 
 </Key>
 
@@ -56,13 +69,17 @@ $$
 F = \frac{G M m}{r^2}
 $$
 
-For a small satellite around a large planet, engineers use the two body model. The planet is a point mass (or a uniform sphere), the satellite's mass is negligible, and no other forces act. The product GM is combined into one constant, the gravitational parameter μ. For the Earth, μ = 398 600.4418 km³/s².
+For a small satellite around a large planet, engineers use the two body model. The planet is a point mass (or a uniform sphere), the satellite's mass is negligible, and no other forces act.
+
+The product GM is combined into one constant, the gravitational parameter μ. For the Earth, μ = 398 600.4418 km³/s².
 
 The satellite's own mass cancels out of the equations of motion. Only μ and the geometry of the orbit decide how it moves.
 
 <More title="How Kepler found the laws">
 
-Johannes Kepler worked from the planetary observations of Tycho Brahe. He published the first two laws in Astronomia Nova in 1609 and the third in Harmonices Mundi in 1619. Newton's Principia (1687) derived all three from gravitation and the laws of motion, and added the corrections Kepler could not see, such as the fact that both bodies orbit their common centre of mass.
+Johannes Kepler worked from the planetary observations of Tycho Brahe. He published the first two laws in Astronomia Nova in 1609 and the third in Harmonices Mundi in 1619.
+
+Newton's Principia (1687) derived all three from gravitation and the laws of motion, and added the corrections Kepler could not see, such as the fact that both bodies orbit their common centre of mass.
 
 </More>
 
@@ -130,9 +147,13 @@ $$
 
 The vis-viva equation gives the speed at any radius r on the orbit. It comes from conservation of energy:
 
+<FormulaCard title="Vis-viva equation" legend={[['v', 'orbital speed, km/s'], ['μ', 'gravitational parameter, km³/s² (Earth 398 600)'], ['r', 'current radius from the centre, km'], ['a', 'semi-major axis, km']]}>
+
 $$
 v = \sqrt{\mu \left( \frac{2}{r} - \frac{1}{a} \right)}
 $$
+
+</FormulaCard>
 
 For a circular orbit r = a, so the circular speed is the square root of μ/r. Setting a to infinity gives the escape speed, the square root of 2μ/r. At the Earth's surface (r = 6378 km) that is about 11.2 km/s.
 
@@ -166,7 +187,9 @@ The GEO altitude comes straight from the third law. Setting T to one sidereal da
 <Example>
 <dl>
 <dt>Given</dt><dd>A satellite orbits the Earth with a perigee altitude of 300 km and an apogee altitude of 1000 km. Earth radius R = 6378 km and μ = 398 600 km³/s².</dd>
+
 <dt>Find</dt><dd>The semi-major axis, eccentricity, period and the speeds at perigee and apogee.</dd>
+
 <dt>Assumptions</dt><dd>Two body motion, spherical Earth, no drag or other perturbations.</dd>
 
 <dt>Solution</dt><dd>r_p = 6378 + 300 = 6678 km; r_a = 6378 + 1000 = 7378 km<br />a = (6678 + 7378) ÷ 2 = 7028 km<br />e = (7378 − 6678) ÷ (7378 + 6678) = 700 ÷ 14 056 = 0.0498<br />T = 2π × √(7028³ ÷ 398 600) = 5864 s = 97.7 min</dd>
@@ -174,6 +197,7 @@ The GEO altitude comes straight from the third law. Setting T to one sidereal da
 <dd>v_p = √(398 600 × (2 ÷ 6678 − 1 ÷ 7028)) = 7.92 km/s<br />v_a = √(398 600 × (2 ÷ 7378 − 1 ÷ 7028)) = 7.16 km/s<br />Check: 6678 × 7.916 = 52 863 and 7378 × 7.165 = 52 863 km²/s</dd>
 
 <dt>Answer</dt><dd><strong>a = 7028 km, e = 0.050, T = 97.7 min, v_p = 7.92 km/s and v_a = 7.16 km/s</strong></dd>
+
 <dt>Limitations</dt><dd>Real low orbits decay through atmospheric drag, and the Earth's oblateness slowly rotates the orbit plane and the line of apsides. Precise work uses perturbation models.</dd>
 </dl>
 </Example>

@@ -3,15 +3,18 @@ title: "Predictive Maintenance with Machine Learning"
 description: "Predictive maintenance with machine learning: sensor data, vibration features, anomaly detection, failure classification, remaining useful life and ROI."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-14
+updatedDate: 2026-12-06
 discipline: ai-data-engineering
 subcategory: industrial-ai
 focusKeyword: "predictive maintenance"
 image: { src: /images/featured/predictive-maintenance-machine-learning.webp, alt: "Predictive Maintenance with Machine Learning: featured diagram" }
-featuredInline: true
 format: application
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["Healthy kurtosis", "About 3"]
+  - ["Example saving", "61 500 per year"]
 tags: [predictive-maintenance, industrial-ai, condition-monitoring, anomaly-detection, remaining-useful-life]
 faq:
   - q: "What is the difference between preventive and predictive maintenance?"
@@ -32,14 +35,23 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
 
-Maintenance strategies have evolved from fixing machines after they break (**reactive**), to servicing them on a fixed schedule (**preventive**), to servicing them based on measured condition (**predictive**). Machine learning makes predictive maintenance scalable, because it can watch thousands of signals across hundreds of assets and learn patterns that are hard to capture with fixed alarm limits.
+You have probably seen a machine fixed after it breaks (**reactive**) or serviced on a fixed schedule (**preventive**). **Predictive maintenance** goes one step further: we service the machine based on its measured condition. Machine learning makes this scalable, because it can watch thousands of signals across hundreds of assets.
+
+In this article you will follow the pipeline from sensor signal to work order, and meet the three model types: anomaly detection, failure classification and remaining useful life. You will also work out the annual saving for a critical pump and see the common pitfalls to avoid.
 
 <Featured src="/images/featured/predictive-maintenance-machine-learning.webp" alt="Predictive Maintenance with Machine Learning: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Predictive maintenance" kind="noun, industrial AI" lead="Three model types to remember">
 
-**Predictive maintenance** with machine learning uses sensor data such as vibration, temperature, current and pressure to detect early equipment degradation and forecast failures. Anomaly detection flags abnormal behaviour, failure classification predicts which fault is coming, and remaining useful life regression estimates time to failure, so maintenance is scheduled just in time.
+**Predictive maintenance** with machine learning uses sensor data such as vibration, temperature, current and pressure to detect early degradation and forecast failures, so maintenance is scheduled just in time.
+
+- Anomaly detection flags abnormal behaviour
+- Classification predicts the coming fault
+- RUL estimates time to failure
 
 </Key>
 
@@ -74,11 +86,13 @@ Maintenance strategies have evolved from fixing machines after they break (**rea
 
 The most useful signals for rotating equipment are:
 
-- **Vibration:** accelerometers reveal imbalance, misalignment, looseness and bearing defects, often weeks before failure.
-- **Temperature:** bearing, winding and process temperatures show friction, overload and cooling problems.
-- **Motor current:** current signature analysis detects broken rotor bars, load changes and some mechanical faults.
-- **Process variables:** pressure, flow and level, measured by plant [process instruments](https://www.instrumentationblog.in/category/process-instrumentation/), show pump wear and fouling.
-- **Oil analysis and acoustic emission** for gearboxes and slow speed bearings.
+<Cards items={[
+  { icon: '', title: 'Vibration', text: 'Accelerometers reveal imbalance, misalignment, looseness and bearing defects, often weeks before failure.' },
+  { icon: '', title: 'Temperature', text: 'Bearing, winding and process temperatures show friction, overload and cooling problems.' },
+  { icon: '', title: 'Motor current', text: 'Current signature analysis detects broken rotor bars, load changes and some mechanical faults.' },
+  { icon: '', title: 'Process variables', text: 'Pressure, flow and level, measured by plant [process instruments](https://www.instrumentationblog.in/category/process-instrumentation/), show pump wear and fouling.' },
+  { icon: '', title: 'Oil analysis and acoustic emission', text: 'For gearboxes and slow speed bearings.' },
+]} />
 
 Data also comes from the control system, historians and the maintenance management system (CMMS), which records failures and repairs. These records are the labels for supervised models.
 
@@ -93,9 +107,13 @@ Raw high frequency signals are summarised into features over windows of time:
 
 The RMS of a vibration signal with N samples is:
 
+<FormulaCard title="RMS of a vibration signal" legend={[['x_RMS', 'root mean square value'], ['x_i', 'signal samples, for example mm/s or g'], ['N', 'number of samples']]}>
+
 $$
 x_\text{RMS} = \sqrt{\frac{1}{N}\sum_{i=1}^{N} x_i^2}
 $$
+
+</FormulaCard>
 
 Kurtosis is particularly sensitive to the sharp impacts of early bearing damage: a healthy signal has kurtosis near 3, and values well above that suggest impulsive faults.
 
@@ -103,7 +121,9 @@ Kurtosis is particularly sensitive to the sharp impacts of early bearing damage:
 
 ### Anomaly detection
 
-An [unsupervised](/ai-data-engineering/supervised-vs-unsupervised-learning/) model learns what normal looks like and flags deviations. Methods include statistical limits on features, isolation forests, one class SVMs and autoencoders, which are [neural networks](/ai-data-engineering/how-neural-networks-work/) that reconstruct normal data well and abnormal data poorly. Anomaly detection needs no failure history, which makes it the usual starting point.
+An [unsupervised](/ai-data-engineering/supervised-vs-unsupervised-learning/) model learns what normal looks like and flags deviations. Anomaly detection needs no failure history, which makes it the usual starting point.
+
+Methods include statistical limits on features, isolation forests, one class SVMs and autoencoders. Autoencoders are [neural networks](/ai-data-engineering/how-neural-networks-work/) that reconstruct normal data well and abnormal data poorly.
 
 ### Failure classification
 
@@ -122,15 +142,24 @@ A regression model estimates the time or cycles left before failure. Approaches 
 <Example>
 <dl>
 <dt>Given</dt><dd>A critical pump has about 2 unplanned failures per year. Each unplanned failure costs 18 hours of lost production at 2500 per hour plus 8000 in emergency repair. A planned repair costs 3000 and causes 2 hours of downtime. A predictive system is expected to catch 75% of failures early; monitoring costs 6000 per year.</dd>
+
 <dt>Find</dt><dd>The expected annual saving for this pump.</dd>
+
 <dt>Assumptions</dt><dd>Every caught failure becomes a planned repair; costs in the same currency; false alarm costs are included in the monitoring cost.</dd>
-<dt>Solution</dt><dd>Cost per unplanned failure = 18 × 2500 + 8000 = 53 000<br />Cost per planned repair = 2 × 2500 + 3000 = 8000<br />Without the system: 2 × 53 000 = 106 000 per year<br />With the system: caught 1.5 × 8000 = 12 000; missed 0.5 × 53 000 = 26 500; monitoring 6000; total = 44 500<br />Saving = 106 000 − 44 500 = 61 500 per year</dd>
+
+<dt>Solution</dt><dd>Cost per unplanned failure = 18 × 2500 + 8000 = 53 000<br />Cost per planned repair = 2 × 2500 + 3000 = 8000</dd>
+
+<dd>Without the system: 2 × 53 000 = 106 000 per year<br />With the system: caught 1.5 × 8000 = 12 000; missed 0.5 × 53 000 = 26 500; monitoring 6000; total = 44 500<br />Saving = 106 000 − 44 500 = 61 500 per year</dd>
+
 <dt>Answer</dt><dd><strong>About 61 500 per year saved, so this pump is a strong candidate for predictive maintenance</strong></dd>
+
 <dt>Limitations</dt><dd>The detection rate must be confirmed in a pilot; savings are lower for non-critical assets with cheap, quick repairs.</dd>
 </dl>
 </Example>
 
 ## Implementing predictive maintenance
+
+<Steps>
 
 1. **Select assets** by criticality and downtime cost, using a failure mode and effects analysis.
 2. **Check the instrumentation:** add sensors where key failure modes are not measured.
@@ -140,12 +169,18 @@ A regression model estimates the time or cycles left before failure. Approaches 
 6. **Integrate alerts into work processes** so a warning becomes a planned work order, not an ignored email.
 7. **Measure results:** unplanned downtime, maintenance cost, false alarm rate and mean time between failures.
 
+</Steps>
+
 ## Common pitfalls
 
-- **Too many false alarms** make technicians ignore the system; tune thresholds with their feedback.
-- **Ignoring operating context** such as load and speed changes.
-- **Poor failure records** make it impossible to train or validate supervised models.
+<div class="v2-dont">
+
+- **Too many false alarms:** technicians start to ignore the system; tune thresholds with their feedback.
+- **Ignoring operating context:** such as load and speed changes.
+- **Poor failure records:** they make it impossible to train or validate supervised models.
 - **Pilot purgatory:** a successful pilot that never scales because the pipeline and work process were not designed for it.
+
+</div>
 
 Predictive maintenance is one of the most proven uses of industrial AI. Combined with physics knowledge in a [digital twin](/automation-robotics/digital-twin-explained/) and the large data volumes described in [the five Vs of big data](/ai-data-engineering/big-data-five-vs/), it turns sensor data into fewer breakdowns and lower maintenance cost.
 

@@ -3,15 +3,20 @@ title: "Bearing Capacity of Soil Explained"
 description: "Bearing capacity of soil explained: ultimate, net and safe bearing capacity, Terzaghi's equation, failure modes, field tests and a worked strip footing example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-17
+updatedDate: 2026-12-06
 discipline: civil-engineering
 subcategory: geotechnical
 focusKeyword: "bearing capacity of soil"
 image: { src: /images/featured/bearing-capacity-of-soil.webp, alt: "Bearing Capacity of Soil Explained: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["Example ultimate", "663 kPa"]
+  - ["Example safe", "About 233 kPa"]
+  - ["Factor of safety", "2.5 to 3"]
+  - ["Undrained Nc", "5.7 (Terzaghi)"]
 tags: [bearing-capacity, terzaghi, foundation, soil-mechanics, geotechnical]
 faq:
   - q: "What is safe bearing capacity of soil?"
@@ -33,14 +38,24 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Every structure eventually rests on soil or rock. The foundation must spread the building load over enough area that the soil neither shears out from under it nor compresses so much that the building cracks or tilts. Bearing capacity of soil is the first number a foundation designer needs, and it depends as much on the footing as on the ground.
+Every building you walk into eventually rests on soil or rock, and its foundation must spread the load so the soil neither shears out nor compresses enough to crack or tilt the building. The **bearing capacity of soil** is the first number a foundation designer needs, and it depends as much on the footing as on the ground.
+
+In this article we will define the key terms, look at the three ways soil fails, and use Terzaghi's equation on a strip footing in sand. You will also see what changes the capacity, how to improve it and which field tests measure it.
 
 <Featured src="/images/featured/bearing-capacity-of-soil.webp" alt="Bearing Capacity of Soil Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Bearing capacity of soil" kind="noun, civil engineering" lead="Five things to remember">
 
-**Bearing capacity of soil** is the ability of the ground to carry pressure from a foundation without shear failure or excessive settlement. The ultimate bearing capacity is the pressure at which the soil fails, and dividing the net value by a factor of safety gives the safe bearing capacity, usually found with Terzaghi's equation.
+**Bearing capacity of soil** is the ability of the ground to carry pressure from a foundation without shear failure or excessive settlement.
+
+- Ultimate: pressure at failure
+- Net: minus overburden γDf
+- Safe: net divided by FoS
+- Terzaghi's equation
+- Check settlement too
 
 </Key>
 
@@ -55,9 +70,11 @@ Every structure eventually rests on soil or rock. The foundation must spread the
 
 ## Modes of bearing capacity failure
 
-- **General shear failure:** in dense sand and stiff clay. A clear slip surface forms from the footing edge to the ground surface, the soil heaves beside the footing and failure is sudden with a clear peak load.
-- **Local shear failure:** in medium dense or medium stiff soils. Slip surfaces do not reach the surface and settlement is larger before failure.
-- **Punching shear failure:** in loose sand and soft clay, or for deep footings. The footing pushes down into the soil with little heave; settlement dominates.
+<Cards items={[
+  { icon: '', title: 'General shear failure', text: 'In dense sand and stiff clay. A clear slip surface forms from the footing edge to the ground surface, the soil heaves beside the footing and failure is sudden with a clear peak load.' },
+  { icon: '', title: 'Local shear failure', text: 'In medium dense or medium stiff soils. Slip surfaces do not reach the surface and settlement is larger before failure.' },
+  { icon: '', title: 'Punching shear failure', text: 'In loose sand and soft clay, or for deep footings. The footing pushes down into the soil with little heave; settlement dominates.' },
+]} />
 
 <figure class="anim">
 <svg width="560" height="280" viewBox="0 0 560 280" fill="none" role="img" aria-label="General shear failure under a strip footing: a wedge of soil under the footing moves down, radial shear zones on each side, and passive zones pushing soil up beside the footing at the ground surface">
@@ -88,15 +105,21 @@ Every structure eventually rests on soil or rock. The foundation must spread the
 
 Terzaghi (1943) combined three contributions to the ultimate bearing capacity of a strip footing of width B at depth Df:
 
+<FormulaCard title="Terzaghi's bearing capacity equation (strip footing)" legend={[['qu', 'ultimate bearing capacity, kPa'], ['c', 'cohesion, kPa'], ['q', 'overburden pressure γDf, kPa'], ['γ', 'unit weight of soil, kN/m³'], ['B', 'footing width, m'], ['Nc, Nq, Nγ', 'bearing capacity factors, depend on φ']]}>
+
 $$
 q_u = c\,N_c + q\,N_q + \tfrac{1}{2}\,\gamma B\,N_\gamma
 $$
+
+</FormulaCard>
 
 - **c Nc:** contribution of soil cohesion.
 - **q Nq:** contribution of the surcharge (overburden) q = γDf beside the footing.
 - **½ γ B Nγ:** contribution of the weight and friction of the soil below the footing.
 
-Nc, Nq and Nγ are bearing capacity factors that depend only on the friction angle φ, read from tables or charts. For square and circular footings, shape factors modify the terms (for example 1.3 c Nc and 0.4 γ B Nγ for a square footing in Terzaghi's form). Later methods by Meyerhof, Hansen and Vesic, which IS 6403 follows, add shape, depth and load inclination factors and use slightly different values of Nγ.
+Nc, Nq and Nγ are bearing capacity factors that depend only on the friction angle φ, read from tables or charts.
+
+For square and circular footings, shape factors modify the terms (for example 1.3 c Nc and 0.4 γ B Nγ for a square footing in Terzaghi's form). Later methods by Meyerhof, Hansen and Vesic, which IS 6403 follows, add shape, depth and load inclination factors and use slightly different values of Nγ.
 
 For saturated clay in undrained conditions, φ = 0, Nq = 1 and Nγ = 0, so the net ultimate capacity reduces to about c Nc, with Nc = 5.7 in Terzaghi's theory for a strip (5.14 in later theory).
 
@@ -144,21 +167,31 @@ The footing area then follows from contact pressure = load / area, kept below th
 
 When the natural soil cannot carry the load economically, engineers can:
 
+<div class="v2-do">
+
 - **Go deeper or wider:** a deeper founding level gains from overburden; a wider footing or a raft spreads the load.
 - **Compact or replace the soil:** remove soft or loose soil and replace it with well compacted granular fill.
 - **Drain the site:** lowering the water table increases effective stress and strength.
 - **Ground improvement:** vibro compaction, stone columns, preloading with vertical drains or grouting.
 - **Use deep foundations:** piles carry load to stronger strata through end bearing and skin friction.
 
+</div>
+
 The right choice depends on cost, programme, the depth of good strata and the settlement the structure can accept. A geotechnical investigation with boreholes and tests is essential before any of these decisions.
 
 ## Field tests
 
-- **Plate load test (IS 1888):** a steel plate is loaded in stages at founding level and settlement recorded; results are scaled to the real footing with care, since the plate stresses only shallow soil.
-- **Standard penetration test (SPT):** the blow count N correlates with φ for sands and with allowable pressure for given settlement.
-- **Cone penetration test (CPT):** gives a continuous profile of tip resistance.
+<Cards items={[
+  { icon: '', title: 'Plate load test (IS 1888)', text: 'A steel plate is loaded in stages at founding level and settlement recorded; results are scaled to the real footing with care, since the plate stresses only shallow soil.' },
+  { icon: '', title: 'Standard penetration test (SPT)', text: 'The blow count N correlates with φ for sands and with allowable pressure for given settlement.' },
+  { icon: '', title: 'Cone penetration test (CPT)', text: 'Gives a continuous profile of tip resistance.' },
+]} />
 
-The loads that the soil must carry come from structural analysis and [limit state design of RCC](/civil-engineering/limit-state-design-rcc/) for the footing itself. The footing slab is designed for the [shear force and bending moment](/civil-engineering/shear-force-and-bending-moment/) produced by the upward soil pressure, and [bridge](/civil-engineering/types-of-bridges/) piers and abutments follow the same principles on a larger scale. The overall idea of dividing failure capacity by a margin is the same [factor of safety](/mechanical-engineering/factor-of-safety/) concept used in machine design.
+The loads that the soil must carry come from structural analysis and [limit state design of RCC](/civil-engineering/limit-state-design-rcc/) for the footing itself.
+
+The footing slab is designed for the [shear force and bending moment](/civil-engineering/shear-force-and-bending-moment/) produced by the upward soil pressure, and [bridge](/civil-engineering/types-of-bridges/) piers and abutments follow the same principles on a larger scale.
+
+The overall idea of dividing failure capacity by a margin is the same [factor of safety](/mechanical-engineering/factor-of-safety/) concept used in machine design.
 
 ## Bearing capacity of soil interview and viva questions
 

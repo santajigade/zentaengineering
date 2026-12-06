@@ -2,15 +2,20 @@
 title: "Convolutional Neural Networks (CNN) Explained"
 description: "Convolutional neural networks explained: convolution, kernels, stride, padding, pooling, CNN layers, output size and parameter count, with a worked example."
 pubDate: 2026-11-11
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-11
 discipline: ai-data-engineering
 subcategory: deep-learning
 focusKeyword: "convolutional neural networks"
 image: { src: /images/featured/convolutional-neural-networks.webp, alt: "Convolutional Neural Networks (CNN) Explained: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Typical kernel", "3 × 3 or 5 × 5"]
+  - ["Typical pooling", "2 × 2, stride 2"]
+  - ["AlexNet top 5 error", "15.3% (2012)"]
 tags: [cnn, deep-learning, convolution, computer-vision, neural-networks]
 faq:
   - q: "Why are CNNs better than ordinary neural networks for images?"
@@ -30,28 +35,44 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Convolutional neural networks power image classification, face recognition, medical image analysis, defect detection on production lines and the vision systems of self driving cars. They are a special kind of [neural network](/ai-data-engineering/how-neural-networks-work/) whose structure matches the way images are organised: nearby pixels are related, and the same pattern can appear anywhere in the picture.
+When your phone recognises a face, or a production line camera rejects a defective part, convolutional neural networks are usually doing the work. They also power image classification, medical image analysis and the vision systems of self driving cars.
+
+They are a special kind of [neural network](/ai-data-engineering/how-neural-networks-work/) whose structure matches the way images are organised: nearby pixels are related, and the same pattern can appear anywhere in the picture. In this article we will see how a convolutional layer works, then work out output sizes and parameter counts for a real first layer.
 
 <Featured src="/images/featured/convolutional-neural-networks.webp" alt="Convolutional Neural Networks (CNN) Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Convolutional neural networks" kind="noun, deep learning" lead="Five things to remember">
 
-**Convolutional neural networks** (CNNs) are deep learning models built for grid data such as images. Small learned filters called kernels slide across the input to detect local patterns like edges and textures. Stacked convolution, activation and pooling layers build these into complex features, and final dense layers produce a classification or other output.
+**Convolutional neural networks** (CNNs) are deep learning models built for grid data such as images.
+
+- Kernels slide across the input
+- Detect edges and textures
+- Convolution, activation, pooling stacked
+- Dense layers give output
+- Parameter count independent of image size
 
 </Key>
 
 ## Why convolutional neural networks were needed
 
-A 224 × 224 colour image has 224 × 224 × 3 = 150 528 input values. A fully connected layer with just 64 neurons would need over 9.6 million weights, and it would have to learn the same edge detector separately for every location. Goodfellow, Bengio and Courville describe three ideas that make convolution better suited:
+A 224 × 224 colour image has 224 × 224 × 3 = 150 528 input values.
 
-- **Sparse interactions:** each output depends only on a small patch of the input, not on every pixel.
-- **Parameter sharing:** the same kernel weights are used at every position, so a feature is learned once.
-- **Equivariance to translation:** if the object moves in the image, its feature moves the same way in the feature map.
+A fully connected layer with just 64 neurons would need over 9.6 million weights, and it would have to learn the same edge detector separately for every location. Goodfellow, Bengio and Courville describe three ideas that make convolution better suited:
+
+<Cards items={[
+  { icon: '', title: 'Sparse interactions', text: 'Each output depends only on a small patch of the input, not on every pixel.' },
+  { icon: '', title: 'Parameter sharing', text: 'The same kernel weights are used at every position, so a feature is learned once.' },
+  { icon: '', title: 'Equivariance to translation', text: 'If the object moves in the image, its feature moves the same way in the feature map.' },
+]} />
 
 ## How a convolutional layer works
 
-A **kernel** is a small grid of weights, typically 3 × 3 or 5 × 5, extending through all input channels. It is placed on a patch of the input, each weight is multiplied by the value under it, the products are summed and a bias is added. The kernel then slides by a step called the **stride** and repeats. The grid of results is a **feature map**. Strictly, deep learning libraries compute cross correlation (the kernel is not flipped), but it is still called convolution.
+A **kernel** is a small grid of weights, typically 3 × 3 or 5 × 5, extending through all input channels. It is placed on a patch of the input, each weight is multiplied by the value under it, the products are summed and a bias is added.
+
+The kernel then slides by a step called the **stride** and repeats. The grid of results is a **feature map**. Strictly, deep learning libraries compute cross correlation (the kernel is not flipped), but it is still called convolution.
 
 <figure class="anim">
 <svg width="600" height="285" viewBox="0 0 600 285" fill="none" role="img" aria-label="A 3 by 3 kernel slides across a 5 by 5 input with stride 1, producing a 3 by 3 feature map; three kernel positions along the top row map to the three top cells of the feature map; below, a CNN pipeline: input, convolution with ReLU, pooling, convolution with ReLU, pooling, dense layer, softmax output">
@@ -99,9 +120,13 @@ A **kernel** is a small grid of weights, typically 3 × 3 or 5 × 5, extending t
 
 **Padding** adds a border of zeros around the input so that the kernel can be centred on edge pixels. With a 3 × 3 kernel, a padding of 1 and a stride of 1 keep the output the same size as the input ("same" padding). Without padding ("valid") the output shrinks. For input width W, kernel size K, padding P and stride S, the output width is:
 
+<FormulaCard title="Convolution output size" legend={[["W", "input width, pixels"], ["K", "kernel size"], ["P", "padding"], ["S", "stride"]]}>
+
 $$
 W_\text{out} = \left\lfloor \frac{W - K + 2P}{S} \right\rfloor + 1
 $$
+
+</FormulaCard>
 
 ### Channels and parameters
 
@@ -119,7 +144,9 @@ The number of parameters does not depend on the image size, which is the key sav
 - **Pooling:** a **max pooling** layer takes the largest value in each small window, typically 2 × 2 with stride 2, halving the width and height. It reduces computation and makes features less sensitive to small shifts. Many modern networks use strided convolutions instead.
 - **Dense layers and output:** at the end, feature maps are flattened or averaged (global average pooling) and passed to fully connected layers. A **softmax** output gives class probabilities.
 
-Early layers learn simple features such as edges and colour blobs; deeper layers combine them into textures, parts and whole objects. Training uses backpropagation and gradient descent, like other neural networks, and needs care to avoid [overfitting](/ai-data-engineering/overfitting-and-underfitting/), usually with data augmentation, dropout and weight decay.
+Early layers learn simple features such as edges and colour blobs; deeper layers combine them into textures, parts and whole objects.
+
+Training uses backpropagation and gradient descent, like other neural networks, and needs care to avoid [overfitting](/ai-data-engineering/overfitting-and-underfitting/), usually with data augmentation, dropout and weight decay.
 
 <Example>
 <dl>
@@ -148,14 +175,18 @@ Early layers learn simple features such as edges and colour blobs; deeper layers
 
 ## Landmark CNN architectures
 
-- **LeNet-5 (1998):** LeCun and colleagues used convolution and subsampling layers to read handwritten digits, establishing the basic CNN pattern.
-- **AlexNet (2012):** trained on GPUs with ReLU and dropout, it won the ImageNet challenge with a top 5 error of 15.3%, against 26.2% for the next entry, and started the deep learning boom in vision.
-- **VGG (2014):** showed that deep stacks of simple 3 × 3 convolutions work well.
-- **ResNet (2015):** added **skip (residual) connections** that let the signal bypass layers, making networks of 152 layers trainable; it won the 2015 ImageNet challenge.
+<Cards items={[
+  { icon: '', title: 'LeNet-5 (1998)', text: 'LeCun and colleagues used convolution and subsampling layers to read handwritten digits, establishing the basic CNN pattern.' },
+  { icon: '', title: 'AlexNet (2012)', text: 'Trained on GPUs with ReLU and dropout, it won the ImageNet challenge with a top 5 error of 15.3%, against 26.2% for the next entry, and started the deep learning boom in vision.' },
+  { icon: '', title: 'VGG (2014)', text: 'Showed that deep stacks of simple 3 × 3 convolutions work well.' },
+  { icon: '', title: 'ResNet (2015)', text: 'Added skip (residual) connections that let the signal bypass layers, making networks of 152 layers trainable; it won the 2015 ImageNet challenge.' },
+]} />
 
 ## Applications of convolutional neural networks
 
-CNNs are used for image classification, object detection and segmentation (compared in [classification vs detection vs segmentation](/ai-data-engineering/classification-vs-detection-vs-segmentation/)), optical inspection in [machine vision systems](/automation-robotics/machine-vision-components/), medical imaging, satellite image analysis and, in one dimensional form, vibration and sensor signals for [predictive maintenance](/ai-data-engineering/predictive-maintenance-machine-learning/). In many vision tasks, transformer based models now compete with CNNs, and hybrid designs use both.
+CNNs are used for image classification, object detection and segmentation (compared in [classification vs detection vs segmentation](/ai-data-engineering/classification-vs-detection-vs-segmentation/)), optical inspection in [machine vision systems](/automation-robotics/machine-vision-components/), medical imaging, satellite image analysis and, in one dimensional form, vibration and sensor signals for [predictive maintenance](/ai-data-engineering/predictive-maintenance-machine-learning/).
+
+In many vision tasks, transformer based models now compete with CNNs, and hybrid designs use both.
 
 ## Convolutional neural networks interview and viva questions
 

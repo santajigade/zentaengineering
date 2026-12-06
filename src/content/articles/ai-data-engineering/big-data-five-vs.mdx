@@ -3,15 +3,19 @@ title: "The Five Vs of Big Data and Common Platforms"
 description: "The five Vs of big data explained: volume, velocity, variety, veracity and value, with Hadoop, Spark, Kafka, data lakes and a worked sizing example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-13
+updatedDate: 2026-12-06
 discipline: ai-data-engineering
 subcategory: big-data
 focusKeyword: "big data"
 image: { src: /images/featured/big-data-five-vs.webp, alt: "The Five Vs of Big Data and Common Platforms: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
 math: false
+design: v2
+quickFacts:
+  - ["First three Vs", "Doug Laney, 2001"]
+  - ["Key idea", "horizontal scaling"]
+  - ["Common engine", "Apache Spark"]
 tags: [big-data, hadoop, spark, kafka, data-lake]
 faq:
   - q: "How big does data have to be to count as big data?"
@@ -32,14 +36,23 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
 
-Organisations now collect data from websites, apps, machines, sensors, transactions and documents at a scale that traditional databases were never designed for. The term big data describes this challenge. Analyst Doug Laney described the first three Vs in 2001, and veracity and value were added later to capture data quality and purpose.
+Every website click, app tap, machine sensor, transaction and document you deal with ends up as data, collected at a scale that traditional databases were never designed for. The term big data describes this challenge, and it is usually explained with five Vs.
+
+Analyst Doug Laney described the first three Vs in 2001, and veracity and value were added later to capture data quality and purpose. In this article we will go through each V, look at the platforms that handle big data, and estimate the data volume from a plant with 2000 sensors.
 
 <Featured src="/images/featured/big-data-five-vs.webp" alt="The Five Vs of Big Data and Common Platforms: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Big data" kind="noun, data engineering" lead="The five Vs">
 
-**Big data** is data whose volume, velocity, variety, veracity or value stretch beyond what a single conventional server or database can store and process in the time needed. These five Vs describe its scale, speed, formats, trustworthiness and usefulness, and distributed platforms such as Apache Spark, Kafka, data lakes and cloud warehouses handle it across many machines.
+**Big data** is data whose volume, velocity, variety, veracity or value stretch beyond what a single conventional server or database can store and process in the time needed.
+
+- Volume: scale
+- Velocity: speed
+- Variety: formats
+- Veracity: trustworthiness
+- Value: usefulness
 
 </Key>
 
@@ -72,21 +85,27 @@ The amount of data, measured in terabytes (TB), petabytes (PB) or more. Large vo
 
 ### 2. Velocity
 
-The speed at which data is created and must be processed. Some data arrives in daily batches; other data streams continuously, such as card payments that must be checked for fraud within milliseconds, or vibration sensors sampling thousands of times a second. High velocity calls for **stream processing**.
+The speed at which data is created and must be processed.
+
+Some data arrives in daily batches; other data streams continuously, such as card payments that must be checked for fraud within milliseconds, or vibration sensors sampling thousands of times a second. High velocity calls for **stream processing**.
 
 ### 3. Variety
 
 The range of data types:
 
-- **Structured:** rows and columns in databases, such as orders and sensor tables.
-- **Semi-structured:** JSON, XML and log files with flexible fields.
-- **Unstructured:** text documents, emails, images, audio and video.
+<Cards items={[
+  { icon: '', title: 'Structured', text: 'Rows and columns in databases, such as orders and sensor tables.' },
+  { icon: '', title: 'Semi-structured', text: 'JSON, XML and log files with flexible fields.' },
+  { icon: '', title: 'Unstructured', text: 'Text documents, emails, images, audio and video.' },
+]} />
 
 Combining these requires flexible storage and processing tools, and often machine learning to extract meaning from unstructured data, for example through [computer vision](/ai-data-engineering/classification-vs-detection-vs-segmentation/) or [NLP embeddings](/ai-data-engineering/tokenization-and-embeddings/).
 
 ### 4. Veracity
 
-The quality, accuracy and trustworthiness of the data. Sensor drift, missing values, duplicates, biased samples and conflicting sources all reduce veracity. At large scale, small error rates still mean millions of bad records, so automated validation and data lineage are essential.
+The quality, accuracy and trustworthiness of the data.
+
+Sensor drift, missing values, duplicates, biased samples and conflicting sources all reduce veracity. At large scale, small error rates still mean millions of bad records, so automated validation and data lineage are essential.
 
 ### 5. Value
 
@@ -102,9 +121,11 @@ The key idea behind big data platforms is **horizontal scaling**: instead of buy
 
 Apache Hadoop, based on Google's papers on its file system and MapReduce (2003 and 2004), made this approach widely available. It has:
 
-- **HDFS:** a distributed file system that splits files into blocks and stores copies on several machines for fault tolerance.
-- **MapReduce:** a programming model that processes data in parallel (map) and combines the results (reduce).
-- **YARN:** a resource manager that schedules jobs on the cluster.
+<Cards items={[
+  { icon: '', title: 'HDFS', text: 'A distributed file system that splits files into blocks and stores copies on several machines for fault tolerance.' },
+  { icon: '', title: 'MapReduce', text: 'A programming model that processes data in parallel (map) and combines the results (reduce).' },
+  { icon: '', title: 'YARN', text: 'A resource manager that schedules jobs on the cluster.' },
+]} />
 
 ### Apache Spark
 
@@ -116,9 +137,11 @@ Spark processes data in memory across a cluster and is much faster than MapReduc
 
 ### Data lakes, warehouses and lakehouses
 
-- **Data lake:** low cost object storage (such as Amazon S3 or Azure Data Lake Storage) holding raw data of any type.
-- **Data warehouse:** structured, optimised storage for fast SQL analytics, such as Snowflake, BigQuery or Redshift.
-- **Lakehouse:** open table formats such as Delta Lake, Apache Iceberg and Apache Hudi add warehouse features to lake storage.
+<Cards items={[
+  { icon: '', title: 'Data lake', text: 'Low cost object storage (such as Amazon S3 or Azure Data Lake Storage) holding raw data of any type.' },
+  { icon: '', title: 'Data warehouse', text: 'Structured, optimised storage for fast SQL analytics, such as Snowflake, BigQuery or Redshift.' },
+  { icon: '', title: 'Lakehouse', text: 'Open table formats such as Delta Lake, Apache Iceberg and Apache Hudi add warehouse features to lake storage.' },
+]} />
 
 Data moves into these platforms through [ETL or ELT pipelines](/ai-data-engineering/etl-vs-elt/).
 
@@ -144,8 +167,9 @@ Data moves into these platforms through [ETL or ELT pipelines](/ai-data-engineer
 
 ## Big data in industry
 
-Industrial data has its own character. Signals are mostly time series, sampled at fixed rates, tagged by instrument and often stored for decades for regulatory and engineering reasons. Context matters as much as the values: a reading means little without knowing the unit, the operating mode and whether the instrument was in calibration.
+Industrial data has its own character. Signals are mostly time series, sampled at fixed rates, tagged by instrument and often stored for decades for regulatory and engineering reasons.
 
+Context matters as much as the values: a reading means little without knowing the unit, the operating mode and whether the instrument was in calibration.
 
 In manufacturing and process plants, big data comes from historians, SCADA systems, quality labs and maintenance records. Common uses include [predictive maintenance](/ai-data-engineering/predictive-maintenance-machine-learning/), energy optimisation, yield improvement and [digital twins](/automation-robotics/digital-twin-explained/).
 

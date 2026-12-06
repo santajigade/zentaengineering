@@ -3,15 +3,19 @@ title: "The Data Science Workflow from Data to Decision"
 description: "The data science workflow step by step: problem definition, data collection, cleaning, exploration, features, modelling, evaluation and deployment."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-13
+updatedDate: 2026-12-06
 discipline: ai-data-engineering
 subcategory: data-science
 focusKeyword: "data science workflow"
 image: { src: /images/featured/data-science-workflow.webp, alt: "The Data Science Workflow from Data to Decision: featured diagram" }
-featuredInline: true
 format: explanation
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["Steps", "8, in a loop"]
+  - ["Process model", "CRISP-DM"]
+  - ["Cleaning share", "often over half the time"]
 tags: [data-science, crisp-dm, data-cleaning, feature-engineering, model-evaluation]
 faq:
   - q: "Which step of the data science workflow takes the most time?"
@@ -32,14 +36,24 @@ import Calculator from '../../../components/Calculator.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Data science combines statistics, programming and domain knowledge to answer questions with data. Projects fail far more often from a poorly defined question or bad data than from the wrong algorithm. A clear workflow keeps the work focused on the decision it is meant to support.
+If you have ever been handed a spreadsheet and asked to find something useful in it, you have started a data science project. Data science combines statistics, programming and domain knowledge to answer questions with data, and a clear data science workflow keeps the work focused on the decision it is meant to support.
+
+Projects fail far more often from a poorly defined question or bad data than from the wrong algorithm. In this article we will go through the eight steps from problem to deployment, and evaluate a compressor failure model with precision and recall.
 
 <Featured src="/images/featured/data-science-workflow.webp" alt="The Data Science Workflow from Data to Decision: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Data science workflow" kind="noun, data science" lead="Five things to remember">
 
-The **data science workflow** is the repeatable, iterative process that turns raw data into decisions: defining the problem, collecting and cleaning data, exploring it, engineering features, building and evaluating models against the business goal, then deploying and monitoring the result. Findings at any stage can send you back to an earlier one, as formalised in CRISP-DM.
+The **data science workflow** is the repeatable, iterative process that turns raw data into decisions, as formalised in CRISP-DM.
+
+- Define the problem first
+- Collect, clean and explore
+- Engineer features, build models
+- Evaluate against the business goal
+- Deploy, monitor, loop back
 
 </Key>
 
@@ -72,7 +86,9 @@ The **data science workflow** is the repeatable, iterative process that turns ra
 
 ## 1. Define the problem
 
-Start with the decision, not the data. What will someone do differently because of the result? Turn a vague goal ("use our sensor data") into a measurable question ("predict which compressors will need unplanned repair in the next 30 days, so maintenance can be scheduled").
+Start with the decision, not the data. What will someone do differently because of the result?
+
+Turn a vague goal ("use our sensor data") into a measurable question ("predict which compressors will need unplanned repair in the next 30 days, so maintenance can be scheduled").
 
 It also helps to ask whether data science is needed at all. Some questions are answered by a simple query, a better report or an engineering calculation. Others need a model because the pattern is too complex or the data too large to inspect by hand.
 
@@ -90,33 +106,47 @@ Identify the sources: databases, historians, ERP and maintenance systems, spread
 
 Real data is messy. Typical work:
 
-- **Missing values:** remove, fill with a sensible value, or flag them.
-- **Outliers:** investigate before removing; some are sensor faults, others are the events you care about.
-- **Units and scaling:** convert to consistent units and handle mixed formats.
-- **Duplicates and inconsistent labels:** "Pump-01", "PUMP 1" and "P01" may be the same asset.
-- **Time alignment:** match time zones and sampling rates when joining sources.
+<Cards items={[
+  { icon: '', title: 'Missing values', text: 'Remove, fill with a sensible value, or flag them.' },
+  { icon: '', title: 'Outliers', text: 'Investigate before removing; some are sensor faults, others are the events you care about.' },
+  { icon: '', title: 'Units and scaling', text: 'Convert to consistent units and handle mixed formats.' },
+  { icon: '', title: 'Duplicates and inconsistent labels', text: 'Pump-01, PUMP 1 and P01 may be the same asset.' },
+  { icon: '', title: 'Time alignment', text: 'Match time zones and sampling rates when joining sources.' },
+]} />
 
 This step often takes more than half of the project time, and it has the biggest effect on the result.
 
 ## 4. Exploratory data analysis
 
-Exploratory data analysis (EDA) builds understanding before modelling. Calculate summary statistics such as mean, median and standard deviation, plot distributions, look at trends over time, and check correlations between variables. EDA often reveals data problems and sometimes answers the question without any model.
+Exploratory data analysis (EDA) builds understanding before modelling.
+
+Calculate summary statistics such as mean, median and standard deviation, plot distributions, look at trends over time, and check correlations between variables. EDA often reveals data problems and sometimes answers the question without any model.
 
 A common screening tool is the **z-score**, which measures how many standard deviations a value is from the mean:
+
+<FormulaCard title="z-score" legend={[["x", "value"], ["μ", "mean"], ["σ", "standard deviation (same units as x)"], ["z", "dimensionless"]]}>
 
 $$
 z = \frac{x - \mu}{\sigma}
 $$
 
+</FormulaCard>
+
 <Calculator path="statistics/z-score" title="Z-Score Calculator" />
 
 ## 5. Feature engineering
 
-Features are the inputs a model learns from. Good features carry domain knowledge: rolling averages, rates of change, time since last service, ratios such as power per unit flow, and day of week or shift. Categorical values are encoded as numbers, and numeric features may be scaled. Well chosen features often improve results more than a more complex algorithm.
+Features are the inputs a model learns from.
+
+Good features carry domain knowledge: rolling averages, rates of change, time since last service, ratios such as power per unit flow, and day of week or shift. Categorical values are encoded as numbers, and numeric features may be scaled. Well chosen features often improve results more than a more complex algorithm.
 
 ## 6. Build models
 
-Choose the approach to fit the question: [supervised learning](/ai-data-engineering/supervised-vs-unsupervised-learning/) for predicting a known target, unsupervised learning for finding groups or anomalies. Begin with a simple **baseline**, such as always predicting the average or a linear model, then try stronger methods like gradient boosted trees or [neural networks](/ai-data-engineering/how-neural-networks-work/). Split data into training, validation and test sets, and for time series always test on later data than you train on.
+Choose the approach to fit the question: [supervised learning](/ai-data-engineering/supervised-vs-unsupervised-learning/) for predicting a known target, unsupervised learning for finding groups or anomalies.
+
+Begin with a simple **baseline**, such as always predicting the average or a linear model, then try stronger methods like gradient boosted trees or [neural networks](/ai-data-engineering/how-neural-networks-work/).
+
+Split data into training, validation and test sets, and for time series always test on later data than you train on.
 
 ## 7. Evaluate against the goal
 
@@ -163,7 +193,9 @@ A model only creates value when it is used. Deployment can mean a dashboard, a s
 - **Collaborate:** review analysis and code with colleagues, and involve domain experts at every stage, not only at the end.
 - **Communicate:** a clear chart and a one paragraph conclusion usually matter more than the model details.
 
-The data science workflow is not a straight line but a cycle. Teams that keep the decision in view, invest in clean data and monitor results after deployment get far more value than those that focus only on algorithms. For large data volumes, see [the five Vs of big data](/ai-data-engineering/big-data-five-vs/).
+The data science workflow is not a straight line but a cycle.
+
+Teams that keep the decision in view, invest in clean data and monitor results after deployment get far more value than those that focus only on algorithms. For large data volumes, see [the five Vs of big data](/ai-data-engineering/big-data-five-vs/).
 
 ## Data science workflow interview and viva questions
 

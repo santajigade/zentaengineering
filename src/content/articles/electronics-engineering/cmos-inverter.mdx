@@ -3,15 +3,19 @@ title: "CMOS Inverter Working Principle"
 description: "How the CMOS inverter works, its voltage transfer characteristic, noise margins, transistor sizing, propagation delay and static and dynamic power."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-22
+updatedDate: 2026-12-06
 discipline: electronics-engineering
 subcategory: vlsi
 focusKeyword: "CMOS inverter"
 image: { src: /images/featured/cmos-inverter.webp, alt: "CMOS Inverter Working Principle: featured diagram" }
-featuredInline: true
 format: working-principle
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["Transistors", "1 PMOS + 1 NMOS"]
+  - ["Switching threshold", "About VDD / 2"]
+  - ["PMOS width", "2 to 3 × NMOS"]
 tags: [cmos, inverter, vlsi, nmos, pmos, dynamic-power]
 faq:
   - q: "Why does a CMOS inverter use almost no power when idle?"
@@ -29,16 +33,23 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Inside every processor and memory chip you have used are huge numbers of one simple circuit. The CMOS inverter is a NOT gate made from one PMOS and one NMOS transistor, and it draws almost no power when it is not switching.
+Inside every processor and memory chip you have used are huge numbers of one simple circuit. The **CMOS inverter** is a NOT gate made from one PMOS and one NMOS transistor, and it draws almost no power when it is not switching.
 
 We will start with why the inverter matters and how its circuit is built. Then you will follow how it works, read its voltage transfer characteristic, size the transistors, and look at propagation delay, power consumption and how NAND and NOR gates grow from it.
 
 <Featured src="/images/featured/cmos-inverter.webp" alt="CMOS Inverter Working Principle: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="CMOS inverter" kind="noun, digital electronics" lead="Four things to remember">
 
-A **CMOS inverter** is a NOT gate made from a PMOS transistor to the supply and an NMOS transistor to ground, with joined gates as input and joined drains as output. A low input turns the PMOS on and drives the output high; a high input turns the NMOS on and pulls it low. Static power is almost zero.
+A **CMOS inverter** is a NOT gate made from a PMOS transistor to the supply and an NMOS transistor to ground, with joined gates as input and joined drains as output.
+
+- Low input: PMOS on, output high
+- High input: NMOS on, output low
+- Static power almost zero
+- Full rail-to-rail output
 
 </Key>
 
@@ -84,7 +95,9 @@ The inverter is the simplest CMOS [logic gate](/electronics-engineering/logic-ga
 | Low (0 V) | On | Off | High (VDD) |
 | High (VDD) | Off | On | Low (0 V) |
 
-With the input low, the PMOS connects the output to VDD and the NMOS is off, so the output is a strong logic 1. With the input high, the NMOS connects the output to ground and the PMOS is off, so the output is a strong logic 0. The output swings fully from rail to rail, which gives CMOS large noise margins.
+With the input low, the PMOS connects the output to VDD and the NMOS is off, so the output is a strong logic 1. With the input high, the NMOS connects the output to ground and the PMOS is off, so the output is a strong logic 0.
+
+The output swings fully from rail to rail, which gives CMOS large noise margins.
 
 ## Voltage transfer characteristic
 
@@ -96,34 +109,50 @@ Plotting Vout against Vin as the input sweeps from 0 to VDD gives the **voltage 
 
 ## Transistor sizing
 
-The current a MOSFET can drive is proportional to its carrier mobility and its width-to-length ratio W/L. Electron mobility in silicon is roughly two to three times hole mobility, so an NMOS of the same size is stronger than a PMOS. To make the rise and fall times equal and place VM near VDD / 2, the PMOS is usually made about two to three times wider than the NMOS. Designers can deliberately skew the sizes to move VM or to speed up one transition.
+The current a MOSFET can drive is proportional to its carrier mobility and its width-to-length ratio W/L. Electron mobility in silicon is roughly two to three times hole mobility, so an NMOS of the same size is stronger than a PMOS.
+
+To make the rise and fall times equal and place VM near VDD / 2, the PMOS is usually made about two to three times wider than the NMOS. Designers can deliberately skew the sizes to move VM or to speed up one transition.
 
 ## Propagation delay
 
-The inverter output drives a **load capacitance** made up of the next gates' inputs, the wiring and its own drain capacitance. Each transition charges or discharges this capacitance through the resistance of the conducting transistor. The propagation delay is therefore roughly proportional to the product of the effective transistor resistance and the load capacitance. Larger transistors switch heavier loads faster but present more capacitance to the gate that drives them, which is the basis of buffer sizing techniques such as logical effort.
+The inverter output drives a **load capacitance** made up of the next gates' inputs, the wiring and its own drain capacitance. Each transition charges or discharges this capacitance through the resistance of the conducting transistor.
+
+The propagation delay is therefore roughly proportional to the product of the effective transistor resistance and the load capacitance. Larger transistors switch heavier loads faster but present more capacitance to the gate that drives them, which is the basis of buffer sizing techniques such as logical effort.
 
 ## Power consumption
 
 CMOS power has three parts:
 
-- **Dynamic switching power,** from charging and discharging the load capacitance:
+<Cards items={[
+  { icon: '', title: 'Dynamic switching power', text: 'From charging and discharging the load capacitance.' },
+  { icon: '', title: 'Short-circuit power', text: 'During the brief time in each transition when both transistors conduct.' },
+  { icon: '', title: 'Static (leakage) power', text: 'From subthreshold and gate leakage currents. It was negligible in older processes but is significant in modern nanometre processes.' },
+]} />
+
+The dynamic switching power is:
+
+<FormulaCard title="Dynamic switching power" legend={[["P_dyn", "dynamic power, W"], ["α", "activity factor"], ["C_L", "load capacitance, F"], ["V_DD", "supply voltage, V"], ["f", "clock frequency, Hz"]]}>
 
 $$
 P_{dyn} = \alpha\, C_L\, V_{DD}^2\, f
 $$
 
-where α is the activity factor (the fraction of clock cycles in which the node switches), CL the load capacitance and f the clock frequency.
+</FormulaCard>
 
-- **Short-circuit power,** during the brief time in each transition when both transistors conduct.
-- **Static (leakage) power,** from subthreshold and gate leakage currents. It was negligible in older processes but is significant in modern nanometre processes.
+where α is the activity factor (the fraction of clock cycles in which the node switches), CL the load capacitance and f the clock frequency.
 
 <Example>
 <dl>
 <dt>Given</dt><dd>Node capacitance CL = 10 fF, VDD = 1.0 V, clock f = 1 GHz, activity factor α = 0.1.</dd>
+
 <dt>Find</dt><dd>Dynamic power per node, and for a chip with 100 million such nodes.</dd>
+
 <dt>Assumptions</dt><dd>All nodes identical; short-circuit and leakage power ignored.</dd>
+
 <dt>Solution</dt><dd>P = 0.1 × 10 × 10⁻¹⁵ × 1.0² × 10⁹ = 1 × 10⁻⁶ W per node<br />For 10⁸ nodes: 10⁸ × 10⁻⁶ = 100 W</dd>
+
 <dt>Answer</dt><dd><strong>1 µW per node and about 100 W for the whole chip</strong></dd>
+
 <dt>Limitations</dt><dd>Real chips have widely varying node capacitances and activity. The example shows why chip designers lower VDD, gate unused clocks and reduce switching activity.</dd>
 </dl>
 </Example>
@@ -132,8 +161,10 @@ where α is the activity factor (the fraction of clock cycles in which the node 
 
 Other CMOS gates extend the inverter's complementary structure:
 
-- **NAND gate:** two NMOS transistors in series in the pull-down network and two PMOS transistors in parallel in the pull-up network. The output goes low only when both inputs are high.
-- **NOR gate:** two NMOS transistors in parallel in the pull-down network and two PMOS transistors in series in the pull-up network. The output goes high only when both inputs are low.
+<Cards items={[
+  { icon: '', title: 'NAND gate', text: 'Two NMOS transistors in series in the pull-down network and two PMOS transistors in parallel in the pull-up network. The output goes low only when both inputs are high.' },
+  { icon: '', title: 'NOR gate', text: 'Two NMOS transistors in parallel in the pull-down network and two PMOS transistors in series in the pull-up network. The output goes high only when both inputs are low.' },
+]} />
 
 Because PMOS transistors are weaker, series PMOS stacks are slow. NAND gates, which put the series stack in the stronger NMOS network, are therefore usually preferred to NOR gates in CMOS design.
 
@@ -146,7 +177,9 @@ Because PMOS transistors are weaker, series PMOS stacks are slow. NAND gates, wh
 
 ## Supply voltage scaling
 
-Because dynamic power depends on VDD squared, [supply voltages](https://www.instrumentationblog.in/logic-level-shifter-3v3-5v/) have fallen with each process generation, from 5 V in early CMOS to around 1 V or less in modern processors. Lower voltage reduces power and allows smaller transistors, but it also reduces the current drive, slows switching and shrinks noise margins, so the threshold voltages of the transistors must be reduced too, which increases leakage.
+Because dynamic power depends on VDD squared, [supply voltages](https://www.instrumentationblog.in/logic-level-shifter-3v3-5v/) have fallen with each process generation, from 5 V in early CMOS to around 1 V or less in modern processors.
+
+Lower voltage reduces power and allows smaller transistors, but it also reduces the current drive, slows switching and shrinks noise margins, so the threshold voltages of the transistors must be reduced too, which increases leakage.
 
 ## Applications
 

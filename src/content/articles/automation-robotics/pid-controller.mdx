@@ -2,15 +2,20 @@
 title: "PID Controller Explained with Tuning Methods"
 description: "PID controller explained: proportional, integral and derivative action, the PID equation, Ziegler-Nichols and lambda tuning, with a worked example."
 pubDate: 2026-11-21
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-21
 discipline: automation-robotics
 subcategory: motion-control
 focusKeyword: "pid controller"
 image: { src: /images/featured/pid-controller.webp, alt: "PID Controller Explained with Tuning Methods: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Ziegler-Nichols rules", "1942"]
+  - ["ZN PID", "Kp = 0.6 Ku, Ti = Pu/2, Td = Pu/8"]
+  - ["Example output", "4.2 %"]
 tags: [pid-controller, control-loop, ziegler-nichols, controller-tuning, feedback-control]
 faq:
   - q: "Why do most process loops use PI instead of full PID control?"
@@ -32,14 +37,25 @@ import Calculator from '../../../components/Calculator.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Steps from '../../../components/Steps.astro';
 
-A PID controller is the most common control algorithm in industry. It runs inside PLCs, DCS controllers, servo drives, temperature controllers and drone flight boards. It measures a process variable, compares it with the setpoint and moves an actuator, such as a valve, heater or motor, to drive the error to zero.
+The temperature controllers, servo drives and drone flight boards you meet all run the same algorithm. The **PID controller** is the most common control algorithm in industry, also found in PLCs and DCS controllers. It measures a process variable, compares it with the setpoint and moves an actuator, such as a valve, heater or motor, to drive the error to zero.
+
+In this article we look at what each of the three terms does, write the PID equation in its standard and parallel forms, and tune a loop with Ziegler-Nichols and lambda methods. You will then work out the settings and output for a real temperature loop and see the practical issues to watch.
 
 <Featured src="/images/featured/pid-controller.webp" alt="PID Controller Explained with Tuning Methods: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="PID controller" kind="noun, control engineering" lead="Three terms and their tuning">
 
-A **PID controller** is a feedback controller that computes its output from the error between the setpoint and the measured value using three terms: proportional (present error), integral (accumulated past error) and derivative (rate of change of error). Tuning picks the three gains, by methods such as Ziegler-Nichols or lambda tuning, for fast and stable control.
+A **PID controller** is a feedback controller that computes its output from the error between the setpoint and the measured value.
+
+- Proportional: present error
+- Integral: accumulated past error
+- Derivative: rate of change of error
+- Tuning picks the three gains
+- Ziegler-Nichols or lambda tuning
 
 </Key>
 
@@ -47,7 +63,9 @@ A **PID controller** is a feedback controller that computes its output from the 
 
 ## How a PID controller works in a closed loop
 
-The controller sits in a feedback loop. A sensor measures the output y of the plant (the actuator plus the process). The summing junction subtracts this measured value from the setpoint r to form the error e = r - y. The P, I and D terms each act on the error, and their sum is the controller output u that drives the plant. Disturbances such as a change in load push y away from r, and the loop corrects them.
+The controller sits in a feedback loop. A sensor measures the output y of the plant (the actuator plus the process). The summing junction subtracts this measured value from the setpoint r to form the error e = r - y.
+
+The P, I and D terms each act on the error, and their sum is the controller output u that drives the plant. Disturbances such as a change in load push y away from r, and the loop corrects them.
 
 <figure class="anim">
 <svg width="680" height="310" viewBox="0 0 680 310" fill="none" role="img" aria-label="PID controller closed loop block diagram: the setpoint enters a summing junction where the measured value is subtracted to give the error, the error feeds parallel proportional, integral and derivative blocks whose outputs are added to form the controller output, which drives the plant, and a sensor measures the plant output and feeds it back to the summing junction">
@@ -96,11 +114,21 @@ The controller sits in a feedback loop. A sensor measures the output y of the pl
 
 ## The three terms of a PID controller
 
+<Tabs><div data-tab="Proportional (P)">
+
 The proportional (P) term changes the output in proportion to the present error: u = Kp·e. A larger Kp gives a faster response, but too much gain causes overshoot and oscillation. On a plant without its own integrating action, P alone leaves a steady-state error (offset), because some error is needed to hold a non-zero output.
+
+</div><div data-tab="Integral (I)">
 
 The integral (I) term adds up the error over time. As long as any error remains, the integral keeps changing the output, so it removes the steady-state offset. It also adds phase lag, so too much integral action makes the loop slower to settle and more oscillatory.
 
-The derivative (D) term responds to how fast the error is changing. It anticipates where the error is heading and brakes the output, which adds damping and reduces overshoot. Because it amplifies high frequency noise, practical controllers filter the derivative and often apply it to the measured value rather than the error, which avoids a large "derivative kick" when the setpoint is stepped.
+</div><div data-tab="Derivative (D)">
+
+The derivative (D) term responds to how fast the error is changing. It anticipates where the error is heading and brakes the output, which adds damping and reduces overshoot.
+
+Because it amplifies high frequency noise, practical controllers filter the derivative and often apply it to the measured value rather than the error, which avoids a large "derivative kick" when the setpoint is stepped.
+
+</div></Tabs>
 
 | Increase in | Rise time | Overshoot | Steady-state error | Main side effect |
 | --- | --- | --- | --- | --- |
@@ -112,9 +140,13 @@ The derivative (D) term responds to how fast the error is changing. It anticipat
 
 The standard (ideal or ISA) form of the PID controller is:
 
+<FormulaCard title="Standard (ISA) PID form" legend={[['u', 'controller output'], ['e', 'error, r minus y'], ['Kp', 'proportional gain'], ['Ti', 'integral time, s'], ['Td', 'derivative time, s']]}>
+
 $$
 u(t) = K_p\left[e(t) + \frac{1}{T_i}\int_0^t e(\tau)\,d\tau + T_d\,\frac{de(t)}{dt}\right]
 $$
+
+</FormulaCard>
 
 Here Ti is the integral time and Td the derivative time, both in seconds. The same controller in parallel form uses separate gains:
 
@@ -138,10 +170,14 @@ Tuning means choosing Kp, Ti and Td for a particular plant. You want a response 
 
 Ziegler and Nichols published two rules in 1942. In the closed loop (ultimate gain) method:
 
+<Steps>
+
 1. Put the controller in P only mode (integral off, derivative zero).
 2. Raise Kp slowly until the measured value oscillates with constant amplitude.
 3. Record this ultimate gain Ku and the period of oscillation Pu.
 4. Calculate the settings from the table below.
+
+</Steps>
 
 | Controller | Kp | Ti | Td |
 | --- | --- | --- | --- |
@@ -153,21 +189,34 @@ The test pushes the loop to the edge of stability, so it is not acceptable on ev
 
 ### Ziegler-Nichols step response method
 
-In the open loop method, the controller is put in manual and the output is stepped. The response is fitted with a dead time L and a slope R, and a = R·L, normalised by the size of the output step. The PID settings are Kp = 1.2/a, Ti = 2L and Td = L/2 (for PI: Kp = 0.9/a and Ti = 3L). Both Ziegler-Nichols rules aim for a quarter amplitude decay ratio, which is fast but oscillatory.
+In the open loop method, the controller is put in manual and the output is stepped. The response is fitted with a dead time L and a slope R, and a = R·L, normalised by the size of the output step.
+
+The PID settings are Kp = 1.2/a, Ti = 2L and Td = L/2 (for PI: Kp = 0.9/a and Ti = 3L). Both Ziegler-Nichols rules aim for a quarter amplitude decay ratio, which is fast but oscillatory.
 
 ### Lambda tuning
 
-For a process modelled as first order plus dead time, with process gain K, time constant T and dead time L, lambda tuning sets Ti = T and Kp = T / (K(λ + L)). The engineer chooses the desired closed loop time constant λ: a larger λ gives a slower, smoother and more robust loop. It is widely used on process plants because it gives no overshoot to setpoint changes and predictable behaviour.
+For a process modelled as first order plus dead time, with process gain K, time constant T and dead time L, lambda tuning sets Ti = T and Kp = T / (K(λ + L)).
+
+The engineer chooses the desired closed loop time constant λ: a larger λ gives a slower, smoother and more robust loop. It is widely used on process plants because it gives no overshoot to setpoint changes and predictable behaviour.
 
 Other methods include Cohen-Coon, internal model control (IMC) rules and the relay autotuners built into many modern controllers.
 
 <Example>
 <dl>
 <dt>Given</dt><dd>A temperature loop is tested with the ultimate gain method. Sustained oscillation starts at Ku = 4.0 %/°C with a period Pu = 20 s. Later, at one instant, the error is 2 °C, the integral of error is 10 °C·s and the error is falling at 0.5 °C/s.</dd>
+
 <dt>Find</dt><dd>(a) Ziegler-Nichols PID settings Kp, Ti and Td; (b) the equivalent parallel gains Ki and Kd; (c) the controller output at that instant.</dd>
+
 <dt>Assumptions</dt><dd>Standard (ISA) PID form; output in percent of span; no output bias; no derivative filter or saturation.</dd>
-<dt>Solution</dt><dd>(a) Kp = 0.6 × 4.0 = 2.4 %/°C; Ti = 20 / 2 = 10 s; Td = 20 / 8 = 2.5 s<br />(b) Ki = Kp / Ti = 2.4 / 10 = 0.24 %/(°C·s); Kd = Kp × Td = 2.4 × 2.5 = 6.0 %·s/°C<br />(c) P term = 2.4 × 2 = 4.8 %; I term = 0.24 × 10 = 2.4 %; D term = 6.0 × (-0.5) = -3.0 %; u = 4.8 + 2.4 - 3.0 = 4.2 %</dd>
+
+<dt>Solution</dt><dd>(a) Kp = 0.6 × 4.0 = 2.4 %/°C; Ti = 20 / 2 = 10 s; Td = 20 / 8 = 2.5 s</dd>
+
+<dd>(b) Ki = Kp / Ti = 2.4 / 10 = 0.24 %/(°C·s); Kd = Kp × Td = 2.4 × 2.5 = 6.0 %·s/°C</dd>
+
+<dd>(c) P term = 2.4 × 2 = 4.8 %; I term = 0.24 × 10 = 2.4 %; D term = 6.0 × (-0.5) = -3.0 %; u = 4.8 + 2.4 - 3.0 = 4.2 %</dd>
+
 <dt>Answer</dt><dd><strong>Kp = 2.4 %/°C, Ti = 10 s, Td = 2.5 s (Ki = 0.24 %/(°C·s), Kd = 6.0 %·s/°C); controller output 4.2 %</strong></dd>
+
 <dt>Limitations</dt><dd>Ziegler-Nichols settings are a starting point aimed at quarter amplitude decay; the loop is usually detuned after testing. A real controller also adds an output bias, a derivative filter and output limits with anti-windup.</dd>
 </dl>
 </Example>

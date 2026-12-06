@@ -3,14 +3,19 @@ title: "Boost Converter Working Principle and Design"
 description: "A boost converter steps a DC voltage up. Learn how it works, the duty cycle equation, inductor and capacitor sizing, losses and a design example."
 pubDate: 2026-11-17
 reviewedDate: 2026-11-17
+updatedDate: 2026-12-06
 discipline: electronics-engineering
 subcategory: power-electronics
 focusKeyword: "boost converter"
 image: { src: /images/featured/boost-converter.webp, alt: "Boost Converter Working Principle and Design: featured diagram" }
-featuredInline: true
 format: working-principle
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Ideal gain", "Vout = Vin / (1 − D)"]
+  - ["Example", "5 V to 12 V at 0.5 A"]
+  - ["Example inductor", "22 µH"]
 tags: [boost-converter, dc-dc-converter, smps, inductor, duty-cycle]
 faq:
   - q: "Can a boost converter produce an output lower than its input?"
@@ -31,14 +36,24 @@ import Example from '../../../components/Example.astro';
 import Calculator from '../../../components/Calculator.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
 
-A boost converter raises a low DC voltage, such as a single lithium cell or a 5 V USB rail, to a higher regulated voltage. It uses the same four parts as a [buck converter](/electronics-engineering/buck-converter/), arranged differently, and it relies on the fact that an inductor resists any sudden change in its current. This article explains the working principle, the design equations, component selection and a complete design example.
+If you have ever run a 12 V circuit from a single lithium cell or a 5 V USB rail, a **boost converter** was doing the work. It raises a low DC voltage to a higher regulated voltage, using the same four parts as a [buck converter](/electronics-engineering/buck-converter/) arranged differently.
+
+In this article we will see how it relies on an inductor resisting any sudden change in its current, and derive the design equations from that. You will then choose components for a complete 5 V to 12 V design and look at the losses and practical limits.
 
 <Featured src="/images/featured/boost-converter.webp" alt="Boost Converter Working Principle and Design: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Boost converter" kind="noun, power electronics" lead="Four things to remember">
 
-A **boost converter** is a switching DC-DC converter that steps a DC voltage **up**. A transistor switch first stores energy in an inductor, then releases it through a diode to the output capacitor and load. In continuous conduction the ideal output voltage is Vout = Vin / (1 − D), where D is the duty cycle.
+A **boost converter** is a switching DC-DC converter that steps a DC voltage up, storing energy in an inductor and releasing it through a diode to the output.
+
+- Vout = Vin / (1 − D)
+- Input current exceeds output current
+- Switch and diode see Vout
+- Right half plane zero
 
 </Key>
 
@@ -85,22 +100,32 @@ A **boost converter** is a switching DC-DC converter that steps a DC voltage **u
 
 The boost converter has four power components:
 
-- **Switch S,** usually an n-channel MOSFET from the switch node to ground, turned on and off by a pulse width modulation (PWM) controller. Its operation is covered in [transistor working principle](/electronics-engineering/transistor-working-principle/).
-- **Inductor L,** in series with the input. It stores energy when the switch is on and keeps the input current flowing when the switch is off.
-- **[Diode](/electronics-engineering/what-is-a-diode/) D,** usually a Schottky diode, which passes current to the output only when the switch is off and blocks the output capacitor from discharging through the switch.
-- **Output capacitor C,** which holds the output voltage up and supplies the load while the diode is not conducting.
+<Cards items={[
+  { icon: '', title: 'Switch S', text: 'Usually an n-channel MOSFET from the switch node to ground, turned on and off by a pulse width modulation (PWM) controller. Its operation is covered in [transistor working principle](/electronics-engineering/transistor-working-principle/).' },
+  { icon: '', title: 'Inductor L', text: 'In series with the input. It stores energy when the switch is on and keeps the input current flowing when the switch is off.' },
+  { icon: '', title: 'Diode D', text: 'Usually a Schottky [diode](/electronics-engineering/what-is-a-diode/), which passes current to the output only when the switch is off and blocks the output capacitor from discharging through the switch.' },
+  { icon: '', title: 'Output capacitor C', text: 'Holds the output voltage up and supplies the load while the diode is not conducting.' },
+]} />
 
 ## How a boost converter works step by step
+
+<Steps>
 
 1. **Switch on (time D × T).** The switch connects the right end of the inductor to ground. The full input voltage appears across L, so the inductor current rises linearly and energy builds up in its magnetic field. The diode is reverse biased because its cathode is at Vout, and the capacitor alone supplies the load.
 2. **Switch off (time (1 − D) × T).** The inductor current cannot change instantly, so the switch node voltage rises until the diode conducts. The inductor now has Vin − Vout across it, which is negative, and its current falls linearly. The source and the inductor act in series, so the output receives a voltage higher than the input.
 3. **Repeat.** The controller repeats this at the switching frequency fsw and adjusts D to hold the output at its set value as the input voltage and load change.
 
+</Steps>
+
 In steady state the inductor current must return to the same value at the end of every period, so the average inductor voltage is zero (**volt-second balance**):
+
+<FormulaCard title="Boost converter gain" legend={[["Vin", "input voltage, V"], ["Vout", "output voltage, V"], ["D", "duty cycle, 0 to 1"], ["T", "switching period, s"]]}>
 
 $$
 V_{in}\,D\,T + (V_{in} - V_{out})(1 - D)\,T = 0 \quad\Rightarrow\quad V_{out} = \frac{V_{in}}{1 - D}
 $$
+
+</FormulaCard>
 
 Because an ideal converter has no losses, input power equals output power. The average input current, which is also the average inductor current, is therefore larger than the output current:
 
@@ -150,10 +175,17 @@ The capacitor's ESR adds further ripple, because the capacitor sees the pulsed d
 <Example>
 <dl>
 <dt>Given</dt><dd>Vin = 5 V, Vout = 12 V, Iout = 0.5 A, fsw = 500 kHz, inductor ripple target 30 percent of Iout × Vout / Vin, output ripple target 50 mV.</dd>
+
 <dt>Find</dt><dd>Duty cycle, inductor value, average and peak inductor current, and output capacitance.</dd>
+
 <dt>Assumptions</dt><dd>Ideal components, continuous conduction, capacitor ESR ignored for the first estimate.</dd>
-<dt>Solution</dt><dd>D = 1 − 5 / 12 = 0.583<br />ΔIL target = 0.3 × 0.5 × 12 / 5 = 0.36 A<br />L = 5 × 0.583 / (500,000 × 0.36) = 16.2 µH, so choose 22 µH<br />Actual ΔIL = 5 × 0.583 / (500,000 × 0.000022) = 0.265 A<br />Iin = 0.5 / (1 − 0.583) = 1.2 A<br />IL(peak) = 1.2 + 0.265 / 2 = 1.33 A<br />C = 0.5 × 0.583 / (500,000 × 0.05) = 11.7 µF, so choose 22 µF ceramic, giving about 26.5 mV of ripple</dd>
+
+<dt>Solution</dt><dd>D = 1 − 5 / 12 = 0.583<br />ΔIL target = 0.3 × 0.5 × 12 / 5 = 0.36 A<br />L = 5 × 0.583 / (500,000 × 0.36) = 16.2 µH, so choose 22 µH<br />Actual ΔIL = 5 × 0.583 / (500,000 × 0.000022) = 0.265 A</dd>
+
+<dd>Iin = 0.5 / (1 − 0.583) = 1.2 A<br />IL(peak) = 1.2 + 0.265 / 2 = 1.33 A<br />C = 0.5 × 0.583 / (500,000 × 0.05) = 11.7 µF, so choose 22 µF ceramic, giving about 26.5 mV of ripple</dd>
+
 <dt>Answer</dt><dd><strong>D ≈ 0.58, L = 22 µH rated above 1.33 A with margin, C = 22 µF low ESR ceramic, switch and diode rated above 12 V</strong></dd>
+
 <dt>Limitations</dt><dd>Losses raise the real duty cycle and the input current. Ceramic capacitors lose capacitance under DC bias, so check the effective value at 12 V. The control loop must be compensated for the right half plane zero.</dd>
 </dl>
 </Example>
@@ -172,15 +204,21 @@ The main losses are the same as in other switching converters:
 
 Erickson and Maksimović show that the inductor winding resistance limits the voltage gain. With losses, the real gain reaches a maximum and then falls as D approaches 1, so the ideal equation is only valid at moderate duty cycles.
 
-A boost converter also has no way to disconnect the load. When the switch is off, the input connects to the output through L and D, so the output cannot fall below Vin minus a diode drop, and a short circuit on the output is not limited by the switch. Startup inrush into the output capacitor is a related issue. Many integrated boost regulators add a load disconnect switch for this reason.
+A boost converter also has no way to disconnect the load. When the switch is off, the input connects to the output through L and D, so the output cannot fall below Vin minus a diode drop, and a short circuit on the output is not limited by the switch.
+
+Startup inrush into the output capacitor is a related issue. Many integrated boost regulators add a load disconnect switch for this reason.
 
 ## Continuous and discontinuous conduction
 
-In **continuous conduction mode** (CCM), the inductor current never reaches zero and Vout = Vin / (1 − D). At light load the inductor current falls to zero before the end of each period. In this **discontinuous conduction mode** (DCM), the gain depends on the load as well as D, and the controller must adjust D further. Many controllers use pulse skipping at light load to keep efficiency high.
+In **continuous conduction mode** (CCM), the inductor current never reaches zero and Vout = Vin / (1 − D). At light load the inductor current falls to zero before the end of each period.
+
+In this **discontinuous conduction mode** (DCM), the gain depends on the load as well as D, and the controller must adjust D further. Many controllers use pulse skipping at light load to keep efficiency high.
 
 ## Control and the right half plane zero
 
-Mohan and Erickson both show that the CCM boost converter has a right half plane zero in its control-to-output transfer function. When D increases, the diode conducts for a shorter part of each period, so the output dips for a moment before the larger inductor current raises it. This limits the crossover frequency of the voltage loop, and current mode control is common in practice.
+Mohan and Erickson both show that the CCM boost converter has a right half plane zero in its control-to-output transfer function. When D increases, the diode conducts for a shorter part of each period, so the output dips for a moment before the larger inductor current raises it.
+
+This limits the crossover frequency of the voltage loop, and current mode control is common in practice.
 
 ## Boost converter applications
 

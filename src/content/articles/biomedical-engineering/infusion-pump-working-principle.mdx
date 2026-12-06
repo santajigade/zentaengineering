@@ -2,15 +2,20 @@
 title: "Infusion Pump Working Principle and Types"
 description: "Infusion pump working principle explained: peristaltic and syringe mechanisms, sensors, alarms, accuracy testing, pump types and a worked flow example."
 pubDate: 2026-11-16
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-16
 discipline: biomedical-engineering
 subcategory: medical-devices
 focusKeyword: "infusion pump"
 image: { src: /images/featured/infusion-pump-working-principle.webp, alt: "Infusion Pump Working Principle and Types: featured diagram" }
-featuredInline: true
 format: working-principle
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Safety standard", "IEC 60601-2-24"]
+  - ["US class", "Class II (21 CFR 880.5725)"]
+  - ["Trumpet curve windows", "2 to 31 min"]
 tags: [infusion-pump, syringe-pump, peristaltic-pump, medical-devices, iec-60601]
 faq:
   - q: "What is the difference between an infusion pump and a gravity drip?"
@@ -32,14 +37,24 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
 
-An infusion pump replaces the guesswork of a gravity drip with a motor driven mechanism that moves a known volume of fluid for every step of the motor. Hospitals use infusion pumps for intravenous fluids, antibiotics, anaesthetic drugs, chemotherapy, insulin, pain relief and enteral feeding. For an engineer, the device combines a precise mechanical drive, pressure and air sensors, embedded software and a strict safety standard, IEC 60601-2-24, in one bedside unit.
+Next to almost every hospital bed you will see an **infusion pump** beeping beside the drip stand. It replaces the guesswork of a gravity drip with a motor driven mechanism that moves a known volume of fluid for every motor step, for IV fluids, antibiotics, anaesthetic drugs, chemotherapy, insulin, pain relief and enteral feeding.
+
+For an engineer, the device combines a precise mechanical drive, pressure and air sensors, embedded software and a strict safety standard, IEC 60601-2-24, in one bedside unit. In this article we will see how peristaltic and syringe pumps work, how they sense faults and are tested for accuracy, and then size the motor step rate for a real syringe pump.
 
 <Featured src="/images/featured/infusion-pump-working-principle.webp" alt="Infusion Pump Working Principle and Types: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Infusion pump" kind="noun, medical devices" lead="Four things to remember">
 
-An **infusion pump** is a medical device that delivers fluids, drugs or nutrients into a patient at a controlled flow rate. It works by positive displacement: a motor drives either peristaltic fingers that squeeze an administration set or a lead screw that pushes a syringe plunger, while sensors detect occlusion and air and trigger alarms.
+An **infusion pump** is a medical device that delivers fluids, drugs or nutrients into a patient at a controlled flow rate, by positive displacement.
+
+- Peristaltic fingers squeeze the set
+- Or a lead screw pushes a syringe
+- Sensors detect occlusion and air
+- Alarms stop delivery
 
 </Key>
 
@@ -97,15 +112,23 @@ Every infusion pump is a **positive displacement** machine. Unlike a [centrifuga
 
 ### Peristaltic (volumetric) pumps
 
-A volumetric pump uses a dedicated administration set with a pumping segment of flexible tubing. In a **linear peristaltic** design, a motor turns a camshaft that drives a row of fingers. The fingers press the tube against a fixed platen one after another, so at least one finger always seals the tube. The sealed pocket moves downstream like a wave, which prevents free flow and pushes a fixed volume on each cycle. A **rotary peristaltic** design does the same with rollers on a rotor squeezing a curved length of tube.
+A volumetric pump uses a dedicated administration set with a pumping segment of flexible tubing. In a **linear peristaltic** design, a motor turns a camshaft that drives a row of fingers. The fingers press the tube against a fixed platen one after another, so at least one finger always seals the tube.
+
+The sealed pocket moves downstream like a wave, which prevents free flow and pushes a fixed volume on each cycle. A **rotary peristaltic** design does the same with rollers on a rotor squeezing a curved length of tube.
 
 The volume per cycle depends on the internal diameter and elasticity of the tubing, which is why MHRA guidance stresses using only the administration sets specified for each pump.
 
 ### Syringe pumps
 
-A syringe pump holds a standard syringe in a clamp. A stepper motor turns a lead screw, and a half nut on the screw moves a pusher block that drives the plunger. The volume delivered is the plunger travel multiplied by the internal cross sectional area of the barrel. Because the pump must know that area, the user selects the syringe brand and size, or the pump identifies it. Syringe pumps suit small volumes and low rates, such as neonatal care and potent drugs, where smooth delivery matters. The choice of motor and drive is similar to the trade offs in [servo vs stepper motors](/automation-robotics/servo-vs-stepper-motor/).
+A syringe pump holds a standard syringe in a clamp. A stepper motor turns a lead screw, and a half nut on the screw moves a pusher block that drives the plunger. The volume delivered is the plunger travel multiplied by the internal cross sectional area of the barrel.
+
+Because the pump must know that area, the user selects the syringe brand and size, or the pump identifies it. Syringe pumps suit small volumes and low rates, such as neonatal care and potent drugs, where smooth delivery matters.
+
+The choice of motor and drive is similar to the trade offs in [servo vs stepper motors](/automation-robotics/servo-vs-stepper-motor/).
 
 ## Operation step by step
+
+<Steps>
 
 1. **Prime and load:** the set or syringe is primed to remove air, then loaded so the pumping segment or plunger is held in the mechanism. A free flow clamp stops uncontrolled flow when the door opens.
 2. **Programme:** the user enters rate, volume to be infused (VTBI) or a dose. Smart pumps check the entry against a drug library.
@@ -113,14 +136,20 @@ A syringe pump holds a standard syringe in a clamp. A stepper motor turns a lead
 4. **Monitor:** pressure sensors watch for occlusion, an air in line detector watches for bubbles, and the pump checks door, battery and end of infusion.
 5. **Alarm and stop:** on a fault the pump stops delivery and alarms. Some pumps relieve the downstream pressure after an occlusion so that a bolus is not pushed into the patient when the blockage clears.
 
+</Steps>
+
 ## Sensors, alarms and accuracy
 
-- **Downstream occlusion:** a pressure sensor on the line after the pump detects a kinked line or blocked cannula. Many pumps allow the threshold to be set, and a lower threshold gives faster detection.
-- **Upstream occlusion:** a sensor before the pump detects a closed clamp or empty container.
-- **Air in line:** an ultrasonic sensor across the tube detects bubbles because air transmits ultrasound far worse than liquid.
-- **Syringe sensors:** detect plunger position, syringe size and a near empty syringe.
+<Cards items={[
+  { icon: '', title: 'Downstream occlusion', text: 'A pressure sensor on the line after the pump detects a kinked line or blocked cannula. Many pumps allow the threshold to be set, and a lower threshold gives faster detection.' },
+  { icon: '', title: 'Upstream occlusion', text: 'A sensor before the pump detects a closed clamp or empty container.' },
+  { icon: '', title: 'Air in line', text: 'An ultrasonic sensor across the tube detects bubbles because air transmits ultrasound far worse than liquid.' },
+  { icon: '', title: 'Syringe sensors', text: 'Detect plunger position, syringe size and a near empty syringe.' },
+]} />
 
-IEC 60601-2-24:2012 specifies how accuracy is tested. Fluid output is weighed on a balance over time, and errors are plotted as a **trumpet curve**: maximum and minimum percentage flow error against observation windows from 2 to 31 minutes. Short windows show larger errors, which matter for drugs with short half lives. A start up curve shows how long the pump takes to reach the set rate. MHRA guidance notes that siphoning and head height changes can also alter delivery from syringe pumps, so the syringe should be secured and the pump kept near the patient's level.
+IEC 60601-2-24:2012 specifies how accuracy is tested. Fluid output is weighed on a balance over time, and errors are plotted as a **trumpet curve**: maximum and minimum percentage flow error against observation windows from 2 to 31 minutes. Short windows show larger errors, which matter for drugs with short half lives.
+
+A start up curve shows how long the pump takes to reach the set rate. MHRA guidance notes that siphoning and head height changes can also alter delivery from syringe pumps, so the syringe should be secured and the pump kept near the patient's level.
 
 The FDA's Infusion Pump Improvement Initiative of 2010 reported about 56,000 adverse event reports linked to infusion pumps from 2005 to 2009, and identified software defects, user interface problems and mechanical or electrical failures among the causes. That work led to stronger design and premarket requirements.
 
@@ -146,9 +175,13 @@ $$
 
 For a syringe pump, the flow equals barrel area times plunger speed:
 
+<FormulaCard title="Syringe pump flow" legend={[['Q', 'flow rate, mm³/h (1 mL = 1000 mm³)'], ['A', 'barrel area, mm²'], ['v', 'plunger speed, mm/h'], ['d', 'internal barrel diameter, mm']]}>
+
 $$
 Q = A\,v, \qquad A = \frac{\pi d^2}{4}
 $$
+
+</FormulaCard>
 
 With a lead screw of pitch p and a stepper motor of N steps per revolution, the plunger speed sets the step rate:
 

@@ -2,15 +2,21 @@
 title: "How MRI Works: Magnets, Radio Waves and Images"
 description: "How MRI works: the superconducting magnet, Larmor precession, RF pulses, T1 and T2 relaxation, gradient encoding, safety and a worked example."
 pubDate: 2026-11-13
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-13
 discipline: biomedical-engineering
 subcategory: medical-imaging
 focusKeyword: "how mri works"
 image: { src: /images/featured/how-mri-works.webp, alt: "How MRI Works: Magnets, Radio Waves and Images: featured diagram" }
-featuredInline: true
 format: working-principle
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Hydrogen γ/2π", "42.58 MHz/T"]
+  - ["Clinical fields", "1.5 T and 3 T"]
+  - ["Magnet temperature", "About 4 K"]
+  - ["Safety standard", "IEC 60601-2-33"]
 tags: [mri, medical-imaging, larmor-frequency, relaxation, gradient-coils]
 faq:
   - q: "Does MRI use ionising radiation?"
@@ -30,14 +36,25 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
 
-Magnetic resonance imaging (MRI) gives some of the best soft tissue contrast of any imaging method, without ionising radiation. Understanding how MRI works means following a chain of physics: nuclear magnetism, resonance, relaxation and Fourier encoding, all built on a large superconducting magnet. This article explains each step and the hardware behind it. For a comparison with X-ray, CT and ultrasound, see [medical imaging modalities](/biomedical-engineering/medical-imaging-modalities/).
+If you have seen the loud tunnel scanner in a hospital, you have met magnetic resonance imaging (MRI), which gives some of the best soft tissue contrast of any imaging method without ionising radiation. Understanding **how MRI works** means following a chain of physics: nuclear magnetism, resonance, relaxation and Fourier encoding, all built on a large superconducting magnet.
+
+In this article we will go through each step and the hardware behind it, then work out the Larmor frequency at 1.5 T and 3 T. For a comparison with X-ray, CT and ultrasound, see [medical imaging modalities](/biomedical-engineering/medical-imaging-modalities/).
 
 <Featured src="/images/featured/how-mri-works.webp" alt="How MRI Works: Magnets, Radio Waves and Images: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="How MRI works" kind="noun, medical imaging" lead="Five steps to remember">
 
-**How MRI works:** a strong magnetic field aligns hydrogen nuclei in the body, a radiofrequency pulse at their Larmor frequency tips them over, and as they precess and relax they induce a small signal in a receive coil. Gradient coils encode position into that signal, and a computer reconstructs the image by Fourier transform.
+**How MRI works:** a strong magnetic field aligns hydrogen nuclei, an RF pulse tips them over, and as they precess and relax they induce a signal in a receive coil.
+
+- Alignment in B0
+- RF excitation at Larmor frequency
+- Signal in receive coil
+- T1 and T2 relaxation
+- Gradient encoding, Fourier reconstruction
 
 </Key>
 
@@ -49,9 +66,13 @@ Outside a magnet, the moments point in random directions and cancel. Inside a st
 
 The moments do not simply line up; they **precess** around B0 like a spinning top in gravity. The precession frequency is the **Larmor frequency**:
 
+<FormulaCard title="Larmor frequency" legend={[['f0', 'precession (Larmor) frequency, MHz'], ['γ/2π', '42.58 MHz/T for hydrogen'], ['B0', 'static field strength, T']]}>
+
 $$
 f_0 = \frac{\gamma}{2\pi} B_0
 $$
+
+</FormulaCard>
 
 For hydrogen, the gyromagnetic ratio divided by 2π is 42.58 MHz/T. At clinical field strengths of 1.5 T and 3 T, this puts the Larmor frequency in the radiofrequency (RF) band, which is why MRI uses RF coils and electronics similar to radio equipment.
 
@@ -107,19 +128,25 @@ For hydrogen, the gyromagnetic ratio divided by 2π is 42.58 MHz/T. At clinical 
 <figcaption>Simplified MRI scanner cross section, the order of events in one imaging sequence, and the signal path from coil to image.</figcaption>
 </figure>
 
-- **Superconducting magnet:** produces the static field B0 along the bore. Its windings of niobium titanium wire are cooled by liquid helium to about 4 K, so they carry current with zero resistance and the field stays on permanently.
-- **Gradient coils:** three sets of coils (x, y and z) that add a small, controllable field which varies linearly with position. Gradient strength is quoted in mT/m. Fast switching of these coils causes the loud knocking during a scan.
-- **RF coils:** the body coil built into the bore transmits the RF pulse; dedicated local coils for the head, knee or spine sit close to the anatomy and receive the weak signal with better signal to noise ratio.
-- **RF system and receiver:** a power amplifier drives the transmit coil, and a low noise receiver amplifies and digitises the returning signal. The digitiser must sample fast enough to satisfy the [sampling theorem](/electronics-engineering/sampling-theorem/) for the signal bandwidth.
-- **Shielding and computer:** a Faraday cage (RF shield) around the scan room blocks external radio signals, and the computer controls the pulse sequence and reconstructs the images.
+<Cards items={[
+  { icon: '', title: 'Superconducting magnet', text: 'Produces the static field B0 along the bore. Its windings of niobium titanium wire are cooled by liquid helium to about 4 K, so they carry current with zero resistance and the field stays on permanently.' },
+  { icon: '', title: 'Gradient coils', text: 'Three sets of coils (x, y and z) that add a small, controllable field which varies linearly with position. Gradient strength is quoted in mT/m. Fast switching of these coils causes the loud knocking during a scan.' },
+  { icon: '', title: 'RF coils', text: 'The body coil built into the bore transmits the RF pulse; dedicated local coils for the head, knee or spine sit close to the anatomy and receive the weak signal with better signal to noise ratio.' },
+  { icon: '', title: 'RF system and receiver', text: 'A power amplifier drives the transmit coil, and a low noise receiver amplifies and digitises the returning signal. The digitiser must sample fast enough to satisfy the [sampling theorem](/electronics-engineering/sampling-theorem/) for the signal bandwidth.' },
+  { icon: '', title: 'Shielding and computer', text: 'A Faraday cage (RF shield) around the scan room blocks external radio signals, and the computer controls the pulse sequence and reconstructs the images.' },
+]} />
 
 ## How MRI works step by step
+
+<Steps>
 
 1. **Alignment.** The patient lies in B0 and a net magnetisation M0 builds up along z.
 2. **Excitation.** A short RF pulse at the Larmor frequency produces a weak rotating magnetic field B1. In resonance, it tips M away from z. A **90° pulse** lays it fully into the transverse (xy) plane.
 3. **Signal.** The transverse magnetisation precesses at f0, and by Faraday's law of induction it induces a voltage in the receive coil. This decaying signal is the **free induction decay** (FID), or an echo when refocusing pulses are used.
 4. **Relaxation.** The magnetisation returns to equilibrium through two processes, T1 and T2, which differ from tissue to tissue and give MRI its contrast.
 5. **Encoding and reconstruction.** Gradients make the frequency and phase of the signal depend on position. The digitised data fill a data matrix called **k-space**, and a 2D Fourier transform turns k-space into the image.
+
+</Steps>
 
 ## T1 and T2 relaxation and image contrast
 
@@ -137,7 +164,9 @@ $$
 M_{xy}(t) = M_{xy}(0)\, e^{-t/T_2}
 $$
 
-After one T2, the transverse magnetisation has fallen to about 37% of its starting value. T2 is always shorter than T1. Field inhomogeneity adds extra dephasing, so the observed FID decays with a shorter time constant called **T2\***; a spin echo uses a 180° refocusing pulse to reverse this extra dephasing.
+After one T2, the transverse magnetisation has fallen to about 37% of its starting value. T2 is always shorter than T1.
+
+Field inhomogeneity adds extra dephasing, so the observed FID decays with a shorter time constant called **T2\***; a spin echo uses a 180° refocusing pulse to reverse this extra dephasing.
 
 The operator selects contrast with two timing parameters: the **repetition time (TR)** between excitations and the **echo time (TE)** from excitation to signal readout.
 

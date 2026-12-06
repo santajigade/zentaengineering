@@ -3,15 +3,19 @@ title: "How Neural Networks Work: Neurons, Layers and Training"
 description: "How neural networks work: artificial neurons, weights and biases, activation functions, layers, forward pass, loss, backpropagation and gradient descent."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-13
+updatedDate: 2026-12-06
 discipline: ai-data-engineering
 subcategory: deep-learning
 focusKeyword: "how neural networks work"
 image: { src: /images/featured/how-neural-networks-work.webp, alt: "How Neural Networks Work: Neurons, Layers and Training: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["Default hidden activation", "ReLU"]
+  - ["Backpropagation popularised", "1986"]
+  - ["Example network", "46 trainable parameters"]
 tags: [neural-networks, deep-learning, backpropagation, activation-function, gradient-descent]
 faq:
   - q: "Why do neural networks need activation functions?"
@@ -31,14 +35,25 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
 
-Neural networks power image recognition, speech assistants, translation, recommendation systems and large language models. Despite their reputation, the core ideas are simple: weighted sums, non-linear functions and a method for adjusting weights to reduce error. This article explains each piece step by step.
+Every time your phone recognises a face, a speech assistant answers you or a site recommends a product, a neural network is at work. They also power translation and large language models, and despite their reputation, how neural networks work comes down to a few simple ideas.
+
+Those ideas are weighted sums, non-linear functions and a method for adjusting weights to reduce error. In this article we will build up each piece step by step, then train a single neuron by hand for one gradient descent step.
 
 <Featured src="/images/featured/how-neural-networks-work.webp" alt="How Neural Networks Work: Neurons, Layers and Training: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="How neural networks work" kind="noun, machine learning" lead="Five things to remember">
 
-**How neural networks work:** an artificial neural network is layers of simple neurons. Each neuron multiplies its inputs by **weights**, adds a **bias** and applies a non-linear **activation function**, and data flows forward from input to output. In training, a **loss function** measures the error, **backpropagation** finds each weight's gradient and **gradient descent** adjusts the weights.
+**How neural networks work:** an artificial neural network is layers of simple neurons, and data flows forward from input to output.
+
+- Weighted inputs plus bias
+- Non-linear activation function
+- Loss function measures error
+- Backpropagation finds gradients
+- Gradient descent adjusts weights
 
 </Key>
 
@@ -48,20 +63,28 @@ Neural networks power image recognition, speech assistants, translation, recomme
 
 A neuron receives inputs x₁ to xₙ, each multiplied by a weight. It adds them with a bias b, then applies an activation function f:
 
+<FormulaCard title="Artificial neuron" legend={[["xᵢ", "inputs"], ["wᵢ", "weights"], ["b", "bias"], ["f", "activation function"], ["a", "output passed to the next layer"]]}>
+
 $$
 z = \sum_{i=1}^{n} w_i x_i + b \qquad a = f(z)
 $$
+
+</FormulaCard>
 
 The weights decide how much each input matters and in which direction; the bias shifts the threshold. The output a is passed to neurons in the next layer.
 
 ### Activation functions
 
-- **ReLU (rectified linear unit):** f(z) = max(0, z). Simple, fast and the default for hidden layers.
-- **Sigmoid:** squashes values to between 0 and 1; used for binary probabilities.
-- **Tanh:** squashes to between −1 and 1.
-- **Softmax:** turns a vector of scores into probabilities that sum to 1; used for multi-class outputs.
+<Cards items={[
+  { icon: '', title: 'ReLU (rectified linear unit)', text: 'f(z) = max(0, z). Simple, fast and the default for hidden layers.' },
+  { icon: '', title: 'Sigmoid', text: 'Squashes values to between 0 and 1; used for binary probabilities.' },
+  { icon: '', title: 'Tanh', text: 'Squashes to between −1 and 1.' },
+  { icon: '', title: 'Softmax', text: 'Turns a vector of scores into probabilities that sum to 1; used for multi-class outputs.' },
+]} />
 
-Non-linear activations are essential: without them, many layers would behave like one linear layer. ReLU became the default because its gradient does not shrink for positive inputs, which helps deep networks train. Sigmoid and tanh saturate for large inputs, so their gradients become tiny and learning slows in early layers, a problem known as the **vanishing gradient**.
+Non-linear activations are essential: without them, many layers would behave like one linear layer.
+
+ReLU became the default because its gradient does not shrink for positive inputs, which helps deep networks train. Sigmoid and tanh saturate for large inputs, so their gradients become tiny and learning slows in early layers, a problem known as the **vanishing gradient**.
 
 ## Layers and architecture
 
@@ -100,22 +123,31 @@ Specialised architectures exist for different data: **convolutional neural netwo
 
 ## Forward pass
 
-Think of the forward pass as a chain of simple calculations. The first hidden layer might learn to respond to basic patterns, such as edges in an image or a rising trend in a sensor signal. The next layer combines those into larger patterns, and the output layer turns them into a decision.
+Think of the forward pass as a chain of simple calculations.
 
+The first hidden layer might learn to respond to basic patterns, such as edges in an image or a rising trend in a sensor signal. The next layer combines those into larger patterns, and the output layer turns them into a decision.
 
-To make a prediction, input values flow layer by layer: each neuron computes its weighted sum and activation, and passes the result on. The output layer's values are the prediction. In matrix form, a whole layer is computed as a = f(Wx + b), which is why neural networks run so well on GPUs, processors built for large matrix operations.
+To make a prediction, input values flow layer by layer: each neuron computes its weighted sum and activation, and passes the result on. The output layer's values are the prediction.
+
+In matrix form, a whole layer is computed as a = f(Wx + b), which is why neural networks run so well on GPUs, processors built for large matrix operations.
 
 ## How neural networks work during training
+
+<Steps>
 
 1. **Loss function:** measures the error between the prediction and the true label. Mean squared error is typical for regression; cross-entropy for classification.
 2. **Backpropagation:** applies the chain rule of calculus backwards through the network to compute the gradient of the loss with respect to every weight, that is, how much the loss would change if each weight changed slightly. Rumelhart, Hinton and Williams popularised the method in 1986.
 3. **Gradient descent:** updates each weight a small step in the direction that reduces the loss:
 
+</Steps>
+
 $$
 w \leftarrow w - \eta \,\frac{\partial L}{\partial w}
 $$
 
-where η is the **learning rate**. Training uses small random batches of examples (**stochastic or mini-batch gradient descent**), and optimisers such as Adam adapt the step size for each weight. One pass over the whole training set is an **epoch**; training usually takes many epochs.
+where η is the **learning rate**.
+
+Training uses small random batches of examples (**stochastic or mini-batch gradient descent**), and optimisers such as Adam adapt the step size for each weight. One pass over the whole training set is an **epoch**; training usually takes many epochs.
 
 <Example>
 <dl>
@@ -130,10 +162,14 @@ where η is the **learning rate**. Training uses small random batches of example
 
 ## Common training problems
 
+<div class="v2-dont">
+
 - **Learning rate too high:** the loss jumps around or grows instead of falling.
 - **Learning rate too low:** training is very slow and can stall.
 - **Underfitting:** the model is too simple or trained too briefly, so both training and validation error stay high.
 - **Overfitting:** training error keeps falling while validation error starts to rise.
+
+</div>
 
 Plotting training and validation loss after each epoch is the simplest way to spot these problems.
 
@@ -141,11 +177,15 @@ Plotting training and validation loss after each epoch is the simplest way to sp
 
 The goal is good performance on new data, not just the training set. Engineers:
 
+<div class="v2-do">
+
 - Hold out **validation and test sets** to measure generalisation.
 - Use **regularisation**: weight decay, dropout and early stopping.
 - Apply **data augmentation**, such as flipping or cropping images.
 - Normalise inputs and use batch or layer normalisation inside the network.
 - Tune hyperparameters: learning rate, number of layers and neurons, batch size.
+
+</div>
 
 ## Where neural networks are used
 

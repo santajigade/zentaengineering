@@ -3,15 +3,19 @@ title: "Servo Motor vs Stepper Motor: Differences Explained"
 description: "Servo motor vs stepper motor compared: how each works, open and closed loop control, torque and speed, accuracy, cost and how to choose for an application."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-15
+updatedDate: 2026-12-06
 discipline: automation-robotics
 subcategory: motion-control
 focusKeyword: "servo motor vs stepper motor"
 image: { src: /images/featured/servo-vs-stepper-motor.webp, alt: "Servo Motor vs Stepper Motor: Differences Explained: featured diagram" }
-featuredInline: true
 format: comparison
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["Stepper step", "1.8°, 200 per rev"]
+  - ["Servo peak torque", "2 to 3 times rated"]
+  - ["Servo speed", "Often 3000 to 6000 rpm"]
 tags: [servo-motor, stepper-motor, motion-control, encoder, microstepping]
 faq:
   - q: "Why do stepper motors lose steps?"
@@ -32,14 +36,23 @@ import Calculator from '../../../components/Calculator.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Tabs from '../../../components/Tabs.astro';
 
-Precise motion is at the heart of CNC machines, robots, packaging lines, 3D printers and pick and place systems. Two motor technologies dominate small and medium motion axes: stepper motors and servo motors. Choosing the right one affects machine speed, accuracy, reliability and cost.
+Look inside a 3D printer, a CNC machine or a pick and place system and you will find precise motion axes. Two motor technologies dominate small and medium axes, so the **servo motor vs stepper motor** choice comes up on almost every design. It affects machine speed, accuracy, reliability and cost.
+
+In this article we see how each motor works, compare them side by side, and work out the power and pulse rate for two real axes. You will finish with clear rules for choosing and sizing either one.
 
 <Featured src="/images/featured/servo-vs-stepper-motor.webp" alt="Servo Motor vs Stepper Motor: Differences Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Servo motor vs stepper motor" kind="noun, motion control" lead="Four differences to remember">
 
-**Servo motor vs stepper motor** is a comparison of two motion control motors. A stepper moves a fixed step, commonly 1.8°, per pulse, usually in open loop, so it is simple and cheap but can lose steps. A servo uses an encoder and drive in a closed loop, giving higher speed, dynamic torque and confirmed position.
+**Servo motor vs stepper motor** is a comparison of two motion control motors: an open loop motor that moves a fixed step per pulse, and a closed loop motor with an encoder and drive.
+
+- Stepper: commonly 1.8° per step
+- Stepper: simple, cheap, can lose steps
+- Servo: higher speed and dynamic torque
+- Servo: confirmed position
 
 </Key>
 
@@ -47,7 +60,9 @@ Precise motion is at the heart of CNC machines, robots, packaging lines, 3D prin
 
 ## How a stepper motor works
 
-A stepper motor has a toothed rotor (permanent magnet or hybrid) and a stator with several windings. The driver energises the windings in sequence; each change pulls the rotor to the next stable position, one step. A typical hybrid stepper has 200 full steps per revolution (1.8° per step). Speed is set by the pulse frequency, and position by counting pulses, so no feedback is needed in basic systems.
+A stepper motor has a toothed rotor (permanent magnet or hybrid) and a stator with several windings. The driver energises the windings in sequence; each change pulls the rotor to the next stable position, one step.
+
+A typical hybrid stepper has 200 full steps per revolution (1.8° per step). Speed is set by the pulse frequency, and position by counting pulses, so no feedback is needed in basic systems.
 
 **Microstepping** drivers control the phase currents in finer increments, for example 16 microsteps per full step, which smooths motion and reduces resonance.
 
@@ -61,7 +76,9 @@ Key characteristics:
 
 ## How a servo motor works
 
-An industrial servo system has three parts: a motor (usually a permanent magnet synchronous AC motor), a **feedback device** (encoder or resolver) and a **servo drive**. The drive compares the commanded position and speed with the feedback and adjusts motor current in nested control loops: current (torque), velocity and position. Any error, from load changes or disturbances, is corrected within milliseconds.
+An industrial servo system has three parts: a motor (usually a permanent magnet synchronous AC motor), a **feedback device** (encoder or resolver) and a **servo drive**. The drive compares the commanded position and speed with the feedback and adjusts motor current in nested control loops: current (torque), velocity and position.
+
+Any error, from load changes or disturbances, is corrected within milliseconds.
 
 <figure class="anim">
 <svg width="580" height="260" viewBox="0 0 580 260" fill="none" role="img" aria-label="Top: open loop stepper system where a controller sends step and direction pulses to a driver that powers the stepper motor with no feedback. Bottom: closed loop servo system where a controller sends a command to a servo drive that powers the motor, and an encoder on the motor feeds position back to the drive">
@@ -114,19 +131,28 @@ Key characteristics:
 
 The mechanical power of a motor is torque times angular speed:
 
+<FormulaCard title="Mechanical power of a motor" legend={[['P', 'power, W'], ['T', 'torque, N·m'], ['ω', 'angular speed, rad/s'], ['N', 'speed, rpm']]}>
+
 $$
 P = T\,\omega = T \cdot \frac{2\pi N}{60}
 $$
+
+</FormulaCard>
 
 with T in N·m, N in rpm and P in watts. Because stepper torque falls with speed, a stepper's power peaks at a moderate speed, while a servo's power rises nearly in proportion to speed up to its rating.
 
 <Example>
 <dl>
 <dt>Given</dt><dd>An axis needs 2 N·m at 3000 rpm. An alternative design uses a 200 step per revolution stepper with 16 microsteps to run a lighter axis at 600 rpm.</dd>
+
 <dt>Find</dt><dd>The servo power required for the first axis, and the pulse frequency the stepper driver needs for the second.</dd>
+
 <dt>Assumptions</dt><dd>Steady speed; no gearbox; losses ignored.</dd>
+
 <dt>Solution</dt><dd>ω = 2π × 3000 / 60 = 314.2 rad/s; P = 2 × 314.2 = 628 W<br />Stepper: 200 × 16 = 3200 pulses per revolution; 600 rpm = 10 rev/s; frequency = 3200 × 10 = 32,000 pulses per second</dd>
+
 <dt>Answer</dt><dd><strong>About 630 W of servo power (a 750 W servo would usually be chosen); the stepper needs 32 kHz step pulses</strong></dd>
+
 <dt>Limitations</dt><dd>Acceleration torque, friction and load inertia must be added for real sizing, and the stepper's torque at 600 rpm must be checked on its speed torque curve.</dd>
 </dl>
 </Example>
@@ -150,11 +176,15 @@ Gearboxes let a smaller motor run at higher speed with more output torque, match
 
 ## How to choose
 
+<Tabs><div data-tab="Choose a stepper">
+
 **Choose a stepper motor when:**
 
 - Loads are light and predictable, and speeds are low to moderate.
 - Cost and simplicity matter more than top performance.
 - Typical uses: 3D printers, small CNC routers, laboratory instruments, camera sliders, valve actuators, label printers.
+
+</div><div data-tab="Choose a servo">
 
 **Choose a servo motor when:**
 
@@ -162,6 +192,8 @@ Gearboxes let a smaller motor run at higher speed with more output torque, match
 - Loads vary or position must be guaranteed.
 - Smooth motion is important, or the motor must run long periods at high duty.
 - Typical uses: industrial [robots](/automation-robotics/types-of-industrial-robots/), CNC machine tools, packaging machines, printing presses, electronic assembly.
+
+</div></Tabs>
 
 **Closed loop steppers** (steppers with an encoder) are a middle option: they prevent lost steps and reduce heating at modest extra cost.
 

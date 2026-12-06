@@ -2,15 +2,20 @@
 title: "Exploratory Data Analysis (EDA): Steps and Methods"
 description: "Exploratory data analysis step by step: data structure, missing values, univariate and bivariate plots, correlation, IQR outliers and a worked example."
 pubDate: 2026-11-25
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-25
 discipline: ai-data-engineering
 subcategory: data-science
 focusKeyword: "exploratory data analysis"
 image: { src: /images/featured/exploratory-data-analysis.webp, alt: "Exploratory Data Analysis (EDA): Steps and Methods: featured diagram" }
-featuredInline: true
 format: explanation
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Introduced by", "John Tukey, 1977"]
+  - ["Outlier rule", "1.5 × IQR beyond quartiles"]
+  - ["Workflow step", "4"]
 tags: [exploratory-data-analysis, eda, data-science, box-plot, outliers]
 faq:
   - q: "What is the difference between EDA and data cleaning?"
@@ -32,14 +37,25 @@ import Calculator from '../../../components/Calculator.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Stats from '../../../components/v2/Stats.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Cards from '../../../components/v2/Cards.astro';
 
-Exploratory data analysis is where you find out what your data actually contains, as opposed to what the data dictionary says it contains. John Tukey made the case for it in his 1977 book: look at the data with simple summaries and plots first, and let what you see suggest the questions and the models. It is step 4 of the [data science workflow](/ai-data-engineering/data-science-workflow/).
+You have probably opened a dataset whose columns did not quite match the data dictionary. Exploratory data analysis is where you find out what your data actually contains, and it is step 4 of the [data science workflow](/ai-data-engineering/data-science-workflow/).
+
+John Tukey made the case for it in his 1977 book: look at the data with simple summaries and plots first, and let what you see suggest the questions and the models. In this article we will go through the six EDA steps, then find an outlier in ten pump vibration readings.
 
 <Featured src="/images/featured/exploratory-data-analysis.webp" alt="Exploratory Data Analysis (EDA): Steps and Methods: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Exploratory data analysis" kind="noun, data science" lead="Five things to check">
 
-**Exploratory data analysis** (EDA) is the first look at a dataset before any model is built. You check its structure and data types, find missing values and duplicates, summarise and plot each variable, study relationships between variables and investigate outliers, so that problems and patterns are known before modelling starts.
+**Exploratory data analysis** (EDA) is the first look at a dataset before any model is built, so that problems and patterns are known before modelling starts.
+
+- Structure and data types
+- Missing values and duplicates
+- Each variable, summarised and plotted
+- Relationships between variables
+- Outliers
 
 </Key>
 
@@ -87,7 +103,17 @@ Exploratory data analysis is where you find out what your data actually contains
 
 ## Why exploratory data analysis comes first
 
-Summary numbers can hide a lot. In 1973 F. J. Anscombe published four small datasets, now called Anscombe's quartet, that share the same mean of x (9), mean of y (7.50), correlation (0.816) and regression line (y = 3.00 + 0.500x). Plotted, they look nothing alike: one is a clean linear cloud, one is a curve, one is a straight line spoilt by a single outlier, and one is a vertical stack with one far point. A model fitted from the numbers alone would treat all four the same.
+Summary numbers can hide a lot. In 1973 F. J. Anscombe published four small datasets, now called Anscombe's quartet, that share the same mean of x (9), mean of y (7.50), correlation (0.816) and regression line (y = 3.00 + 0.500x).
+
+<Stats items={[
+  ["Mean of x", "9", "same in all four datasets"],
+  ["Mean of y", "7.50", "same in all four datasets"],
+  ["Correlation", "0.816", "same in all four datasets"],
+]} />
+
+Plotted, they look nothing alike: one is a clean linear cloud, one is a curve, one is a straight line spoilt by a single outlier, and one is a vertical stack with one far point.
+
+A model fitted from the numbers alone would treat all four the same.
 
 EDA also catches dull but costly problems early: a temperature column stored as text, a date in two formats, a sensor that reads zero whenever it is offline. Finding these after a model is in production is much more expensive.
 
@@ -95,15 +121,21 @@ EDA also catches dull but costly problems early: a temperature column stored as 
 
 ### 1. Restate the question and know the data
 
-Write down the question the data must answer and where each column comes from. For each variable, note its meaning, unit, how it is measured and how often. A column called "flow" is useless until you know whether it is m³/h or litres per minute, and whether it is instantaneous or averaged.
+Write down the question the data must answer and where each column comes from. For each variable, note its meaning, unit, how it is measured and how often.
+
+A column called "flow" is useless until you know whether it is m³/h or litres per minute, and whether it is instantaneous or averaged.
 
 ### 2. Check structure and data types
 
-Count rows and columns, and check that each column has the right type: numbers as numbers, dates as dates, categories as categories. In pandas, `df.shape`, `df.info()` and `df.head()` do this in seconds. Look at the time span and sampling rate for time series, and check for duplicate rows or duplicate keys.
+Count rows and columns, and check that each column has the right type: numbers as numbers, dates as dates, categories as categories. In pandas, `df.shape`, `df.info()` and `df.head()` do this in seconds.
+
+Look at the time span and sampling rate for time series, and check for duplicate rows or duplicate keys.
 
 ### 3. Find missing values
 
-Count missing values per column (`df.isna().sum()`) and look at where they occur. Missing values that cluster in one week, one site or one machine usually point to an outage or a logging fault, not random loss. Decide whether to drop, fill or flag them, but only after you understand why they are missing. Also watch for disguised missing values such as 0, 9999 or "N/A" typed as text.
+Count missing values per column (`df.isna().sum()`) and look at where they occur. Missing values that cluster in one week, one site or one machine usually point to an outage or a logging fault, not random loss.
+
+Decide whether to drop, fill or flag them, but only after you understand why they are missing. Also watch for disguised missing values such as 0, 9999 or "N/A" typed as text.
 
 ### 4. Look at one variable at a time
 
@@ -123,7 +155,9 @@ The Pearson correlation coefficient r measures the strength of a linear relation
 
 ### 6. Investigate outliers and record findings
 
-Tukey's box plot rule flags a value as a possible outlier when it lies more than 1.5 times the interquartile range (IQR) beyond the quartiles. Check each flagged value before deciding anything: look at the logbook, the sensor and the units. Finish by writing short notes: data problems found, decisions made, patterns seen and new hypotheses. These notes feed feature engineering and model choice.
+Tukey's box plot rule flags a value as a possible outlier when it lies more than 1.5 times the interquartile range (IQR) beyond the quartiles. Check each flagged value before deciding anything: look at the logbook, the sensor and the units.
+
+Finish by writing short notes: data problems found, decisions made, patterns seen and new hypotheses. These notes feed feature engineering and model choice.
 
 ## Key formulas for exploratory data analysis
 
@@ -142,9 +176,13 @@ Tukey's box plot rule flags a value as a possible outlier when it lies more than
 
 The IQR fences in symbols:
 
+<FormulaCard title="Tukey outlier fences" legend={[["Q1, Q3", "first and third quartiles"], ["IQR", "Q3 minus Q1, same unit as x"]]}>
+
 $$
 \text{lower} = Q_1 - 1.5\,\text{IQR}, \qquad \text{upper} = Q_3 + 1.5\,\text{IQR}
 $$
+
+</FormulaCard>
 
 ## Worked example: finding an outlier in pump vibration data
 
@@ -161,24 +199,24 @@ $$
 
 ## Common EDA plots and when to use them
 
-| Plot | Shows | Use for |
-| --- | --- | --- |
-| Histogram | Shape of one numeric variable | Skew, peaks, gaps, impossible values |
-| Box plot | Median, quartiles and outliers | Comparing groups, flagging outliers |
-| Bar chart of counts | Frequency of each category | Rare or misspelt categories |
-| Scatter plot | Two numeric variables | Linear and curved relationships, clusters |
-| Line plot over time | Trend, seasonality, steps | Sensor drift, outages, operating changes |
-| Correlation heat map | r for every pair | Quick screen of linear links |
+<Cards items={[
+  { icon: '', title: 'Histogram', text: 'Shows the shape of one numeric variable. Use for skew, peaks, gaps, impossible values.' },
+  { icon: '', title: 'Box plot', text: 'Shows median, quartiles and outliers. Use for comparing groups, flagging outliers.' },
+  { icon: '', title: 'Bar chart of counts', text: 'Shows the frequency of each category. Use for rare or misspelt categories.' },
+  { icon: '', title: 'Scatter plot', text: 'Shows two numeric variables. Use for linear and curved relationships, clusters.' },
+  { icon: '', title: 'Line plot over time', text: 'Shows trend, seasonality, steps. Use for sensor drift, outages, operating changes.' },
+  { icon: '', title: 'Correlation heat map', text: 'Shows r for every pair. Use for a quick screen of linear links.' },
+]} />
 
 ## Common mistakes in exploratory data analysis
 
 <div class="v2-dont">
 
-- Trusting summary statistics without plots. Anscombe's quartet is the classic warning.
-- Deleting outliers automatically. In maintenance data, the outlier is often the early sign of the failure you want to predict.
-- Exploring the test set. Decisions made after looking at test data leak information and give an over-optimistic score; see [overfitting and underfitting](/ai-data-engineering/overfitting-and-underfitting/).
-- Ignoring time. Shuffled sensor data hides drift, outages and changes of operating mode.
-- Not writing anything down. Unrecorded cleaning choices cannot be repeated or reviewed.
+- **Trusting summaries without plots:** Anscombe's quartet is the classic warning.
+- **Deleting outliers automatically:** in maintenance data, the outlier is often the early sign of the failure you want to predict.
+- **Exploring the test set:** decisions made after looking at test data leak information and give an over-optimistic score; see [overfitting and underfitting](/ai-data-engineering/overfitting-and-underfitting/).
+- **Ignoring time:** shuffled sensor data hides drift, outages and changes of operating mode.
+- **Not writing anything down:** unrecorded cleaning choices cannot be repeated or reviewed.
 
 </div>
 

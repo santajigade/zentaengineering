@@ -3,15 +3,19 @@ title: "What Is a Diode? Working, Types and Characteristics"
 description: "What is a diode? Learn how a PN junction diode works, its V-I characteristic, the main diode types, key ratings and common circuits, with an example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-23
+updatedDate: 2026-12-06
 discipline: electronics-engineering
 subcategory: components
 focusKeyword: "what is a diode"
 image: { src: /images/featured/what-is-a-diode.webp, alt: "What Is a Diode? Working, Types and Characteristics: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["Silicon forward voltage", "About 0.6 to 0.7 V"]
+  - ["Schottky forward voltage", "About 0.15 to 0.45 V"]
+  - ["VF temperature change", "About 2 mV per °C"]
 tags: [diode, pn-junction, zener, schottky, led, rectifier]
 faq:
   - q: "Why is the forward voltage of a silicon diode about 0.7 V?"
@@ -30,25 +34,36 @@ import Example from '../../../components/Example.astro';
 import Calculator from '../../../components/Calculator.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Look at almost any circuit board and you will find a few small parts with a stripe at one end. So what is a diode? It is the semiconductor device that lets current flow one way and blocks it the other way.
+Look at almost any circuit board and you will find a few small parts with a stripe at one end. So **what is a diode**? It is the semiconductor device that lets current flow one way and blocks it the other way.
 
 In this article we will start with the PN junction and the diode equation. Then you will meet the main types, the key datasheet ratings and common circuits, size a series resistor for an LED, and see how to test a diode.
 
 <Featured src="/images/featured/what-is-a-diode.webp" alt="What Is a Diode? Working, Types and Characteristics: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="What is a diode" kind="noun, electronics" lead="Four things to remember">
 
-What is a diode? A **diode** is a two-terminal semiconductor device, made from a **PN junction**, that lets current flow easily from **anode** to **cathode** and blocks it in the reverse direction. A silicon diode starts conducting at a forward voltage of roughly 0.6 to 0.7 V and blocks reverse voltage until its breakdown rating is reached.
+**What is a diode?** A diode is a two-terminal semiconductor device, made from a PN junction, that lets current flow easily from anode to cathode and blocks it in the reverse direction.
+
+- Made from a PN junction
+- Conducts from anode to cathode
+- Silicon starts near 0.6 to 0.7 V
+- Blocks reverse until breakdown
 
 </Key>
 
 ## What is a diode made of? The PN junction
 
-A diode is formed by joining P-type semiconductor, which has an excess of holes, to N-type semiconductor, which has an excess of free electrons. At the junction, electrons and holes diffuse across and recombine. This leaves a thin **depletion region** with no free carriers, containing fixed charged ions. The ions create an electric field and a built-in potential barrier that stops further diffusion.
+A diode is formed by joining P-type semiconductor, which has an excess of holes, to N-type semiconductor, which has an excess of free electrons. At the junction, electrons and holes diffuse across and recombine.
 
-- **Forward bias:** making the P side (anode) positive with respect to the N side (cathode) reduces the barrier. Once the applied voltage approaches the barrier, carriers cross freely and current rises steeply.
-- **Reverse bias:** making the cathode positive widens the depletion region. Only a very small leakage current flows, until the reverse voltage is high enough to cause breakdown.
+This leaves a thin **depletion region** with no free carriers, containing fixed charged ions. The ions create an electric field and a built-in potential barrier that stops further diffusion.
+
+<Cards items={[
+  { icon: '', title: 'Forward bias', text: 'Making the P side (anode) positive with respect to the N side (cathode) reduces the barrier. Once the applied voltage approaches the barrier, carriers cross freely and current rises steeply.' },
+  { icon: '', title: 'Reverse bias', text: 'Making the cathode positive widens the depletion region. Only a very small leakage current flows, until the reverse voltage is high enough to cause breakdown.' },
+]} />
 
 <figure class="anim">
 <svg width="600" height="240" viewBox="0 0 600 240" fill="none" role="img" aria-label="Forward biased PN junction diode circuit: a DC supply drives conventional current clockwise through a series resistor and a diode from anode to cathode; below, a PN junction shows a P region, a thin depletion region and an N region, with holes moving from P to N and electrons moving from N to P">
@@ -79,11 +94,17 @@ A diode is formed by joining P-type semiconductor, which has an excess of holes,
 
 The current through an ideal junction diode follows the Shockley equation:
 
+<FormulaCard title="Shockley diode equation" legend={[["I", "diode current, A"], ["I_S", "saturation current, A"], ["V", "junction voltage, V"], ["n", "ideality factor, about 1 to 2"], ["V_T", "thermal voltage kT/q, about 26 mV"]]}>
+
 $$
 I = I_S \left( e^{V / (n V_T)} - 1 \right)
 $$
 
-Here IS is the saturation current (very small, often nanoamperes or less), n is an ideality factor between about 1 and 2, and VT is the thermal voltage kT/q, about 26 mV at room temperature. Because of the exponential, the current increases about ten times for every 60 mV or so of extra forward voltage when n = 1. This is why the forward voltage changes only slightly over a wide range of currents, and why "0.7 V" is a useful approximation for silicon.
+</FormulaCard>
+
+Here IS is the saturation current (very small, often nanoamperes or less), n is an ideality factor between about 1 and 2, and VT is the thermal voltage kT/q, about 26 mV at room temperature.
+
+Because of the exponential, the current increases about ten times for every 60 mV or so of extra forward voltage when n = 1. This is why the forward voltage changes only slightly over a wide range of currents, and why "0.7 V" is a useful approximation for silicon.
 
 The forward voltage also falls with temperature, by roughly 2 mV per °C for a silicon diode at constant current. Diodes are sometimes used as simple temperature sensors for this reason.
 
@@ -102,12 +123,14 @@ The forward voltage also falls with temperature, by roughly 2 mV per °C for a s
 
 ## Key datasheet ratings
 
-- **VRRM, repetitive peak reverse voltage:** the maximum reverse voltage the diode can block repeatedly.
-- **IF(AV), average forward current:** the maximum continuous average current under stated cooling conditions.
-- **IFSM, surge forward current:** the maximum non-repetitive current for a short pulse, important at power-up when filter capacitors charge.
-- **VF, forward voltage:** given at a stated current and temperature; sets the conduction loss P = VF × IF.
-- **IR, reverse leakage current:** rises steeply with temperature, especially in Schottky diodes.
-- **trr, reverse recovery time:** how long the diode takes to stop conducting when switched from forward to reverse; important in fast switching circuits.
+<Cards items={[
+  { icon: '', title: 'VRRM, repetitive peak reverse voltage', text: 'The maximum reverse voltage the diode can block repeatedly.' },
+  { icon: '', title: 'IF(AV), average forward current', text: 'The maximum continuous average current under stated cooling conditions.' },
+  { icon: '', title: 'IFSM, surge forward current', text: 'The maximum non-repetitive current for a short pulse, important at power-up when filter capacitors charge.' },
+  { icon: '', title: 'VF, forward voltage', text: 'Given at a stated current and temperature; sets the conduction loss P = VF × IF.' },
+  { icon: '', title: 'IR, reverse leakage current', text: 'Rises steeply with temperature, especially in Schottky diodes.' },
+  { icon: '', title: 'trr, reverse recovery time', text: 'How long the diode takes to stop conducting when switched from forward to reverse; important in fast switching circuits.' },
+]} />
 
 Always choose a reverse voltage rating with margin above the highest voltage the circuit can produce, including spikes.
 
@@ -140,10 +163,15 @@ $$
 <Example>
 <dl>
 <dt>Given</dt><dd>Supply VS = 12 V, LED forward voltage VF = 2.0 V at the desired current IF = 20 mA.</dd>
+
 <dt>Find</dt><dd>Series resistor value and power rating.</dd>
+
 <dt>Assumptions</dt><dd>VF stays at 2.0 V near the operating current; supply is regulated.</dd>
+
 <dt>Solution</dt><dd>R = (12 − 2.0) / 0.020 = 500 Ω, so choose the nearest standard value 510 Ω<br />Actual current = 10 / 510 = 19.6 mA<br />Resistor power = 0.0196² × 510 = 0.196 W</dd>
+
 <dt>Answer</dt><dd><strong>Use 510 Ω rated 0.5 W, which gives about 19.6 mA</strong></dd>
+
 <dt>Limitations</dt><dd>VF varies between LEDs and with temperature. A 0.25 W resistor would run close to its limit, so a higher rating is chosen. Check the LED's maximum current in its datasheet.</dd>
 </dl>
 </Example>
@@ -166,11 +194,15 @@ $$
 
 ## Reverse recovery
 
-When a conducting PN junction diode is suddenly reverse biased, charge stored in the junction must be removed before it can block. For a short time, called the reverse recovery time trr, current flows in the reverse direction. In switching power supplies this causes extra loss and electrical noise, which is why fast recovery, ultrafast or Schottky diodes are used at high switching frequencies.
+When a conducting PN junction diode is suddenly reverse biased, charge stored in the junction must be removed before it can block. For a short time, called the reverse recovery time trr, current flows in the reverse direction.
+
+In switching power supplies this causes extra loss and electrical noise, which is why fast recovery, ultrafast or Schottky diodes are used at high switching frequencies.
 
 ## Testing a diode
 
-Most digital multimeters have a diode test mode that passes a small current and displays the forward voltage. A healthy silicon diode reads roughly 0.5 to 0.7 V in the forward direction and shows an open circuit in reverse. A reading near zero in both directions indicates a shorted diode; an open reading in both directions indicates an open diode. Test diodes out of circuit, because parallel components can give misleading readings.
+Most digital multimeters have a diode test mode that passes a small current and displays the forward voltage. A healthy silicon diode reads roughly 0.5 to 0.7 V in the forward direction and shows an open circuit in reverse.
+
+A reading near zero in both directions indicates a shorted diode; an open reading in both directions indicates an open diode. Test diodes out of circuit, because parallel components can give misleading readings.
 
 ## Diode interview and viva questions
 

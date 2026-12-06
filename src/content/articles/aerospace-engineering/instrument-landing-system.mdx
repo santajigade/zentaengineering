@@ -2,15 +2,21 @@
 title: "Instrument Landing System (ILS) Explained"
 description: "Instrument landing system explained: localizer, glide slope, 90 Hz and 150 Hz lobes, DDM, marker beacons, categories and a glide path example."
 pubDate: 2026-11-23
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-23
 discipline: aerospace-engineering
 subcategory: avionics
 focusKeyword: "instrument landing system"
 image: { src: /images/featured/instrument-landing-system.webp, alt: "Instrument Landing System (ILS) Explained: featured diagram" }
-featuredInline: true
 format: working-principle
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Localizer band", "108.10 to 111.95 MHz"]
+  - ["Glide slope band", "329.15 to 335 MHz"]
+  - ["Glide path angle", "normally 3 degrees"]
+  - ["Marker beacons", "75 MHz"]
 tags: [ils, localizer, glide-slope, avionics, radio-navigation]
 faq:
   - q: "What is the difference between the localizer and the glide slope?"
@@ -31,14 +37,23 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
 
-An instrument landing system lets a pilot or autopilot fly a precise straight in approach when cloud or fog hides the runway. Besides the localizer and glide slope, it gives range from marker beacons or DME. The cockpit shows two needles, and keeping both centred holds the aircraft on the final approach path down to the decision height.
+When cloud or fog hides the runway, an **instrument landing system** lets a pilot or autopilot fly a precise straight in approach to it. The cockpit shows two needles, and keeping both centred holds the aircraft on the final approach path down to the decision height.
+
+In this article we will see how the 90 Hz and 150 Hz tones and the DDM work, then look at the localizer, glide slope, and range from marker beacons or DME. You will also work out the height, descent rate and course sector for a real approach.
 
 <Featured src="/images/featured/instrument-landing-system.webp" alt="Instrument Landing System (ILS) Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Instrument landing system" kind="noun, avionics" lead="Four things to remember">
 
-An **instrument landing system** (ILS) is a ground based radio approach aid that guides an aircraft to the runway in poor visibility. A **localizer** gives left and right guidance, a **glide slope** gives a descent path of about 3 degrees, and the receiver compares 90 Hz and 150 Hz tones to show deviation.
+An **instrument landing system** (ILS) is a ground based radio approach aid that guides an aircraft to the runway in poor visibility.
+
+- Localizer: left and right guidance
+- Glide slope: about 3 degrees
+- Compares 90 Hz and 150 Hz
+- Marker beacons or DME for range
 
 </Key>
 
@@ -50,11 +65,17 @@ The ILS uses space modulation. Each ground transmitter radiates a carrier amplit
 
 The airborne receiver ignores signal strength. It demodulates both tones and calculates the difference in depth of modulation (DDM), defined in ICAO Annex 10 as the percentage modulation depth of the larger tone minus that of the smaller tone, divided by 100:
 
+<FormulaCard title="Difference in depth of modulation" legend={[['DDM', 'difference in depth of modulation'], ['m_90', 'modulation depth of the 90 Hz tone, %'], ['m_150', 'modulation depth of the 150 Hz tone, %']]}>
+
 $$
 \mathrm{DDM} = \frac{m_{90} - m_{150}}{100}
 $$
 
-with the depths in percent. The sign of the DDM tells the receiver which side of the path the aircraft is on, and its size tells how far. Both tones ride on the same carrier, so fading and range change them equally. Amplitude modulation is covered in [modulation techniques](/telecommunication-engineering/modulation-techniques/).
+</FormulaCard>
+
+with the depths in percent. The sign of the DDM tells the receiver which side of the path the aircraft is on, and its size tells how far.
+
+Both tones ride on the same carrier, so fading and range change them equally. Amplitude modulation is covered in [modulation techniques](/telecommunication-engineering/modulation-techniques/).
 
 Kayton and Fried describe the two signals fed to the array: carrier plus both sidebands (CSB), and sidebands only (SBO). The SBO pattern has a null on the course line and opposite phase on each side, so in space it adds to one tone and subtracts from the other.
 
@@ -113,7 +134,11 @@ Kayton and Fried describe the two signals fed to the array: carrier plus both si
 
 The localizer array stands on the extended centreline beyond the far end of the runway, facing the approach. It transmits on one of 40 ILS channels between **108.10 and 111.95 MHz**, using odd tenths of a megahertz, for example 109.30 or 109.35 MHz. Each tone modulates the carrier to a depth of about 20%.
 
-Seen by a pilot on approach, 90 Hz predominates on the left of the course and 150 Hz on the right. The course sector ends where the DDM reaches 0.155. The FAA AIM sets the course width between 3 and 6 degrees so that it is 700 ft wide at the runway threshold, so the needle grows more sensitive as the aircraft gets closer. Proper off course indications reach 18 NM within 10 degrees either side of the course, and 10 NM between 10 and 35 degrees.
+Seen by a pilot on approach, 90 Hz predominates on the left of the course and 150 Hz on the right. The course sector ends where the DDM reaches 0.155.
+
+The FAA AIM sets the course width between 3 and 6 degrees so that it is 700 ft wide at the runway threshold, so the needle grows more sensitive as the aircraft gets closer.
+
+Proper off course indications reach 18 NM within 10 degrees either side of the course, and 10 NM between 10 and 35 degrees.
 
 The localizer also sends a Morse identifier, three letters preceded by I. Flown on its own, it supports a non precision approach.
 
@@ -121,9 +146,13 @@ The localizer also sends a Morse identifier, three letters preceded by I. Flown 
 
 The glide slope transmitter sits 750 to 1250 ft down the runway from the threshold and 250 to 650 ft to one side of the centreline (FAA AIM). It transmits between **329.15 and 335 MHz** UHF, each frequency paired with one localizer frequency, and each tone modulates the carrier to about 40%.
 
-The glide path angle is normally **3 degrees**. Above the path 90 Hz predominates and the needle says fly down; below it 150 Hz predominates and the needle says fly up. The glide path sector ends at a DDM of 0.175. The AIM gives a thickness of about 1.4 degrees, about 0.7 degrees above and below the path, and a usable range of 10 NM.
+The glide path angle is normally **3 degrees**. Above the path 90 Hz predominates and the needle says fly down; below it 150 Hz predominates and the needle says fly up. The glide path sector ends at a DDM of 0.175.
 
-At these frequencies the ground acts as a mirror. Kayton and Fried explain that each antenna and its ground image form a vertical lobe pattern, so mast height sets the glide path angle. In a null reference glide slope the SBO antenna's first null above the ground lies on the glide path:
+The AIM gives a thickness of about 1.4 degrees, about 0.7 degrees above and below the path, and a usable range of 10 NM.
+
+At these frequencies the ground acts as a mirror. Kayton and Fried explain that each antenna and its ground image form a vertical lobe pattern, so mast height sets the glide path angle.
+
+In a null reference glide slope the SBO antenna's first null above the ground lies on the glide path:
 
 $$
 h_\text{SBO} = \frac{\lambda}{2 \sin\theta}, \qquad \lambda = \frac{c}{f}
@@ -145,11 +174,15 @@ The AIM notes that the 3 degree path crosses the MM at about 200 ft and the OM a
 
 ## Operation step by step
 
+<Steps>
+
 1. The crew tunes the localizer frequency; the paired glide slope is selected automatically and the Morse identifier is checked.
 2. Air traffic control vectors the aircraft to intercept the localizer course, usually below the glide path.
 3. The localizer needle centres and the aircraft tracks the course line toward the runway.
 4. Near the outer marker or the published fix, the glide slope needle centres and the aircraft starts descending at about 3 degrees.
 5. The pilot or autopilot keeps both needles centred down to the decision height, then lands visually or goes around. On suitably equipped aircraft an autoland system can fly the approach to touchdown.
+
+</Steps>
 
 Category I approaches have a decision height of 200 ft and Category II allows 100 ft. Category III allows a lower decision height or none, needs more precise ground and aircraft equipment, and is the basis of autoland operations.
 
@@ -166,10 +199,17 @@ where TCH is the threshold crossing height, often about 50 ft. For a 3 degree pa
 <Example>
 <dl>
 <dt>Given</dt><dd>ILS with a 3° glide path and a threshold crossing height of 50 ft. Aircraft on the glide path 5 NM from the threshold at a groundspeed of 130 kt. Runway 10,000 ft long, localizer antenna 1000 ft beyond the far end, course width 700 ft at the threshold.</dd>
+
 <dt>Find</dt><dd>(a) Height above the threshold, (b) descent rate needed to stay on the path, (c) localizer course sector angle.</dd>
+
 <dt>Assumptions</dt><dd>Straight glide path, flat runway, 1 NM = 6076 ft, still air so groundspeed is constant.</dd>
-<dt>Solution</dt><dd>(a) d = 5 × 6076 = 30,380 ft; d tan 3° = 30,380 × 0.0524 = 1592 ft; h = 50 + 1592 = 1642 ft<br />(b) Groundspeed = 130 × 6076 ÷ 60 = 13,165 ft/min; descent rate = 13,165 × 0.0524 = 690 ft/min<br />(c) Distance from antenna to threshold = 10,000 + 1000 = 11,000 ft; sector angle = 2 × atan(350 ÷ 11,000) = 2 × 1.82° = 3.64°</dd>
+
+<dt>Solution</dt><dd>(a) d = 5 × 6076 = 30,380 ft; d tan 3° = 30,380 × 0.0524 = 1592 ft; h = 50 + 1592 = 1642 ft<br />(b) Groundspeed = 130 × 6076 ÷ 60 = 13,165 ft/min; descent rate = 13,165 × 0.0524 = 690 ft/min</dd>
+
+<dd>(c) Distance from antenna to threshold = 10,000 + 1000 = 11,000 ft; sector angle = 2 × atan(350 ÷ 11,000) = 2 × 1.82° = 3.64°</dd>
+
 <dt>Answer</dt><dd><strong>About 1640 ft above the threshold, a descent rate of about 690 ft/min, and a course sector of 3.64°, inside the 3 to 6 degree range</strong></dd>
+
 <dt>Limitations</dt><dd>Wind changes groundspeed and so the descent rate. Published heights use the actual threshold crossing height and charted distances; the barometric altimeter reads altitude, not height above the threshold.</dd>
 </dl>
 </Example>
@@ -190,7 +230,9 @@ where TCH is the threshold crossing height, often about 50 ft. For a 3 degree pa
 
 ## Advantages and limitations
 
-The ILS gives continuous, precise guidance that can be flown by hand, by autopilot or to automatic landing. Buildings, hangars and taxiing aircraft can reflect the signals and bend the course, so critical areas around the antennas are protected. The glide slope needs flat ground in front of it, and each runway end needs its own installation. Satellite approaches are covered in the GNSS section of [avionics systems](/aerospace-engineering/avionics-systems-overview/), and the antenna patterns build on [antenna gain and directivity](/electronics-engineering/antenna-gain-and-directivity/).
+The ILS gives continuous, precise guidance that can be flown by hand, by autopilot or to automatic landing. Buildings, hangars and taxiing aircraft can reflect the signals and bend the course, so critical areas around the antennas are protected.
+
+The glide slope needs flat ground in front of it, and each runway end needs its own installation. Satellite approaches are covered in the GNSS section of [avionics systems](/aerospace-engineering/avionics-systems-overview/), and the antenna patterns build on [antenna gain and directivity](/electronics-engineering/antenna-gain-and-directivity/).
 
 ## Instrument landing system interview and viva questions
 

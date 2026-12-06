@@ -3,15 +3,19 @@ title: "SCADA System Architecture Explained"
 description: "SCADA system architecture explained: field devices, RTUs and PLCs, communication networks, SCADA servers, HMI, historian, alarms, security and redundancy."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-15
+updatedDate: 2026-12-06
 discipline: automation-robotics
 subcategory: scada-hmi
 focusKeyword: "SCADA system architecture"
 image: { src: /images/featured/scada-system-architecture.webp, alt: "SCADA System Architecture Explained: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
 math: false
+design: v2
+quickFacts:
+  - ["Layers", "4"]
+  - ["Utility protocol", "DNP3"]
+  - ["Security standards", "IEC 62443, NIST SP 800-82"]
 tags: [scada, hmi, rtu, historian, industrial-automation]
 faq:
   - q: "What is the difference between SCADA and HMI?"
@@ -30,14 +34,22 @@ import Key from '../../../components/Key.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Steps from '../../../components/Steps.astro';
 
-SCADA stands for Supervisory Control and Data Acquisition. It lets a small team of operators monitor and control equipment spread over a factory, a city or hundreds of kilometres of pipeline from one control room. Understanding its architecture helps engineers specify systems, troubleshoot communication problems and secure them against cyber attack.
+Water networks, pipelines and power grids are spread over a city or hundreds of kilometres, yet a small team runs them from one control room. That is the job of SCADA (Supervisory Control and Data Acquisition). Knowing the **SCADA system architecture** helps you specify systems, troubleshoot communication problems and secure them against cyber attack.
+
+In this article we go through the four layers from field devices to the control centre, then the generations of SCADA, redundancy and security. You will also follow one value from a pumping station RTU to the operator screen and see how SCADA differs from a DCS.
 
 <Featured src="/images/featured/scada-system-architecture.webp" alt="SCADA System Architecture Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="SCADA system architecture" kind="noun, industrial automation" lead="Four layers from field to control room">
 
-A **SCADA system architecture** is the layered structure of a supervisory control system: field devices, local PLCs and RTUs that run control logic, a communication network linking remote sites, and a control centre with SCADA servers, operator HMI screens, alarms and a historian. It supervises widely spread assets such as pipelines, water networks and power grids.
+**SCADA system architecture** is the layered structure of a supervisory control system for widely spread assets such as pipelines, water networks and power grids.
+
+- Field devices
+- Local PLCs, RTUs and IEDs
+- Communication network to remote sites
+- Control centre: servers, HMI, historian
 
 </Key>
 
@@ -80,7 +92,11 @@ Local controllers keep the process safe on their own. If the link to the centre 
 
 ### 3. Communication network
 
-SCADA networks must cover the distances involved: plant Ethernet and fibre inside a site, and licensed radio, cellular, microwave, leased lines or satellite to remote sites. Common protocols include **Modbus** (serial RTU and TCP), **DNP3** in water and electric utilities, **IEC 60870-5-101/104** and **IEC 61850** in power systems, and **OPC UA** for integration between systems. Polling, report by exception and time stamping are used to make the best use of limited bandwidth. The two Modbus variants are compared in [Modbus RTU vs Modbus TCP](/automation-robotics/modbus-rtu-vs-tcp/).
+SCADA networks must cover the distances involved: plant Ethernet and fibre inside a site, and licensed radio, cellular, microwave, leased lines or satellite to remote sites.
+
+Common protocols include **Modbus** (serial RTU and TCP), **DNP3** in water and electric utilities, **IEC 60870-5-101/104** and **IEC 61850** in power systems, and **OPC UA** for integration between systems.
+
+Polling, report by exception and time stamping are used to make the best use of limited bandwidth. The two Modbus variants are compared in [Modbus RTU vs Modbus TCP](/automation-robotics/modbus-rtu-vs-tcp/).
 
 ### 4. Control centre: servers, HMI and historian
 
@@ -93,10 +109,14 @@ SCADA networks must cover the distances involved: plant Ethernet and fibre insid
 
 ## Generations of SCADA architecture
 
+<Steps>
+
 1. **Monolithic:** mainframe or minicomputers with proprietary protocols, isolated from other systems.
 2. **Distributed:** several networked computers on a LAN sharing tasks, still mostly proprietary.
 3. **Networked:** open standards, Ethernet and IP, wide area networks and standard databases.
 4. **Internet of Things and cloud:** web based HMIs, cloud historians and analytics, MQTT and OPC UA connections, often linked to [digital twin](/automation-robotics/digital-twin-explained/) applications.
+
+</Steps>
 
 ## Redundancy and availability
 
@@ -106,15 +126,28 @@ Critical SCADA systems duplicate the components whose failure would blind operat
 
 Modern SCADA systems are networked, so they are exposed to cyber threats. Good practice from IEC 62443 and NIST SP 800-82 includes:
 
+<div class="v2-do">
+
 - **Segmentation:** separate the control network from the business network with firewalls and a demilitarised zone (DMZ); use zones and conduits.
 - **Access control:** unique accounts, least privilege and multi-factor authentication for remote access.
 - **Secure protocols:** use encrypted and authenticated versions where available, such as OPC UA security and DNP3 Secure Authentication.
 - **Patch and asset management:** know every device and keep software supported.
 - **Monitoring and backup:** detect unusual traffic and keep tested backups of configurations and programs.
 
+</div>
+
 ## Data flow in practice
 
-A pumping station RTU measures tank level and pump status every second. The SCADA server polls it every few seconds, or the RTU reports by exception when a value changes by more than a set deadband. The server updates its real-time database, checks alarm limits, writes the value to the historian and refreshes the operator's screen. When the operator changes a level set point, the command travels back to the RTU, which confirms it, and the change is logged with user name and time for audit. Time stamps from the RTU, synchronised by GPS or network time, keep the sequence of events correct even when data arrives late.
+<Steps>
+
+1. A pumping station RTU measures tank level and pump status every second.
+2. The SCADA server polls it every few seconds, or the RTU reports by exception when a value changes by more than a set deadband.
+3. The server updates its real-time database, checks alarm limits, writes the value to the historian and refreshes the operator's screen.
+4. When the operator changes a level set point, the command travels back to the RTU, which confirms it, and the change is logged with user name and time for audit.
+
+</Steps>
+
+Time stamps from the RTU, synchronised by GPS or network time, keep the sequence of events correct even when data arrives late.
 
 Historical data from the same flow later supports reports on energy use, compliance and asset performance.
 
@@ -122,14 +155,22 @@ Communication health is itself monitored, so operators are alerted at once if a 
 
 ## SCADA vs DCS
 
-SCADA and a [distributed control system (DCS)](/automation-robotics/dcs-architecture/) overlap but have different origins. SCADA is event and data acquisition oriented, often across wide areas with slow or unreliable links, using PLCs and RTUs from different vendors. A DCS is process oriented, typically inside one plant, with tightly integrated controllers, engineering tools and operator stations from one vendor, running many continuous control loops. Large facilities often combine both.
+SCADA and a [distributed control system (DCS)](/automation-robotics/dcs-architecture/) overlap but have different origins.
+
+SCADA is event and data acquisition oriented, often across wide areas with slow or unreliable links, using PLCs and RTUs from different vendors. A DCS is process oriented, typically inside one plant, with tightly integrated controllers, engineering tools and operator stations from one vendor, running many continuous control loops.
+
+Large facilities often combine both.
 
 ## Typical applications
 
-- Water and wastewater networks: reservoirs, pumping stations, treatment plants.
-- Oil and gas pipelines: compressor and pump stations, block valves, leak detection.
-- Electric power: substations, transmission and distribution networks, renewable plants such as wind and solar farms.
-- Building and campus utilities, railways and tunnels, irrigation systems.
+<div class="v2-tiles">
+
+- Water and wastewater networks: reservoirs, pumping stations, treatment plants
+- Oil and gas pipelines: compressor and pump stations, block valves, leak detection
+- Electric power: substations, transmission and distribution networks, wind and solar farms
+- Building and campus utilities, railways and tunnels, irrigation systems
+
+</div>
 
 ## SCADA system architecture interview and viva questions
 

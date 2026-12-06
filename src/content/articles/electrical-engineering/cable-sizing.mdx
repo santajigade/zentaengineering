@@ -3,15 +3,15 @@ title: "Cable Sizing: Current Rating and Voltage Drop Explained"
 description: "Cable sizing explained: how to select a low voltage cable by current rating, derating, voltage drop and short-circuit withstand, with worked examples."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-20
+updatedDate: 2026-12-06
 discipline: electrical-engineering
 subcategory: wiring-installation
 focusKeyword: "cable sizing"
 image: { src: /images/featured/cable-sizing.webp, alt: "Cable Sizing: Current Rating and Voltage Drop Explained: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
 math: true
+design: v2
 tags: [cable-sizing, voltage-drop, derating, current-carrying-capacity, wiring]
 faq:
   - q: "Which is more important in cable sizing, current rating or voltage drop?"
@@ -29,18 +29,24 @@ references:
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Calculator from '../../../components/Calculator.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
 
-Every circuit you wire starts with one question: which cable? Cable sizing is how you answer it properly. The cable must carry the load current without overheating, keep the voltage at the load within limits and survive a short circuit until the protective device trips.
+Every circuit you wire starts with one question: which cable? **Cable sizing** is how you answer it properly. The cable must carry the load current without overheating, keep the voltage at the load within limits and survive a short circuit until the protective device trips.
 
 We will work through it as five steps: design current, protective device, current-carrying capacity with derating, voltage drop and short-circuit withstand. Along the way you will see the key formulas, the choice between copper and aluminium, and the mistakes worth avoiding.
 
 <Featured src="/images/featured/cable-sizing.webp" alt="Cable Sizing: Current Rating and Voltage Drop Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Cable sizing" kind="noun, electrical engineering" lead="Four checks decide the size">
 
-**Cable sizing** means choosing the smallest standard conductor that carries the load current without overheating after [derating](https://www.instrumentationblog.in/cable-derating-factors/) for installation conditions, is protected by a correctly rated fuse or [breaker](/electrical-engineering/circuit-breaker-working-principle/), keeps the voltage drop at the load within limits and withstands the short-circuit current until the protective device trips.
+**Cable sizing** means choosing the smallest standard conductor that carries the load current without overheating after derating for installation conditions, and passes the other checks.
+
+- Carries load after [derating](https://www.instrumentationblog.in/cable-derating-factors/)
+- Protected by a rated fuse or [breaker](/electrical-engineering/circuit-breaker-working-principle/)
+- Voltage drop at load within limits
+- Withstands short-circuit current until tripping
 
 </Key>
 
@@ -72,9 +78,13 @@ We will work through it as five steps: design current, protective device, curren
 
 The design current Ib is the current the circuit will carry in normal service. For a three-phase load:
 
+<FormulaCard title="Design current, three-phase" legend={[['Ib', 'design current, A'], ['P', 'output power, W'], ['V', 'line voltage, V'], ['cos φ', 'power factor'], ['η', 'efficiency']]}>
+
 $$
 I_b = \frac{P}{\sqrt{3}\; V \cos\varphi \;\eta}
 $$
+
+</FormulaCard>
 
 Here P is the output power in watts, V the line voltage, cos φ the [power factor](/electrical-engineering/power-factor/) and η the efficiency, which applies to motors where P is the shaft output. For resistive loads, cos φ and η are both 1.
 
@@ -110,17 +120,26 @@ The cable size is the smallest one in the table whose It meets this value for th
 <Example title="Worked example: derating">
 <dl>
 <dt>Given</dt><dd>Protective device In = 100 A. PVC insulated cable in an ambient of 35 °C, bunched with one other loaded circuit.</dd>
+
 <dt>Find</dt><dd>Minimum tabulated current rating It.</dd>
+
 <dt>Assumptions</dt><dd>Correction factors taken from IEC 60364-5-52: Ca = 0.94 for PVC at 35 °C (reference 30 °C), Cg = 0.80 for two bunched circuits; no thermal insulation, so Ci = 1.</dd>
+
 <dt>Solution</dt><dd>It ≥ 100 / (0.94 × 0.80 × 1) = 133 A</dd>
+
 <dt>Answer</dt><dd><strong>Select the smallest cable whose tabulated rating for this installation method is at least 133 A</strong></dd>
+
 <dt>Limitations</dt><dd>Factors differ between standards and cable types. Use the tables that apply to your installation and country.</dd>
 </dl>
 </Example>
 
 ## Step 4: Voltage drop
 
-Current through the [resistance](/electrical-engineering/ohms-law-kirchhoffs-laws/) and reactance of a cable causes a voltage drop, so the load receives less than the supply voltage. IEC 60364-5-52 recommends limits of 3 percent for lighting and 5 percent for other uses when the installation is supplied directly from a public low voltage network, with higher values allowed for installations with their own transformer. Local rules and project specifications may set different limits.
+Current through the [resistance](/electrical-engineering/ohms-law-kirchhoffs-laws/) and reactance of a cable causes a voltage drop, so the load receives less than the supply voltage.
+
+IEC 60364-5-52 recommends limits of 3 percent for lighting and 5 percent for other uses when the installation is supplied directly from a public low voltage network, with higher values allowed for installations with their own transformer.
+
+Local rules and project specifications may set different limits.
 
 Manufacturers usually give voltage drop as millivolts per ampere per metre (mV/A/m), which already includes the effect of resistance and reactance:
 
@@ -131,10 +150,15 @@ $$
 <Example>
 <dl>
 <dt>Given</dt><dd>Three-phase 415 V circuit, design current Ib = 100 A, route length L = 80 m, copper multicore PVC cable clipped direct. From the manufacturer's table, a 35 mm² cable has a three-phase voltage drop of 1.1 mV/A/m and a sufficient current rating for this installation.</dd>
+
 <dt>Find</dt><dd>Voltage drop and whether it is within a 5 percent limit.</dd>
+
 <dt>Assumptions</dt><dd>Table voltage drop value applies at the cable's operating temperature; balanced load.</dd>
+
 <dt>Solution</dt><dd>Vd = 1.1 × 100 × 80 / 1000 = 8.8 V<br />Percentage = 8.8 / 415 × 100 = 2.1 percent</dd>
+
 <dt>Answer</dt><dd><strong>8.8 V, about 2.1 percent, which is within the 5 percent limit, leaving margin for upstream voltage drop</strong></dd>
+
 <dt>Limitations</dt><dd>The mV/A/m value depends on the exact cable construction, so always use the table for the cable actually being installed. Add the drop in upstream circuits to get the total at the load.</dd>
 </dl>
 </Example>
@@ -145,9 +169,13 @@ $$
 
 During a fault, the conductor heats up so quickly that the heat has no time to escape. The **adiabatic equation** gives the minimum cross-section S in mm² for a fault current I in amperes cleared in time t in seconds:
 
+<FormulaCard title="Adiabatic equation" legend={[['S', 'minimum cross-section, mm²'], ['I', 'fault current, A'], ['t', 'clearing time, s'], ['k', '115 Cu PVC, 143 Cu XLPE']]}>
+
 $$
 S \ge \frac{\sqrt{I^2\, t}}{k}
 $$
+
+</FormulaCard>
 
 The factor k depends on the conductor material and insulation. Typical values are 115 for copper with PVC insulation and 143 for copper with XLPE insulation. For fast-acting devices, the manufacturer's let-through energy I²t is used instead of I² × t.
 
@@ -178,16 +206,20 @@ To run the derating, voltage drop and short circuit checks together for your own
 
 ## Copper or aluminium?
 
-Both are used for power cables. Aluminium has a higher resistivity than copper, so an aluminium conductor must be larger, roughly one or two standard sizes up, to carry the same current. It is lighter and cheaper, which makes it attractive for large feeders and overhead lines. Copper is preferred for smaller sizes, for flexible cables and where space is limited. Aluminium terminations need lugs and connectors rated for aluminium, correct torque and oxide-inhibiting compound to avoid overheating joints.
+Both are used for power cables. Aluminium has a higher resistivity than copper, so an aluminium conductor must be larger, roughly one or two standard sizes up, to carry the same current.
+
+It is lighter and cheaper, which makes it attractive for large feeders and overhead lines. Copper is preferred for smaller sizes, for flexible cables and where space is limited.
+
+Aluminium terminations need lugs and connectors rated for aluminium, correct torque and oxide-inhibiting compound to avoid overheating joints.
 
 ## Common mistakes
 
 <div class="v2-dont">
 
-- Using the tabulated rating without derating for grouping in crowded cable trays.
-- Forgetting voltage drop on long runs to pumps, lighting columns and outbuildings.
-- Choosing a breaker larger than the cable's derated capacity.
-- Using a single-phase voltage drop value for a three-phase circuit, or the reverse.
+- **No grouping derating:** using the tabulated rating without derating for grouping in crowded cable trays.
+- **Ignoring voltage drop:** forgetting it on long runs to pumps, lighting columns and outbuildings.
+- **Oversized breaker:** choosing a breaker larger than the cable's derated capacity.
+- **Wrong voltage drop value:** using a single-phase value for a three-phase circuit, or the reverse.
 
 </div>
 

@@ -2,15 +2,16 @@
 title: "Frontend vs Backend Development Explained"
 description: "Frontend vs backend development compared: what each side does, languages, frameworks, how they talk over HTTP, security, performance and a worked example."
 pubDate: 2026-11-25
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-25
 discipline: computer-science
 subcategory: web-development
 focusKeyword: "frontend vs backend"
 image: { src: /images/featured/frontend-vs-backend.webp, alt: "Frontend vs Backend Development Explained: featured diagram" }
-featuredInline: true
 format: comparison
 pillar: false
 math: true
+design: v2
 tags: [frontend, backend, web-development, full-stack, http]
 faq:
   - q: "Is frontend or backend harder to learn?"
@@ -32,15 +33,24 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Cards from '../../../components/v2/Cards.astro';
 import QA from '../../../components/v2/QA.astro';
 
-Frontend vs backend is the first split most people meet when they learn web development. Click "Pay" on a shopping site and the button, the form and the spinner belong to the frontend; checking stock, charging the card and saving the order happen on the backend. The two are separate programs, often written in different languages, joined by HTTP requests.
+Click "Pay" on a shopping site and the button, the form and the spinner belong to the frontend; checking stock, charging the card and saving the order happen on the backend. **Frontend vs backend** is the first split most people meet when they learn web development.
+
+The two are separate programs, often written in different languages, joined by HTTP requests. In this article we will see what each side covers, how they talk, how security is shared, and work out how much waiting time one combined backend request saves.
 
 <Featured src="/images/featured/frontend-vs-backend.webp" alt="Frontend vs Backend Development Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Frontend vs backend" kind="noun, web development" lead="The two sides">
 
-**Frontend vs backend** divides a web application into two sides. The frontend is the part that runs in the user's browser, built with HTML, CSS and JavaScript, and handles layout and interaction. The backend runs on servers, holds the business logic, talks to databases and returns data to the frontend over HTTP, usually as JSON.
+**Frontend vs backend** divides a web application into the part that runs in the user's browser and the part that runs on servers.
+
+- Frontend: HTML, CSS, JavaScript
+- Frontend: layout and interaction
+- Backend: business logic, databases
+- Joined by HTTP, usually JSON
 
 </Key>
 
@@ -50,9 +60,11 @@ Frontend vs backend is the first split most people meet when they learn web deve
 
 The frontend (client side) is everything the browser downloads and runs. Browsers natively understand three languages:
 
-- HTML for structure and content (headings, forms, buttons), defined by the WHATWG HTML Living Standard.
-- CSS for layout, colour, fonts and responsive design for different screen sizes.
-- JavaScript (standardised as ECMAScript, ECMA-262) for behaviour: reacting to clicks, validating input as the user types, fetching data and updating the page without a reload. Browsers also run WebAssembly.
+<Cards items={[
+  { icon: '', title: 'HTML', text: 'Structure and content (headings, forms, buttons), defined by the WHATWG HTML Living Standard.' },
+  { icon: '', title: 'CSS', text: 'Layout, colour, fonts and responsive design for different screen sizes.' },
+  { icon: '', title: 'JavaScript', text: 'Standardised as ECMAScript, ECMA-262. Behaviour: reacting to clicks, validating input as the user types, fetching data and updating the page without a reload. Browsers also run WebAssembly.' },
+]} />
 
 Most teams use a framework such as React, Angular or Vue to build the interface from reusable components, plus build tools that bundle and minify the code. Frontend developers also handle accessibility to the W3C WCAG guidelines, cross-browser testing and the perceived speed of the page.
 
@@ -66,7 +78,9 @@ The backend (server side) runs on machines the user never sees. It handles:
 - authentication, sessions and access control;
 - talking to other services, such as payment gateways, email and file storage.
 
-Backends are written in many languages: JavaScript on Node.js, Python, Java, C#, Go, PHP and Ruby, each with web frameworks. Some are compiled and some interpreted, a difference explained in [compiled vs interpreted languages](/computer-science/compiled-vs-interpreted-languages/). Backend work also includes deployment, logging, scaling and keeping the service available.
+Backends are written in many languages: JavaScript on Node.js, Python, Java, C#, Go, PHP and Ruby, each with web frameworks. Some are compiled and some interpreted, a difference explained in [compiled vs interpreted languages](/computer-science/compiled-vs-interpreted-languages/).
+
+Backend work also includes deployment, logging, scaling and keeping the service available.
 
 ## How frontend and backend talk to each other
 
@@ -101,9 +115,13 @@ Backends are written in many languages: JavaScript on Node.js, Python, Java, C#,
 
 The two sides communicate through HTTP, as described in [how HTTP works](/computer-science/how-http-works/). The frontend sends a request with a method (GET, POST, PUT, DELETE), a path such as /api/orders, headers and sometimes a body. The backend replies with a status code such as 200 OK, 404 Not Found or 500 Internal Server Error, plus a body that is usually JSON.
 
-The contract between the two is the API. Many APIs follow the REST style described by Roy Fielding, where URLs name resources and HTTP methods act on them; see [REST API basics](/computer-science/rest-api-basics/). When the frontend and backend sit on different origins, the browser enforces the CORS rules of the Fetch Standard, so the backend must send headers that allow the frontend's origin.
+The contract between the two is the API. Many APIs follow the REST style described by Roy Fielding, where URLs name resources and HTTP methods act on them; see [REST API basics](/computer-science/rest-api-basics/).
 
-Pages can be built in different places. With server-side rendering, the backend sends finished HTML. With client-side rendering, the backend sends JSON and JavaScript in the browser builds the page. Many modern sites mix the two.
+When the frontend and backend sit on different origins, the browser enforces the CORS rules of the Fetch Standard, so the backend must send headers that allow the frontend's origin.
+
+Pages can be built in different places. With server-side rendering, the backend sends finished HTML.
+
+With client-side rendering, the backend sends JSON and JavaScript in the browser builds the page. Many modern sites mix the two.
 
 ## Frontend vs backend comparison
 
@@ -124,29 +142,44 @@ Both sides need the testing levels covered in [types of software testing](/compu
 
 Never trust the client. Anyone can open the browser's developer tools and change frontend code or send their own requests, so frontend validation only improves the user's experience. The backend must validate every input again, check permissions on every request and store passwords hashed.
 
-The OWASP Top 10:2021 lists the most serious web risks. Broken access control is number one and is a backend responsibility. Injection, which in the 2021 list includes cross-site scripting, needs care on both sides: parameterised queries on the backend and safe output encoding on the frontend. All traffic between the two should use HTTPS.
+The OWASP Top 10:2021 lists the most serious web risks. Broken access control is number one and is a backend responsibility.
+
+Injection, which in the 2021 list includes cross-site scripting, needs care on both sides: parameterised queries on the backend and safe output encoding on the frontend. All traffic between the two should use HTTPS.
 
 ## Performance: where the time goes
 
 Each request from the browser costs a network round trip time (RTT) plus the time the server spends on it. If the frontend makes n requests one after another, the waiting time is roughly:
 
+<FormulaCard title="Sequential requests" legend={[['T', 'total wait, ms'], ['n', 'number of requests'], ['RTT', 'round trip time, ms'], ['t_s', 'server time per request, ms']]}>
+
 $$
 T = n \times (RTT + t_s)
 $$
 
+</FormulaCard>
+
 where t_s is the server processing time per request. When the backend gathers the same data in one request, the frontend pays only one round trip:
+
+<FormulaCard title="One combined request" legend={[['T', 'total wait, ms'], ['RTT', 'one round trip, ms'], ['n × t_s', 'the n pieces of server work, ms']]}>
 
 $$
 T = RTT + n \times t_s
 $$
 
+</FormulaCard>
+
 <Example>
 <dl>
 <dt>Given</dt><dd>An order page needs a customer record, the order list and the delivery status. Network round trip time 80 ms; server time 20 ms for each item.</dd>
+
 <dt>Find</dt><dd>The waiting time with three sequential frontend requests, and with one backend endpoint that returns all three items.</dd>
+
 <dt>Assumptions</dt><dd>Requests are made one after another; download time and browser rendering are ignored; backend calls to the database are fast compared with the network.</dd>
+
 <dt>Solution</dt><dd>Three requests: T = 3 × (80 + 20) = 300 ms<br />One combined request: T = 80 + 3 × 20 = 140 ms<br />Saving = 300 − 140 = 160 ms</dd>
+
 <dt>Answer</dt><dd><strong>About 300 ms with three sequential requests and about 140 ms with one combined endpoint</strong></dd>
+
 <dt>Limitations</dt><dd>Real pages often send requests in parallel, and HTTP/2 multiplexing and caching change the numbers; measure with the browser's network tools.</dd>
 </dl>
 </Example>
@@ -164,7 +197,11 @@ $$
 
 ## Full stack and choosing a path
 
-A full stack developer covers both sides. In small teams that is common; in larger teams frontend and backend specialists agree on an API and work in parallel. If you enjoy visual design, user interaction and fast feedback, start with the frontend. If you prefer data, algorithms and system design, the backend suits you better. Backend work leans on data structures and databases, for example [database normalization](/computer-science/database-normalization/).
+A full stack developer covers both sides. In small teams that is common; in larger teams frontend and backend specialists agree on an API and work in parallel.
+
+If you enjoy visual design, user interaction and fast feedback, start with the frontend. If you prefer data, algorithms and system design, the backend suits you better.
+
+Backend work leans on data structures and databases, for example [database normalization](/computer-science/database-normalization/).
 
 ## Frontend vs backend interview and viva questions
 

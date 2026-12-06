@@ -3,15 +3,15 @@ title: "Arrays vs Linked Lists: Differences and Use Cases"
 description: "Arrays vs linked lists compared: memory layout, access, insertion and deletion costs, cache behaviour, memory overhead and when to use each, with examples."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-19
+updatedDate: 2026-12-06
 discipline: computer-science
 subcategory: data-structures
 focusKeyword: "arrays vs linked lists"
 image: { src: /images/featured/arrays-vs-linked-lists.webp, alt: "Arrays vs Linked Lists: Differences and Use Cases: featured diagram" }
-featuredInline: true
 format: comparison
 pillar: true
 math: false
+design: v2
 tags: [arrays, linked-lists, data-structures, time-complexity, memory]
 faq:
   - q: "Why is accessing an array element O(1)?"
@@ -28,15 +28,24 @@ references:
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Cards from '../../../components/v2/Cards.astro';
 import QA from '../../../components/v2/QA.astro';
 
-Arrays and linked lists are the two basic ways to store a sequence of items. Almost every other data structure, from stacks and queues to hash tables and graphs, is built on one or both. Choosing between them depends on which operations a program performs most often and how much memory it can spare.
+Every program you write stores sequences of items, and **arrays vs linked lists** are the two basic ways to do it. Almost every other data structure, from stacks and queues to hash tables and graphs, is built on one or both.
+
+In this article we will compare their memory layout, operation costs and cache behaviour, and work out the memory each needs for one million integers. Then you will see when to use each, because the choice depends on which operations a program performs most often and how much memory it can spare.
 
 <Featured src="/images/featured/arrays-vs-linked-lists.webp" alt="Arrays vs Linked Lists: Differences and Use Cases: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Arrays vs linked lists" kind="noun, data structures" lead="Four things to remember">
 
-In **arrays vs linked lists**, an array stores elements side by side in one memory block, giving constant time access by index but costly middle insertions. A linked list chains separate nodes with pointers, so inserting at a known node is fast but reaching the i-th element needs a walk. Arrays are usually faster thanks to cache locality.
+In **arrays vs linked lists**, an array stores elements side by side in one memory block, while a linked list chains separate nodes with pointers.
+
+- Array: O(1) access by index
+- Array: costly middle insertions
+- List: fast insert at known node
+- Arrays usually faster (cache locality)
 
 </Key>
 
@@ -69,15 +78,19 @@ In **arrays vs linked lists**, an array stores elements side by side in one memo
 
 ### Arrays
 
-An array reserves one contiguous block for n elements of equal size. The address of element i is the base address plus i times the element size, so the processor reaches any element directly. Static arrays have a fixed size; **dynamic arrays** (Python list, Java ArrayList, C++ vector) grow by allocating a bigger block and copying when full.
+An array reserves one contiguous block for n elements of equal size. The address of element i is the base address plus i times the element size, so the processor reaches any element directly.
+
+Static arrays have a fixed size; **dynamic arrays** (Python list, Java ArrayList, C++ vector) grow by allocating a bigger block and copying when full.
 
 ### Linked lists
 
 A linked list is a chain of **nodes**. Each node holds a value and a pointer (reference) to the next node. A program keeps a pointer to the first node, the **head**. Variants include:
 
-- **Singly linked list:** each node points to the next.
-- **Doubly linked list:** each node also points to the previous node, allowing backward traversal and easy removal of a given node.
-- **Circular linked list:** the last node points back to the first.
+<Cards items={[
+  { icon: '', title: 'Singly linked list', text: 'Each node points to the next.' },
+  { icon: '', title: 'Doubly linked list', text: 'Each node also points to the previous node, allowing backward traversal and easy removal of a given node.' },
+  { icon: '', title: 'Circular linked list', text: 'The last node points back to the first.' },
+]} />
 
 ## Arrays vs linked lists: operation costs
 
@@ -95,20 +108,31 @@ The notation is explained in [Big O notation](/computer-science/big-o-notation/)
 
 ## Cache behaviour: why arrays are often faster
 
-Modern processors load memory into caches in lines of typically 64 bytes. Walking through an array touches consecutive addresses, so each cache line brings in several useful elements and the hardware prefetcher can predict what comes next. Linked list nodes are allocated separately and may be scattered, so each step can be a cache miss that costs far more time than the arithmetic itself. As a result, even operations with the same Big O cost, such as a linear search, usually run noticeably faster on arrays. Memory hierarchy is discussed further in [Von Neumann vs Harvard architecture](/computer-science/von-neumann-vs-harvard-architecture/).
+Modern processors load memory into caches in lines of typically 64 bytes. Walking through an array touches consecutive addresses, so each cache line brings in several useful elements and the hardware prefetcher can predict what comes next.
+
+Linked list nodes are allocated separately and may be scattered, so each step can be a cache miss that costs far more time than the arithmetic itself.
+
+As a result, even operations with the same Big O cost, such as a linear search, usually run noticeably faster on arrays. Memory hierarchy is discussed further in [Von Neumann vs Harvard architecture](/computer-science/von-neumann-vs-harvard-architecture/).
 
 <Example>
 <dl>
 <dt>Given</dt><dd>One million 32-bit integers stored on a 64-bit system, either in an array or in a singly linked list.</dd>
+
 <dt>Find</dt><dd>Approximate memory used by each.</dd>
+
 <dt>Assumptions</dt><dd>4 byte integers; 8 byte pointers; nodes padded to 8 byte alignment; allocator overhead ignored.</dd>
+
 <dt>Solution</dt><dd>Array: 1,000,000 × 4 B = 4 MB<br />List node: 4 B value + 8 B pointer = 12 B, padded to 16 B<br />List: 1,000,000 × 16 B = 16 MB</dd>
+
 <dt>Answer</dt><dd><strong>About 4 MB for the array against about 16 MB for the list, four times more, before counting allocator overhead</strong></dd>
+
 <dt>Limitations</dt><dd>Real allocators add per-allocation headers, and languages with object headers (Java, Python) use even more per node.</dd>
 </dl>
 </Example>
 
 ## When to use each
+
+<Tabs><div data-tab="Use an array">
 
 **Use an array (or dynamic array) when:**
 
@@ -117,11 +141,15 @@ Modern processors load memory into caches in lines of typically 64 bytes. Walkin
 - You need sorting, binary search or tight memory use.
 - Performance matters and cache friendliness counts, which is most of the time.
 
+</div><div data-tab="Use a linked list">
+
 **Use a linked list when:**
 
 - You frequently insert or remove items in the middle and already hold references to those positions, as in LRU caches combined with a hash map.
 - Elements must never move in memory because other structures point to them.
 - You need constant time splicing of whole lists, as in some memory allocators and operating system kernels, for example the ready queues used in [process and thread scheduling](/computer-science/process-vs-thread/).
+
+</div></Tabs>
 
 ## Arrays and linked lists in popular languages
 

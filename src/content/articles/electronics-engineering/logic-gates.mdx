@@ -3,14 +3,18 @@ title: "Logic Gates: Types and Truth Tables Explained"
 description: "The seven basic logic gates with Boolean expressions and truth tables, universal gates, De Morgan's theorems, logic levels and a half adder worked example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-22
+updatedDate: 2026-12-06
 discipline: electronics-engineering
 subcategory: digital-electronics
 focusKeyword: "logic gates"
 image: { src: /images/featured/logic-gates.webp, alt: "Logic Gates: Types and Truth Tables Explained: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
+design: v2
+quickFacts:
+  - ["Basic gates", "7"]
+  - ["Universal gates", "NAND, NOR"]
+  - ["TTL noise margin", "0.4 V"]
 tags: [logic-gates, truth-table, boolean-algebra, nand, de-morgan, digital-electronics]
 faq:
   - q: "Why are NAND and NOR called universal gates?"
@@ -29,16 +33,22 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
 
-Every digital device you use, from a calculator to a laptop, is built from very simple decisions on 0s and 1s. Logic gates make those decisions: each one produces a binary output from its inputs according to a fixed rule.
+Every digital device you use, from a calculator to a laptop, is built from very simple decisions on 0s and 1s. **Logic gates** make those decisions: each one produces a binary output from its inputs according to a fixed rule.
 
 We will start with binary logic and the basic gates, then see why NAND and NOR are called universal. You will also use De Morgan's theorems, build a half adder, and look at logic levels, noise margin and other gate parameters.
 
 <Featured src="/images/featured/logic-gates.webp" alt="Logic Gates: Types and Truth Tables Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Logic gates" kind="noun, digital electronics" lead="Four things to remember">
 
-**Logic gates** are circuits that produce a binary output, 0 or 1, from one or more binary inputs according to a fixed rule, and they are the building blocks of digital electronics. The seven basic gates are NOT, AND, OR, NAND, NOR, XOR and XNOR. NAND and NOR are universal gates.
+**Logic gates** are circuits that produce a binary output, 0 or 1, from one or more binary inputs according to a fixed rule, and they are the building blocks of digital electronics.
+
+- Seven basic gates
+- Truth table defines each gate
+- NAND and NOR are universal
+- De Morgan swaps AND and OR
 
 </Key>
 
@@ -79,10 +89,12 @@ Each gate has a standard schematic symbol. The distinctive-shape symbols in IEEE
 
 NAND and NOR are called **universal gates** because each one alone can build any logic function:
 
-- **NOT from NAND:** connect both inputs together, so Y = (A·A)′ = A′.
-- **AND from NAND:** follow a NAND gate with a NAND wired as an inverter.
-- **OR from NAND:** invert each input with a NAND, then NAND the results, because (A′·B′)′ = A + B.
-- **XOR from NAND:** four NAND gates are enough.
+<Cards items={[
+  { icon: '', title: 'NOT from NAND', text: 'Connect both inputs together, so Y = (A·A)′ = A′.' },
+  { icon: '', title: 'AND from NAND', text: 'Follow a NAND gate with a NAND wired as an inverter.' },
+  { icon: '', title: 'OR from NAND', text: 'Invert each input with a NAND, then NAND the results, because (A′·B′)′ = A + B.' },
+  { icon: '', title: 'XOR from NAND', text: 'Four NAND gates are enough.' },
+]} />
 
 The same constructions exist for NOR. In [CMOS](/electronics-engineering/cmos-inverter/) technology, NAND and NOR gates need fewer transistors than AND and OR, which is one reason they are so widely used.
 
@@ -123,10 +135,15 @@ Gates are combined to perform arithmetic. A **half adder** adds two single bits 
 <Example>
 <dl>
 <dt>Given</dt><dd>Two input bits A and B.</dd>
+
 <dt>Find</dt><dd>Logic expressions and gates for the sum S and carry C of A + B.</dd>
+
 <dt>Assumptions</dt><dd>Binary addition without a carry input.</dd>
+
 <dt>Solution</dt><dd>0 + 0 = 0 carry 0; 0 + 1 = 1 carry 0; 1 + 0 = 1 carry 0; 1 + 1 = 0 carry 1<br />S is 1 only when the inputs differ, so S = A ⊕ B<br />C is 1 only when both inputs are 1, so C = A·B</dd>
+
 <dt>Answer</dt><dd><strong>Sum = A XOR B, carry = A AND B: one XOR gate and one AND gate</strong></dd>
+
 <dt>Limitations</dt><dd>A half adder has no carry input. Adding multi-bit numbers needs full adders, each built from two half adders and an OR gate, chained together.</dd>
 </dl>
 </Example>
@@ -142,18 +159,26 @@ Real gates accept a range of voltages as 0 or 1. For standard 5 V [TTL](https://
 | VOL(max) | Highest output voltage for a 0 | 0.4 V |
 | VOH(min) | Lowest output voltage for a 1 | 2.4 V |
 
-The **noise margin** is the amount of noise a signal can pick up and still be read correctly. For standard TTL it is VOH − VIH = 0.4 V for the high level and VIL − VOL = 0.4 V for the low level. CMOS logic families have thresholds that scale with their supply voltage, and modern devices work at 3.3 V, 1.8 V and lower. Connecting families with different levels may need a level shifter.
+The **noise margin** is the amount of noise a signal can pick up and still be read correctly. For standard TTL it is VOH − VIH = 0.4 V for the high level and VIL − VOL = 0.4 V for the low level.
+
+CMOS logic families have thresholds that scale with their supply voltage, and modern devices work at 3.3 V, 1.8 V and lower. Connecting families with different levels may need a level shifter.
 
 ## Other important gate parameters
 
-- **Propagation delay:** the time from an input change to the resulting output change. It limits how fast a circuit can operate.
-- **Fan-out:** how many inputs one output can drive while keeping valid logic levels.
-- **Power consumption:** CMOS gates draw very little current when static; most power is used when they switch, so it rises with frequency.
-- **Schmitt trigger inputs:** some gates have hysteresis, so slow or noisy input signals produce clean output transitions.
+<Cards items={[
+  { icon: '', title: 'Propagation delay', text: 'The time from an input change to the resulting output change. It limits how fast a circuit can operate.' },
+  { icon: '', title: 'Fan-out', text: 'How many inputs one output can drive while keeping valid logic levels.' },
+  { icon: '', title: 'Power consumption', text: 'CMOS gates draw very little current when static; most power is used when they switch, so it rises with frequency.' },
+  { icon: '', title: 'Schmitt trigger inputs', text: 'Some gates have hysteresis, so slow or noisy input signals produce clean output transitions.' },
+]} />
 
 ## Combinational and sequential logic
 
-Circuits built only from gates, where the outputs depend only on the present inputs, are called **combinational logic**. Adders, decoders and multiplexers are examples. When gates are connected with feedback, they can store a state. Two cross-coupled NAND or NOR gates form an SR latch, the simplest memory element, and latches combine into flip-flops, registers and counters. Circuits whose outputs depend on both present inputs and stored state are called **sequential logic**, and they are the basis of every [processor](/electronics-engineering/microcontroller-vs-microprocessor/) and state machine.
+Circuits built only from gates, where the outputs depend only on the present inputs, are called **combinational logic**. Adders, decoders and multiplexers are examples.
+
+When gates are connected with feedback, they can store a state. Two cross-coupled NAND or NOR gates form an SR latch, the simplest memory element, and latches combine into flip-flops, registers and counters.
+
+Circuits whose outputs depend on both present inputs and stored state are called **sequential logic**, and they are the basis of every [processor](/electronics-engineering/microcontroller-vs-microprocessor/) and state machine.
 
 ## Where logic gates are used
 

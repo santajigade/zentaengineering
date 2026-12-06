@@ -2,15 +2,20 @@
 title: "Exoskeletons in Rehabilitation Engineering: How They Work"
 description: "How rehabilitation exoskeletons work: frame, actuators, sensors and control, knee torque and actuator power, safety standards and a worked example."
 pubDate: 2026-11-23
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-23
 discipline: biomedical-engineering
 subcategory: prosthetics
 focusKeyword: "exoskeletons"
 image: { src: /images/featured/rehabilitation-exoskeletons.webp, alt: "Exoskeletons in Rehabilitation Engineering: How They Work: featured diagram" }
-featuredInline: true
 format: explanation
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Medical robot standard", "IEC 80601-2-78:2019"]
+  - ["US regulation", "21 CFR 890.3480, Class II"]
+  - ["Personal care robots", "ISO 13482:2014"]
 tags: [exoskeletons, rehabilitation-engineering, gait-training, actuators, wearable-robots]
 faq:
   - q: "What is the difference between an exoskeleton and a prosthesis?"
@@ -35,14 +40,23 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Rehabilitation exoskeletons are used for gait training after spinal cord injury and stroke. With one, a therapist can give many repeated, consistent steps without lifting the patient's legs by hand. Designing or assessing one draws on joint mechanics, actuators and sensors, feedback control and the safety rules for a robot attached to a person.
+Picture a therapist helping a patient walk again after a stroke or spinal cord injury, lifting each leg by hand step after step. Rehabilitation **exoskeletons** take over that work for gait training, so the therapist can give many repeated, consistent steps without lifting the patient's legs.
+
+Designing or assessing one draws on joint mechanics, actuators and sensors, feedback control and the safety rules for a robot attached to a person. In this article we will go through the parts and control strategies, then size a knee actuator and its motor, and finish with the standards and clinical evidence.
 
 <Featured src="/images/featured/rehabilitation-exoskeletons.webp" alt="Exoskeletons in Rehabilitation Engineering: How They Work: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Exoskeletons" kind="noun, rehabilitation engineering" lead="Four things to remember">
 
-**Exoskeletons** for rehabilitation are powered orthoses worn over a weak or paralysed limb. A frame strapped to the body carries motors at the hip and knee. Sensors measure joint angle, foot loading and trunk motion, a controller works out the assist torque for each gait phase, and the motors apply it to help the user stand, walk and retrain movement.
+**Exoskeletons** for rehabilitation are powered orthoses worn over a weak or paralysed limb, helping the user stand, walk and retrain movement.
+
+- Frame strapped to the body
+- Motors at hip and knee
+- Sensors for angle, loading, trunk
+- Controller sets assist torque per gait phase
 
 </Key>
 
@@ -50,7 +64,9 @@ Rehabilitation exoskeletons are used for gait training after spinal cord injury 
 
 ## What rehabilitation exoskeletons are
 
-Dollar and Herr use "exoskeleton" for a device that works in parallel with the wearer's joints, and "active orthosis" for a powered device that assists a limb with a pathology. In rehabilitation the two terms overlap. Every device has links that run alongside the thigh and shank, joints whose axes line up with the hip and knee, and cuffs or straps that transfer force to the limb.
+Dollar and Herr use "exoskeleton" for a device that works in parallel with the wearer's joints, and "active orthosis" for a powered device that assists a limb with a pathology. In rehabilitation the two terms overlap.
+
+Every device has links that run alongside the thigh and shank, joints whose axes line up with the hip and knee, and cuffs or straps that transfer force to the limb.
 
 There are two main families:
 
@@ -102,10 +118,12 @@ Upper limb rehabilitation robots work on the same principles at the shoulder, el
 <figcaption>Lower limb rehabilitation exoskeleton: sensors feed the controller, which sets the motor drivers that power the hip and knee actuators.</figcaption>
 </figure>
 
-- The frame has rigid thigh and shank links of adjustable length, held to the limb by padded cuffs and straps. Dollar and Herr point out that the exoskeleton joints must line up with the anatomical joints, or the cuffs slide and press on the skin.
-- The actuators, usually at the hip and knee, are electric motors driving through a high ratio reduction such as a [gear train](/mechanical-engineering/types-of-gears/) or ball screw. The motor itself works like any [DC motor](/electrical-engineering/dc-motor-working-principle/). A series elastic actuator puts a spring between the gearbox and the joint. Pratt and Williamson showed that the spring deflection gives the output force and that the spring makes the actuator more tolerant of shocks.
-- Joint encoders measure angle and speed. Force or pressure sensors under the foot detect heel contact and loading, inertial measurement units (IMUs) measure trunk and limb tilt, and some research systems add surface EMG electrodes, which follow the methods in [biopotential measurement](/biomedical-engineering/biopotential-measurement-basics/).
-- An embedded processor, motor drivers and a rechargeable battery pack make up the controller and power supply, worn on the back or waist in overground devices.
+<Cards items={[
+  { icon: '', title: 'Frame', text: 'Rigid thigh and shank links of adjustable length, held to the limb by padded cuffs and straps. Dollar and Herr point out that the exoskeleton joints must line up with the anatomical joints, or the cuffs slide and press on the skin.' },
+  { icon: '', title: 'Actuators', text: 'Usually at the hip and knee: electric motors driving through a high ratio reduction such as a [gear train](/mechanical-engineering/types-of-gears/) or ball screw. The motor itself works like any [DC motor](/electrical-engineering/dc-motor-working-principle/). A series elastic actuator puts a spring between the gearbox and the joint. Pratt and Williamson showed that the spring deflection gives the output force and that the spring makes the actuator more tolerant of shocks.' },
+  { icon: '', title: 'Sensors', text: 'Joint encoders measure angle and speed. Force or pressure sensors under the foot detect heel contact and loading, inertial measurement units (IMUs) measure trunk and limb tilt, and some research systems add surface EMG electrodes, which follow the methods in [biopotential measurement](/biomedical-engineering/biopotential-measurement-basics/).' },
+  { icon: '', title: 'Controller and power', text: 'An embedded processor, motor drivers and a rechargeable battery pack, worn on the back or waist in overground devices.' },
+]} />
 
 ## How exoskeletons are controlled
 
@@ -136,9 +154,13 @@ $$
 
 with $\omega$ in rad/s. A gearbox of ratio $N$ and efficiency $\eta$ links the motor to the joint:
 
+<FormulaCard title="Motor torque and speed through a gearbox" legend={[['τm, ωm', 'motor torque (N·m) and speed (rad/s)'], ['τ, ω', 'joint torque (N·m) and speed (rad/s)'], ['N', 'gear ratio'], ['η', 'gearbox efficiency']]}>
+
 $$
 \tau_m = \frac{\tau}{N\,\eta}, \qquad \omega_m = N\,\omega
 $$
+
+</FormulaCard>
 
 so the motor runs fast at low torque and the joint turns slowly at high torque.
 
@@ -179,7 +201,9 @@ In practice designers add mechanical joint stops beyond the user's safe range of
 
 ## Clinical use and limitations
 
-Colombo and colleagues showed that a powered orthosis on a treadmill could guide the legs of paraplegic patients through walking movements with less physical work for the therapists. The Cochrane review by Mehrholz and colleagues found that people after stroke who received electromechanical assisted gait training together with physiotherapy were more likely to walk independently than those who had physiotherapy alone.
+Colombo and colleagues showed that a powered orthosis on a treadmill could guide the legs of paraplegic patients through walking movements with less physical work for the therapists.
+
+The Cochrane review by Mehrholz and colleagues found that people after stroke who received electromechanical assisted gait training together with physiotherapy were more likely to walk independently than those who had physiotherapy alone.
 
 Dollar and Herr list the main engineering limits: device mass and the energy needed to carry it, battery life, actuator size and power, misalignment between device and human joints, and comfort at the cuffs. Overground exoskeletons still need crutches or a walker for balance in most users.
 

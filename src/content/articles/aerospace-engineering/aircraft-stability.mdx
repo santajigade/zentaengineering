@@ -2,15 +2,20 @@
 title: "Aircraft Stability: Static and Dynamic Explained"
 description: "Aircraft stability explained: static and dynamic stability, neutral point, static margin, phugoid, short period and Dutch roll modes, with an example."
 pubDate: 2026-11-19
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-19
 discipline: aerospace-engineering
 subcategory: flight-mechanics
 focusKeyword: "aircraft stability"
 image: { src: /images/featured/aircraft-stability.webp, alt: "Aircraft Stability: Static and Dynamic Explained: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Stable in pitch when", "Cm_α negative"]
+  - ["Example static margin", "0.12 (12% of chord)"]
+  - ["Example phugoid period", "about 27 s at 60 m/s"]
 tags: [flight-mechanics, stability, static-margin, neutral-point, phugoid, dutch-roll]
 faq:
   - q: "Is a more stable aircraft always better?"
@@ -30,14 +35,23 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Aircraft stability decides how an aeroplane behaves when a gust, a control input or a change in load pushes it away from steady flight. A stable aircraft settles back on its own, which reduces pilot workload and makes the aircraft safe to fly hands off for short periods. This article explains static and dynamic stability about all three axes, the neutral point and static margin, and the natural modes of motion that every flight dynamics course covers.
+If you have flown through a gust, you felt the aeroplane nose up or bank and then settle back. **Aircraft stability** decides how it behaves when a gust, a control input or a change in load pushes it away from steady flight. A stable aircraft settles back on its own, which reduces pilot workload.
+
+In this article we will look at static and dynamic stability about all three axes, then the neutral point and static margin. You will also meet the natural modes of motion that every flight dynamics course covers, and work out a static margin and a phugoid period.
 
 <Featured src="/images/featured/aircraft-stability.webp" alt="Aircraft Stability: Static and Dynamic Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Aircraft stability" kind="noun, flight mechanics" lead="Four ideas to remember">
 
-**Aircraft stability** is the ability of an aircraft to return to its trimmed flight condition after a disturbance such as a gust. **Static stability** is the initial tendency to return, set mainly by the centre of gravity lying ahead of the neutral point. **Dynamic stability** describes whether the resulting oscillation then dies out, stays constant or grows over time.
+**Aircraft stability** is the ability of an aircraft to return to its trimmed flight condition after a disturbance such as a gust.
+
+- Static: initial tendency to return
+- CG ahead of neutral point
+- Dynamic: oscillation dies or grows
+- Positive static margin needed
 
 </Key>
 
@@ -47,9 +61,11 @@ An aircraft is in **equilibrium** (trimmed) when the sum of forces and the sum o
 
 Stability is studied about each axis:
 
-- **Longitudinal stability:** pitch about the lateral axis.
-- **Lateral stability:** roll about the longitudinal axis.
-- **Directional stability:** yaw about the vertical axis.
+<Cards items={[
+  { icon: '', title: 'Longitudinal stability', text: 'Pitch about the lateral axis.' },
+  { icon: '', title: 'Lateral stability', text: 'Roll about the longitudinal axis.' },
+  { icon: '', title: 'Directional stability', text: 'Yaw about the vertical axis.' },
+]} />
 
 Because roll and yaw are strongly coupled, the last two are usually analysed together as **lateral directional** stability.
 
@@ -59,7 +75,11 @@ The FAA Pilot's Handbook describes three cases using the picture of a ball. A ba
 
 ### Longitudinal static stability
 
-Suppose a vertical gust raises the nose and increases the angle of attack α. Lift on the wing and tail increases. The combined lift increase acts at a point called the **neutral point (NP)**, the stick fixed aerodynamic centre of the whole aircraft. If the CG is ahead of the NP, the extra lift acts behind the CG and produces a **nose-down** pitching moment, which reduces α back towards trim. This is the condition shown in the upper part of the diagram.
+Suppose a vertical gust raises the nose and increases the angle of attack α. Lift on the wing and tail increases.
+
+The combined lift increase acts at a point called the **neutral point (NP)**, the stick fixed aerodynamic centre of the whole aircraft. 
+
+If the CG is ahead of the NP, the extra lift acts behind the CG and produces a **nose-down** pitching moment, which reduces α back towards trim. This is the condition shown in the upper part of the diagram.
 
 <figure class="anim">
 <svg width="660" height="380" viewBox="0 0 660 380" fill="none" role="img" aria-label="Aircraft stability diagram: top, side view of an aircraft with the centre of gravity ahead of the neutral point, where a gust increases lift at the neutral point and creates a nose-down restoring pitching moment; bottom, three pitch angle time histories showing positive dynamic stability with damped oscillation, neutral dynamic stability with constant amplitude and negative dynamic stability with growing oscillation">
@@ -99,11 +119,17 @@ In coefficient form, the pitching moment coefficient about the CG must fall as �
 
 The distance between the CG and the NP, divided by the mean aerodynamic chord, is the **static margin**. The slope of the moment curve is linked to it by:
 
+<FormulaCard title="Pitch stiffness and static margin" legend={[['Cm_α', 'pitching moment slope, per rad'], ['CL_α', 'lift curve slope, per rad'], ['h_n', 'neutral point, fraction of mean aerodynamic chord'], ['h', 'CG position, fraction of mean aerodynamic chord']]}>
+
 $$
 C_{m_\alpha} = -C_{L_\alpha} \, (h_n - h)
 $$
 
-where h and h_n are the CG and neutral point positions as fractions of the mean aerodynamic chord. A larger static margin means a stronger restoring moment but heavier control forces. With the CG exactly at the NP the aircraft is neutrally stable in pitch; behind it, unstable. This is the reason flight manuals set **forward and aft CG limits**.
+</FormulaCard>
+
+where h and h_n are the CG and neutral point positions as fractions of the mean aerodynamic chord. A larger static margin means a stronger restoring moment but heavier control forces.
+
+With the CG exactly at the NP the aircraft is neutrally stable in pitch; behind it, unstable. This is the reason flight manuals set **forward and aft CG limits**.
 
 The tail contribution is often summarised by the **horizontal tail volume ratio**:
 
@@ -137,8 +163,10 @@ $$
 
 Nelson and Etkin show that the linearised longitudinal equations have two oscillatory modes:
 
-- **Short period mode:** a rapid pitching oscillation at nearly constant speed, with a period of a few seconds and usually heavy damping. It governs how the aircraft responds to elevator inputs.
-- **Phugoid (long period) mode:** a slow exchange of kinetic and potential energy. The aircraft climbs and slows, then dives and speeds up, at nearly constant angle of attack. It is lightly damped but so slow that a pilot easily corrects it.
+<Cards items={[
+  { icon: '', title: 'Short period mode', text: 'A rapid pitching oscillation at nearly constant speed, with a period of a few seconds and usually heavy damping. It governs how the aircraft responds to elevator inputs.' },
+  { icon: '', title: 'Phugoid (long period) mode', text: 'A slow exchange of kinetic and potential energy. The aircraft climbs and slows, then dives and speeds up, at nearly constant angle of attack. It is lightly damped but so slow that a pilot easily corrects it.' },
+]} />
 
 Lanchester's classic approximation gives the phugoid period from flight speed alone:
 
@@ -157,10 +185,15 @@ $$
 <Example>
 <dl>
 <dt>Given</dt><dd>A light aircraft has a mean aerodynamic chord of 1.5 m and a whole aircraft lift curve slope of 5.0 per radian. The neutral point is at 0.40 of the chord and the CG at 0.28 of the chord, both measured from the leading edge of the mean aerodynamic chord. It cruises at 60 m/s. Take g = 9.81 m/s².</dd>
+
 <dt>Find</dt><dd>The static margin, the pitching moment slope, how far the CG can move aft before the aircraft becomes neutrally stable, and the approximate phugoid period.</dd>
+
 <dt>Assumptions</dt><dd>Stick fixed, rigid aircraft, linear aerodynamics at small angles, Lanchester phugoid approximation with drag neglected.</dd>
+
 <dt>Solution</dt><dd>Static margin = h_n − h = 0.40 − 0.28 = 0.12 (12% of chord)<br />Cm_α = −5.0 × 0.12 = −0.60 per radian (negative, so statically stable)<br />Distance from CG to NP = 0.12 × 1.5 m = 0.18 m<br />T_p ≈ π × √2 × 60 ÷ 9.81 = 27.2 s</dd>
+
 <dt>Answer</dt><dd><strong>Static margin 0.12, Cm_α = −0.60 per rad, neutral stability if the CG moves 0.18 m aft, phugoid period about 27 s</strong></dd>
+
 <dt>Limitations</dt><dd>Stick free static margin is smaller than the stick fixed value. Real phugoid periods and damping depend on drag, thrust and compressibility and are found from the full linearised equations or flight test.</dd>
 </dl>
 </Example>

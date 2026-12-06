@@ -3,15 +3,19 @@ title: "Supervised vs Unsupervised Learning Explained"
 description: "Supervised vs unsupervised learning explained: labelled and unlabelled data, classification, regression, clustering, dimensionality reduction and examples."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-14
+updatedDate: 2026-12-06
 discipline: ai-data-engineering
 subcategory: machine-learning
 focusKeyword: "supervised vs unsupervised learning"
 image: { src: /images/featured/supervised-vs-unsupervised-learning.webp, alt: "Supervised vs Unsupervised Learning Explained: featured diagram" }
-featuredInline: true
 format: comparison
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["Supervised data", "Labelled"]
+  - ["Unsupervised data", "Unlabelled"]
+  - ["Example data", "40 motors, 12 failures"]
 tags: [machine-learning, supervised-learning, unsupervised-learning, clustering, classification]
 faq:
   - q: "Which is better, supervised or unsupervised learning?"
@@ -31,14 +35,24 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
 
-Machine learning lets computers learn patterns from data instead of following hand written rules. The first question in any machine learning project is what kind of learning the problem calls for, and that depends mainly on whether you have examples of the right answer. This article compares the two most common approaches with algorithms, examples and practical tips.
+You have met machine learning in spam filters and recommendations: computers learning patterns from data instead of following hand written rules. The first choice in any project is **supervised vs unsupervised learning**, and it depends mainly on whether you have examples of the right answer.
+
+In this article we compare the two approaches with their tasks, algorithms and evaluation. You will then apply both to real motor data from a plant, and finish with a simple way to choose and some practical tips.
 
 <Featured src="/images/featured/supervised-vs-unsupervised-learning.webp" alt="Supervised vs Unsupervised Learning Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Supervised vs unsupervised learning" kind="noun, machine learning" lead="The difference in four points">
 
-**Supervised vs unsupervised learning** differ in the training data. Supervised learning uses labelled examples, where each input has a known correct output, and learns to predict it for new inputs through classification or regression. Unsupervised learning uses unlabelled data and finds hidden structure on its own, such as clusters, reduced dimensions or anomalies.
+**Supervised vs unsupervised learning** differ in the training data: labelled examples with a known correct output, or unlabelled data where the algorithm finds hidden structure on its own.
+
+- Supervised: classification, regression
+- Unsupervised: clusters, anomalies
+- Supervised needs labels
+- Unsupervised is harder to evaluate
 
 </Key>
 
@@ -50,14 +64,20 @@ In supervised learning, every training example has an input x (features) and a t
 
 There are two main tasks:
 
-- **Classification:** the target is a category. Is this email spam? Which of five fault types is this motor showing? Is the part good or defective?
-- **Regression:** the target is a number. What will this house sell for? What is the remaining useful life of this bearing? What will tomorrow's energy demand be?
+<Cards items={[
+  { icon: '', title: 'Classification', text: 'The target is a category. Is this email spam? Which of five fault types is this motor showing? Is the part good or defective?' },
+  { icon: '', title: 'Regression', text: 'The target is a number. What will this house sell for? What is the remaining useful life of this bearing? What will tomorrow\'s energy demand be?' },
+]} />
 
 A simple linear regression model, for example, predicts:
+
+<FormulaCard title="Linear regression prediction" legend={[['ŷ', 'predicted value'], ['x', 'features'], ['w', 'weights'], ['b', 'bias']]}>
 
 $$
 \hat{y} = w_1 x_1 + w_2 x_2 + \dots + w_n x_n + b
 $$
+
+</FormulaCard>
 
 and training chooses the weights w and bias b that minimise the error between predictions and true labels, often the mean squared error.
 
@@ -69,10 +89,12 @@ Performance is measured on data the model has not seen: accuracy, precision, rec
 
 In unsupervised learning, there is only x. The algorithm looks for structure such as groups, directions of variation or unusual points.
 
-- **Clustering:** group similar items, for example customer segments, document topics or operating modes of a machine. Algorithms include k-means, hierarchical clustering, DBSCAN and Gaussian mixture models.
-- **Dimensionality reduction:** compress many features into a few that keep most of the information, for visualisation or as input to other models. Principal component analysis (PCA), t-SNE and UMAP are common.
-- **Anomaly detection:** find points that do not fit the normal pattern, such as fraudulent transactions or abnormal sensor readings. Isolation forests and autoencoders are widely used.
-- **Association rules:** find items that occur together, such as products bought in the same basket.
+<Cards items={[
+  { icon: '', title: 'Clustering', text: 'Group similar items, for example customer segments, document topics or operating modes of a machine. Algorithms include k-means, hierarchical clustering, DBSCAN and Gaussian mixture models.' },
+  { icon: '', title: 'Dimensionality reduction', text: 'Compress many features into a few that keep most of the information, for visualisation or as input to other models. Principal component analysis (PCA), t-SNE and UMAP are common.' },
+  { icon: '', title: 'Anomaly detection', text: 'Find points that do not fit the normal pattern, such as fraudulent transactions or abnormal sensor readings. Isolation forests and autoencoders are widely used.' },
+  { icon: '', title: 'Association rules', text: 'Find items that occur together, such as products bought in the same basket.' },
+]} />
 
 Evaluation is harder because there is no correct answer to compare with. Engineers use internal measures, such as how compact and separated clusters are, and, most importantly, whether the result is useful to domain experts.
 
@@ -108,10 +130,17 @@ Evaluation is harder because there is no correct answer to compare with. Enginee
 <Example>
 <dl>
 <dt>Given</dt><dd>A plant has two years of vibration and temperature data from 40 motors. Maintenance records show 12 bearing failures with dates.</dd>
+
 <dt>Find</dt><dd>How supervised and unsupervised learning could each be used.</dd>
+
 <dt>Assumptions</dt><dd>Sensor data is time stamped and can be aligned with maintenance records.</dd>
-<dt>Solution</dt><dd>Supervised: label data windows before each recorded failure as "failing" and others as "healthy", then train a classifier to predict upcoming failure. With only 12 failures, the classes are very unbalanced, so careful validation is needed<br />Unsupervised: model the normal behaviour of healthy motors, then flag any motor whose readings move away from that normal pattern, including fault types never seen before</dd>
+
+<dt>Solution</dt><dd>Supervised: label data windows before each recorded failure as "failing" and others as "healthy", then train a classifier to predict upcoming failure. With only 12 failures, the classes are very unbalanced, so careful validation is needed</dd>
+
+<dd>Unsupervised: model the normal behaviour of healthy motors, then flag any motor whose readings move away from that normal pattern, including fault types never seen before</dd>
+
 <dt>Answer</dt><dd><strong>Start with unsupervised anomaly detection, which needs no failure labels, and add a supervised model as more labelled failures accumulate</strong></dd>
+
 <dt>Limitations</dt><dd>Both approaches depend on good sensor data and need expert review of alarms before they drive maintenance decisions.</dd>
 </dl>
 </Example>
@@ -141,10 +170,14 @@ This approach is developed further in [predictive maintenance with machine learn
 
 ## How to choose
 
+<Steps>
+
 1. **Do you have a clear target and labelled examples?** Use supervised learning.
 2. **Is labelling too expensive or is the question exploratory?** Start with unsupervised learning to understand the data.
 3. **Do you need to find rare, unknown events?** Unsupervised anomaly detection is often the first step.
 4. **Do you have little labelled data but much unlabelled?** Consider semi-supervised or self-supervised methods.
+
+</Steps>
 
 Many real systems combine both: clustering to define groups, then supervised models within each group, or PCA to reduce features before a classifier.
 

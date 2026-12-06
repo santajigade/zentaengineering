@@ -3,15 +3,20 @@ title: "Pinch Analysis for Heat Recovery Explained"
 description: "Pinch analysis explained: composite curves, minimum approach temperature, problem table method, utility targets and the three pinch rules."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-17
+updatedDate: 2026-12-06
 discipline: chemical-engineering
 subcategory: process-optimization
 focusKeyword: "pinch analysis"
 image: { src: /images/featured/pinch-analysis.webp, alt: "Pinch Analysis for Heat Recovery Explained: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["Example ΔTmin", "10 K"]
+  - ["Minimum hot utility", "45 kW"]
+  - ["Minimum cold utility", "120 kW"]
+  - ["Developed", "Late 1970s"]
 tags: [pinch-analysis, heat-integration, energy-efficiency, composite-curves, process-optimization]
 faq:
   - q: "What is the pinch point?"
@@ -29,14 +34,24 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import Steps from '../../../components/Steps.astro';
 
-Most process plants heat some streams and cool others. Using steam to heat a feed while using cooling water to cool a product at a similar temperature wastes energy and money. Pinch analysis, developed by Bodo Linnhoff and colleagues in the late 1970s, gives a systematic way to find how much heat can be recovered between process streams, and sets energy targets that designers can aim for. It has saved large amounts of energy in refineries, chemical plants, food processing and paper mills.
+Most process plants you will work on heat some streams and cool others. Heating a feed with steam while cooling water cools a product at a similar temperature wastes energy and money. **Pinch analysis**, developed by Bodo Linnhoff and colleagues in the late 1970s, finds how much heat can be recovered between streams and sets energy targets.
+
+It has saved large amounts of energy in refineries, chemical plants, food processing and paper mills. In this article we will build composite curves, run the problem table method on a four stream example, and learn the three golden rules for designing the exchanger network.
 
 <Featured src="/images/featured/pinch-analysis.webp" alt="Pinch Analysis for Heat Recovery Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Pinch analysis" kind="noun, chemical engineering" lead="Five things to remember">
 
-**Pinch analysis** is a systematic method for setting energy targets in a process by combining hot and cold streams into composite curves. The pinch is where the curves come closest, separated by the minimum approach temperature ΔTmin. The method gives the minimum hot and cold utility before any heat exchanger network is designed.
+**Pinch analysis** is a systematic method for setting energy targets in a process by combining hot and cold streams into composite curves.
+
+- Pinch: curves closest, ΔTmin apart
+- Gives minimum hot utility
+- Gives minimum cold utility
+- Targets before network design
+- No heat across the pinch
 
 </Key>
 
@@ -51,7 +66,9 @@ The analysis starts from the heat and [material balance](/chemical-engineering/m
 
 ## Composite curves and the pinch
 
-All hot streams are combined into a single **hot composite curve** on a temperature versus enthalpy (heat load) plot, by adding their CP values over each temperature interval. The same is done for the cold streams. The cold composite is then slid horizontally until, at its closest point, it is exactly ΔTmin below the hot composite.
+All hot streams are combined into a single **hot composite curve** on a temperature versus enthalpy (heat load) plot, by adding their CP values over each temperature interval.
+
+The same is done for the cold streams. The cold composite is then slid horizontally until, at its closest point, it is exactly ΔTmin below the hot composite.
 
 <figure class="anim">
 <svg width="560" height="320" viewBox="0 0 560 320" fill="none" role="img" aria-label="Temperature against enthalpy plot with a hot composite curve above a cold composite curve; they overlap in the middle where heat is recovered, approach most closely at the pinch separated by delta T min, the cold curve extends beyond the hot curve on the right showing minimum hot utility, and the hot curve extends beyond the cold curve on the left showing minimum cold utility">
@@ -88,11 +105,15 @@ A larger ΔTmin moves the curves apart, raising both utility targets but needing
 
 Composite curves are good for insight, but targets are calculated numerically with the **problem table algorithm**:
 
+<Steps>
+
 1. **Shift temperatures:** subtract ΔTmin/2 from hot stream temperatures and add ΔTmin/2 to cold stream temperatures, so that any feasible heat transfer becomes possible on a single shifted scale.
 2. **Form intervals** between all the shifted supply and target temperatures.
 3. **Calculate the surplus or deficit** in each interval: (ΣCP of hot streams − ΣCP of cold streams) × interval width.
 4. **Cascade the heat** from the hottest interval downwards, assuming zero hot utility at the top.
 5. **Find the largest negative value** in the cascade. Adding that amount as hot utility at the top makes every value zero or positive. That amount is QH,min, the bottom of the cascade is QC,min, and the point where the cascade reaches zero is the pinch.
+
+</Steps>
 
 <Example>
 <dl>
@@ -109,11 +130,15 @@ Composite curves are good for insight, but targets are calculated numerically wi
 
 To achieve the minimum utility targets, a heat exchanger network must obey:
 
-1. **Do not transfer heat across the pinch.** Every kilowatt moved from above to below the pinch adds a kilowatt to both hot and cold utility.
-2. **Do not use cold utility above the pinch.** The region above the pinch is a heat sink; it needs only hot utility.
-3. **Do not use hot utility below the pinch.** The region below is a heat source; it needs only cold utility.
+<Cards items={[
+  { icon: '', title: '1. Do not transfer heat across the pinch', text: 'Every kilowatt moved from above to below the pinch adds a kilowatt to both hot and cold utility.' },
+  { icon: '', title: '2. Do not use cold utility above the pinch', text: 'The region above the pinch is a heat sink; it needs only hot utility.' },
+  { icon: '', title: '3. Do not use hot utility below the pinch', text: 'The region below is a heat source; it needs only cold utility.' },
+]} />
 
-Designers then build the network starting at the pinch, where matches are most constrained, using rules on the number of streams and CP values to make feasible matches. Each match becomes an exchanger chosen from the available [heat exchanger types](/chemical-engineering/heat-exchanger-types/).
+Designers then build the network starting at the pinch, where matches are most constrained, using rules on the number of streams and CP values to make feasible matches.
+
+Each match becomes an exchanger chosen from the available [heat exchanger types](/chemical-engineering/heat-exchanger-types/).
 
 ## Key formulas for pinch analysis
 
@@ -138,7 +163,9 @@ Designers then build the network starting at the pinch, where matches are most c
 - **Total site analysis:** several plants sharing a steam system.
 - **Water and hydrogen pinch:** the same targeting logic for minimum fresh water or hydrogen use.
 
-Large plants such as the [Haber-Bosch ammonia process](/chemical-engineering/haber-bosch-ammonia-process/) are highly heat integrated in this way. Pinch analysis rests on the energy balance from the [laws of thermodynamics](/mechanical-engineering/laws-of-thermodynamics/), and reliable temperature measurement is needed to collect good stream data from operating plants.
+Large plants such as the [Haber-Bosch ammonia process](/chemical-engineering/haber-bosch-ammonia-process/) are highly heat integrated in this way.
+
+Pinch analysis rests on the energy balance from the [laws of thermodynamics](/mechanical-engineering/laws-of-thermodynamics/), and reliable temperature measurement is needed to collect good stream data from operating plants.
 
 ## Pinch analysis interview and viva questions
 

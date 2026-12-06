@@ -3,15 +3,19 @@ title: "Satellite Subsystems Explained"
 description: "Satellite subsystems explained: payload, structure, power, thermal control, ADCS, propulsion, communications, onboard computer and a power budget example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-11
+updatedDate: 2026-12-06
 discipline: aerospace-engineering
 subcategory: spacecraft
 focusKeyword: "satellite subsystems"
 image: { src: /images/featured/satellite-subsystems.webp, alt: "Satellite Subsystems Explained: featured diagram" }
-featuredInline: true
 format: explanation
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["Sunlight near Earth", "about 1361 W/m²"]
+  - ["Solar cell efficiency", "around 30%"]
+  - ["Electronics range", "about −20 to +50 °C"]
 tags: [spacecraft, satellite, adcs, power-subsystem, thermal-control]
 faq:
   - q: "What is the difference between the payload and the bus?"
@@ -32,14 +36,24 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-A satellite is a small, self contained world that must provide its own power, temperature control, pointing and communications for years in an environment where no repair is possible. Designing it means balancing mass, power, volume, cost and reliability across all subsystems, guided by the mission and orbit, as discussed in [GEO vs MEO vs LEO satellites](/telecommunication-engineering/geo-meo-leo-satellites/).
+The satellite that sends your TV signal or weather image is a small, self contained world. Its **satellite subsystems** must provide power, temperature control, pointing and communications for years where no repair is possible. Designing it means balancing mass, power, volume, cost and reliability, guided by the mission and orbit, as discussed in [GEO vs MEO vs LEO satellites](/telecommunication-engineering/geo-meo-leo-satellites/).
+
+In this article we will go through the payload and each bus subsystem in turn, from structure and power to the onboard computer. You will then size a solar array and battery with a power budget example.
 
 <Featured src="/images/featured/satellite-subsystems.webp" alt="Satellite Subsystems Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Satellite subsystems" kind="noun, spacecraft engineering" lead="Payload plus the bus">
 
-**Satellite subsystems** are the functional blocks of a spacecraft. The **payload** performs the mission, and the **bus** supports it with structure, electrical power, thermal control, attitude determination and control, propulsion, telemetry, tracking and command, and command and data handling. All must survive launch, vacuum, radiation and extreme temperatures for years without repair.
+**Satellite subsystems** are the functional blocks of a spacecraft: the payload performs the mission and the bus supports it.
+
+- Structure and power
+- Thermal control
+- Attitude control and propulsion
+- TT&C and data handling
+- Years without repair
 
 </Key>
 
@@ -78,7 +92,9 @@ The reason the satellite exists: optical or radar imagers for Earth observation,
 
 ## Structure and mechanisms
 
-The structure holds everything together and survives launch, where loads reach several g with intense vibration and acoustic noise. Common materials are aluminium honeycomb panels, carbon fibre composites and titanium fittings. **Mechanisms** deploy solar arrays, antennas and booms, and include hinges, release devices and drive motors. Design is verified by analysis such as [finite element analysis](/mechanical-engineering/finite-element-analysis-basics/) and by vibration and shock testing.
+The structure holds everything together and survives launch, where loads reach several g with intense vibration and acoustic noise. Common materials are aluminium honeycomb panels, carbon fibre composites and titanium fittings.
+
+**Mechanisms** deploy solar arrays, antennas and booms, and include hinges, release devices and drive motors. Design is verified by analysis such as [finite element analysis](/mechanical-engineering/finite-element-analysis-basics/) and by vibration and shock testing.
 
 ## Electrical power subsystem (EPS)
 
@@ -101,9 +117,11 @@ All heat must finally be **radiated** to space, following the Stefan-Boltzmann l
 
 The satellite must point its payload, antennas and solar arrays in the right directions.
 
-- **Sensors:** sun sensors, Earth horizon sensors, magnetometers, gyroscopes and **star trackers** (most accurate, arcsecond level).
-- **Actuators:** **reaction wheels** and control moment gyros exchange momentum with the spacecraft; **magnetorquers** use Earth's magnetic field to dump momentum in LEO; **thrusters** provide large torques.
-- **Control software** combines sensor data (for example with Kalman filters) and commands actuators.
+<Cards items={[
+  { icon: '', title: 'Sensors', text: 'Sun sensors, Earth horizon sensors, magnetometers, gyroscopes and star trackers (most accurate, arcsecond level).' },
+  { icon: '', title: 'Actuators', text: 'Reaction wheels and control moment gyros exchange momentum with the spacecraft; magnetorquers use Earth\'s magnetic field to dump momentum in LEO; thrusters provide large torques.' },
+  { icon: '', title: 'Control software', text: 'Combines sensor data (for example with Kalman filters) and commands actuators.' },
+]} />
 
 ## Propulsion
 
@@ -125,19 +143,28 @@ The **onboard computer** runs flight software that schedules operations, process
 
 Solar arrays must supply the satellite in sunlight and recharge batteries for eclipse:
 
+<FormulaCard title="Solar array power" legend={[['P_e, P_d', 'loads in eclipse and daylight, W'], ['T_e, T_d', 'eclipse and daylight durations, min'], ['X_e, X_d', 'path efficiencies']]}>
+
 $$
 P_{sa} = \frac{\dfrac{P_e T_e}{X_e} + \dfrac{P_d T_d}{X_d}}{T_d}
 $$
+
+</FormulaCard>
 
 where P_e and P_d are loads in eclipse and daylight, T_e and T_d their durations, and X_e, X_d path efficiencies (typically about 0.6 to 0.65 and 0.8 to 0.85).
 
 <Example>
 <dl>
 <dt>Given</dt><dd>A LEO satellite with a 95 minute orbit spends 35 minutes in eclipse. It needs 120 W in daylight and 100 W in eclipse. Path efficiencies are X_d = 0.85 and X_e = 0.65. Battery depth of discharge limit is 25% with a bus voltage of 28 V.</dd>
+
 <dt>Find</dt><dd>Required solar array output at end of life and battery capacity.</dd>
+
 <dt>Assumptions</dt><dd>Constant loads; simplified SMAD method; battery discharge efficiency included in X_e.</dd>
+
 <dt>Solution</dt><dd>T_d = 95 − 35 = 60 min<br />P_sa = [(100 × 35 ÷ 0.65) + (120 × 60 ÷ 0.85)] ÷ 60 = (5385 + 8471) ÷ 60 = 231 W<br />Eclipse energy = 100 W × 35 ÷ 60 h = 58.3 Wh<br />Battery capacity = 58.3 ÷ 0.25 = 233 Wh, or 233 ÷ 28 ≈ 8.3 Ah</dd>
+
 <dt>Answer</dt><dd><strong>Solar arrays must deliver about 231 W at end of life, with a battery of about 233 Wh (8.3 Ah at 28 V)</strong></dd>
+
 <dt>Limitations</dt><dd>Array degradation from radiation, sun angle, temperature and margins increase the beginning of life array size.</dd>
 </dl>
 </Example>
@@ -158,7 +185,11 @@ where P_e and P_d are loads in eclipse and daylight, T_e and T_d their durations
 
 ## Redundancy and reliability
 
-Because repair in orbit is almost never possible, critical units are duplicated or cross strapped so that a backup can take over. Typical examples are redundant onboard computers, two receivers and transmitters for TT&C, extra reaction wheels in a skewed arrangement, and redundant thruster branches. Components are selected for radiation tolerance, and fault detection, isolation and recovery software decides automatically how to respond to failures.
+Because repair in orbit is almost never possible, critical units are duplicated or cross strapped so that a backup can take over.
+
+Typical examples are redundant onboard computers, two receivers and transmitters for TT&C, extra reaction wheels in a skewed arrangement, and redundant thruster branches.
+
+Components are selected for radiation tolerance, and fault detection, isolation and recovery software decides automatically how to respond to failures.
 
 ## Integration and testing of satellite subsystems
 

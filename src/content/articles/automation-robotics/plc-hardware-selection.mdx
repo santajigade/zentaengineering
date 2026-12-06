@@ -3,15 +3,19 @@ title: "PLC Hardware Selection: CPU, I/O Modules and Power Supply"
 description: "PLC hardware selection step by step: I/O count, digital and analog modules, CPU sizing, communication, power supply, environment, spares and a worked example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-15
+updatedDate: 2026-12-06
 discipline: automation-robotics
 subcategory: plc
 focusKeyword: "PLC hardware selection"
 image: { src: /images/featured/plc-hardware-selection.webp, alt: "PLC Hardware Selection: CPU, I/O Modules and Power Supply: featured diagram" }
-featuredInline: true
 format: equipment
 pillar: true
 math: false
+design: v2
+quickFacts:
+  - ["I/O spare", "10 to 20 percent"]
+  - ["Power supply margin", "20 to 30 percent"]
+  - ["Analog resolution", "12 to 16 bits"]
 tags: [plc, io-modules, plc-cpu, power-supply, industrial-automation]
 faq:
   - q: "How much spare I/O should be allowed when selecting a PLC?"
@@ -32,14 +36,24 @@ import Calculator from '../../../components/Calculator.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import Tabs from '../../../components/Tabs.astro';
 
-A programmable logic controller (PLC) is an industrial computer that reads sensors, runs a control program and drives actuators. Choosing the hardware is one of the first decisions in an automation project, and mistakes are expensive: an undersized CPU, the wrong input type or a missing communication port can force redesign of panels and wiring. A structured selection method avoids these problems.
+Inside most machine control panels you will find a programmable logic controller (PLC), an industrial computer that reads sensors, runs a program and drives actuators. **PLC hardware selection** is one of the first decisions in an automation project. Mistakes are expensive, because an undersized CPU, the wrong input type or a missing port can force a redesign of panels and wiring.
+
+In this article we follow a structured selection method in five steps, from the I/O list to the environment. You will count the modules for a real pump station and finish with the checks to make before ordering.
 
 <Featured src="/images/featured/plc-hardware-selection.webp" alt="PLC Hardware Selection: CPU, I/O Modules and Power Supply: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="PLC hardware selection" kind="noun, industrial automation" lead="Five steps to follow">
 
-**PLC hardware selection** is the process of choosing the CPU, I/O modules and power supply for a control system. Start from the I/O list, add 10 to 20 percent spare, match modules to each signal type, size the CPU for memory, scan time and communication, then size the power supply with margin.
+**PLC hardware selection** is the process of choosing the CPU, I/O modules and power supply for a control system.
+
+- Build the I/O list
+- Add 10 to 20 percent spare
+- Match modules to signal types
+- Size CPU memory, scan, communication
+- Size the power supply with margin
 
 </Key>
 
@@ -66,12 +80,14 @@ A programmable logic controller (PLC) is an industrial computer that reads senso
 <figcaption>A modular PLC: power supply, CPU and I/O modules connected to the field and to the supervisory network.</figcaption>
 </figure>
 
-- **Power supply module (PSU):** converts mains to the internal bus voltage and often supplies 24 V DC for field devices.
-- **CPU (processor module):** runs the program, stores data and handles communication.
-- **I/O modules:** digital inputs and outputs, analog inputs and outputs, and special modules such as high speed counters, motion and weighing.
-- **Rack, backplane or DIN rail bus:** connects modules to the CPU.
-- **Communication modules:** Ethernet based networks, PROFIBUS, Modbus serial, IO-Link masters and others.
-- **Remote I/O:** I/O stations placed near the process, linked to the CPU by a network, cutting field cabling.
+<Cards items={[
+  { icon: '', title: 'Power supply module (PSU)', text: 'Converts mains to the internal bus voltage and often supplies 24 V DC for field devices.' },
+  { icon: '', title: 'CPU (processor module)', text: 'Runs the program, stores data and handles communication.' },
+  { icon: '', title: 'I/O modules', text: 'Digital inputs and outputs, analog inputs and outputs, and special modules such as high speed counters, motion and weighing.' },
+  { icon: '', title: 'Rack, backplane or DIN rail bus', text: 'Connects modules to the CPU.' },
+  { icon: '', title: 'Communication modules', text: 'Ethernet based networks, PROFIBUS, Modbus serial, IO-Link masters and others.' },
+  { icon: '', title: 'Remote I/O', text: 'I/O stations placed near the process, linked to the CPU by a network, cutting field cabling.' },
+]} />
 
 ## Step 1: Build the I/O list
 
@@ -86,7 +102,11 @@ Group the totals by type and voltage, then add spare capacity, typically 10 to 2
 
 ## Step 2: Choose I/O module types
 
+<Tabs><div data-tab="Digital inputs">
+
 **Digital inputs:** match the voltage (24 V DC is most common, 120 or 230 V AC in some plants), the sensor wiring (sinking or sourcing to suit PNP or NPN sensors) and the response time. High speed counters or encoder inputs are needed for fast pulses.
+
+</div><div data-tab="Digital outputs">
 
 **Digital outputs:** choose the output type:
 
@@ -98,9 +118,15 @@ Group the totals by type and voltage, then add spare capacity, typically 10 to 2
 
 Check the current rating per point and per common group, and whether outputs are protected against short circuits.
 
+</div><div data-tab="Analog inputs">
+
 **Analog inputs:** check signal type, resolution (12 to 16 bits typical), accuracy, number of channels, channel to channel isolation and whether the module powers 2-wire transmitters. Direct RTD and thermocouple modules avoid separate signal converters.
 
+</div><div data-tab="Analog outputs">
+
 **Analog outputs:** check current or voltage output, resolution and load resistance limits.
+
+</div></Tabs>
 
 ## Step 3: Size the CPU
 
@@ -113,7 +139,9 @@ Check the current rating per point and per common group, and whether outputs are
 
 ## Step 4: Size the power supply
 
-Add the backplane current of the CPU and every module, then add the 24 V DC current drawn by sensors, transmitters and output loads if they are fed from the same supply. Select a supply with margin, commonly 20 to 30 percent, and consider separate supplies for field devices so that a field short circuit does not stop the CPU. Redundant supplies with diode or decoupling modules are used where downtime is costly.
+Add the backplane current of the CPU and every module, then add the 24 V DC current drawn by sensors, transmitters and output loads if they are fed from the same supply.
+
+Select a supply with margin, commonly 20 to 30 percent, and consider separate supplies for field devices so that a field short circuit does not stop the CPU. Redundant supplies with diode or decoupling modules are used where downtime is costly.
 
 ## Step 5: Environment and certification
 
@@ -122,10 +150,19 @@ Check operating temperature, humidity, vibration and electrical noise against th
 <Example>
 <dl>
 <dt>Given</dt><dd>A pump station I/O list: 46 digital inputs (24 V DC, PNP sensors), 28 digital outputs (24 V DC solenoids and contactor coils), 10 analog inputs (4 to 20 mA, 2-wire transmitters) and 4 analog outputs (4 to 20 mA to drives). Modules available: 16 point DI, 16 point DO, 8 channel AI and 4 channel AO.</dd>
+
 <dt>Find</dt><dd>Number of modules with 20 percent spare.</dd>
+
 <dt>Assumptions</dt><dd>Spare applied to each signal type and rounded up; sinking DI modules to suit PNP sensors.</dd>
-<dt>Solution</dt><dd>DI: 46 × 1.2 = 55.2, so 56 points; 56 / 16 = 3.5, so 4 modules (64 points)<br />DO: 28 × 1.2 = 33.6, so 34 points; 34 / 16 = 2.1, so 3 modules (48 points)<br />AI: 10 × 1.2 = 12 channels; 12 / 8 = 1.5, so 2 modules (16 channels)<br />AO: 4 × 1.2 = 4.8, so 5 channels; 5 / 4 = 1.25, so 2 modules (8 channels)</dd>
+
+<dt>Solution</dt><dd>DI: 46 × 1.2 = 55.2, so 56 points; 56 / 16 = 3.5, so 4 modules (64 points)</dd>
+
+<dd>DO: 28 × 1.2 = 33.6, so 34 points; 34 / 16 = 2.1, so 3 modules (48 points)<br />AI: 10 × 1.2 = 12 channels; 12 / 8 = 1.5, so 2 modules (16 channels)</dd>
+
+<dd>AO: 4 × 1.2 = 4.8, so 5 channels; 5 / 4 = 1.25, so 2 modules (8 channels)</dd>
+
 <dt>Answer</dt><dd><strong>4 DI, 3 DO, 2 AI and 2 AO modules: 11 I/O modules plus CPU and power supply, with spare slots left on the rack</strong></dd>
+
 <dt>Limitations</dt><dd>Check the CPU's maximum module count, backplane current and whether 2-wire transmitters can be powered from the AI modules.</dd>
 </dl>
 </Example>
@@ -136,11 +173,15 @@ Once installed, each analog input must be scaled from raw counts to engineering 
 
 ## PLC hardware selection: final checks before ordering
 
-- Confirm all field device types and voltages with the instrument and electrical lists.
-- Check panel space, heat dissipation and cable entry for the chosen modules.
-- Standardise on one product family across the plant to reduce spares and training.
-- Check lifecycle status: avoid products near end of life.
-- Order recommended spares: at least one of each module type and a spare CPU for critical systems.
+<div class="v2-do">
+
+- **Field devices:** confirm all field device types and voltages with the instrument and electrical lists.
+- **Panel:** check panel space, heat dissipation and cable entry for the chosen modules.
+- **One family:** standardise on one product family across the plant to reduce spares and training.
+- **Lifecycle status:** avoid products near end of life.
+- **Spares:** order at least one of each module type and a spare CPU for critical systems.
+
+</div>
 
 ## PLC hardware selection interview and viva questions
 

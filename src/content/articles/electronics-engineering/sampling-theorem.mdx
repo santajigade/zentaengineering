@@ -3,15 +3,19 @@ title: "Sampling Theorem and Aliasing Explained"
 description: "The Nyquist-Shannon sampling theorem, what aliasing is, how to calculate alias frequencies and how anti-aliasing filters and sampling rate choice prevent it."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-23
+updatedDate: 2026-12-06
 discipline: electronics-engineering
 subcategory: signal-processing
 focusKeyword: "sampling theorem"
 image: { src: /images/featured/sampling-theorem.webp, alt: "Sampling Theorem and Aliasing Explained: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["Sampling condition", "fs > 2 × fmax"]
+  - ["Nyquist frequency", "fs / 2"]
+  - ["12-bit ideal SNR", "About 74 dB"]
 tags: [sampling-theorem, nyquist, aliasing, anti-aliasing-filter, adc, dsp]
 faq:
   - q: "Why is audio sampled at 44.1 kHz?"
@@ -30,35 +34,50 @@ import Example from '../../../components/Example.astro';
 import Calculator from '../../../components/Calculator.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Every time you record sound or log a sensor, a continuous signal is turned into a list of samples. The sampling theorem tells you how fast you must sample so that nothing is lost, and what goes wrong when you sample too slowly.
+Every time you record sound or log a sensor, a continuous signal is turned into a list of samples. The **sampling theorem** tells you how fast you must sample so that nothing is lost, and what goes wrong when you sample too slowly.
 
 We will see why sampling needs a rule, state the Nyquist-Shannon theorem and look at aliasing and how to prevent it. You will also meet quantisation, sampling jitter and reconstruction, and work through a practical example of measuring a 50 Hz power signal.
 
 <Featured src="/images/featured/sampling-theorem.webp" alt="Sampling Theorem and Aliasing Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Sampling theorem" kind="noun, signal processing" lead="Four things to remember">
 
-**Sampling theorem**, also called the Nyquist-Shannon theorem, states that a signal containing no frequencies above fmax can be reconstructed exactly from samples taken at a rate fs greater than 2 × fmax. Frequencies above half the sampling rate reappear as false lower frequencies called aliases, so an analog **[anti-aliasing filter](https://www.instrumentationblog.in/active-filter-sallen-and-key/)** is placed before the ADC.
+The **sampling theorem**, also called the Nyquist-Shannon theorem, states that a signal with no frequencies above fmax can be reconstructed exactly from samples taken faster than 2 × fmax.
+
+- fs greater than 2 × fmax
+- Higher frequencies become aliases
+- **[Anti-aliasing filter](https://www.instrumentationblog.in/active-filter-sallen-and-key/)** before the ADC
+- Sample with a margin
 
 </Key>
 
 ## Why sampling needs a rule
 
-Digital systems such as [microcontrollers](/electronics-engineering/microcontroller-vs-microprocessor/), data loggers, digital oscilloscopes and audio recorders measure analog signals at discrete instants. Between samples, nothing is recorded. The question is how often samples must be taken so that the original signal can be recovered without ambiguity. The Nyquist-Shannon sampling theorem answers it.
+Digital systems such as [microcontrollers](/electronics-engineering/microcontroller-vs-microprocessor/), data loggers, digital oscilloscopes and audio recorders measure analog signals at discrete instants. Between samples, nothing is recorded.
+
+The question is how often samples must be taken so that the original signal can be recovered without ambiguity. The Nyquist-Shannon sampling theorem answers it.
 
 ## The Nyquist-Shannon sampling theorem
 
 If a continuous signal is **band-limited**, meaning it contains no frequency components above fmax, it is completely described by samples taken at:
 
+<FormulaCard title="Nyquist sampling condition" legend={[["fs", "sampling rate, Hz"], ["fmax", "highest frequency in the signal, Hz"]]}>
+
 $$
 f_s > 2\,f_{max}
 $$
 
+</FormulaCard>
+
 Two related terms are used:
 
-- The **Nyquist rate** is 2 × fmax, the minimum sampling rate for a signal with highest frequency fmax.
-- The **Nyquist frequency** is fs / 2, the highest frequency that a system sampling at fs can represent without ambiguity.
+<Cards items={[
+  { icon: '', title: 'Nyquist rate', text: '2 × fmax, the minimum sampling rate for a signal with highest frequency fmax.' },
+  { icon: '', title: 'Nyquist frequency', text: 'fs / 2, the highest frequency that a system sampling at fs can represent without ambiguity.' },
+]} />
 
 The theorem assumes ideal conditions: an exactly band-limited signal, perfectly timed samples and an ideal reconstruction filter. Real systems sample with a margin above 2 × fmax to make filtering practical.
 
@@ -114,10 +133,15 @@ where k is the integer that brings the result into the range 0 to fs / 2.
 <Example>
 <dl>
 <dt>Given</dt><dd>A data acquisition system sampling at fs = 1000 Hz. The input contains a 300 Hz signal of interest plus interference at 700 Hz and 1300 Hz.</dd>
+
 <dt>Find</dt><dd>The frequencies at which the interference appears after sampling.</dd>
+
 <dt>Assumptions</dt><dd>No anti-aliasing filter; ideal sampling.</dd>
+
 <dt>Solution</dt><dd>Nyquist frequency = 1000 / 2 = 500 Hz<br />700 Hz: |700 − 1 × 1000| = 300 Hz<br />1300 Hz: |1300 − 1 × 1000| = 300 Hz</dd>
+
 <dt>Answer</dt><dd><strong>Both interference signals alias to 300 Hz, exactly on top of the wanted signal, and cannot be separated after sampling</strong></dd>
+
 <dt>Limitations</dt><dd>Real signals contain many frequencies, and every component above 500 Hz folds back somewhere into the 0 to 500 Hz band.</dd>
 </dl>
 </Example>
@@ -147,7 +171,9 @@ Because real filters cannot cut off instantly, the sampling rate is chosen well 
 
 ### Oversampling
 
-Sampling much faster than needed, then filtering and reducing the rate digitally (**decimation**), relaxes the analog filter. Sigma-delta ADCs use this technique: they sample at a very high rate, so a simple RC filter is enough, and a digital filter inside the converter removes the out-of-band content. Oversampling also spreads quantisation noise over a wider band, which improves resolution after filtering.
+Sampling much faster than needed, then filtering and reducing the rate digitally (**decimation**), relaxes the analog filter. Sigma-delta ADCs use this technique: they sample at a very high rate, so a simple RC filter is enough, and a digital filter inside the converter removes the out-of-band content.
+
+Oversampling also spreads quantisation noise over a wider band, which improves resolution after filtering.
 
 ## Quantisation: the other half of digitising
 
@@ -169,7 +195,11 @@ To turn samples back into a continuous signal, a digital to analog converter (DA
 
 ## A practical example: measuring a 50 Hz power signal
 
-Consider a power monitor that must measure mains voltage and current up to the 25th harmonic on a 50 Hz system. The highest frequency of interest is 25 × 50 = 1250 Hz, so the Nyquist rate is 2500 Hz. Sampling at, for example, 6.4 kHz (128 samples per 50 Hz cycle) leaves a wide transition band. An anti-aliasing filter with a cut-off around 2 kHz then attenuates switching noise from drives and inverters, which can contain components of several kilohertz, before it can alias into the harmonic measurement range. Sampling synchronously with the mains, an integer number of samples per cycle, also makes the later Fourier analysis more accurate.
+Consider a power monitor that must measure mains voltage and current up to the 25th harmonic on a 50 Hz system. The highest frequency of interest is 25 × 50 = 1250 Hz, so the Nyquist rate is 2500 Hz.
+
+Sampling at, for example, 6.4 kHz (128 samples per 50 Hz cycle) leaves a wide transition band. An anti-aliasing filter with a cut-off around 2 kHz then attenuates switching noise from drives and inverters, which can contain components of several kilohertz, before it can alias into the harmonic measurement range.
+
+Sampling synchronously with the mains, an integer number of samples per cycle, also makes the later Fourier analysis more accurate.
 
 ## Key formulas for the sampling theorem
 
@@ -187,11 +217,15 @@ Consider a power monitor that must measure mains voltage and current up to the 2
 
 ## Practical checklist
 
+<div class="v2-do">
+
 - Find the highest frequency of interest and of any interference that could reach the ADC, including switching noise and mains harmonics.
 - Choose fs with a comfortable margin above twice the bandwidth of interest.
 - Design an anti-aliasing filter that attenuates everything above fs / 2 below the ADC's noise floor.
 - Consider oversampling with digital filtering where a sharp analog filter is hard to build.
 - Never rely on software to remove aliasing after sampling.
+
+</div>
 
 ## Sampling theorem interview and viva questions
 

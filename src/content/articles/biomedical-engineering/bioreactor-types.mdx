@@ -3,15 +3,19 @@ title: "Bioreactor Types and How They Work"
 description: "Bioreactor types explained: stirred tank, airlift, bubble column, packed bed, membrane and single use bioreactors, operating modes, control and an example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-15
+updatedDate: 2026-12-06
 discipline: biomedical-engineering
 subcategory: bioprocess-engineering
 focusKeyword: "bioreactor types"
 image: { src: /images/featured/bioreactor-types.webp, alt: "Bioreactor Types and How They Work: featured diagram" }
-featuredInline: true
 format: working-principle
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["Most common type", "Stirred tank"]
+  - ["Most common mode", "Fed-batch"]
+  - ["Chemostat steady state", "D = μ"]
 tags: [bioreactor, bioprocess, fermentation, cell-culture, kla]
 faq:
   - q: "What is the difference between a fermenter and a bioreactor?"
@@ -33,14 +37,23 @@ import Calculator from '../../../components/Calculator.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Living cells are sensitive: they need the right temperature, pH, nutrients and oxygen, must be protected from contamination, and some (especially animal cells) are damaged by strong shear. Bioreactor design balances these needs with efficient mixing and mass transfer at scales from millilitres in the lab to hundreds of cubic metres in industry.
+Living cells are fussy: they need the right temperature, pH, nutrients and oxygen, kept free of contamination, and some, especially animal cells, are damaged by strong shear. The different **bioreactor types** balance these needs with efficient mixing and mass transfer, from millilitres in the lab to hundreds of cubic metres in industry.
+
+In this article we will start with the stirred tank, then compare the other designs and the ways a bioreactor is run. You will also use the growth kinetics and oxygen transfer equations to size the k_La an E. coli fermentation needs.
 
 <Featured src="/images/featured/bioreactor-types.webp" alt="Bioreactor Types and How They Work: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Bioreactor types" kind="noun, bioprocess engineering" lead="Four things to remember">
 
-**Bioreactor types** are vessel designs that give cells or enzymes controlled conditions to grow and make products. The main ones are stirred tank, bubble column, airlift, packed and fluidised bed, membrane or hollow fibre, photobioreactor and single use bag reactors, run in batch, fed-batch or continuous mode with control of temperature, pH and dissolved oxygen.
+**Bioreactor types** are vessel designs that give cells or enzymes controlled conditions to grow and make products.
+
+- Stirred tank is most common
+- Bubble column, airlift, packed bed, hollow fibre
+- Batch, fed-batch or continuous
+- Control temperature, pH, dissolved oxygen
 
 </Key>
 
@@ -87,14 +100,16 @@ Its behaviour approximates an ideal well mixed reactor, the [CSTR](/chemical-eng
 
 ## Other bioreactor types
 
-- **Bubble column:** a tall vessel where gas sparged at the bottom provides mixing; simple, low shear, low energy, but less control of mixing.
-- **Airlift:** a bubble column with a draft tube or external loop; the riser contains gas and the downcomer degassed liquid, creating a defined circulation. Used for single cell protein, some cell cultures and wastewater.
-- **Packed bed:** cells or enzymes immobilised on particles in a column through which medium flows; high cell density, used for enzyme conversions and some cell cultures.
-- **Fluidised bed:** immobilised cells on particles kept suspended by upward flow; good mass transfer.
-- **Membrane and hollow fibre:** cells grow on one side of semi-permeable fibres while medium flows on the other; very high cell densities, used for antibodies and cell therapy.
-- **Photobioreactors:** tubular or flat panel transparent reactors that provide light for algae and cyanobacteria.
-- **Wave (rocking) and single use stirred bag reactors:** disposable bags agitated by rocking or internal impellers, widely used in biopharmaceutical production.
-- **Bioreactors for tissue engineering:** perfusion and rotating wall vessels that grow 3D tissues.
+<Cards items={[
+  { icon: '', title: 'Bubble column', text: 'A tall vessel where gas sparged at the bottom provides mixing; simple, low shear, low energy, but less control of mixing.' },
+  { icon: '', title: 'Airlift', text: 'A bubble column with a draft tube or external loop; the riser contains gas and the downcomer degassed liquid, creating a defined circulation. Used for single cell protein, some cell cultures and wastewater.' },
+  { icon: '', title: 'Packed bed', text: 'Cells or enzymes immobilised on particles in a column through which medium flows; high cell density, used for enzyme conversions and some cell cultures.' },
+  { icon: '', title: 'Fluidised bed', text: 'Immobilised cells on particles kept suspended by upward flow; good mass transfer.' },
+  { icon: '', title: 'Membrane and hollow fibre', text: 'Cells grow on one side of semi-permeable fibres while medium flows on the other; very high cell densities, used for antibodies and cell therapy.' },
+  { icon: '', title: 'Photobioreactors', text: 'Tubular or flat panel transparent reactors that provide light for algae and cyanobacteria.' },
+  { icon: '', title: 'Wave (rocking) and single use stirred bag reactors', text: 'Disposable bags agitated by rocking or internal impellers, widely used in biopharmaceutical production.' },
+  { icon: '', title: 'Bioreactors for tissue engineering', text: 'Perfusion and rotating wall vessels that grow 3D tissues.' },
+]} />
 
 | Type | Mixing | Shear | Typical use |
 | --- | --- | --- | --- |
@@ -132,9 +147,13 @@ $$
 
 For aerobic cultures, oxygen transfer rate is:
 
+<FormulaCard title="Oxygen transfer rate" legend={[['OTR', 'oxygen transfer rate, mmol/L·h'], ['k_La', 'volumetric mass transfer coefficient, h⁻¹'], ['C*', 'saturation concentration, mmol/L'], ['C_L', 'actual dissolved oxygen, mmol/L']]}>
+
 $$
 OTR = k_L a\,(C^* - C_L)
 $$
+
+</FormulaCard>
 
 where k_La is the volumetric mass transfer coefficient, C* the saturation concentration and C_L the actual dissolved oxygen. The oxygen uptake rate of the cells must not exceed the OTR.
 
@@ -169,7 +188,9 @@ where k_La is the volumetric mass transfer coefficient, C* the saturation concen
 Contamination control is as important as process control: every connection, sample port and gas line must keep the culture sterile for the whole run, sometimes weeks long.
 
 
-Typical control loops: temperature by jacket water, pH by acid and base addition, dissolved oxygen by cascading agitation speed, gas flow and oxygen enrichment, foam by antifoam addition, and feed rate by profiles or feedback from off-gas or glucose sensors. Accurate [temperature](https://www.instrumentationblog.in/category/process-instrumentation/temperature-measurements/) and flow measurement and well tuned controllers keep conditions within tight ranges. Process analytical technology adds online sensors for biomass, metabolites and product quality.
+Typical control loops: temperature by jacket water, pH by acid and base addition, dissolved oxygen by cascading agitation speed, gas flow and oxygen enrichment, foam by antifoam addition, and feed rate by profiles or feedback from off-gas or glucose sensors.
+
+Accurate [temperature](https://www.instrumentationblog.in/category/process-instrumentation/temperature-measurements/) and flow measurement and well tuned controllers keep conditions within tight ranges. Process analytical technology adds online sensors for biomass, metabolites and product quality.
 
 ## Bioreactor types interview and viva questions
 
@@ -183,4 +204,6 @@ Typical control loops: temperature by jacket water, pH by acid and base addition
 
 ## Scale-up of bioreactor types
 
-Scaling from lab to production is challenging because mixing time, oxygen transfer, shear and heat removal do not scale equally. Engineers use criteria such as constant power per volume, constant k_La, constant impeller tip speed or constant mixing time, together with pilot runs and computational fluid dynamics. Downstream, product recovery begins, and many final products, such as vaccines and biologics, are then regulated as medicines or used with devices covered under [medical device classification](/biomedical-engineering/medical-device-classification/).
+Scaling from lab to production is challenging because mixing time, oxygen transfer, shear and heat removal do not scale equally. Engineers use criteria such as constant power per volume, constant k_La, constant impeller tip speed or constant mixing time, together with pilot runs and computational fluid dynamics.
+
+Downstream, product recovery begins, and many final products, such as vaccines and biologics, are then regulated as medicines or used with devices covered under [medical device classification](/biomedical-engineering/medical-device-classification/).

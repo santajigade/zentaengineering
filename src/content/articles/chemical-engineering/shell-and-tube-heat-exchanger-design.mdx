@@ -2,15 +2,21 @@
 title: "Shell and Tube Heat Exchanger Design Basics"
 description: "Shell and tube heat exchanger design basics: TEMA types, fluid allocation, tube layout, baffles, LMTD with F correction and a worked sizing example."
 pubDate: 2026-11-14
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-14
 discipline: chemical-engineering
 subcategory: heat-exchangers
 focusKeyword: "shell and tube heat exchanger"
 image: { src: /images/featured/shell-and-tube-heat-exchanger-design.webp, alt: "Shell and Tube Heat Exchanger Design Basics: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Common tube OD", "19.05 and 25.4 mm"]
+  - ["Usual pitch", "1.25 × tube OD"]
+  - ["Baffle cut", "20 to 25%"]
+  - ["Example area", "24.4 m²"]
 tags: [heat-exchanger, shell-and-tube, tema, lmtd, baffles]
 faq:
   - q: "Which fluid goes on the tube side of a shell and tube heat exchanger?"
@@ -32,14 +38,25 @@ import Calculator from '../../../components/Calculator.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
 
-The shell and tube heat exchanger is the workhorse of refineries, chemical plants and power stations. It handles high pressures and temperatures, almost any fluid and duties from a few kilowatts to many megawatts. This guide covers the design basics: how the exchanger is built, how the main geometric choices are made, and how the heat transfer area is calculated. For a comparison with plate, double pipe and air cooled units, see [heat exchanger types](/chemical-engineering/heat-exchanger-types/).
+In any refinery, chemical plant or power station you visit, the **shell and tube heat exchanger** is the workhorse. It handles high pressures and temperatures, almost any fluid and duties from a few kilowatts to many megawatts.
+
+In this article we will see how the exchanger is built, how the main geometric choices are made, and how the heat transfer area is calculated for a real oil cooler. For a comparison with plate, double pipe and air cooled units, see [heat exchanger types](/chemical-engineering/heat-exchanger-types/).
 
 <Featured src="/images/featured/shell-and-tube-heat-exchanger-design.webp" alt="Shell and Tube Heat Exchanger Design Basics: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Shell and tube heat exchanger" kind="noun, chemical engineering" lead="Design comes down to five steps">
 
-A **shell and tube heat exchanger** passes one fluid through a bundle of tubes and the other through the surrounding shell, guided by baffles. Design means choosing the TEMA type, fluid allocation, tube size, layout and baffle spacing, then finding the area from Q = U A F ΔTlm and checking pressure drop.
+A **shell and tube heat exchanger** passes one fluid through a bundle of tubes and the other through the surrounding shell, guided by baffles.
+
+- Choose the TEMA type
+- Allocate the fluids
+- Set tubes, layout, baffles
+- Area from Q = U A F ΔTlm
+- Check pressure drop
 
 </Key>
 
@@ -49,12 +66,14 @@ A **shell and tube heat exchanger** passes one fluid through a bundle of tubes a
 
 The main parts are:
 
-- **Tube bundle:** many small tubes that carry the tube side fluid and provide the heat transfer area.
-- **Tubesheets:** thick plates drilled to hold the tube ends, which are rolled or welded in place.
-- **Shell:** the cylindrical vessel around the bundle, with inlet and outlet nozzles for the shell side fluid. It is a [pressure vessel](/chemical-engineering/pressure-vessels-basics/) and is designed to a pressure vessel code.
-- **Front head (channel) and rear head:** distribute and return the tube side fluid. A **pass partition plate** in the channel divides the tubes into two or more passes.
-- **Baffles:** plates across the bundle that support the tubes and force the shell side fluid to flow across them, which raises the shell side coefficient.
-- **Tie rods and spacers:** hold the baffles in position.
+<Cards items={[
+  { icon: '', title: 'Tube bundle', text: 'Many small tubes that carry the tube side fluid and provide the heat transfer area.' },
+  { icon: '', title: 'Tubesheets', text: 'Thick plates drilled to hold the tube ends, which are rolled or welded in place.' },
+  { icon: '', title: 'Shell', text: 'The cylindrical vessel around the bundle, with inlet and outlet nozzles for the shell side fluid. It is a [pressure vessel](/chemical-engineering/pressure-vessels-basics/) and is designed to a pressure vessel code.' },
+  { icon: '', title: 'Front head (channel) and rear head', text: 'Distribute and return the tube side fluid. A pass partition plate in the channel divides the tubes into two or more passes.' },
+  { icon: '', title: 'Baffles', text: 'Plates across the bundle that support the tubes and force the shell side fluid to flow across them, which raises the shell side coefficient.' },
+  { icon: '', title: 'Tie rods and spacers', text: 'Hold the baffles in position.' },
+]} />
 
 <figure class="anim">
 <svg width="640" height="300" viewBox="0 0 640 300" fill="none" role="img" aria-label="Cross-section of a one shell pass, two tube pass shell and tube heat exchanger: cooling water enters the bottom of the front channel, flows right through the lower tubes, turns in the rear head and returns left through the upper tubes to leave at the top of the channel, while hot oil enters the shell at the top left and zigzags around four segmental baffles to leave at the bottom right">
@@ -103,27 +122,37 @@ The TEMA standards name an exchanger with three letters: front head, shell type 
 | AEU | Removable channel, one pass shell, U-tube bundle | High pressure, large expansion, clean tube side fluid |
 | AET | Pull through floating head | Easy bundle removal, at the cost of a larger shell clearance |
 
-A **fixed tubesheet** design is the cheapest but the shell side cannot be cleaned mechanically, and differential expansion between shell and tubes may require an expansion bellows. **U-tube** and **floating head** designs let the bundle expand freely and can be withdrawn for cleaning. TEMA also defines three mechanical classes: R for severe petroleum service, C for general commercial service and B for chemical process service.
+A **fixed tubesheet** design is the cheapest but the shell side cannot be cleaned mechanically, and differential expansion between shell and tubes may require an expansion bellows. **U-tube** and **floating head** designs let the bundle expand freely and can be withdrawn for cleaning.
+
+TEMA also defines three mechanical classes: R for severe petroleum service, C for general commercial service and B for chemical process service.
 
 ## Key design choices
 
 ### Fluid allocation
 
-Sinnott and Kern give the usual rules. Put the fluid that is corrosive, fouling, at higher pressure or at higher temperature in the tubes, since alloy tubes are cheaper than an alloy shell and tubes are easier to clean. Put the more viscous fluid, or the stream with the lower flow rate, on the shell side, where cross flow around the baffles gives a higher coefficient. A condensing vapour normally goes on the shell side.
+Sinnott and Kern give the usual rules. Put the fluid that is corrosive, fouling, at higher pressure or at higher temperature in the tubes, since alloy tubes are cheaper than an alloy shell and tubes are easier to clean.
+
+Put the more viscous fluid, or the stream with the lower flow rate, on the shell side, where cross flow around the baffles gives a higher coefficient. A condensing vapour normally goes on the shell side.
 
 ### Tube size, length and layout
 
 Tube outside diameters from 16 to 50 mm are used, and 19.05 mm (3/4 inch) and 25.4 mm (1 inch) are the most common. Preferred lengths include 1.83, 2.44, 3.66, 4.88 and 6.10 m. Longer tubes give a smaller, cheaper shell for the same area.
 
-Tubes are laid out on a **triangular** (30°) or **square** (90°) pitch. The usual pitch is 1.25 times the tube outside diameter. Triangular pitch packs more tubes in a shell and gives higher coefficients; square pitch leaves straight lanes so the outside of the tubes can be cleaned mechanically, which suits fouling shell side fluids.
+Tubes are laid out on a **triangular** (30°) or **square** (90°) pitch. The usual pitch is 1.25 times the tube outside diameter.
+
+Triangular pitch packs more tubes in a shell and gives higher coefficients; square pitch leaves straight lanes so the outside of the tubes can be cleaned mechanically, which suits fouling shell side fluids.
 
 ### Baffles
 
-Single segmental baffles are the most common. The **baffle cut** is the height of the removed segment as a percentage of shell diameter; 20 to 25% is usual. **Baffle spacing** is normally 0.2 to 1.0 times the shell inside diameter. Closer spacing raises the shell side coefficient but also the pressure drop, so the designer balances the two.
+Single segmental baffles are the most common. The **baffle cut** is the height of the removed segment as a percentage of shell diameter; 20 to 25% is usual.
+
+**Baffle spacing** is normally 0.2 to 1.0 times the shell inside diameter. Closer spacing raises the shell side coefficient but also the pressure drop, so the designer balances the two.
 
 ### Velocities and passes
 
-Typical design velocities for liquids are 1 to 2 m/s inside tubes and 0.3 to 1 m/s on the shell side. Higher velocity improves heat transfer and reduces fouling but raises pressure drop and erosion risk. If tube side velocity is too low with one pass, the tubes are split into 2, 4, 6 or more passes.
+Typical design velocities for liquids are 1 to 2 m/s inside tubes and 0.3 to 1 m/s on the shell side. Higher velocity improves heat transfer and reduces fouling but raises pressure drop and erosion risk.
+
+If tube side velocity is too low with one pass, the tubes are split into 2, 4, 6 or more passes.
 
 ## Shell and tube heat exchanger thermal design method
 
@@ -151,11 +180,17 @@ $$
 
 The required area is then:
 
+<FormulaCard title="Shell and tube design equation" legend={[['A', 'heat transfer area, m²'], ['Q', 'heat duty, W'], ['U', 'overall coefficient, W/m²K'], ['F', 'LMTD correction factor, from R and P'], ['ΔTlm', 'counterflow log mean temperature difference, K']]}>
+
 $$
 A = \frac{Q}{U F \Delta T_{lm}}
 $$
 
+</FormulaCard>
+
 A practical design follows these steps:
+
+<Steps>
 
 1. Define duty, flows and temperatures from the heat and [material balance](/chemical-engineering/material-balance/).
 2. Choose TEMA type and fluid allocation.
@@ -164,6 +199,8 @@ A practical design follows these steps:
 5. Choose tube size, length and passes, and find the number of tubes and shell diameter.
 6. Calculate tube side and shell side film coefficients (Kern method or the more accurate Bell Delaware method), add fouling resistances and recalculate U.
 7. Check pressure drops on both sides and iterate until the area and pressure drops are acceptable.
+
+</Steps>
 
 <Example>
 <dl>
@@ -194,7 +231,11 @@ A practical design follows these steps:
 
 ## Fouling, pressure drop and practical checks
 
-Fouling resistances from TEMA tables or plant experience are added in series with the film resistances, which lowers U and increases area. Over-generous fouling allowances are a common cause of oversized exchangers. Pressure drop on each side must stay within the allowable value, often set by the pump or compressor available. A [centrifugal pump](/mechanical-engineering/centrifugal-pump-working-principle/) supplying cooling water, for example, has a limited head. Designers also check for a temperature cross, tube vibration from high shell side velocity, and enough clearance to pull the bundle. Heat recovery networks built from many exchangers are optimised with [pinch analysis](/chemical-engineering/pinch-analysis/).
+Fouling resistances from TEMA tables or plant experience are added in series with the film resistances, which lowers U and increases area. Over-generous fouling allowances are a common cause of oversized exchangers.
+
+Pressure drop on each side must stay within the allowable value, often set by the pump or compressor available. A [centrifugal pump](/mechanical-engineering/centrifugal-pump-working-principle/) supplying cooling water, for example, has a limited head.
+
+Designers also check for a temperature cross, tube vibration from high shell side velocity, and enough clearance to pull the bundle. Heat recovery networks built from many exchangers are optimised with [pinch analysis](/chemical-engineering/pinch-analysis/).
 
 ## Shell and tube heat exchanger interview and viva questions
 

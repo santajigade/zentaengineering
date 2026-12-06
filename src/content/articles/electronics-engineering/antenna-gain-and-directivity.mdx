@@ -3,15 +3,19 @@ title: "Antenna Gain and Directivity: Radiation Pattern Explained"
 description: "Antenna gain and directivity explained: radiation pattern, dBi, beamwidth, polarisation and impedance, with dipole length and radio link examples."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-22
+updatedDate: 2026-12-06
 discipline: electronics-engineering
 subcategory: rf-microwave-antennas
 focusKeyword: "antenna gain and directivity"
 image: { src: /images/featured/antenna-gain-and-directivity.webp, alt: "Antenna Gain and Directivity: Radiation Pattern Explained: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["Half-wave dipole", "2.15 dBi"]
+  - ["Dipole resistance", "About 73 Ω"]
+  - ["dBi and dBd", "dBi = dBd + 2.15"]
 tags: [antenna, gain, directivity, radiation-pattern, dipole, friis]
 faq:
   - q: "Does a high-gain antenna amplify the signal?"
@@ -30,16 +34,24 @@ import Example from '../../../components/Example.astro';
 import Calculator from '../../../components/Calculator.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
 
-Every wireless link you use, from Wi-Fi to a mobile phone, depends on how an antenna sends its energy into space. Antenna gain and directivity describe how well an antenna focuses that energy in a chosen direction instead of spreading it everywhere.
+Every wireless link you use, from Wi-Fi to a mobile phone, depends on how an antenna sends its energy into space. **Antenna gain and directivity** describe how well an antenna focuses that energy in a chosen direction instead of spreading it everywhere.
 
 We will begin with how an antenna radiates and how to read a radiation pattern. Then you will work through gain and directivity, matching, polarisation, common antenna types, a dipole length example, effective aperture and how to choose an antenna.
 
 <Featured src="/images/featured/antenna-gain-and-directivity.webp" alt="Antenna Gain and Directivity: Radiation Pattern Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Antenna gain and directivity" kind="noun, RF engineering" lead="Four things to remember">
 
-**Antenna gain and directivity** describe how well an antenna focuses radiated energy in a chosen direction. Directivity compares the peak radiation intensity with the average over all directions. Gain is directivity multiplied by the antenna efficiency, so it includes losses. Gain is usually quoted in **[dBi](https://www.instrumentationblog.in/decibel-in-electronics-db-dbm/)**; a half-wave dipole has 2.15 dBi.
+**Antenna gain and directivity** describe how well an antenna focuses radiated energy in a chosen direction, compared with the average over all directions.
+
+- Gain = efficiency × directivity
+- Gain includes losses
+- Quoted in **[dBi](https://www.instrumentationblog.in/decibel-in-electronics-db-dbm/)**
+- Half-wave dipole: 2.15 dBi
 
 </Key>
 
@@ -59,10 +71,12 @@ Antennas are **reciprocal**: an antenna has the same pattern, gain and impedance
 
 The radiation pattern is a plot of the radiated field or power against direction, usually shown as two cuts: the **E-plane** (containing the electric field) and the **H-plane** (containing the magnetic field). Key features:
 
-- **Main lobe:** the direction of maximum radiation.
-- **Side lobes and back lobe:** smaller lobes in other directions, usually unwanted.
-- **Half-power beamwidth (HPBW):** the angle between the points where the power falls to half (−3 dB) of the maximum.
-- **Front-to-back ratio:** main lobe level compared with the back lobe, in dB.
+<Cards items={[
+  { icon: '', title: 'Main lobe', text: 'The direction of maximum radiation.' },
+  { icon: '', title: 'Side lobes and back lobe', text: 'Smaller lobes in other directions, usually unwanted.' },
+  { icon: '', title: 'Half-power beamwidth (HPBW)', text: 'The angle between the points where the power falls to half (−3 dB) of the maximum.' },
+  { icon: '', title: 'Front-to-back ratio', text: 'Main lobe level compared with the back lobe, in dB.' },
+]} />
 
 <figure class="anim">
 <svg width="600" height="300" viewBox="0 0 600 300" fill="none" role="img" aria-label="E-plane radiation pattern of a vertical half-wave dipole: a figure-eight shaped pattern with maximum radiation broadside to the dipole and nulls along the dipole axis, compared with a dashed circle for an isotropic antenna radiating the same power, with radio waves travelling outwards on both sides">
@@ -91,9 +105,13 @@ An **isotropic** antenna, which radiates equally in all directions, is a theoret
 
 **Gain** G includes the antenna's efficiency η, which accounts for losses in conductors, dielectrics and mismatch:
 
+<FormulaCard title="Antenna gain" legend={[["G", "gain (ratio)"], ["η", "antenna efficiency"], ["D", "directivity (ratio)"]]}>
+
 $$
 G = \eta\,D
 $$
+
+</FormulaCard>
 
 Gain is usually expressed in decibels relative to an isotropic antenna:
 
@@ -105,7 +123,9 @@ A half-wave dipole has a directivity of about 1.64, or 2.15 dBi. Gain relative t
 
 ## Impedance, matching and bandwidth
 
-An antenna presents an impedance at its feed point. A half-wave dipole in free space has a radiation resistance of about 73 Ω at resonance. Maximum power transfers when the antenna impedance matches the transmission line, typically 50 Ω or 75 Ω. Mismatch reflects part of the power back, which is measured as:
+An antenna presents an impedance at its feed point. A half-wave dipole in free space has a radiation resistance of about 73 Ω at resonance.
+
+Maximum power transfers when the antenna impedance matches the transmission line, typically 50 Ω or 75 Ω. Mismatch reflects part of the power back, which is measured as:
 
 - **Return loss:** how far the reflected power is below the incident power, in dB. Higher is better.
 - **VSWR:** voltage standing wave ratio. A VSWR of 1:1 is a perfect match; 2:1 or better is a common acceptance level.
@@ -114,7 +134,9 @@ The **bandwidth** of an antenna is the frequency range over which its impedance 
 
 ## Polarisation
 
-Polarisation is the orientation of the electric field of the radiated wave. It can be linear (vertical or horizontal) or circular (right- or left-hand). Transmit and receive antennas must have matching polarisation; a vertically polarised antenna receiving a horizontally polarised signal suffers a large loss in theory. Circular polarisation is common for satellite links because it is not affected by the orientation of the satellite.
+Polarisation is the orientation of the electric field of the radiated wave. It can be linear (vertical or horizontal) or circular (right- or left-hand).
+
+Transmit and receive antennas must have matching polarisation; a vertically polarised antenna receiving a horizontally polarised signal suffers a large loss in theory. Circular polarisation is common for satellite links because it is not affected by the orientation of the satellite.
 
 ## Common antenna types
 
@@ -132,10 +154,15 @@ Polarisation is the orientation of the electric field of the radiated wave. It c
 <Example>
 <dl>
 <dt>Given</dt><dd>A half-wave dipole for 100 MHz.</dd>
+
 <dt>Find</dt><dd>Free-space half wavelength and practical cut length.</dd>
+
 <dt>Assumptions</dt><dd>Thin wire dipole; shortening factor of 0.95 for end effects.</dd>
+
 <dt>Solution</dt><dd>λ = 300,000,000 / 100,000,000 = 3.0 m<br />λ / 2 = 1.5 m<br />Practical length ≈ 0.95 × 1.5 = 1.43 m, split into two arms of about 0.71 m</dd>
+
 <dt>Answer</dt><dd><strong>Cut the dipole to about 1.43 m overall, then trim for best match using an antenna analyser</strong></dd>
+
 <dt>Limitations</dt><dd>The shortening factor depends on conductor diameter and nearby objects. Final tuning is done by measurement.</dd>
 </dl>
 </Example>
@@ -150,7 +177,9 @@ $$
 P_r = P_t\,G_t\,G_r\left(\frac{\lambda}{4\pi d}\right)^2
 $$
 
-The term (4πd / λ)² is the **free-space path loss**. In decibels, path loss for d in metres and f in hertz is 20 log₁₀(d) + 20 log₁₀(f) − 147.55. At 2.4 GHz over 100 m this gives about 80 dB. Adding antenna gain at either end directly reduces the transmit power needed for the same received signal.
+The term (4πd / λ)² is the **free-space path loss**. In decibels, path loss for d in metres and f in hertz is 20 log₁₀(d) + 20 log₁₀(f) − 147.55. At 2.4 GHz over 100 m this gives about 80 dB.
+
+Adding antenna gain at either end directly reduces the transmit power needed for the same received signal.
 
 ## Effective aperture
 
@@ -164,11 +193,15 @@ For the same gain, the effective aperture falls with the square of frequency. Th
 
 ## Choosing an antenna
 
+<Steps>
+
 1. Start from the **frequency band** and required **bandwidth**.
 2. Decide the **coverage**: all directions (omnidirectional) or a point-to-point link (directional).
 3. Match the **polarisation** at both ends of the link.
 4. Check **gain** against the link budget, including path loss, cable loss and fade margin.
 5. Consider size, mounting, weather exposure and the effect of nearby metal, which can detune the antenna and distort its pattern.
+
+</Steps>
 
 ## Near field and far field
 

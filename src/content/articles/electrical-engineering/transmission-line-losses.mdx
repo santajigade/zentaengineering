@@ -3,14 +3,19 @@ title: "Power Transmission Line Losses Explained"
 description: "Transmission line losses explained: I squared R heating, corona, insulator leakage and skin effect, with formulas, a 132 kV example and how to cut it."
 pubDate: 2026-11-17
 reviewedDate: 2026-11-17
+updatedDate: 2026-12-06
 discipline: electrical-engineering
 subcategory: power-systems
 focusKeyword: "transmission line losses"
 image: { src: /images/featured/transmission-line-losses.webp, alt: "Power Transmission Line Losses Explained: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Main loss", "I²R in the conductor"]
+  - ["Loss vs voltage", "Falls with V²"]
+  - ["Example loss", "3.40% at 132 kV"]
 tags: [transmission-line, line-losses, corona, power-system, i2r-loss]
 faq:
   - q: "What is the main cause of transmission line losses?"
@@ -33,14 +38,23 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Transmission line losses decide how much of the energy leaving a power station actually arrives at the substation that feeds consumers. Every kilowatt lost is fuel burned or renewable output wasted, so planners, operators and students all need to know where the losses come from, how to calculate them and how to keep them low. This article covers the physics, the formulas, a worked example and the practical ways utilities reduce them.
+Every overhead line you see between pylons warms up a little as it carries power. **Transmission line losses** decide how much of the energy leaving a power station actually arrives at the substation that feeds consumers, and every kilowatt lost is fuel burned or renewable output wasted.
+
+In this article we will find where the losses come from: resistive heating, corona, insulator leakage and dielectric loss. You will then work through the formulas, a 132 kV example and the practical ways utilities keep the losses low.
 
 <Featured src="/images/featured/transmission-line-losses.webp" alt="Power Transmission Line Losses Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Transmission line losses" kind="noun, power systems" lead="Four things to remember">
 
-**Transmission line losses** are the part of the electrical energy sent into a line that is turned into heat and never reaches the load. The largest share is **I²R loss** in the conductor resistance. Smaller shares come from **corona** in the air around high voltage conductors, leakage over insulators and, in cables, dielectric loss.
+**Transmission line losses** are the part of the electrical energy sent into a line that is turned into heat and never reaches the load.
+
+- I²R loss is largest
+- Corona at high voltage
+- Leakage over insulators
+- Dielectric loss in cables
 
 </Key>
 
@@ -48,8 +62,10 @@ Transmission line losses decide how much of the energy leaving a power station a
 
 A line is a long conductor with series resistance and inductance, plus shunt capacitance and conductance to earth (Grainger and Stevenson). The losses split into two groups:
 
-- **Series (current dependent) losses:** heating of the conductor by the load current. They vary with the square of the current, so they change through the day with the load.
-- **Shunt (voltage dependent) losses:** corona discharge in the air, leakage current over insulator surfaces and, for cables, dielectric loss in the insulation. They are present whenever the line is energised, even at no load.
+<Cards items={[
+  { icon: '', title: 'Series (current dependent) losses', text: 'Heating of the conductor by the load current. They vary with the square of the current, so they change through the day with the load.' },
+  { icon: '', title: 'Shunt (voltage dependent) losses', text: 'Corona discharge in the air, leakage current over insulator surfaces and, for cables, dielectric loss in the insulation. They are present whenever the line is energised, even at no load.' },
+]} />
 
 <figure class="anim">
 <svg width="600" height="255" viewBox="0 0 600 255" fill="none" role="img" aria-label="Transmission line losses along a power system: a generator feeds a step-up transformer, power flows over a high voltage overhead line between two towers to a step-down transformer and a load; I squared R heat rises from the sagging conductor in mid span and a corona glow surrounds the conductor at the right tower">
@@ -99,9 +115,13 @@ $$
 
 Substituting the current gives a form that shows the design levers directly:
 
+<FormulaCard title="Three-phase line loss" legend={[["P_loss", "total resistive loss, W"], ["P", "power delivered, W"], ["R", "resistance per phase, Ω"], ["V_L", "line voltage, V"], ["cos φ", "power factor"]]}>
+
 $$
 P_{\text{loss}} = \frac{P^2 R}{V_L^2 \cos^2\varphi}
 $$
+
+</FormulaCard>
 
 Three points follow:
 
@@ -111,7 +131,9 @@ Three points follow:
 
 ### Effect of temperature and skin effect
 
-Conductor resistance increases with temperature. Over the normal operating range it follows R₂ = R₁ [1 + α (T₂ minus T₁)]. IEC 60889 gives α = 0.00403 per °C at 20 °C for hard-drawn aluminium wire. A heavily loaded conductor runs hot, so its resistance and its loss both rise. IEEE Std 738 sets out how to calculate conductor temperature from current, sun, wind and air temperature.
+Conductor resistance increases with temperature. Over the normal operating range it follows R₂ = R₁ [1 + α (T₂ minus T₁)]. IEC 60889 gives α = 0.00403 per °C at 20 °C for hard-drawn aluminium wire.
+
+A heavily loaded conductor runs hot, so its resistance and its loss both rise. IEEE Std 738 sets out how to calculate conductor temperature from current, sun, wind and air temperature.
 
 With alternating current, the current crowds towards the outer surface of the conductor. This **skin effect** makes the AC resistance higher than the DC resistance, and the increase grows with frequency and conductor diameter (Grainger and Stevenson). Manufacturer tables therefore quote AC resistance at a stated temperature, and that value should be used in loss calculations.
 
@@ -129,11 +151,17 @@ $$
 P_c = \frac{242}{\delta}\,(f + 25)\sqrt{\frac{r}{D}}\,(V_p - V_d)^2 \times 10^{-5}\ \text{kW per km per phase}
 $$
 
-Here g₀ is about 21.1 kV/cm rms, the breakdown gradient of air at standard conditions. Corona loss grows with the square of the voltage above V_d. It rises sharply in rain, fog and at high altitude, where δ is lower. Rough or dirty conductor surfaces lower the irregularity factor m₀ and so start corona earlier. Larger conductors and **bundled conductors** reduce the surface gradient and are the standard remedy on extra high voltage lines.
+Here g₀ is about 21.1 kV/cm rms, the breakdown gradient of air at standard conditions. Corona loss grows with the square of the voltage above V_d.
+
+It rises sharply in rain, fog and at high altitude, where δ is lower. Rough or dirty conductor surfaces lower the irregularity factor m₀ and so start corona earlier.
+
+Larger conductors and **bundled conductors** reduce the surface gradient and are the standard remedy on extra high voltage lines.
 
 ## Leakage and dielectric losses
 
-A small current leaks from each conductor to earth over the surface of the insulator strings. It is very small on clean, dry insulators and grows with pollution and moisture. In underground cables the insulation behaves like a lossy capacitor. IEC 60287-1-1 calculates this dielectric loss as W_d = ω C U₀² tan δ per unit length, so it matters mainly at high cable voltages. Cable conductor heating follows the same I²R rule and is covered in [cable sizing](/electrical-engineering/cable-sizing/).
+A small current leaks from each conductor to earth over the surface of the insulator strings. It is very small on clean, dry insulators and grows with pollution and moisture.
+
+In underground cables the insulation behaves like a lossy capacitor. IEC 60287-1-1 calculates this dielectric loss as W_d = ω C U₀² tan δ per unit length, so it matters mainly at high cable voltages. Cable conductor heating follows the same I²R rule and is covered in [cable sizing](/electrical-engineering/cable-sizing/).
 
 ## Energy loss over time
 
@@ -148,10 +176,17 @@ Annual energy loss is then peak loss × LLF × 8760 h. Because loss depends on c
 <Example>
 <dl>
 <dt>Given</dt><dd>A three-phase 132 kV overhead line, 80 km long, delivers 60 MW at power factor 0.9 lagging. Conductor AC resistance is 0.1 Ω/km per phase at 20 °C, aluminium with α = 0.00403 per °C.</dd>
+
 <dt>Find</dt><dd>Line current and I²R loss at 20 °C; loss if the power factor is corrected to 1.0; loss at 0.9 power factor if the conductor runs at 75 °C.</dd>
+
 <dt>Assumptions</dt><dd>Balanced load; voltage taken as 132 kV along the whole line; corona, leakage and charging current neglected.</dd>
-<dt>Solution</dt><dd>R = 0.1 × 80 = 8 Ω per phase<br />I = 60,000,000 ÷ (1.732 × 132,000 × 0.9) = 291.6 A<br />Loss = 3 × 291.6² × 8 = 2.04 MW (3.40 percent of 60 MW)<br />At unity power factor: I = 262.4 A; loss = 3 × 262.4² × 8 = 1.65 MW (2.75 percent)<br />At 75 °C: R = 8 × [1 + 0.00403 × 55] = 9.77 Ω; loss = 3 × 291.6² × 9.77 = 2.49 MW (4.15 percent)</dd>
+
+<dt>Solution</dt><dd>R = 0.1 × 80 = 8 Ω per phase<br />I = 60,000,000 ÷ (1.732 × 132,000 × 0.9) = 291.6 A<br />Loss = 3 × 291.6² × 8 = 2.04 MW (3.40 percent of 60 MW)<br />At unity power factor: I = 262.4 A; loss = 3 × 262.4² × 8 = 1.65 MW (2.75 percent)</dd>
+
+<dd>At 75 °C: R = 8 × [1 + 0.00403 × 55] = 9.77 Ω; loss = 3 × 291.6² × 9.77 = 2.49 MW (4.15 percent)</dd>
+
 <dt>Answer</dt><dd><strong>About 292 A and 2.04 MW of loss. Unity power factor cuts it to 1.65 MW, while a conductor temperature of 75 °C raises it to 2.49 MW.</strong></dd>
+
 <dt>Limitations</dt><dd>A real line has voltage drop, reactance and charging current, so a full load flow gives more accurate figures. Conductor temperature depends on weather and current, as calculated by IEEE Std 738.</dd>
 </dl>
 </Example>

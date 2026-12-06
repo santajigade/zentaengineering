@@ -2,15 +2,20 @@
 title: "PROFINET vs EtherNet/IP Compared"
 description: "PROFINET vs EtherNet/IP compared: protocol stacks, RT and IRT, CIP implicit and explicit messaging, update times, redundancy, safety and a load example."
 pubDate: 2026-11-25
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-25
 discipline: automation-robotics
 subcategory: industrial-networks
 focusKeyword: "PROFINET vs EtherNet/IP"
 image: { src: /images/featured/profinet-vs-ethernet-ip.webp, alt: "PROFINET vs EtherNet/IP Compared: featured diagram" }
-featuredInline: true
 format: comparison
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Network speed", "100 Mbit/s"]
+  - ["IRT cycle", "Down to 31.25 µs"]
+  - ["DLR recovery", "Under 3 ms, 50 nodes"]
 tags: [profinet, ethernet-ip, industrial-ethernet, cip, industrial-networks]
 faq:
   - q: "Can PROFINET and EtherNet/IP run on the same network?"
@@ -32,14 +37,23 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Tabs from '../../../components/Tabs.astro';
 
-PROFINET vs EtherNet/IP is a choice most automation engineers face when a new line is specified. Both connect PLCs to remote I/O, drives, robots and instruments over 100 Mbit/s Ethernet, both are standardised in IEC 61158 and IEC 61784-2, and both have safety and motion extensions. They differ in how the data is packed, how devices are addressed and how they handle redundancy and precise timing.
+When a new line is specified, you will most likely face the **PROFINET vs EtherNet/IP** choice. Both connect PLCs to remote I/O, drives, robots and instruments over 100 Mbit/s Ethernet. Both are standardised in IEC 61158 and IEC 61784-2, and both have safety and motion extensions.
+
+They differ in how the data is packed, how devices are addressed and how they handle redundancy and precise timing. In this article we compare the two stacks, work out the network load for a packaging line, and see when to pick each.
 
 <Featured src="/images/featured/profinet-vs-ethernet-ip.webp" alt="PROFINET vs EtherNet/IP Compared: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="PROFINET vs EtherNet/IP" kind="noun, industrial networks" lead="Four points to remember">
 
-**PROFINET vs EtherNet/IP** compares the two most widely used industrial Ethernet protocols. PROFINET, from PI, sends cyclic I/O data directly in Ethernet frames (RT, or scheduled IRT for motion). EtherNet/IP, from ODVA, carries the Common Industrial Protocol over standard TCP and UDP/IP. Both reach millisecond I/O updates on ordinary switched Ethernet.
+**PROFINET vs EtherNet/IP** compares the two most widely used industrial Ethernet protocols, both reaching millisecond I/O updates on ordinary switched Ethernet.
+
+- PROFINET from PI, EtherNet/IP from ODVA
+- PROFINET I/O skips IP
+- EtherNet/IP carries CIP over TCP and UDP
+- IRT for short motion cycles
 
 </Key>
 
@@ -57,9 +71,13 @@ PROFINET is maintained by PROFIBUS and PROFINET International (PI). A PROFINET I
 
 The update time of each device is set in the engineering tool:
 
+<FormulaCard title="PROFINET update time" legend={[['t_update', 'device update time, ms'], ['t_send', 'send clock, 1 ms by default'], ['RR', 'reduction ratio, a power of two']]}>
+
 $$
 t_{update} = t_{send} \times RR
 $$
+
+</FormulaCard>
 
 where t_send is the send clock (1 ms by default) and RR is the reduction ratio, a power of two such as 1, 2, 4 or 8.
 
@@ -75,9 +93,13 @@ EtherNet/IP is managed by ODVA. It adapts the Common Industrial Protocol (CIP), 
 
 Each I/O connection carries data in both directions at its RPI, so the frame load per connection is:
 
+<FormulaCard title="EtherNet/IP frames per connection" legend={[['N', 'frames per second'], ['RPI', 'Requested Packet Interval, s']]}>
+
 $$
 N = \frac{2}{RPI}
 $$
+
+</FormulaCard>
 
 frames per second, with RPI in seconds.
 
@@ -119,7 +141,9 @@ frames per second, with RPI in seconds.
 <figcaption>PROFINET sends cyclic I/O straight to Ethernet, skipping IP; EtherNet/IP sends I/O over UDP and messages over TCP.</figcaption>
 </figure>
 
-PROFINET keeps IP for set-up and acyclic reads and writes, but its cyclic data skips the IP layer, which keeps frames short and processing fast. EtherNet/IP keeps every message inside standard TCP or UDP/IP, so its traffic can be routed between subnets and inspected with ordinary IT tools, while timing still depends on the switches and their quality of service settings.
+PROFINET keeps IP for set-up and acyclic reads and writes, but its cyclic data skips the IP layer, which keeps frames short and processing fast.
+
+EtherNet/IP keeps every message inside standard TCP or UDP/IP, so its traffic can be routed between subnets and inspected with ordinary IT tools, while timing still depends on the switches and their quality of service settings.
 
 ## PROFINET vs EtherNet/IP comparison table
 
@@ -139,17 +163,24 @@ PROFINET keeps IP for set-up and acyclic reads and writes, but its cyclic data s
 
 ## Redundancy, safety and diagnostics
 
-PROFINET uses the Media Redundancy Protocol from IEC 62439-2: one ring manager blocks one port of the ring and opens it when a break is detected, with a recovery time of up to 200 ms. IRT systems can use MRPD, which sends frames both ways round the ring for bumpless recovery. EtherNet/IP uses Device Level Ring (DLR), with a ring supervisor; ODVA states a recovery time under 3 ms for a 50-node ring.
+PROFINET uses the Media Redundancy Protocol from IEC 62439-2: one ring manager blocks one port of the ring and opens it when a break is detected, with a recovery time of up to 200 ms.
+
+IRT systems can use MRPD, which sends frames both ways round the ring for bumpless recovery. EtherNet/IP uses Device Level Ring (DLR), with a ring supervisor; ODVA states a recovery time under 3 ms for a 50-node ring.
 
 Both carry safety data over the same cable as standard data using a black channel approach: PROFIsafe on PROFINET and CIP Safety on EtherNet/IP. Both also offer device diagnostics. PROFINET CC-B adds topology detection through LLDP, so the engineering tool can show which port each device is plugged into.
 
 <Example>
 <dl>
 <dt>Given</dt><dd>A packaging line has 20 remote I/O stations. On PROFINET the send clock is 1 ms with reduction ratio 4. On EtherNet/IP each station has one I/O connection at RPI 4 ms. Network speed 100 Mbit/s.</dd>
+
 <dt>Find</dt><dd>The update time, the cyclic frames per second at the controller, and the share of link capacity if every frame is a minimum Ethernet frame.</dd>
+
 <dt>Assumptions</dt><dd>One input and one output frame per station per cycle; minimum frame of 64 bytes plus 8 bytes preamble and 12 bytes inter-frame gap = 84 bytes on the wire; no other traffic.</dd>
+
 <dt>Solution</dt><dd>PROFINET update time = 1 ms × 4 = 4 ms; EtherNet/IP RPI = 4 ms<br />Frames per station = 2 / 0.004 s = 500 per second<br />Total = 20 × 500 = 10,000 frames per second<br />Bit rate = 10,000 × 84 × 8 = 6.72 Mbit/s, which is 6.72 % of 100 Mbit/s</dd>
+
 <dt>Answer</dt><dd><strong>Both networks update every 4 ms, carry about 10,000 frames per second and use about 6.7% of a 100 Mbit/s link</strong></dd>
+
 <dt>Limitations</dt><dd>Real frames are larger when stations carry more data, and EtherNet/IP frames carry UDP and IP headers. The controller's frame handling capacity is usually the real limit, so check the vendor's figures.</dd>
 </dl>
 </Example>
@@ -170,7 +201,17 @@ Both carry safety data over the same cable as standard data using a black channe
 
 The controller platform usually decides. PROFINET is the native network of Siemens PLCs and the usual step up from PROFIBUS. EtherNet/IP is the native network of Rockwell Automation (Allen-Bradley) controllers and the usual step up from DeviceNet and ControlNet. Many drives, robots and I/O systems are sold in both versions.
 
-Pick PROFINET when you need IRT motion with very short cycles, name based device replacement, or a migration path from PROFIBUS. Pick EtherNet/IP when the plant standard is a Logix controller, when I/O data must be routed through IP networks, or when DLR's fast ring recovery suits the layout. For older serial and Ethernet devices, [Modbus RTU vs Modbus TCP](/automation-robotics/modbus-rtu-vs-tcp/) is still common alongside either.
+<Tabs><div data-tab="Pick PROFINET">
+
+Pick PROFINET when you need IRT motion with very short cycles, name based device replacement, or a migration path from PROFIBUS.
+
+</div><div data-tab="Pick EtherNet/IP">
+
+Pick EtherNet/IP when the plant standard is a Logix controller, when I/O data must be routed through IP networks, or when DLR's fast ring recovery suits the layout.
+
+</div></Tabs>
+
+For older serial and Ethernet devices, [Modbus RTU vs Modbus TCP](/automation-robotics/modbus-rtu-vs-tcp/) is still common alongside either.
 
 The controller side is covered in [PLC hardware selection](/automation-robotics/plc-hardware-selection/), and plant wide systems in [SCADA system architecture](/automation-robotics/scada-system-architecture/) and [DCS architecture](/automation-robotics/dcs-architecture/).
 

@@ -3,15 +3,15 @@ title: "Ohm's Law and Kirchhoff's Laws with Worked Examples"
 description: "Ohm's law and Kirchhoff's laws explained: V = IR, KCL and KVL, series and parallel circuits, and a fully checked worked example for students."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-21
+updatedDate: 2026-12-06
 discipline: electrical-engineering
 subcategory: circuit-fundamentals
 focusKeyword: "Ohm's law and Kirchhoff's laws"
 image: { src: /images/featured/ohms-law-kirchhoffs-laws.webp, alt: "Ohm's Law and Kirchhoff's Laws with Worked Examples: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
 math: true
+design: v2
 tags: [ohms-law, kirchhoff, kcl, kvl, series-parallel]
 faq:
   - q: "Does Ohm's law apply to every component?"
@@ -27,18 +27,26 @@ references:
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Calculator from '../../../components/Calculator.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
 
-Almost every circuit problem you meet in your course comes back to three simple rules. Ohm's law and Kirchhoff's laws relate voltage, current and resistance, and they tell you how currents split at a node and how voltages add around a loop.
+Almost every circuit problem you meet in your course comes back to three simple rules. **Ohm's law and Kirchhoff's laws** relate voltage, current and resistance, and they tell you how currents split at a node and how voltages add around a loop.
 
 We will take each law in turn, then use them for series and parallel resistors and for solving larger circuits. You will also see practical uses, the key formulas in one table and the limits where Kirchhoff's laws stop being accurate.
 
 <Featured src="/images/featured/ohms-law-kirchhoffs-laws.webp" alt="Ohm's Law and Kirchhoff's Laws with Worked Examples: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Ohm's law and Kirchhoff's laws" kind="noun, circuit theory" lead="The three rules">
 
-**Ohm's law and Kirchhoff's laws** are the basic rules of circuit analysis. Ohm's law states that the voltage across a resistor equals current times resistance, V = I × R. Kirchhoff's current law says the current entering a node equals the current leaving it, and Kirchhoff's voltage law says the voltages around any closed loop add up to zero.
+**Ohm's law and Kirchhoff's laws** are the basic rules of circuit analysis, relating voltage, current and resistance in any circuit.
+
+- Ohm's law: V = I × R
+- KCL: current in equals current out
+- KCL applies at every node
+- KVL: loop voltages sum to zero
 
 </Key>
 
@@ -46,9 +54,13 @@ We will take each law in turn, then use them for series and parallel resistors a
 
 Ohm's law states that the current through a conductor is directly proportional to the voltage across it, provided its temperature and other physical conditions stay the same. The constant of proportionality is the resistance R:
 
+<FormulaCard title="Ohm's law" legend={[['V', 'voltage, V'], ['I', 'current, A'], ['R', 'resistance, Ω']]}>
+
 $$
 V = I\,R
 $$
+
+</FormulaCard>
 
 Here V is the voltage in volts (V), I is the current in amperes (A) and R is the resistance in ohms (Ω). The same law can be rearranged to find any one quantity from the other two: I = V / R and R = V / I.
 
@@ -94,7 +106,9 @@ KVL follows from the conservation of energy. A charge that travels around a clos
 
 ### Sign convention
 
-Choose a direction to travel around the loop. Count a voltage as positive when you pass from the negative to the positive terminal of a source (a rise), and negative when you pass through a resistor in the direction of the assumed current (a drop). If a solved current comes out negative, the real current simply flows the other way.
+Choose a direction to travel around the loop. Count a voltage as positive when you pass from the negative to the positive terminal of a source (a rise), and negative when you pass through a resistor in the direction of the assumed current (a drop).
+
+If a solved current comes out negative, the real current simply flows the other way.
 
 ## Series and parallel resistors
 
@@ -129,11 +143,17 @@ For two resistors in parallel, the shortcut R = (R1 × R2) / (R1 + R2) is often 
 <Example>
 <dl>
 <dt>Given</dt><dd>A 12 V DC source, R1 = 4 Ω in series with a parallel pair R2 = 6 Ω and R3 = 12 Ω, as in the figure.</dd>
+
 <dt>Find</dt><dd>The source current, the current in each resistor and the power in each resistor.</dd>
+
 <dt>Assumptions</dt><dd>Ideal source with no internal resistance; connecting wires have zero resistance.</dd>
+
 <dt>Solution</dt><dd>R2 ∥ R3 = (6 × 12) / (6 + 12) = 4 Ω<br />Total R = 4 + 4 = 8 Ω, so I = 12 / 8 = 1.5 A<br />V(R1) = 1.5 × 4 = 6 V, so V(A to B) = 12 − 6 = 6 V<br />I2 = 6 / 6 = 1.0 A, I3 = 6 / 12 = 0.5 A</dd>
+
 <dt>Checks</dt><dd>KCL at node A: 1.5 A in = 1.0 A + 0.5 A out. KVL: 12 − 6 − 6 = 0. Power: P1 = 1.5² × 4 = 9 W, P2 = 6 W, P3 = 3 W; total 18 W = 12 V × 1.5 A.</dd>
+
 <dt>Answer</dt><dd><strong>I = 1.5 A; I2 = 1.0 A; I3 = 0.5 A; P1 = 9 W, P2 = 6 W, P3 = 3 W</strong></dd>
+
 <dt>Limitations</dt><dd>A real source has internal resistance, which lowers the terminal voltage as current rises. Resistor values also change slightly with temperature.</dd>
 </dl>
 </Example>
@@ -142,8 +162,12 @@ For two resistors in parallel, the shortcut R = (R1 × R2) / (R1 + R2) is often 
 
 For circuits that cannot be reduced to simple series and parallel groups, KCL and KVL are applied systematically:
 
+<Steps>
+
 1. **Nodal analysis:** choose a reference node, write KCL at every other node using Ohm's law for each branch current, and solve for the node voltages.
 2. **Mesh analysis:** assign a current to each independent loop, write KVL for each loop, and solve for the mesh currents.
+
+</Steps>
 
 Both methods give a set of simultaneous linear equations. Circuit simulators such as SPICE solve the same equations numerically for circuits with thousands of nodes.
 
@@ -151,11 +175,13 @@ Both methods give a set of simultaneous linear equations. Circuit simulators suc
 
 These laws are used every day in electrical work, not only in exams:
 
-- **Fault finding:** measuring the voltage across each element of a circuit and checking that the drops add up to the supply (KVL) quickly shows where a connection is open or a component has failed.
-- **[Cable](/electrical-engineering/cable-sizing/) and busbar heating:** the I²R form of the power equation gives the heat produced in a conductor, which sets its current rating.
-- **Shunt resistors:** a known low resistance in series with a load turns current into a small measurable voltage, I = V / R.
-- **Sensor circuits:** voltage dividers built from a fixed resistor and a resistive sensor, such as a thermistor, convert a change in resistance into a change in voltage.
-- **Checking measurements:** in a DC panel, the outgoing branch currents should add up to the incoming current (KCL). A large mismatch points to a meter error or an unrecorded load. In AC circuits KCL still holds, but the currents must be added as [phasors](/electrical-engineering/power-factor/) because they may not be in phase.
+<Cards items={[
+  { icon: '', title: 'Fault finding', text: 'Measuring the voltage across each element of a circuit and checking that the drops add up to the supply (KVL) quickly shows where a connection is open or a component has failed.' },
+  { icon: '', title: 'Cable and busbar heating', text: 'The I²R form of the power equation gives the heat produced in a conductor, which sets its current rating. See [cable sizing](/electrical-engineering/cable-sizing/).' },
+  { icon: '', title: 'Shunt resistors', text: 'A known low resistance in series with a load turns current into a small measurable voltage, I = V / R.' },
+  { icon: '', title: 'Sensor circuits', text: 'Voltage dividers built from a fixed resistor and a resistive sensor, such as a thermistor, convert a change in resistance into a change in voltage.' },
+  { icon: '', title: 'Checking measurements', text: 'In a DC panel, the outgoing branch currents should add up to the incoming current (KCL). A large mismatch points to a meter error or an unrecorded load. In AC circuits KCL still holds, but the currents must be added as [phasors](/electrical-engineering/power-factor/) because they may not be in phase.' },
+]} />
 
 ## Key formulas for Ohm's law and Kirchhoff's laws
 
@@ -175,7 +201,9 @@ These laws are used every day in electrical work, not only in exams:
 
 ## Limits of Kirchhoff's laws
 
-KCL and KVL assume a **lumped** circuit, where the physical size of the circuit is small compared with the wavelength of the signals in it. This holds for power circuits at 50 Hz or 60 Hz and for most electronics. At radio and microwave frequencies, or on very long transmission lines, voltages and currents vary along the conductors and transmission line theory is needed instead.
+KCL and KVL assume a **lumped** circuit, where the physical size of the circuit is small compared with the wavelength of the signals in it.
+
+This holds for power circuits at 50 Hz or 60 Hz and for most electronics. At radio and microwave frequencies, or on very long transmission lines, voltages and currents vary along the conductors and transmission line theory is needed instead.
 
 ## Ohm's law and Kirchhoff's laws interview and viva questions
 

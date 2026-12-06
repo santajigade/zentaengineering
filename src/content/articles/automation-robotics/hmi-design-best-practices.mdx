@@ -2,15 +2,20 @@
 title: "HMI Design Best Practices for Operators"
 description: "HMI design best practices for operators: ISA-101 display hierarchy, grey backgrounds, colour for alarms only, trends, navigation and alarm rate targets."
 pubDate: 2026-11-11
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-11
 discipline: automation-robotics
 subcategory: scada-hmi
 focusKeyword: "hmi design"
 image: { src: /images/featured/hmi-design-best-practices.webp, alt: "HMI Design Best Practices for Operators: featured diagram" }
-featuredInline: true
 format: explanation
 pillar: false
 math: false
+design: v2
+quickFacts:
+  - ["Key standard", "ISA-101"]
+  - ["Display levels", "4"]
+  - ["Alarm flood", "10 or more in 10 min"]
 tags: [hmi, scada, isa-101, high-performance-hmi, alarm-management, control-room]
 faq:
   - q: "What is a high performance HMI?"
@@ -31,20 +36,32 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import Steps from '../../../components/Steps.astro';
 
-A human machine interface (HMI) is the operator's window into a plant. Good HMI design helps an operator see at a glance whether the process is normal, notice problems early and act correctly under stress. Poor screens, crowded with bright colours, 3D pumps and raw numbers, have been identified as a contributing factor in industrial incidents. The guidance below follows ISA-101, the High Performance HMI Handbook and alarm management standards.
+You have probably seen control room screens crowded with bright colours, 3D pumps and raw numbers. Poor screens like these have been identified as a contributing factor in industrial incidents. Good **HMI design** helps an operator see at a glance whether the process is normal, notice problems early and act correctly under stress.
+
+In this article we follow ISA-101, the High Performance HMI Handbook and alarm management standards. You will learn the display hierarchy, the visual rules for colour and values, and the alarm rate benchmarks, then check a real alarm log against them.
 
 <Featured src="/images/featured/hmi-design-best-practices.webp" alt="HMI Design Best Practices for Operators: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="HMI design" kind="noun, industrial automation" lead="Five ISA-101 practices">
 
-**HMI design** is the planning of the screens operators use to monitor and control a process. Good practice, set out in ISA-101, uses a four level display hierarchy, muted grey backgrounds, colour only for abnormal conditions, values shown against normal ranges and trends, consistent navigation, and a well managed alarm system.
+**HMI design** is the planning of the screens operators use to monitor and control a process, set out as good practice in ISA-101.
+
+- Four level display hierarchy
+- Muted grey backgrounds
+- Colour only for abnormal conditions
+- Values against normal ranges
+- Well managed alarm system
 
 </Key>
 
 ## Why HMI design matters
 
-Operators spend most of their shift watching a process that is running normally. Their job is to detect small changes before they become upsets. A screen that looks like a colourful piping drawing gives data, but not information: the operator has to read each number and remember whether it is good or bad. High performance HMI design shifts this mental work to the display, showing values in context so that abnormal conditions stand out without reading every number.
+Operators spend most of their shift watching a process that is running normally. Their job is to detect small changes before they become upsets.
+
+A screen that looks like a colourful piping drawing gives data, but not information: the operator has to read each number and remember whether it is good or bad. High performance HMI design shifts this mental work to the display, showing values in context so that abnormal conditions stand out without reading every number.
 
 HMIs are part of the wider control system. Their place in a plant network is covered in [SCADA system architecture](/automation-robotics/scada-system-architecture/) and [DCS architecture](/automation-robotics/dcs-architecture/).
 
@@ -52,11 +69,15 @@ HMIs are part of the wider control system. Their place in a plant network is cov
 
 ISA-101 treats the HMI as a system with a lifecycle rather than a set of drawings:
 
-- **HMI philosophy:** the high level principles for the site, such as the purpose of each display level and the use of colour.
-- **Style guide:** detailed rules for colours, fonts, symbols, layouts, navigation and alarm presentation.
-- **Toolkit:** a library of approved objects (faceplates, indicators, trends) built to the style guide.
-- **Design, implementation and testing:** displays built from the toolkit, reviewed with operators and tested before use.
-- **Operation and management of change:** a controlled process for changes so that screens stay consistent over the life of the plant.
+<Steps>
+
+1. **HMI philosophy:** the high level principles for the site, such as the purpose of each display level and the use of colour.
+2. **Style guide:** detailed rules for colours, fonts, symbols, layouts, navigation and alarm presentation.
+3. **Toolkit:** a library of approved objects (faceplates, indicators, trends) built to the style guide.
+4. **Design, implementation and testing:** displays built from the toolkit, reviewed with operators and tested before use.
+5. **Operation and management of change:** a controlled process for changes so that screens stay consistent over the life of the plant.
+
+</Steps>
 
 ## Display hierarchy in HMI design
 
@@ -87,10 +108,12 @@ ISA-101 treats the HMI as a system with a lifecycle rather than a set of drawing
 
 ISA-101 organises displays into four levels:
 
-- **Level 1, area overview:** the operator's whole span of control on one screen, often on a large wall display. It shows key performance indicators, major flows and any abnormal conditions, but is not used for control actions.
-- **Level 2, process unit control:** the main working displays for normal operation of one unit, such as a distillation column or a boiler, with the controllers and trends needed for routine tasks.
-- **Level 3, process unit detail:** detailed displays of equipment and subsystems used for non routine tasks, start up, shutdown and troubleshooting.
-- **Level 4, process unit support and diagnostic:** interlock logic, instrument diagnostics, help screens and procedures.
+<Cards items={[
+  { icon: '', title: 'Level 1, area overview', text: 'The operator\'s whole span of control on one screen, often on a large wall display. It shows key performance indicators, major flows and any abnormal conditions, but is not used for control actions.' },
+  { icon: '', title: 'Level 2, process unit control', text: 'The main working displays for normal operation of one unit, such as a distillation column or a boiler, with the controllers and trends needed for routine tasks.' },
+  { icon: '', title: 'Level 3, process unit detail', text: 'Detailed displays of equipment and subsystems used for non routine tasks, start up, shutdown and troubleshooting.' },
+  { icon: '', title: 'Level 4, process unit support and diagnostic', text: 'Interlock logic, instrument diagnostics, help screens and procedures.' },
+]} />
 
 Navigation should let the operator reach any Level 2 display in very few clicks, and should be the same on every screen.
 
@@ -98,9 +121,13 @@ Navigation should let the operator reach any Level 2 display in very few clicks,
 
 ### Colour
 
+<div class="v2-do">
+
 - Use a **light or medium grey background** and show equipment and piping in low contrast grey.
 - **Reserve bright, saturated colours for abnormal conditions and alarms**, and never reuse alarm colours for anything else. If red means a high priority alarm, a running pump should not also be red.
 - Do not rely on colour alone. Roughly 1 in 12 men has some form of colour vision deficiency, so alarm states should also differ in shape, text or position.
+
+</div>
 
 ### Showing values in context
 
@@ -110,9 +137,13 @@ Navigation should let the operator reach any Level 2 display in very few clicks,
 
 ### Layout and text
 
+<div class="v2-do">
+
 - Arrange the display to match how the operator thinks about the process, usually left to right in the direction of flow.
 - Use plain fonts, consistent units and abbreviations, and avoid decorative 3D graphics and animation of normal states, such as spinning pumps, which add movement that hides real changes.
 - Keep the display uncluttered, with white space to separate groups.
+
+</div>
 
 ## Alarms and HMI design
 
@@ -129,10 +160,15 @@ An **alarm flood** is defined as 10 or more alarms in 10 minutes for one operato
 <Example>
 <dl>
 <dt>Given</dt><dd>The alarm log for one console shows 2016 annunciated alarms over 7 days of continuous operation.</dd>
+
 <dt>Find</dt><dd>The average alarm rate per day, per hour and per 10 minutes, compare it with the ISA-18.2 benchmarks, and find the reduction needed to reach about 150 alarms per day.</dd>
+
 <dt>Assumptions</dt><dd>One operator position; alarms evenly spread for the averages (floods are checked separately).</dd>
+
 <dt>Solution</dt><dd>Per day: 2016 ÷ 7 = 288<br />Per hour: 288 ÷ 24 = 12<br />Per 10 minutes: 12 ÷ 6 = 2<br />Required reduction: (288 − 150) ÷ 288 = 0.479, about 48%</dd>
+
 <dt>Answer</dt><dd><strong>288 alarms per day (12 per hour, 2 per 10 minutes), at the maximum manageable level; about 48% fewer alarms are needed to reach the very likely acceptable rate</strong></dd>
+
 <dt>Limitations</dt><dd>Averages hide floods; the log should also be checked for 10 minute periods with 10 or more alarms, chattering alarms and the most frequent alarms, which usually give the quickest reduction.</dd>
 </dl>
 </Example>
@@ -141,12 +177,16 @@ An **alarm flood** is defined as 10 or more alarms in 10 minutes for one operato
 
 Many plants have HMIs that grew over years without a style guide. A practical upgrade path is:
 
+<Steps>
+
 1. Write an **HMI philosophy and style guide** with operators, engineers and management.
 2. Rationalise the **alarm system** first, because a good display cannot fix an alarm flood.
 3. Build a **toolkit** of standard objects in the [SCADA or HMI software](/automation-robotics/scada-system-architecture/).
 4. Redesign **Level 2** displays for the most important units, then Level 1 overviews.
 5. Test new displays with operators, ideally on a simulator or [digital twin](/automation-robotics/digital-twin-explained/), and train before switching over.
 6. Control later changes through management of change so that the style guide is followed.
+
+</Steps>
 
 Field data reaches the HMI through the PLC or controller, often over protocols such as [Modbus RTU and TCP](/automation-robotics/modbus-rtu-vs-tcp/), so tag names and descriptions should be consistent from the [PLC program](/automation-robotics/plc-ladder-logic/) to the display.
 

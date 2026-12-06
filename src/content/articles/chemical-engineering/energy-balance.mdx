@@ -3,15 +3,19 @@ title: "Energy Balance in Chemical Engineering Explained"
 description: "Energy balance in chemical engineering explained: first law for closed and open systems, enthalpy, heat duty, reference states and a solved steam heater."
 pubDate: 2026-11-07
 reviewedDate: 2026-11-07
-updatedDate: 2026-11-26
+updatedDate: 2026-12-06
 discipline: chemical-engineering
 subcategory: process-fundamentals
 focusKeyword: "energy balance"
 image: { src: /images/featured/energy-balance.webp, alt: "Energy Balance in Chemical Engineering Explained: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Steam heater duty", "460 kW"]
+  - ["Steam use", "783 kg/h"]
+  - ["cp of water", "4.18 kJ/(kg·K)"]
 tags: [energy-balance, first-law, enthalpy, heat-duty, process-calculations]
 faq:
   - q: "What is the difference between a material balance and an energy balance?"
@@ -31,14 +35,25 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
 
-Energy balances size heaters, coolers, condensers, reboilers and reactor jackets, and they set the steam, cooling water and fuel consumption of a plant. Together with the [material balance](/chemical-engineering/material-balance/), the energy balance is one of the two basic calculations every chemical engineer performs. This guide explains the forms of energy involved, the closed and open system equations, how enthalpy changes are found, and a step by step method with a solved example.
+Every heater, cooler, condenser, reboiler and reactor jacket you see on a plant was sized with an **energy balance**, and the same calculation sets the steam, cooling water and fuel the plant uses. Together with the [material balance](/chemical-engineering/material-balance/), it is one of the two basic calculations every chemical engineer performs.
+
+In this article we will look at the forms of energy involved and write the closed and open system equations. You will then see how enthalpy changes are found and follow a step by step method through a solved steam heater example.
 
 <Featured src="/images/featured/energy-balance.webp" alt="Energy Balance in Chemical Engineering Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Energy balance" kind="noun, chemical engineering" lead="Five things to remember">
 
-An **energy balance** applies the first law of thermodynamics to a process: energy in minus energy out equals energy accumulated. For a steady flow unit with negligible kinetic and potential energy changes it becomes Q − W<sub>s</sub> = ΔH, the heat added minus shaft work done equals outlet minus inlet enthalpy.
+**Energy balance** applies the first law of thermodynamics to a process: energy in minus energy out equals energy accumulated.
+
+- Steady flow: Q − W<sub>s</sub> = ΔH
+- Enthalpy for flowing streams
+- One reference state per species
+- Material balance first
+- Check the sign of Q
 
 </Key>
 
@@ -46,14 +61,18 @@ An **energy balance** applies the first law of thermodynamics to a process: ener
 
 A system can hold energy in three forms:
 
-- **Internal energy (U):** energy of molecular motion and interactions; it depends on temperature, phase and composition.
-- **Kinetic energy (E<sub>k</sub>):** ½ m v², from bulk motion of the material.
-- **Potential energy (E<sub>p</sub>):** m g z, from height in a gravity field.
+<Cards items={[
+  { icon: '', title: 'Internal energy (U)', text: 'Energy of molecular motion and interactions; it depends on temperature, phase and composition.' },
+  { icon: '', title: 'Kinetic energy (Ek)', text: '½ m v², from bulk motion of the material.' },
+  { icon: '', title: 'Potential energy (Ep)', text: 'm g z, from height in a gravity field.' },
+]} />
 
 Energy crosses the system boundary in two ways other than with flowing material:
 
-- **Heat (Q):** energy transferred because of a temperature difference.
-- **Work (W):** energy transferred by a force acting through a distance, such as a pump impeller, a compressor or a turbine shaft.
+<Cards items={[
+  { icon: '', title: 'Heat (Q)', text: 'Energy transferred because of a temperature difference.' },
+  { icon: '', title: 'Work (W)', text: 'Energy transferred by a force acting through a distance, such as a pump impeller, a compressor or a turbine shaft.' },
+]} />
 
 Sign conventions vary between textbooks. This article follows Felder, Rousseau and Bullard: Q is positive when heat is transferred to the system, and W is positive when work is done by the system on the surroundings.
 
@@ -69,11 +88,17 @@ For a batch reactor or a sealed tank that does not move, ΔE<sub>k</sub> and ΔE
 
 ## Open system steady state energy balance
 
-Most continuous process units are open systems at steady state. Material flows in and out, and nothing accumulates. Work is split into **shaft work** W<sub>s</sub>, delivered through a rotating shaft, and **flow work**, the work needed to push streams in and out. Flow work is absorbed by using enthalpy, H = U + PV, for each stream. The result is:
+Most continuous process units are open systems at steady state. Material flows in and out, and nothing accumulates.
+
+Work is split into **shaft work** W<sub>s</sub>, delivered through a rotating shaft, and **flow work**, the work needed to push streams in and out. Flow work is absorbed by using enthalpy, H = U + PV, for each stream. The result is:
+
+<FormulaCard title="Steady state open system energy balance" legend={[['Q̇', 'heat transferred to the system, kW'], ['Ẇs', 'shaft work done by the system, kW'], ['ΔḢ', 'enthalpy of outlet streams minus inlet streams, kW'], ['ΔĖk, ΔĖp', 'kinetic and potential energy changes, kW']]}>
 
 $$
 \dot{Q} - \dot{W}_s = \Delta \dot{H} + \Delta \dot{E}_k + \Delta \dot{E}_p
 $$
+
+</FormulaCard>
 
 where each Δ term means the total for outlet streams minus the total for inlet streams, for example:
 
@@ -81,7 +106,9 @@ $$
 \Delta \dot{H} = \sum_{out} \dot{m}_j \hat{H}_j - \sum_{in} \dot{m}_i \hat{H}_i
 $$
 
-Ĥ is specific enthalpy (kJ/kg or kJ/mol). For heat exchangers, heaters, mixers and most reactors, shaft work and the kinetic and potential terms are negligible, so Q̇ = ΔḢ. For an adiabatic unit Q̇ = 0 and the balance gives the outlet temperature.
+Ĥ is specific enthalpy (kJ/kg or kJ/mol). For heat exchangers, heaters, mixers and most reactors, shaft work and the kinetic and potential terms are negligible, so Q̇ = ΔḢ.
+
+For an adiabatic unit Q̇ = 0 and the balance gives the outlet temperature.
 
 <figure class="anim">
 <svg width="580" height="300" viewBox="0 0 580 300" fill="none" role="img" aria-label="A dashed system boundary around a process unit. Feed streams with mass flow and specific enthalpy enter from the left, product streams leave on the right. Heat Q enters from below and shaft work Ws leaves from the top.">
@@ -123,12 +150,16 @@ A useful approach is to build a **hypothetical path**: take each species from th
 
 ## Steps to solve an energy balance problem
 
+<Steps>
+
 1. Draw and label the flowchart; complete the material balance so all stream flows and compositions are known.
 2. Choose a reference state for each species.
 3. Build an inlet and outlet enthalpy table: flow and specific enthalpy for every species in every stream.
 4. Calculate Ĥ for each entry from heat capacities, latent heats, steam tables or heats of formation.
 5. Decide which of Q, W<sub>s</sub>, ΔE<sub>k</sub> and ΔE<sub>p</sub> are zero or negligible, and write the simplified balance.
 6. Solve for the unknown, usually Q or an outlet temperature, and check that the sign makes physical sense.
+
+</Steps>
 
 <Example>
 <dl>
@@ -170,10 +201,10 @@ The equipment that carries out this duty is described in [heat exchanger types a
 
 <div class="v2-dont">
 
-- Mixing sign conventions for heat and work from different textbooks.
-- Using different reference states for the same species in inlet and outlet streams.
-- Forgetting latent heat when a stream changes phase.
-- Solving the energy balance before the material balance is complete.
+- **Mixed conventions:** mixing sign conventions for heat and work from different textbooks.
+- **Inconsistent reference states:** using different reference states for the same species in inlet and outlet streams.
+- **Missing latent heat:** forgetting latent heat when a stream changes phase.
+- **Wrong order:** solving the energy balance before the material balance is complete.
 
 </div>
 

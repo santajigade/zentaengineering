@@ -2,15 +2,16 @@
 title: "Sorting Algorithms Compared with Examples"
 description: "Sorting algorithms compared: bubble, selection, insertion, merge, quick, heap, counting and radix sort, with time complexity, stability and a worked example."
 pubDate: 2026-11-11
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-11
 discipline: computer-science
 subcategory: algorithms
 focusKeyword: "sorting algorithms"
 image: { src: /images/featured/sorting-algorithms.webp, alt: "Sorting Algorithms Compared with Examples: featured diagram" }
-featuredInline: true
 format: comparison
 pillar: false
 math: true
+design: v2
 tags: [sorting, merge-sort, quicksort, heapsort, time-complexity, algorithms]
 faq:
   - q: "Which sorting algorithm is the fastest?"
@@ -28,16 +29,25 @@ references:
 ---
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
 
-Sorting algorithms are among the first algorithms every programmer studies, and they are still used everywhere: in databases, search engines, spreadsheets, compilers and graphics. Sorted data makes searching, merging and finding duplicates much faster. Comparing the main algorithms also teaches the core ideas of algorithm analysis: time complexity, space use, stability and the effect of the input order.
+Every time you sort a spreadsheet column or a database returns rows in order, **sorting algorithms** are at work, and they are among the first algorithms every programmer studies. Sorted data makes searching, merging and finding duplicates much faster.
+
+In this article we will compare the simple quadratic sorts, the efficient n log n sorts and the linear time non comparison sorts. Along the way you will pick up the core ideas of algorithm analysis: time complexity, space use, stability and the effect of the input order.
 
 <Featured src="/images/featured/sorting-algorithms.webp" alt="Sorting Algorithms Compared with Examples: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Sorting algorithms" kind="noun, computer science" lead="Three speed classes">
 
-**Sorting algorithms** arrange items into order, such as ascending numbers or alphabetical names. Simple methods like bubble, selection and insertion sort take quadratic time, about n² steps. Merge sort, quicksort and heapsort take about n log n time. Counting and radix sort avoid comparisons and run in linear time for suitable keys.
+**Sorting algorithms** arrange items into order, such as ascending numbers or alphabetical names, and differ mainly in how their running time grows with n.
+
+- Bubble, selection, insertion: about n²
+- Merge, quick, heapsort: about n log n
+- Counting and radix: linear time
+- Linear sorts avoid comparisons
 
 </Key>
 
@@ -45,10 +55,12 @@ Sorting algorithms are among the first algorithms every programmer studies, and 
 
 Four properties matter most:
 
-- **Time complexity:** how the number of steps grows with the number of items n, in the best, average and worst case. It is written in [Big O notation](/computer-science/big-o-notation/).
-- **Space complexity:** extra memory needed. An **in place** sort needs only a constant amount of extra memory (or a small stack).
-- **Stability:** whether equal keys keep their original relative order.
-- **Adaptivity:** whether the algorithm runs faster on input that is already partly sorted.
+<Cards items={[
+  { icon: '', title: 'Time complexity', text: 'How the number of steps grows with the number of items n, in the best, average and worst case. It is written in [Big O notation](/computer-science/big-o-notation/).' },
+  { icon: '', title: 'Space complexity', text: 'Extra memory needed. An in place sort needs only a constant amount of extra memory (or a small stack).' },
+  { icon: '', title: 'Stability', text: 'Whether equal keys keep their original relative order.' },
+  { icon: '', title: 'Adaptivity', text: 'Whether the algorithm runs faster on input that is already partly sorted.' },
+]} />
 
 A further distinction is between **comparison sorts**, which only compare pairs of keys, and **non comparison sorts**, which use the digits or values of the keys directly.
 
@@ -62,11 +74,17 @@ A further distinction is between **comparison sorts**, which only compare pairs 
 
 ## Efficient n log n sorting algorithms
 
-**Merge sort** is a divide and conquer method. It splits the array into halves, sorts each half recursively and merges the two sorted halves in linear time. Its running time follows the recurrence below and is n log n in every case. It is stable but needs an extra array of size n for merging. It is the natural choice for sorting [linked lists](/computer-science/arrays-vs-linked-lists/) and for external sorting of files too large for memory.
+**Merge sort** is a divide and conquer method. It splits the array into halves, sorts each half recursively and merges the two sorted halves in linear time. Its running time follows the recurrence below and is n log n in every case.
+
+It is stable but needs an extra array of size n for merging. It is the natural choice for sorting [linked lists](/computer-science/arrays-vs-linked-lists/) and for external sorting of files too large for memory.
+
+<FormulaCard title="Merge sort recurrence" legend={[['T(n)', 'time to sort n items'], ['2T(n/2)', 'sorting the two halves'], ['Θ(n)', 'linear time merge']]}>
 
 $$
 T(n) = 2\,T\!\left(\frac{n}{2}\right) + \Theta(n) \;\Rightarrow\; T(n) = \Theta(n \log n)
 $$
+
+</FormulaCard>
 
 <figure class="anim">
 <svg width="600" height="290" viewBox="0 0 600 290" fill="none" role="img" aria-label="Bottom up merge sort of the array 5, 2, 4, 7, 1, 3, 2, 6: pass 1 merges single items into sorted pairs 2 5, 4 7, 1 3, 2 6; pass 2 merges pairs into 2 4 5 7 and 1 2 3 6; pass 3 merges these into the sorted array 1 2 2 3 4 5 6 7">
@@ -100,13 +118,17 @@ $$
 <figcaption>Bottom up merge sort: log₂ 8 = 3 merge passes, each doing linear work, give n log n time.</figcaption>
 </figure>
 
-**Quicksort** picks a **pivot**, partitions the array so that smaller items go left and larger items go right, and then sorts the two parts recursively. On average it runs in n log n time with small constant factors and sorts in place, so it is often the fastest in practice. A poor pivot on every step, for example always taking the first item of an already sorted array, gives quadratic time. Random pivots or the median of three items make this very unlikely.
+**Quicksort** picks a **pivot**, partitions the array so that smaller items go left and larger items go right, and then sorts the two parts recursively.
+
+On average it runs in n log n time with small constant factors and sorts in place, so it is often the fastest in practice. A poor pivot on every step, for example always taking the first item of an already sorted array, gives quadratic time. Random pivots or the median of three items make this very unlikely.
 
 **Heapsort** builds a binary max heap from the array, then repeatedly swaps the largest item to the end and restores the heap. It guarantees n log n time and sorts in place, but it is not stable and its memory access pattern is less cache friendly than quicksort.
 
 ## Linear time non comparison sorts
 
-**Counting sort** counts how many times each key value occurs and uses those counts to place items directly. It runs in time proportional to n + k, where k is the range of key values, so it suits small integer ranges. **Radix sort** sorts numbers or strings digit by digit, using a stable sort such as counting sort for each digit, in time proportional to d(n + k) for d digits. **Bucket sort** spreads items into buckets by value and is fast when the input is uniformly distributed.
+**Counting sort** counts how many times each key value occurs and uses those counts to place items directly. It runs in time proportional to n + k, where k is the range of key values, so it suits small integer ranges. 
+
+**Radix sort** sorts numbers or strings digit by digit, using a stable sort such as counting sort for each digit, in time proportional to d(n + k) for d digits. **Bucket sort** spreads items into buckets by value and is fast when the input is uniformly distributed.
 
 These methods beat the n log n limit because they do not rely on comparisons.
 
@@ -127,7 +149,9 @@ All entries are orders of growth (Big O).
 
 ## The n log n lower bound
 
-Any comparison sort can be drawn as a decision tree in which each comparison has two outcomes and each leaf is one possible ordering. There are n! orderings, so the tree height, the worst case number of comparisons, is at least log₂(n!), which grows as n log n. No comparison sort can do better in the worst case, so merge sort and heapsort are asymptotically optimal.
+Any comparison sort can be drawn as a decision tree in which each comparison has two outcomes and each leaf is one possible ordering. 
+
+There are n! orderings, so the tree height, the worst case number of comparisons, is at least log₂(n!), which grows as n log n. No comparison sort can do better in the worst case, so merge sort and heapsort are asymptotically optimal.
 
 $$
 C_\text{worst}(n) \ge \lceil \log_2 n! \rceil \approx n \log_2 n
@@ -136,10 +160,15 @@ $$
 <Example>
 <dl>
 <dt>Given</dt><dd>An array of n = 1 000 000 numbers in random order.</dd>
+
 <dt>Find</dt><dd>The number of comparisons made by selection sort and the approximate number for an n log n sort, and the time for each on a machine doing 10⁸ comparisons per second.</dd>
+
 <dt>Assumptions</dt><dd>The comparison rate is an assumed round figure; only comparisons are counted, not swaps or memory effects. The n log n sort is taken as n log₂ n comparisons.</dd>
+
 <dt>Solution</dt><dd>Selection sort: n(n − 1)/2 = 1 000 000 × 999 999 ÷ 2 = 499 999 500 000 comparisons<br />n log₂ n = 1 000 000 × 19.93 = 19 931 569 comparisons<br />Ratio = 499 999 500 000 ÷ 19 931 569 ≈ 25 086<br />Times: 499 999 500 000 ÷ 10⁸ ≈ 5000 s; 19 931 569 ÷ 10⁸ ≈ 0.2 s</dd>
+
 <dt>Answer</dt><dd><strong>About 5 × 10¹¹ comparisons (about 83 minutes) for selection sort against about 2 × 10⁷ (about 0.2 s) for an n log n sort</strong></dd>
+
 <dt>Limitations</dt><dd>Real run time also depends on swaps, cache behaviour and the language, but the gap of about four orders of magnitude is what matters for large n.</dd>
 </dl>
 </Example>
@@ -160,12 +189,16 @@ $$
 
 ## Which sorting algorithm to use
 
+<div class="v2-do">
+
 - **Use the language library sort** in almost every program. Python's list.sort and Java's sort for objects use Timsort, a stable hybrid of merge sort and insertion sort that is very fast on partly sorted data. Java sorts primitive arrays with a dual pivot quicksort.
 - **Small arrays or nearly sorted data:** insertion sort.
 - **Stability required:** merge sort or Timsort.
 - **Guaranteed worst case with little memory:** heapsort.
 - **Integers or fixed length keys in a known range:** counting or radix sort.
 - **Data larger than memory:** external merge sort, as used by [database](/computer-science/database-normalization/) engines.
+
+</div>
 
 The choice of data structure also matters: the [stack and queue](/computer-science/stack-vs-queue/) used in recursion and in iterative versions of these algorithms affects memory use.
 

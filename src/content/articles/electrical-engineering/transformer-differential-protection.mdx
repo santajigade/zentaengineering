@@ -3,14 +3,19 @@ title: "Transformer Differential Protection: Principle, Settings"
 description: "Transformer differential protection explained: circulating current principle, CT matching, vector group, bias slope, inrush blocking and a worked example."
 pubDate: 2026-11-24
 reviewedDate: 2026-11-24
+updatedDate: 2026-12-06
 discipline: electrical-engineering
 subcategory: protection-relays
 focusKeyword: "differential protection"
 image: { src: /images/featured/transformer-differential-protection.webp, alt: "Transformer Differential Protection: Principle, Settings: featured diagram" }
-featuredInline: true
 format: working-principle
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Device number", "87T"]
+  - ["Inrush blocking", "2nd harmonic"]
+  - ["Overexcitation blocking", "5th harmonic"]
 tags: [differential-protection, transformer-protection, relay-87t, biased-differential, inrush-current]
 faq:
   - q: "Why does a transformer differential relay not trip on magnetising inrush?"
@@ -31,14 +36,25 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
 
-Differential protection is the main protection for power transformers above a few MVA, and it is device 87T in IEEE C37.2 numbering. It is a unit scheme: it protects only the zone between its current transformers (CTs), so it needs no time grading with downstream relays and can trip instantly.
+If you walk round a substation, the big power transformers all carry one relay you will meet again and again: device 87T. That is **differential protection**, the main protection for power transformers above a few MVA, and it trips instantly because it guards only the zone between its current transformers (CTs).
+
+In this article we will see why the CT currents balance for load and external faults, and why a transformer makes that balance harder than a busbar does. You will then work through the biased characteristic, inrush blocking and a full setting example for a 20 MVA, 132/33 kV unit.
 
 <Featured src="/images/featured/transformer-differential-protection.webp" alt="Transformer Differential Protection: Principle, Settings: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Differential protection" kind="noun, power system protection" lead="Five things to remember">
 
-Differential protection of a transformer compares the currents entering and leaving the protected zone through current transformers on every winding. For load and external faults the matched secondary currents balance and the relay stays stable. An internal fault creates a difference current, and the biased relay trips the breakers on all sides at high speed.
+**Differential protection** of a transformer compares the currents entering and leaving the protected zone through CTs on every winding, and trips all sides at high speed when they no longer balance.
+
+- Unit scheme, no time grading
+- Matched CT currents balance
+- Bias keeps it stable
+- Second harmonic blocks inrush
+- Trips breakers on all sides
 
 </Key>
 
@@ -46,9 +62,15 @@ Differential protection of a transformer compares the currents entering and leav
 
 ## Principle of differential protection
 
-The principle is [Kirchhoff's current law](/electrical-engineering/ohms-law-kirchhoffs-laws/). If no current is lost inside a zone, what goes in must come out. CTs are installed on both sides of the transformer, and their secondaries are connected so that, in a healthy condition, the two secondary currents circulate round the pilot wires. This is the Merz-Price circulating current arrangement described in the Network Protection and Automation Guide (NPAG). The relay operating element sits across the midpoint of the pilots, so it only sees the difference between the two CT currents.
+The principle is [Kirchhoff's current law](/electrical-engineering/ohms-law-kirchhoffs-laws/). If no current is lost inside a zone, what goes in must come out.
 
-For normal load or a fault outside the zone, the same current passes through, the secondaries balance and the operating current is close to zero. For a fault between the CTs, current flows into the zone from one or both sides and the difference no longer cancels. If it exceeds the setting, the relay trips the circuit breakers on every winding.
+CTs are installed on both sides of the transformer, and their secondaries are connected so that, in a healthy condition, the two secondary currents circulate round the pilot wires. This is the Merz-Price circulating current arrangement described in the Network Protection and Automation Guide (NPAG).
+
+The relay operating element sits across the midpoint of the pilots, so it only sees the difference between the two CT currents.
+
+For normal load or a fault outside the zone, the same current passes through, the secondaries balance and the operating current is close to zero.
+
+For a fault between the CTs, current flows into the zone from one or both sides and the difference no longer cancels. If it exceeds the setting, the relay trips the circuit breakers on every winding.
 
 <figure class="anim">
 <svg width="640" height="330" viewBox="0 0 640 330" fill="none" role="img" aria-label="Merz-Price circulating current differential protection of a two winding transformer: primary current flows from the HV busbar through CT1, the transformer and CT2 to the LV side, the CT secondary currents circulate round the pilot wires through two bias coils, and the operate coil connected across the pilot midpoints carries only the difference current">
@@ -87,16 +109,20 @@ For normal load or a fault outside the zone, the same current passes through, th
 
 A transformer does not pass the same current on both sides, and several effects create a difference current even with no fault. IEEE C37.91 and NPAG list these:
 
-- Line currents differ by the voltage ratio. CT ratios rarely match exactly, so amplitude matching factors are applied, once by interposing CTs and now in numerical relay software.
-- A delta star transformer such as Dyn11 shifts the line currents by 30 degrees. Electromechanical schemes connected the CTs on the star side in delta and those on the delta side in star. Numerical relays apply a vector group matrix instead.
-- For an external earth fault on an earthed star winding, zero sequence current flows on that side but not in the delta side lines. It must be filtered out, which the delta connected CTs or the relay's zero sequence elimination do.
-- Moving the on-load tap changer changes the ratio, so the matched currents drift apart over the tap range.
-- On a heavy through fault, one CT may saturate before the other and produce a false difference.
-- Energising a transformer draws a large magnetising inrush current on one side only, which the relay sees as internal. Overexcitation raises the magnetising current in the same way.
+<Cards items={[
+  { icon: '', title: 'Ratio mismatch', text: 'Line currents differ by the voltage ratio. CT ratios rarely match exactly, so amplitude matching factors are applied, once by interposing CTs and now in numerical relay software.' },
+  { icon: '', title: 'Vector group shift', text: 'A delta star transformer such as Dyn11 shifts the line currents by 30 degrees. Electromechanical schemes connected the CTs on the star side in delta and those on the delta side in star. Numerical relays apply a vector group matrix instead.' },
+  { icon: '', title: 'Zero sequence current', text: 'For an external earth fault on an earthed star winding, zero sequence current flows on that side but not in the delta side lines. It must be filtered out, which the delta connected CTs or the relay zero sequence elimination do.' },
+  { icon: '', title: 'Tap changer', text: 'Moving the on-load tap changer changes the ratio, so the matched currents drift apart over the tap range.' },
+  { icon: '', title: 'CT saturation', text: 'On a heavy through fault, one CT may saturate before the other and produce a false difference.' },
+  { icon: '', title: 'Inrush and overexcitation', text: 'Energising a transformer draws a large magnetising inrush current on one side only, which the relay sees as internal. Overexcitation raises the magnetising current in the same way.' },
+]} />
 
 ## Biased (percentage) differential characteristic
 
-To stay stable for mismatch and CT errors, the relay uses a restraint or bias current. One common definition is the average of the matched currents. The operating threshold rises with the bias current, so a larger through current needs a larger difference before tripping. Taking currents into the zone as positive:
+To stay stable for mismatch and CT errors, the relay uses a restraint or bias current. One common definition is the average of the matched currents.
+
+The operating threshold rises with the bias current, so a larger through current needs a larger difference before tripping. Taking currents into the zone as positive:
 
 $$
 I_d = \left| \bar I_1 + \bar I_2 \right|
@@ -108,19 +134,29 @@ $$
 
 A single slope characteristic trips when:
 
+<FormulaCard title="Biased differential trip condition" legend={[["I_d", "differential current, pu"], ["I_s1", "minimum pickup, pu"], ["K", "bias slope"], ["I_r", "bias (restraint) current, pu"]]}>
+
 $$
 I_d > I_{s1} + K \, I_r
 $$
+
+</FormulaCard>
 
 where I_s1 is the minimum pickup and K is the bias slope. Many relays add a second, steeper slope at high bias current to cover CT saturation on severe through faults. IEC 60255-187-1 defines how these restrained characteristics and the unrestrained element are specified and tested.
 
 ## Inrush and overexcitation blocking
 
-Magnetising inrush can look like a large internal fault. Its waveform is offset and peaky, with a high second harmonic content, while fault current is mostly fundamental. Transformer relays measure the second harmonic in the differential current and block or restrain the biased element while it exceeds the set percentage of the fundamental. Overexcitation, from high voltage or low frequency, produces a strong fifth harmonic, so many relays also include fifth harmonic blocking. For more on the inrush waveform, see this explanation of [transformer inrush current](https://www.instrumentationblog.in/transformer-inrush-current/).
+Magnetising inrush can look like a large internal fault. Its waveform is offset and peaky, with a high second harmonic content, while fault current is mostly fundamental.
+
+Transformer relays measure the second harmonic in the differential current and block or restrain the biased element while it exceeds the set percentage of the fundamental.
+
+Overexcitation, from high voltage or low frequency, produces a strong fifth harmonic, so many relays also include fifth harmonic blocking. For more on the inrush waveform, see this explanation of [transformer inrush current](https://www.instrumentationblog.in/transformer-inrush-current/).
 
 An unrestrained high set element is added for heavy internal faults. It ignores harmonics and is set above the maximum expected inrush, so a severe fault is cleared even if CT saturation creates harmonics.
 
 ## Operation step by step
+
+<Steps>
 
 1. CTs on each winding measure the line currents and send them to the relay.
 2. The relay applies amplitude matching factors and the vector group correction.
@@ -129,13 +165,24 @@ An unrestrained high set element is added for heavy internal faults. It ignores 
 5. It checks the second and fifth harmonic blocking, then compares the point against the biased characteristic.
 6. If the point lies in the trip zone, or the unrestrained element picks up, it trips the breakers on all sides.
 
+</Steps>
+
 <Example>
 <dl>
 <dt>Given</dt><dd>A 20 MVA, 132/33 kV transformer. HV CT ratio 100/1, LV CT ratio 500/1. Numerical relay with illustrative settings I_s1 = 0.2 per unit and slope K = 30 %. Case A: external fault, matched currents HV 3.6 pu in and LV 4.0 pu out. Case B: internal fault, HV 3.0 pu in and LV 0.5 pu in.</dd>
+
 <dt>Find</dt><dd>The amplitude matching factors and whether the relay trips in each case.</dd>
+
 <dt>Assumptions</dt><dd>Vector group and zero sequence correction already applied in the relay, currents in phase on each side, bias current taken as the average of the two currents, no harmonic blocking active.</dd>
-<dt>Solution</dt><dd>HV full load current = 20 000 000 ÷ (√3 × 132 000) = 87.48 A, secondary = 87.48 ÷ 100 = 0.875 A<br />LV full load current = 20 000 000 ÷ (√3 × 33 000) = 349.9 A, secondary = 349.9 ÷ 500 = 0.700 A<br />Matching factors: 1 ÷ 0.875 = 1.143 (HV), 1 ÷ 0.700 = 1.429 (LV)<br />Case A: I_d = 3.6 − 4.0 = 0.4 pu (magnitude), I_r = (3.6 + 4.0) ÷ 2 = 3.8 pu, threshold = 0.2 + 0.3 × 3.8 = 1.34 pu<br />Case B: I_d = 3.0 + 0.5 = 3.5 pu, I_r = (3.0 + 0.5) ÷ 2 = 1.75 pu, threshold = 0.2 + 0.3 × 1.75 = 0.725 pu</dd>
+
+<dt>Solution</dt><dd>HV full load current = 20 000 000 ÷ (√3 × 132 000) = 87.48 A, secondary = 87.48 ÷ 100 = 0.875 A<br />LV full load current = 20 000 000 ÷ (√3 × 33 000) = 349.9 A, secondary = 349.9 ÷ 500 = 0.700 A</dd>
+
+<dd>Matching factors: 1 ÷ 0.875 = 1.143 (HV), 1 ÷ 0.700 = 1.429 (LV)<br />Case A: I_d = 3.6 − 4.0 = 0.4 pu (magnitude), I_r = (3.6 + 4.0) ÷ 2 = 3.8 pu, threshold = 0.2 + 0.3 × 3.8 = 1.34 pu</dd>
+
+<dd>Case B: I_d = 3.0 + 0.5 = 3.5 pu, I_r = (3.0 + 0.5) ÷ 2 = 1.75 pu, threshold = 0.2 + 0.3 × 1.75 = 0.725 pu</dd>
+
 <dt>Answer</dt><dd><strong>Case A: 0.4 pu is below 1.34 pu, so the relay is stable. Case B: 3.5 pu is above 0.725 pu, so the relay trips.</strong> The matching factors are 1.143 on the HV side and 1.429 on the LV side.</dd>
+
 <dt>Limitations</dt><dd>The settings are illustrative. Real values come from the relay manual and a setting study that accounts for tap range, CT class and dual slope breakpoints.</dd>
 </dl>
 </Example>
@@ -157,7 +204,11 @@ An unrestrained high set element is added for heavy internal faults. It ignores 
 
 ## Advantages and limitations
 
-Differential protection is fast, selective and independent of other relays because it only responds to faults inside its zone. It detects phase to phase faults and most winding to earth faults. Its sensitivity to faults near the star point of an impedance earthed winding is low, so restricted earth fault protection is added. It may miss low level interturn faults, which is why the Buchholz relay and backup [overcurrent relays](/electrical-engineering/overcurrent-relay/) remain on large units. It also depends on correct CT wiring, polarity and ratio, so commissioning includes stability tests with primary or secondary injection.
+Differential protection is fast, selective and independent of other relays because it only responds to faults inside its zone. It detects phase to phase faults and most winding to earth faults.
+
+Its sensitivity to faults near the star point of an impedance earthed winding is low, so restricted earth fault protection is added. It may miss low level interturn faults, which is why the Buchholz relay and backup [overcurrent relays](/electrical-engineering/overcurrent-relay/) remain on large units.
+
+It also depends on correct CT wiring, polarity and ratio, so commissioning includes stability tests with primary or secondary injection.
 
 ## Applications
 

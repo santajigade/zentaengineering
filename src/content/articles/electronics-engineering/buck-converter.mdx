@@ -3,15 +3,19 @@ title: "Buck Converter Working Principle and Design Equations"
 description: "A buck converter is a step-down DC-DC converter. Learn how it works, the duty cycle equation, inductor and capacitor selection, and losses."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-22
+updatedDate: 2026-12-06
 discipline: electronics-engineering
 subcategory: power-electronics
 focusKeyword: "buck converter"
 image: { src: /images/featured/buck-converter.webp, alt: "Buck Converter Working Principle and Design Equations: featured diagram" }
-featuredInline: true
 format: working-principle
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["CCM output", "Vout = D × Vin"]
+  - ["Ripple target", "20 to 40% of Iout"]
+  - ["Example", "12 V to 5 V at 2 A"]
 tags: [buck-converter, dc-dc-converter, smps, inductor, duty-cycle]
 faq:
   - q: "Why is a buck converter more efficient than a linear regulator?"
@@ -30,16 +34,24 @@ import Example from '../../../components/Example.astro';
 import Calculator from '../../../components/Calculator.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
 
-Most boards you will design need a lower voltage than the supply they get. A buck converter is the efficient way to step it down: it switches a transistor on and off at high frequency and smooths the result with an inductor and a capacitor.
+Most boards you will design need a lower voltage than the supply they get. A **buck converter** is the efficient way to step it down: it switches a transistor on and off at high frequency and smooths the result with an inductor and a capacitor.
 
-In this article we will go through the circuit and how it works, then the design equations. You will also see where the losses come from, how to choose the components, layout tips, continuous and discontinuous conduction and the usual protection features.
+In this article we will go through the circuit and how it works, then the design equations with a 12 V to 5 V example. You will also see where the losses come from, how to choose the components, layout tips, continuous and discontinuous conduction and the usual protection features.
 
 <Featured src="/images/featured/buck-converter.webp" alt="Buck Converter Working Principle and Design Equations: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Buck converter" kind="noun, power electronics" lead="Four things to remember">
 
-A **buck converter** is a step-down DC-DC converter that switches a transistor on and off at high frequency and smooths the result with an inductor and capacitor. In continuous conduction the output voltage equals the input voltage multiplied by the duty cycle D, the fraction of each period the switch is on: Vout = D × Vin.
+A **buck converter** is a step-down DC-DC converter that switches a transistor at high frequency and smooths the result with an inductor and capacitor.
+
+- Vout = D × Vin in CCM
+- D is the switch on fraction
+- Ripple 20 to 40 percent
+- Synchronous MOSFET cuts diode loss
 
 </Key>
 
@@ -73,21 +85,31 @@ A **buck converter** is a step-down DC-DC converter that switches a transistor o
 
 A buck converter has four power components:
 
-- **Switch S,** usually a MOSFET, turned on and off by a pulse width modulation (PWM) controller.
-- **[Diode](/electronics-engineering/what-is-a-diode/) D** (or a second MOSFET in a synchronous converter), which carries the inductor current when the switch is off.
-- **Inductor L,** which stores energy and smooths the current.
-- **Output capacitor C,** which smooths the output voltage.
+<Cards items={[
+  { icon: '', title: 'Switch S', text: 'Usually a MOSFET, turned on and off by a pulse width modulation (PWM) controller.' },
+  { icon: '', title: 'Diode D', text: 'A [diode](/electronics-engineering/what-is-a-diode/) (or a second MOSFET in a synchronous converter), which carries the inductor current when the switch is off.' },
+  { icon: '', title: 'Inductor L', text: 'Stores energy and smooths the current.' },
+  { icon: '', title: 'Output capacitor C', text: 'Smooths the output voltage.' },
+]} />
 
 ## How a buck converter works
+
+<Steps>
 
 1. **Switch on (time D × T).** The input is connected to the inductor. The voltage across the inductor is Vin − Vout, so its current rises linearly. The inductor stores energy, and current flows to the capacitor and load.
 2. **Switch off (time (1 − D) × T).** The inductor keeps its current flowing, so the switch node falls until the diode conducts. The inductor now has −Vout across it, and its current falls linearly as it releases stored energy to the load.
 
+</Steps>
+
 In steady state the inductor current must return to the same value at the end of each period. Its average voltage over a period must therefore be zero, which is called **volt-second balance**:
+
+<FormulaCard title="Buck converter output voltage" legend={[["Vin", "input voltage, V"], ["Vout", "output voltage, V"], ["D", "duty cycle (on time ÷ period)"], ["T", "switching period, s"]]}>
 
 $$
 (V_{in} - V_{out})\,D\,T = V_{out}\,(1 - D)\,T \quad\Rightarrow\quad V_{out} = D\,V_{in}
 $$
+
+</FormulaCard>
 
 This ideal result ignores losses. In a real converter the controller adjusts D slightly upwards to make up for voltage drops in the switch, diode and inductor.
 
@@ -114,10 +136,17 @@ The capacitor's equivalent series resistance (ESR) adds a further ripple of abou
 <Example>
 <dl>
 <dt>Given</dt><dd>Vin = 12 V, Vout = 5 V, Iout(max) = 2 A, fsw = 500 kHz, target inductor ripple 30 percent of Iout, target output ripple 10 mV.</dd>
+
 <dt>Find</dt><dd>Duty cycle, inductor value, peak current and output capacitance.</dd>
+
 <dt>Assumptions</dt><dd>Continuous conduction, ideal components, capacitor ESR negligible for the first estimate.</dd>
-<dt>Solution</dt><dd>D = 5 / 12 = 0.417<br />ΔIL target = 0.3 × 2 = 0.6 A<br />L = 5 × (1 − 0.417) / (500,000 × 0.6) = 9.7 µH, so choose 10 µH<br />Actual ΔIL = 5 × 0.583 / (500,000 × 0.000010) = 0.58 A<br />IL(peak) = 2 + 0.58 / 2 = 2.29 A<br />C = 0.58 / (8 × 500,000 × 0.010) = 14.6 µF, so choose 22 µF ceramic</dd>
+
+<dt>Solution</dt><dd>D = 5 / 12 = 0.417<br />ΔIL target = 0.3 × 2 = 0.6 A<br />L = 5 × (1 − 0.417) / (500,000 × 0.6) = 9.7 µH, so choose 10 µH<br />Actual ΔIL = 5 × 0.583 / (500,000 × 0.000010) = 0.58 A<br />IL(peak) = 2 + 0.58 / 2 = 2.29 A</dd>
+
+<dd>C = 0.58 / (8 × 500,000 × 0.010) = 14.6 µF, so choose 22 µF ceramic</dd>
+
 <dt>Answer</dt><dd><strong>D ≈ 0.42, L = 10 µH (saturation rating above 2.3 A with margin), C = 22 µF low-ESR ceramic</strong></dd>
+
 <dt>Limitations</dt><dd>Ceramic capacitors lose capacitance with applied DC voltage, so check the effective value at 5 V. Losses raise the real duty cycle slightly. Loop compensation must be designed for the chosen L and C.</dd>
 </dl>
 </Example>
@@ -147,7 +176,16 @@ Higher switching frequency allows smaller inductors and capacitors but increases
 
 ## Layout tips
 
-The switching current in the input loop, made of the input capacitor, the switch and the diode or low-side MOSFET, changes very quickly. Keep this loop as small as possible, place the input capacitor right at the switch, and use a solid ground plane. Keep the feedback trace short and away from the switch node, which carries a fast square wave that can couple noise into sensitive circuits.
+The switching current in the input loop, made of the input capacitor, the switch and the diode or low-side MOSFET, changes very quickly.
+
+<div class="v2-do">
+
+- **Keep the input loop as small as possible.**
+- **Place the input capacitor right at the switch.**
+- **Use a solid ground plane.**
+- **Keep the feedback trace short and away from the switch node,** which carries a fast square wave that can couple noise into sensitive circuits.
+
+</div>
 
 ## Continuous and discontinuous conduction
 

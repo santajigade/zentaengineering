@@ -2,15 +2,16 @@
 title: "Harmonics in Power Systems: Causes and Effects"
 description: "Harmonics in power systems explained: what causes them, THD and TDD, IEEE 519 limits, effects on transformers, motors and capacitors, and how to reduce them."
 pubDate: 2026-12-04
+updatedDate: 2026-12-06
 reviewedDate: 2026-12-04
 discipline: electrical-engineering
 subcategory: power-quality
 focusKeyword: "harmonics in power systems"
 image: { src: /images/featured/harmonics-in-power-systems.webp, alt: "Harmonics in Power Systems: Causes and Effects: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: false
 math: true
+design: v2
 tags: [harmonics, thd, power-quality, ieee-519, harmonic-filter]
 faq:
   - q: "Which harmonics does a six-pulse drive produce?"
@@ -34,18 +35,26 @@ import Tabs from '../../../components/Tabs.astro';
 import Steps from '../../../components/Steps.astro';
 import More from '../../../components/More.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
 
-Harmonics in power systems show up wherever electronics convert AC to DC. The supply voltage is a clean sine wave, but a rectifier draws current in short pulses, and that current is no longer sinusoidal. Fourier analysis splits the distorted wave into a fundamental plus a set of harmonics.
+You will meet **harmonics in power systems** wherever electronics convert AC to DC. The supply voltage is a clean sine wave, but a rectifier draws current in short pulses, and Fourier analysis splits that distorted wave into a fundamental plus a set of harmonics.
 
-Problems start when those harmonic currents flow back through the network. They heat equipment sized for sine waves and distort the voltage that other customers receive.
+Problems start when those currents flow back through the network, heating equipment sized for sine waves and distorting the voltage other customers receive. In this article we will see what causes harmonics and how to measure them, then check a six-pulse drive against IEEE 519 and go through the ways to reduce harmonics.
 
 <Featured src="/images/featured/harmonics-in-power-systems.webp" alt="Harmonics in Power Systems: Causes and Effects: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Harmonics in power systems" kind="noun, power quality" lead="Five things to remember">
 
-**Harmonics in power systems** are voltage and current components at whole multiples of the supply frequency, such as 250 Hz and 350 Hz on a 50 Hz network. Nonlinear loads like drives, rectifiers and LED drivers cause them. They heat transformers, motors and cables, overload neutrals, and can trigger resonance with capacitor banks.
+**Harmonics in power systems** are voltage and current components at whole multiples of the supply frequency, such as 250 Hz and 350 Hz on a 50 Hz network.
+
+- Caused by nonlinear loads
+- Drives, rectifiers, LED drivers
+- Heat transformers, motors, cables
+- Overload neutrals
+- Resonance with capacitor banks
 
 </Key>
 
@@ -104,7 +113,9 @@ Here I_h is the RMS value of the h-th harmonic current and θ_h its phase angle.
 
 ## Causes of harmonics in power systems
 
-A load is linear when its current is proportional to the applied voltage, like a resistor heater or an induction motor running on a sine wave. A load is nonlinear when it draws current that does not follow the voltage. Nonlinear loads act as **harmonic current sources**: they inject harmonic currents into the network regardless of the supply impedance.
+A load is linear when its current is proportional to the applied voltage, like a resistor heater or an induction motor running on a sine wave.
+
+A load is nonlinear when it draws current that does not follow the voltage. Nonlinear loads act as **harmonic current sources**: they inject harmonic currents into the network regardless of the supply impedance.
 
 <Tabs><div data-tab="Six-pulse rectifiers">
 
@@ -126,9 +137,13 @@ The supply voltage becomes distorted when these currents flow through the source
 
 Total harmonic distortion (THD) compares the RMS sum of all harmonics with the fundamental. It is used for both voltage and current.
 
+<FormulaCard title="Current total harmonic distortion" legend={[['THD_I', 'current THD'], ['I_h', 'RMS current of harmonic h, A'], ['I_1', 'RMS fundamental current, A'], ['h', 'harmonic order']]}>
+
 $$
 THD_I = \frac{\sqrt{\sum_{h=2}^{\infty} I_h^2}}{I_1}
 $$
+
+</FormulaCard>
 
 At light load the fundamental is small, so a modest harmonic current gives a large current THD that does no harm. That is why IEEE 519 uses **total demand distortion (TDD)**, which divides by the maximum demand load current I_L rather than the present fundamental.
 
@@ -148,12 +163,14 @@ $$
 
 In a balanced three-phase system the order sets the phase sequence. The 7th, 13th and 19th are positive sequence, the 5th, 11th and 17th are negative sequence, and the triplens (3rd, 9th, 15th) are zero sequence.
 
-- Transformers: harmonic currents raise winding eddy current losses, which grow roughly with the square of the harmonic order, so a transformer may need derating. IEEE C57.110 gives the method; K-rated transformers are built for this duty. See [transformer losses](/electrical-engineering/transformer-losses-and-efficiency/).
-- Motors: extra copper and iron losses heat [induction motors](/electrical-engineering/induction-motor-working-principle/). Negative sequence harmonics such as the 5th create a field rotating against the rotor and produce torque pulsations.
-- Neutral conductors: in four-wire systems the zero sequence triplens add in the neutral instead of cancelling. With balanced loads the neutral carries three times the 3rd harmonic current of one phase.
-- Capacitor banks: capacitor reactance falls with frequency, so capacitors draw extra harmonic current, and they can form a parallel resonance with the source inductance.
-- Cables and breakers: higher RMS current means more I²R loss, and skin effect raises resistance at high frequency, which matters when [sizing cables](/electrical-engineering/cable-sizing/).
-- Protection and metering: distorted waveforms can cause nuisance tripping of some relays and errors in meters that are not true RMS.
+<Cards items={[
+  { icon: '', title: 'Transformers', text: 'Harmonic currents raise winding eddy current losses, which grow roughly with the square of the harmonic order, so a transformer may need derating. IEEE C57.110 gives the method; K-rated transformers are built for this duty. See [transformer losses](/electrical-engineering/transformer-losses-and-efficiency/).' },
+  { icon: '', title: 'Motors', text: 'Extra copper and iron losses heat [induction motors](/electrical-engineering/induction-motor-working-principle/). Negative sequence harmonics such as the 5th create a field rotating against the rotor and produce torque pulsations.' },
+  { icon: '', title: 'Neutral conductors', text: 'In four-wire systems the zero sequence triplens add in the neutral instead of cancelling. With balanced loads the neutral carries three times the 3rd harmonic current of one phase.' },
+  { icon: '', title: 'Capacitor banks', text: 'Capacitor reactance falls with frequency, so capacitors draw extra harmonic current, and they can form a parallel resonance with the source inductance.' },
+  { icon: '', title: 'Cables and breakers', text: 'Higher RMS current means more I²R loss, and skin effect raises resistance at high frequency, which matters when [sizing cables](/electrical-engineering/cable-sizing/).' },
+  { icon: '', title: 'Protection and metering', text: 'Distorted waveforms can cause nuisance tripping of some relays and errors in meters that are not true RMS.' },
+]} />
 
 ### Parallel resonance with capacitors
 

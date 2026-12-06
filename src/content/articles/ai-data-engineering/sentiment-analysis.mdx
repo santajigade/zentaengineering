@@ -2,15 +2,19 @@
 title: "Sentiment Analysis Explained: Methods and Uses"
 description: "Sentiment analysis explained: lexicon, machine learning and transformer methods, aspect level analysis, evaluation with precision, recall and F1, and uses."
 pubDate: 2026-11-18
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-18
 discipline: ai-data-engineering
 subcategory: nlp
 focusKeyword: "sentiment analysis"
 image: { src: /images/featured/sentiment-analysis.webp, alt: "Sentiment Analysis Explained: Methods and Uses: featured diagram" }
-featuredInline: true
 format: explanation
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Typical labels", "Positive, neutral, negative"]
+  - ["VADER compound score", "-1 to +1"]
 tags: [nlp, sentiment-analysis, text-classification, opinion-mining, bert]
 faq:
   - q: "Is sentiment analysis the same as opinion mining?"
@@ -31,14 +35,24 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
 
-Sentiment analysis lets a computer read thousands of reviews, posts or survey comments and report how people feel. Instead of reading every line, a company can see that complaints about delivery doubled last week, or that a new feature is praised. Bing Liu describes the field as the study of opinions, sentiments, evaluations, attitudes and emotions expressed in text. This article covers how it works, the main methods, how to measure accuracy and where it is used.
+You have seen comment sections with thousands of entries that nobody can read one by one. **Sentiment analysis** lets a computer read those reviews, posts or survey answers and report how people feel. Bing Liu describes the field as the study of opinions, sentiments, evaluations, attitudes and emotions expressed in text.
+
+In this article we will walk through the pipeline, compare lexicon, machine learning and transformer methods, and work out precision, recall and F1 for a real test. You will also see the main challenges and where sentiment analysis is used.
 
 <Featured src="/images/featured/sentiment-analysis.webp" alt="Sentiment Analysis Explained: Methods and Uses: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Sentiment analysis" kind="noun, natural language processing" lead="Three method families">
 
-**Sentiment analysis** is the natural language processing task of identifying the opinion or emotional tone in text, usually labelling it positive, negative or neutral. It uses word lexicons, machine learning classifiers or transformer models, and is applied to product reviews, social media, surveys and support tickets to measure opinion at scale.
+**Sentiment analysis** is the natural language processing task of identifying the opinion or emotional tone in text, usually labelling it positive, negative or neutral, to measure opinion at scale.
+
+- Word lexicons and rules
+- Machine learning classifiers
+- Fine tuned transformer models
+- Judged by precision, recall, F1
 
 </Key>
 
@@ -46,10 +60,12 @@ Sentiment analysis lets a computer read thousands of reviews, posts or survey co
 
 At its simplest, sentiment analysis is a **text classification** problem. The input is a piece of text and the output is a class label:
 
-- **Polarity:** positive, negative or neutral.
-- **Fine grained scale:** for example very negative to very positive on five levels, as in the Stanford Sentiment Treebank.
-- **Score:** a continuous value, such as a compound score between minus 1 and plus 1.
-- **Emotion:** labels such as joy, anger, fear or sadness.
+<Cards items={[
+  { icon: '', title: 'Polarity', text: 'Positive, negative or neutral.' },
+  { icon: '', title: 'Fine grained scale', text: 'For example very negative to very positive on five levels, as in the Stanford Sentiment Treebank.' },
+  { icon: '', title: 'Score', text: 'A continuous value, such as a compound score between minus 1 and plus 1.' },
+  { icon: '', title: 'Emotion', text: 'Labels such as joy, anger, fear or sadness.' },
+]} />
 
 ### Levels of analysis
 
@@ -87,11 +103,15 @@ Liu distinguishes three levels:
 <figcaption>A typical sentiment analysis pipeline. Text flows from left to right and each stage is highlighted in turn.</figcaption>
 </figure>
 
+<Steps>
+
 1. **Collect text:** reviews, posts, emails, chat logs or survey answers.
 2. **Preprocess:** clean markup, normalise case, handle emojis and split the text into tokens, as described in [tokenization and embeddings](/ai-data-engineering/tokenization-and-embeddings/).
 3. **Represent:** convert tokens to numbers, using word counts, TF-IDF weights or dense embedding vectors.
 4. **Classify:** apply a lexicon, a trained classifier or a neural model.
 5. **Aggregate and report:** count labels by product, date or topic and show trends on a dashboard.
+
+</Steps>
 
 ## Sentiment analysis methods
 
@@ -99,21 +119,31 @@ Liu distinguishes three levels:
 
 A **sentiment lexicon** lists words with a polarity or strength, such as "excellent" strongly positive and "awful" strongly negative. The text score is built from the scores of its words, with rules for negation ("not good"), intensifiers ("very good") and contrast words ("but").
 
-VADER, by Hutto and Gilbert, is a widely used rule based tool tuned for social media. It handles capitals, exclamation marks and emoticons, and returns a compound score from minus 1 to plus 1. Lexicon methods need no training data and are easy to explain, but they miss domain meaning. "Unpredictable" is negative for a car's steering and positive for a film plot.
+VADER, by Hutto and Gilbert, is a widely used rule based tool tuned for social media. It handles capitals, exclamation marks and emoticons, and returns a compound score from minus 1 to plus 1.
+
+Lexicon methods need no training data and are easy to explain, but they miss domain meaning. "Unpredictable" is negative for a car's steering and positive for a film plot.
 
 ### Machine learning methods
 
-Pang, Lee and Vaithyanathan showed in 2002 that standard classifiers trained on labelled movie reviews, namely **Naive Bayes**, **maximum entropy** (logistic regression) and **support vector machines**, outperformed simple word list baselines. These models learn which words and word pairs predict each class from bag of words features. They are fast and work well with a few thousand labelled examples from the target domain. This is a [supervised learning](/ai-data-engineering/supervised-vs-unsupervised-learning/) problem, so the usual care about [overfitting](/ai-data-engineering/overfitting-and-underfitting/) and held out test sets applies.
+Pang, Lee and Vaithyanathan showed in 2002 that standard classifiers trained on labelled movie reviews, namely **Naive Bayes**, **maximum entropy** (logistic regression) and **support vector machines**, outperformed simple word list baselines. These models learn which words and word pairs predict each class from bag of words features.
+
+They are fast and work well with a few thousand labelled examples from the target domain. This is a [supervised learning](/ai-data-engineering/supervised-vs-unsupervised-learning/) problem, so the usual care about [overfitting](/ai-data-engineering/overfitting-and-underfitting/) and held out test sets applies.
 
 Multinomial Naive Bayes, described by Jurafsky and Martin, chooses the class c that maximises the prior times the product of word likelihoods:
+
+<FormulaCard title="Multinomial Naive Bayes decision" legend={[['ĉ', 'chosen class'], ['P(c)', 'prior probability of class c'], ['P(w_i | c)', 'likelihood of word w_i given class c']]}>
 
 $$
 \hat{c} = \arg\max_{c} \; P(c) \prod_{i} P(w_i \mid c)
 $$
 
+</FormulaCard>
+
 ### Deep learning and transformer methods
 
-Neural models learn features directly from text. Recurrent networks and later **transformers** read words in context, so they can capture negation scope and contrast better than bag of words models. A pretrained model such as **BERT** is fine tuned on labelled sentiment data by adding a small classification layer on top of its output for the whole sentence. The same idea underlies [large language models](/ai-data-engineering/how-large-language-models-work/), which can also classify sentiment from a written instruction with few or no examples.
+Neural models learn features directly from text. Recurrent networks and later **transformers** read words in context, so they can capture negation scope and contrast better than bag of words models. A pretrained model such as **BERT** is fine tuned on labelled sentiment data by adding a small classification layer on top of its output for the whole sentence.
+
+The same idea underlies [large language models](/ai-data-engineering/how-large-language-models-work/), which can also classify sentiment from a written instruction with few or no examples.
 
 | Method | Training data | Strengths | Weaknesses |
 | --- | --- | --- | --- |
@@ -134,10 +164,15 @@ Accuracy alone can mislead when classes are unbalanced, so precision, recall and
 <Example>
 <dl>
 <dt>Given</dt><dd>A binary sentiment classifier is tested on 200 labelled reviews. For the positive class it gives TP = 80, FP = 20, FN = 10 and TN = 90.</dd>
+
 <dt>Find</dt><dd>Precision, recall, F1 and accuracy.</dd>
+
 <dt>Assumptions</dt><dd>Each review has exactly one true label, positive or negative. The test set was not used for training.</dd>
+
 <dt>Solution</dt><dd>P = 80 ÷ (80 + 20) = 0.800<br />R = 80 ÷ (80 + 10) = 0.889<br />F1 = 2 × 0.800 × 0.889 ÷ (0.800 + 0.889) = 0.842<br />Accuracy = (80 + 90) ÷ 200 = 0.850</dd>
+
 <dt>Answer</dt><dd><strong>Precision 0.80, recall 0.89, F1 0.84 and accuracy 0.85.</strong></dd>
+
 <dt>Limitations</dt><dd>These numbers are illustrative. A real evaluation should also report the negative class, use a test set from the target domain and check results on hard cases such as negation and sarcasm.</dd>
 </dl>
 </Example>

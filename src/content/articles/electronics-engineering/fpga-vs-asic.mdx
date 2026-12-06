@@ -3,14 +3,19 @@ title: "FPGA vs ASIC: Differences Explained"
 description: "FPGA vs ASIC compared: architecture, design flow, speed, area, power, NRE and unit cost, with a worked break-even volume example and how to choose."
 pubDate: 2026-12-01
 reviewedDate: 2026-12-01
+updatedDate: 2026-12-06
 discipline: electronics-engineering
 subcategory: vlsi
 focusKeyword: "fpga vs asic"
 image: { src: /images/featured/fpga-vs-asic.webp, alt: "FPGA vs ASIC: Differences Explained: featured diagram" }
-featuredInline: true
 format: comparison
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["FPGA area (logic only)", "About 35 × ASIC"]
+  - ["FPGA delay", "3 to 4 × ASIC"]
+  - ["FPGA dynamic power", "About 14 × ASIC"]
 tags: [fpga, asic, vlsi, digital-design, verilog, standard-cell]
 faq:
   - q: "Is an FPGA faster than an ASIC?"
@@ -35,14 +40,23 @@ import Steps from '../../../components/Steps.astro';
 import More from '../../../components/More.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import QA from '../../../components/v2/QA.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-The FPGA vs ASIC question comes up as soon as a digital design outgrows a microcontroller. Both run your logic as real parallel hardware, and both start from the same RTL code. The difference is when the circuit gets fixed: on the bench, every time you load the FPGA, or in the fab, once, for an ASIC.
+The **FPGA vs ASIC** question comes up as soon as a digital design outgrows a microcontroller. Both run your logic as real parallel hardware and both start from the same RTL code, but the circuit gets fixed at a different time: on the bench, every time you load the FPGA, or in the fab, once, for an ASIC.
+
+In this article we will look inside each chip, follow the two design flows and measure the speed, area and power gap. You will then work out a break-even volume and see when to choose each one.
 
 <Featured src="/images/featured/fpga-vs-asic.webp" alt="FPGA vs ASIC: Differences Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="FPGA vs ASIC" kind="noun, digital design" lead="Four things to remember">
 
-**FPGA vs ASIC** is the choice between a ready-made chip you configure and a chip built for one design. An FPGA holds programmable logic blocks and routing that you load with a bitstream and can reprogram. An ASIC is fabricated with your circuit fixed in silicon: faster, smaller and lower power, but with high up-front cost.
+**FPGA vs ASIC** is the choice between a ready-made chip you configure and reprogram with a bitstream and a chip fabricated with your circuit fixed in silicon.
+
+- FPGA: low NRE, reprogrammable
+- ASIC: faster, smaller, lower power
+- ASIC: high up-front cost
+- Volume decides the cost
 
 </Key>
 
@@ -197,9 +211,13 @@ $$
 
 Setting the two totals equal gives the break-even volume. Above it the ASIC is cheaper overall:
 
+<FormulaCard title="Break-even volume" legend={[["N_be", "break-even volume, units"], ["C_NRE", "one-time (NRE) cost of each option"], ["C_unit", "cost per chip of each option"]]}>
+
 $$
 N_{be} = \frac{C_{NRE,ASIC} - C_{NRE,FPGA}}{C_{unit,FPGA} - C_{unit,ASIC}}
 $$
+
+</FormulaCard>
 
 <Example>
 <dl>
@@ -251,15 +269,19 @@ A common path is to prove the design on an FPGA first, then move the same RTL to
 
 </div></Tabs>
 
-An FPGA is not a microcontroller. A microcontroller runs instructions one after another, while an FPGA becomes the circuit itself. Our [microcontroller vs microprocessor](/electronics-engineering/microcontroller-vs-microprocessor/) guide covers the processor side of that choice.
+An FPGA is not a microcontroller. A microcontroller runs instructions one after another, while an FPGA becomes the circuit itself.
+
+Our [microcontroller vs microprocessor](/electronics-engineering/microcontroller-vs-microprocessor/) guide covers the processor side of that choice.
 
 ## FPGA vs ASIC interview and viva questions
 
-1. **What is the main difference between an FPGA and an ASIC?** An FPGA is a standard chip whose logic and routing you configure with a bitstream and can change later. An ASIC has your circuit fixed in silicon during fabrication.
-2. **What is a look-up table in an FPGA?** It is a small memory that stores the truth table of a logic function. A k-input LUT holds 2<sup>k</sup> bits and can implement any function of its k inputs.
-3. **Why is an FPGA slower and larger than an ASIC for the same logic?** Its signals pass through programmable switches and its functions sit in general-purpose LUTs. Kuon and Rose measured about 35 times the area for logic only and roughly three to four times the delay.
-4. **What is NRE and why does it matter in this choice?** Non-recurring engineering is the one-time cost of design, verification, tools and, for an ASIC, masks. A high NRE only pays off when it is spread over enough units.
-5. **Why do SRAM-based FPGAs need a configuration flash?** Their configuration memory is volatile, so the bitstream is lost at power-down. It is reloaded from flash at every power-up.
+<QA items={[
+  {"q": "What is the main difference between an FPGA and an ASIC?", "a": "An FPGA is a standard chip whose logic and routing you configure with a bitstream and can change later. An ASIC has your circuit fixed in silicon during fabrication."},
+  {"q": "What is a look-up table in an FPGA?", "a": "It is a small memory that stores the truth table of a logic function. A k-input LUT holds 2^k bits and can implement any function of its k inputs."},
+  {"q": "Why is an FPGA slower and larger than an ASIC for the same logic?", "a": "Its signals pass through programmable switches and its functions sit in general-purpose LUTs. Kuon and Rose measured about 35 times the area for logic only and roughly three to four times the delay."},
+  {"q": "What is NRE and why does it matter in this choice?", "a": "Non-recurring engineering is the one-time cost of design, verification, tools and, for an ASIC, masks. A high NRE only pays off when it is spread over enough units."},
+  {"q": "Why do SRAM-based FPGAs need a configuration flash?", "a": "Their configuration memory is volatile, so the bitstream is lost at power-down. It is reloaded from flash at every power-up."},
+]} />
 
 ## Related reading
 

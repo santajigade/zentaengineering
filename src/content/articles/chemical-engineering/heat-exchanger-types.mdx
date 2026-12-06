@@ -3,15 +3,19 @@ title: "Heat Exchanger Types and How They Work"
 description: "Heat exchanger types explained: shell and tube, double pipe, plate, air cooled and spiral, flow arrangements, LMTD, fouling and a sizing example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-17
+updatedDate: 2026-12-06
 discipline: chemical-engineering
 subcategory: heat-exchangers
 focusKeyword: "heat exchanger types"
 image: { src: /images/featured/heat-exchanger-types.webp, alt: "Heat Exchanger Types and How They Work: featured diagram" }
-featuredInline: true
 format: working-principle
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["Sizing equation", "Q = U A ΔTlm F"]
+  - ["Example LMTD", "69.5 K"]
+  - ["Example area", "14.4 m²"]
 tags: [heat-exchanger, shell-and-tube, plate-heat-exchanger, lmtd, fouling]
 faq:
   - q: "Which heat exchanger type is most common in process plants?"
@@ -31,20 +35,32 @@ import Example from '../../../components/Example.astro';
 import Calculator from '../../../components/Calculator.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Heat exchangers are everywhere in process plants: preheating feed, cooling products, condensing vapours, boiling liquids in reboilers and recovering waste heat. Choosing among heat exchanger types is a balance of thermal performance, pressure drop, materials, maintenance and cost. This guide explains how each main type works and how they are sized.
+Walk around any process plant and you will see heat exchangers preheating feed, cooling products, condensing vapours, boiling liquids in reboilers and recovering waste heat. Choosing among **heat exchanger types** is a balance of thermal performance, pressure drop, materials, maintenance and cost.
+
+In this article we will see how each main type works and how they are all sized with the same equation. You will then work out the LMTD and area for an oil cooler and compare the types side by side.
 
 <Featured src="/images/featured/heat-exchanger-types.webp" alt="Heat Exchanger Types and How They Work: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Heat exchanger types" kind="noun, chemical engineering" lead="Five main types">
 
-**Heat exchanger types** are the main equipment designs that transfer heat between two fluids without mixing them: shell and tube, double pipe, plate, air cooled (fin fan) and spiral exchangers. All are sized with Q = U A ΔTlm F, and they differ in pressure and temperature limits, compactness, cleanability and cost.
+**Heat exchanger types** are the main equipment designs that transfer heat between two fluids without mixing them. All are sized with Q = U A ΔTlm F.
+
+- Shell and tube
+- Double pipe
+- Plate
+- Air cooled (fin fan)
+- Spiral
 
 </Key>
 
 ## How a heat exchanger works
 
-Heat flows from the hot fluid to the wall by convection, through the wall by conduction and from the wall to the cold fluid by convection, the same [modes of heat transfer](/mechanical-engineering/modes-of-heat-transfer/) that govern any thermal system. Fouling layers on either side add further resistance. The resistances in series combine into the overall coefficient U:
+Heat flows from the hot fluid to the wall by convection, through the wall by conduction and from the wall to the cold fluid by convection, the same [modes of heat transfer](/mechanical-engineering/modes-of-heat-transfer/) that govern any thermal system.
+
+Fouling layers on either side add further resistance. The resistances in series combine into the overall coefficient U:
 
 $$
 \frac{1}{U} = \frac{1}{h_h} + R_{f,h} + \frac{t_w}{k_w} + R_{f,c} + \frac{1}{h_c}
@@ -52,17 +68,21 @@ $$
 
 (written for a thin flat wall; tube walls use area ratios). The heat duty is then:
 
+<FormulaCard title="Heat exchanger duty" legend={[['Q', 'heat duty, W'], ['U', 'overall heat transfer coefficient, W/m²K'], ['A', 'heat transfer area, m²'], ['ΔTlm', 'log mean temperature difference for pure counterflow, K'], ['F', 'correction factor: 1 for pure counter or parallel flow, less than 1 for multipass shell and tube or cross flow']]}>
+
 $$
 Q = U A\,\Delta T_{lm}\,F
 $$
 
-ΔTlm is the log mean temperature difference for pure counterflow, and F is a correction factor (1 for pure counter or parallel flow, less than 1 for multipass shell and tube or cross flow arrangements).
+</FormulaCard>
 
 ## Main heat exchanger types
 
 ### Shell and tube heat exchangers
 
-A bundle of tubes sits inside a cylindrical shell. One fluid flows through the tubes, the other through the shell around them. **Baffles** in the shell support the tubes and direct the shell side fluid across the bundle to raise its heat transfer coefficient. Tube sheets hold the tube ends, and channel heads distribute the tube side flow, often in two or more passes.
+A bundle of tubes sits inside a cylindrical shell. One fluid flows through the tubes, the other through the shell around them.
+
+**Baffles** in the shell support the tubes and direct the shell side fluid across the bundle to raise its heat transfer coefficient. Tube sheets hold the tube ends, and channel heads distribute the tube side flow, often in two or more passes.
 
 <figure class="anim">
 <svg width="600" height="260" viewBox="0 0 600 260" fill="none" role="img" aria-label="Shell and tube heat exchanger: tube side fluid enters the front channel head, flows through the tube bundle and leaves the rear head; shell side fluid enters the shell at the top left and zigzags across the tubes around segmental baffles before leaving at the bottom right">
@@ -90,9 +110,11 @@ A bundle of tubes sits inside a cylindrical shell. One fluid flows through the t
 
 TEMA classifies the front head, shell and rear head with three letters. Common designs are:
 
-- **Fixed tube sheet:** cheapest, but the shell side cannot be mechanically cleaned and thermal expansion between shell and tubes must be limited or accommodated with an expansion joint.
-- **U-tube:** tubes are bent into a U, so they expand freely; the bundle can be pulled out, but the inside of the U bends is hard to clean.
-- **Floating head:** one tube sheet is free to move, allowing removal of the bundle and cleaning of both sides; more expensive.
+<Cards items={[
+  { icon: '', title: 'Fixed tube sheet', text: 'Cheapest, but the shell side cannot be mechanically cleaned and thermal expansion between shell and tubes must be limited or accommodated with an expansion joint.' },
+  { icon: '', title: 'U-tube', text: 'Tubes are bent into a U, so they expand freely; the bundle can be pulled out, but the inside of the U bends is hard to clean.' },
+  { icon: '', title: 'Floating head', text: 'One tube sheet is free to move, allowing removal of the bundle and cleaning of both sides; more expensive.' },
+]} />
 
 Shell and tube exchangers suit high pressures and temperatures, large duties and dirty or hazardous fluids. Tube side is normally given the higher pressure, more corrosive or more fouling fluid.
 
@@ -102,7 +124,11 @@ One pipe inside another; one fluid flows in the inner pipe, the other in the ann
 
 ### Plate heat exchangers
 
-Thin corrugated metal plates are clamped together in a frame with gaskets, forming alternate channels for the hot and cold fluids. The corrugations create high turbulence, so heat transfer coefficients are high and the unit is very compact. Close temperature approaches of a few kelvin are possible. Plates can be added to increase capacity and opened for cleaning. Gaskets limit pressure and temperature, so brazed and welded plate designs are used for harsher duties. Common in food, dairy, HVAC and water systems.
+Thin corrugated metal plates are clamped together in a frame with gaskets, forming alternate channels for the hot and cold fluids. The corrugations create high turbulence, so heat transfer coefficients are high and the unit is very compact.
+
+Close temperature approaches of a few kelvin are possible. Plates can be added to increase capacity and opened for cleaning.
+
+Gaskets limit pressure and temperature, so brazed and welded plate designs are used for harsher duties. Common in food, dairy, HVAC and water systems.
 
 ### Air cooled heat exchangers
 
@@ -165,7 +191,11 @@ Counterflow gives the largest ΔTlm and is preferred. Parallel flow gives a smal
 
 ## Operation and monitoring
 
-Inlet and outlet temperatures, flows and pressure drops reveal the condition of an exchanger. A falling U at constant flow or a rising pressure drop indicates fouling. Reliable [temperature measurement](https://www.instrumentationblog.in/category/process-instrumentation/temperature-measurements/) is therefore important. In a whole plant, exchangers are arranged to recover heat between process streams, which is the subject of [pinch analysis](/chemical-engineering/pinch-analysis/). Exchanger duties come from the plant [material balance](/chemical-engineering/material-balance/) and [energy balance](/chemical-engineering/energy-balance/), and reboilers and condensers are essential parts of every [distillation column](/chemical-engineering/distillation-column-working-principle/).
+Inlet and outlet temperatures, flows and pressure drops reveal the condition of an exchanger. A falling U at constant flow or a rising pressure drop indicates fouling. Reliable [temperature measurement](https://www.instrumentationblog.in/category/process-instrumentation/temperature-measurements/) is therefore important.
+
+In a whole plant, exchangers are arranged to recover heat between process streams, which is the subject of [pinch analysis](/chemical-engineering/pinch-analysis/).
+
+Exchanger duties come from the plant [material balance](/chemical-engineering/material-balance/) and [energy balance](/chemical-engineering/energy-balance/), and reboilers and condensers are essential parts of every [distillation column](/chemical-engineering/distillation-column-working-principle/).
 
 ## Heat exchanger types interview and viva questions
 

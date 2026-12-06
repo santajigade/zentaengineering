@@ -3,15 +3,19 @@ title: "Pulse Oximeter Working Principle: How SpO2 Is Measured"
 description: "Pulse oximeter working principle explained: red and infrared light, the PPG signal, ratio of ratios, calibration, accuracy limits and a worked example."
 pubDate: 2026-11-10
 reviewedDate: 2026-11-10
-updatedDate: 2026-11-16
+updatedDate: 2026-12-06
 discipline: biomedical-engineering
 subcategory: biomedical-sensors
 focusKeyword: "pulse oximeter working principle"
 image: { src: /images/featured/pulse-oximeter-working-principle.webp, alt: "Pulse Oximeter Working Principle: How SpO2 Is Measured: featured diagram" }
-featuredInline: true
 format: working-principle
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Red LED", "Near 660 nm"]
+  - ["Infrared LED", "Near 940 nm"]
+  - ["Max Arms (ISO 80601-2-61)", "4% over 70 to 100% SpO2"]
 tags: [pulse-oximeter, spo2, photoplethysmography, ppg, medical-sensors]
 faq:
   - q: "Why does a pulse oximeter use two wavelengths of light?"
@@ -32,14 +36,23 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Pulse oximetry is one of the most used monitoring methods in medicine. The WHO Pulse Oximetry Training Manual describes it as a standard monitor in anaesthesia and critical care, and small fingertip devices are now common in clinics and homes. For engineers, it is a neat example of an optical sensor, an analog front end and signal processing working together, and it builds directly on the ideas in [biopotential measurement basics](/biomedical-engineering/biopotential-measurement-basics/).
+You have probably had a small clip put on your fingertip in a clinic, showing your oxygen saturation and pulse rate. The **pulse oximeter working principle** behind it makes pulse oximetry one of the most used monitoring methods in medicine; the WHO Pulse Oximetry Training Manual describes it as a standard monitor in anaesthesia and critical care.
+
+For engineers, it is a neat example of an optical sensor, an analog front end and signal processing working together, building on [biopotential measurement basics](/biomedical-engineering/biopotential-measurement-basics/). In this article we will follow the light from the LEDs to the SpO2 number, calculate SpO2 and pulse rate from a real PPG signal, and look at the limits on accuracy.
 
 <Featured src="/images/featured/pulse-oximeter-working-principle.webp" alt="Pulse Oximeter Working Principle: How SpO2 Is Measured: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Pulse oximeter working principle" kind="noun, biomedical engineering" lead="Four things to remember">
 
-The **pulse oximeter working principle** combines spectrophotometry and photoplethysmography. Red light near 660 nm and infrared light near 940 nm pass through a finger to a photodiode. The device uses only the pulsatile part of each signal, from arterial blood, and converts the red to infrared ratio of ratios into SpO2 with an empirical calibration curve.
+The **pulse oximeter working principle** combines spectrophotometry and photoplethysmography to estimate arterial oxygen saturation (SpO2) through a finger.
+
+- Red 660 nm, infrared 940 nm
+- Only the pulsatile AC part
+- Ratio of ratios R
+- Empirical calibration curve to SpO2
 
 </Key>
 
@@ -51,7 +64,9 @@ $$
 S = \frac{[HbO_2]}{[HbO_2] + [Hb]} \times 100\%
 $$
 
-where HbO2 is oxygenated haemoglobin and Hb is deoxygenated (reduced) haemoglobin. When this is measured on an arterial blood sample with a laboratory CO-oximeter it is called **SaO2**. When it is estimated through the skin by a pulse oximeter it is called **SpO2**. The device also reports **pulse rate**, taken from the time between pulses in the optical signal.
+where HbO2 is oxygenated haemoglobin and Hb is deoxygenated (reduced) haemoglobin. When this is measured on an arterial blood sample with a laboratory CO-oximeter it is called **SaO2**. When it is estimated through the skin by a pulse oximeter it is called **SpO2**.
+
+The device also reports **pulse rate**, taken from the time between pulses in the optical signal.
 
 ## Pulse oximeter working principle step by step
 
@@ -75,7 +90,9 @@ This pulsatile optical signal is the **photoplethysmogram (PPG)**. By using only
 
 ### 3. Time multiplexed LEDs and one detector
 
-A typical transmission probe has a red LED and an infrared LED on one side of the finger and a single silicon photodiode on the other. Webster describes how the LEDs are switched on in turn, with a dark period in which both are off. The dark period measures ambient light so it can be subtracted. A transimpedance amplifier turns the photodiode current into a voltage, which is filtered and digitised. Since a [photodiode](/electronics-engineering/what-is-a-diode/) has a broad spectral response, multiplexing in time is what lets one detector measure both wavelengths.
+A typical transmission probe has a red LED and an infrared LED on one side of the finger and a single silicon photodiode on the other. Webster describes how the LEDs are switched on in turn, with a dark period in which both are off. The dark period measures ambient light so it can be subtracted.
+
+A transimpedance amplifier turns the photodiode current into a voltage, which is filtered and digitised. Since a [photodiode](/electronics-engineering/what-is-a-diode/) has a broad spectral response, multiplexing in time is what lets one detector measure both wavelengths.
 
 <figure class="anim">
 <svg viewBox="0 0 640 300" width="640" height="300" fill="none" role="img" aria-label="Pulse oximeter block diagram: red 660 nanometre and infrared 940 nanometre LEDs shine through a finger onto a photodiode, which feeds a transimpedance amplifier, an ADC and processor, and a display of SpO2 and pulse rate. A plot shows the detected light signal with a large steady DC level and a small pulsatile AC component.">
@@ -134,15 +151,23 @@ A typical transmission probe has a red LED and an infrared LED on one side of th
 
 For each wavelength the processor divides the AC amplitude by the DC level. This normalisation cancels the effect of LED brightness, skin thickness and detector gain. The two normalised values are then divided to give the **ratio of ratios** R:
 
+<FormulaCard title="Ratio of ratios" legend={[['R', 'ratio of ratios, dimensionless'], ['AC', 'pulsatile amplitude of each channel'], ['DC', 'steady level of each channel'], ['red, IR', '660 nm and 940 nm channels']]}>
+
 $$
 R = \frac{AC_{red} / DC_{red}}{AC_{IR} / DC_{IR}}
 $$
+
+</FormulaCard>
 
 As saturation falls, red absorption by Hb rises, so the red AC component grows relative to the infrared one and R increases.
 
 ### 5. Calibration curve
 
-Light in tissue scatters, so the simple Beer-Lambert law does not give SpO2 directly from R. Webster explains that manufacturers build an **empirical calibration** curve by recording R from healthy volunteers while a CO-oximeter measures SaO2 on arterial samples as the inspired oxygen is lowered in controlled steps. The resulting curve, stored as a lookup table or polynomial, maps R to SpO2. Texas Instruments application report SLAA274 uses a simple linear approximation for a demonstration design:
+Light in tissue scatters, so the simple Beer-Lambert law does not give SpO2 directly from R.
+
+Webster explains that manufacturers build an **empirical calibration** curve by recording R from healthy volunteers while a CO-oximeter measures SaO2 on arterial samples as the inspired oxygen is lowered in controlled steps. The resulting curve, stored as a lookup table or polynomial, maps R to SpO2.
+
+Texas Instruments application report SLAA274 uses a simple linear approximation for a demonstration design:
 
 $$
 SpO_2 \approx 110 - 25R
@@ -165,7 +190,9 @@ This is suitable only for learning. Clinical devices use their own validated cur
 
 ## Accuracy and limitations
 
-ISO 80601-2-61:2017 is the international safety and performance standard for pulse oximeter equipment. It requires manufacturers to state SpO2 accuracy as a root mean square difference (Arms) against SaO2 from controlled desaturation studies, and it sets a maximum Arms of 4 percent over the range 70 to 100 percent SpO2. Factors that reduce accuracy, described in the WHO manual and the FDA safety communication, include:
+ISO 80601-2-61:2017 is the international safety and performance standard for pulse oximeter equipment.
+
+It requires manufacturers to state SpO2 accuracy as a root mean square difference (Arms) against SaO2 from controlled desaturation studies, and it sets a maximum Arms of 4 percent over the range 70 to 100 percent SpO2. Factors that reduce accuracy, described in the WHO manual and the FDA safety communication, include:
 
 - **Poor perfusion:** cold hands, shock or vasoconstriction make the AC signal very small.
 - **Motion artefact:** movement changes the optical path and can mimic a pulse.
@@ -200,11 +227,13 @@ Notice that the AC components are only about 1 to 2 percent of the DC levels. Th
 
 ## Design points for engineers
 
-- **LED drive:** constant current pulses, with adjustable intensity so the DC level sits in the ADC range for thin and thick fingers.
-- **Front end:** a transimpedance amplifier with a large feedback resistor converts nanoamp to microamp currents into volts. Ambient light is subtracted using the dark phase.
-- **Sampling:** the PPG has most of its energy at low frequencies, so moderate sampling rates are enough, but the [sampling theorem](/electronics-engineering/sampling-theorem/) still sets the minimum rate after filtering.
-- **Processing:** band pass filtering, peak detection, AC and DC estimation, averaging and signal quality checks before a value is displayed.
-- **Regulation:** pulse oximeters for clinical use are regulated medical devices. Their class depends on the market, as explained in [medical device classification](/biomedical-engineering/medical-device-classification/).
+<Cards items={[
+  { icon: '', title: 'LED drive', text: 'Constant current pulses, with adjustable intensity so the DC level sits in the ADC range for thin and thick fingers.' },
+  { icon: '', title: 'Front end', text: 'A transimpedance amplifier with a large feedback resistor converts nanoamp to microamp currents into volts. Ambient light is subtracted using the dark phase.' },
+  { icon: '', title: 'Sampling', text: 'The PPG has most of its energy at low frequencies, so moderate sampling rates are enough, but the [sampling theorem](/electronics-engineering/sampling-theorem/) still sets the minimum rate after filtering.' },
+  { icon: '', title: 'Processing', text: 'Band pass filtering, peak detection, AC and DC estimation, averaging and signal quality checks before a value is displayed.' },
+  { icon: '', title: 'Regulation', text: 'Pulse oximeters for clinical use are regulated medical devices. Their class depends on the market, as explained in [medical device classification](/biomedical-engineering/medical-device-classification/).' },
+]} />
 
 ## Applications
 

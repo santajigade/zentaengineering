@@ -2,15 +2,16 @@
 title: "Cache Memory Explained: Levels and Mapping"
 description: "Cache memory explained: L1, L2 and L3 levels, direct, fully associative and set associative mapping, write policies, AMAT and a worked example."
 pubDate: 2026-11-21
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-21
 discipline: computer-science
 subcategory: computer-architecture
 focusKeyword: "cache memory"
 image: { src: /images/featured/cache-memory.webp, alt: "Cache Memory Explained: Levels and Mapping: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: false
 math: true
+design: v2
 tags: [cache-memory, computer-architecture, memory-hierarchy, cpu, set-associative]
 faq:
   - q: "Why is cache memory faster than main memory?"
@@ -30,15 +31,24 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import LayerStack from '../../../components/v2/LayerStack.astro';
 import QA from '../../../components/v2/QA.astro';
 
-Cache memory exists because a processor core can execute instructions far faster than DRAM main memory can deliver them. Without a cache the core would wait on almost every load. A cache keeps copies of the data and instructions the program is likely to need next, so most accesses finish in a few cycles instead of making the long trip to main memory.
+Every processor you program can execute instructions far faster than DRAM main memory can deliver them, and **cache memory** is what closes that gap. Without a cache the core would wait on almost every load.
+
+A cache keeps copies of the data and instructions the program is likely to need next, so most accesses finish in a few cycles. In this article we will look at why locality makes that work, the L1, L2 and L3 levels, the mapping schemes, and work out the address split and access time of a real sized cache.
 
 <Featured src="/images/featured/cache-memory.webp" alt="Cache Memory Explained: Levels and Mapping: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Cache memory" kind="noun, computer architecture" lead="Four things to remember">
 
-**Cache memory** is a small, fast SRAM store between the processor and main memory that keeps copies of recently used blocks. Processors use several levels, L1, L2 and L3, each larger and slower. A mapping scheme (direct, fully associative or set associative) decides where a memory block may be placed in the cache.
+**Cache memory** is a small, fast SRAM store between the processor and main memory that keeps copies of recently used blocks.
+
+- Works because of locality
+- Levels L1, L2 and L3
+- Each level larger and slower
+- Mapping: direct, associative, set associative
 
 </Key>
 
@@ -46,7 +56,9 @@ Cache memory exists because a processor core can execute instructions far faster
 
 ## Why cache memory works: locality
 
-Caches rely on the **principle of locality**, which Hennessy and Patterson describe as one of the most important program properties. It comes in two forms. With temporal locality, an item used now is likely to be used again soon, such as a loop counter or the instructions of a loop body. With spatial locality, items whose addresses are near each other tend to be used close together in time, such as consecutive elements of an array.
+Caches rely on the **principle of locality**, which Hennessy and Patterson describe as one of the most important program properties. It comes in two forms.
+
+With temporal locality, an item used now is likely to be used again soon, such as a loop counter or the instructions of a loop body. With spatial locality, items whose addresses are near each other tend to be used close together in time, such as consecutive elements of an array.
 
 A cache does not fetch single bytes. It moves fixed size **blocks** (also called **lines**), so a miss on one element brings its neighbours in too. That is one reason contiguous data structures run faster, as shown in [arrays vs linked lists](/computer-science/arrays-vs-linked-lists/).
 
@@ -106,7 +118,14 @@ A cache does not fetch single bytes. It moves fixed size **blocks** (also called
 
 Modern processors use a hierarchy of caches, each level larger and slower than the one above it.
 
-The L1 cache is the smallest and fastest. It sits inside each core and is usually split into an instruction cache and a data cache, so the core can fetch an instruction and load data in the same cycle. This split is the modified Harvard idea explained in [Von Neumann vs Harvard architecture](/computer-science/von-neumann-vs-harvard-architecture/). The L2 cache is larger and slower, usually unified (instructions and data together) and private to each core. The L3 cache is the largest on chip cache, usually shared by all cores, and the last stop before main memory.
+<LayerStack layers={[
+  { name: 'L1 cache', short: 'Per core, split I and D', material: 'Inside each core, usually split into an instruction cache and a data cache', purpose: 'The smallest and fastest; the core can fetch an instruction and load data in the same cycle', color: '#13a89e', h: 10 },
+  { name: 'L2 cache', short: 'Per core, unified', material: 'Usually unified (instructions and data together) and private to each core', purpose: 'Larger and slower than L1', color: '#5fb8d6', h: 14 },
+  { name: 'L3 cache', short: 'Shared by all cores', material: 'The largest on chip cache, usually shared by all cores', purpose: 'The last stop before main memory', color: '#8fa8c8', h: 20 },
+  { name: 'Main memory', short: 'DRAM', material: 'DRAM', purpose: 'Far slower than the core; reached only on a miss in every cache level', color: '#0b2545', h: 26 },
+]} />
+
+The split L1 is the modified Harvard idea explained in [Von Neumann vs Harvard architecture](/computer-science/von-neumann-vs-harvard-architecture/).
 
 For a real example, Hennessy and Patterson describe the Intel Core i7 6700 with a 32 KB, 8 way L1 instruction cache and a 32 KB, 8 way L1 data cache per core, a 256 KB, 4 way L2 cache per core, and an 8 MB, 16 way L3 cache shared by the cores, all using 64 byte blocks.
 
@@ -155,10 +174,23 @@ Each line also holds a **valid bit**, and a write back cache adds a **dirty bit*
 <Example>
 <dl>
 <dt>Given</dt><dd>A 32 KB, 4 way set associative data cache with 64 byte blocks and 32 bit physical addresses. For the second part: L1 hit time 1 cycle, L1 miss rate 5 percent, L2 hit time 10 cycles, L2 local miss rate 20 percent, main memory access 100 cycles.</dd>
+
 <dt>Find</dt><dd>(a) The tag, index and offset widths and where address 0x12345678 is placed. (b) The average memory access time (AMAT) with L1 alone and with L1 plus L2.</dd>
+
 <dt>Assumptions</dt><dd>Byte addressable memory; the miss penalty equals the access time of the next level; the timing values are illustrative.</dd>
-<dt>Solution</dt><dd>Lines = 32768 ÷ 64 = 512. Sets = 512 ÷ 4 = 128.<br />Offset = log2 64 = 6 bits. Index = log2 128 = 7 bits. Tag = 32 − 7 − 6 = 19 bits.<br />Address 0x12345678: offset = 0x12345678 mod 64 = 56; set = (0x12345678 ÷ 64) mod 128 = 89; tag = 0x12345678 ÷ 8192 = 0x91A2.<br />L1 alone: AMAT = 1 + 0.05 × 100 = 6 cycles.<br />With L2: miss penalty of L1 = 10 + 0.20 × 100 = 30 cycles, so AMAT = 1 + 0.05 × 30 = 2.5 cycles.</dd>
+
+<dt>Solution</dt><dd>Lines = 32768 ÷ 64 = 512. Sets = 512 ÷ 4 = 128.</dd>
+
+<dd>Offset = log2 64 = 6 bits. Index = log2 128 = 7 bits. Tag = 32 − 7 − 6 = 19 bits.</dd>
+
+<dd>Address 0x12345678: offset = 0x12345678 mod 64 = 56; set = (0x12345678 ÷ 64) mod 128 = 89; tag = 0x12345678 ÷ 8192 = 0x91A2.</dd>
+
+<dd>L1 alone: AMAT = 1 + 0.05 × 100 = 6 cycles.</dd>
+
+<dd>With L2: miss penalty of L1 = 10 + 0.20 × 100 = 30 cycles, so AMAT = 1 + 0.05 × 30 = 2.5 cycles.</dd>
+
 <dt>Answer</dt><dd><strong>Tag 19 bits, index 7 bits, offset 6 bits; the address goes to set 89 with tag 0x91A2 at byte 56. AMAT falls from 6 cycles to 2.5 cycles when the L2 cache is added.</strong></dd>
+
 <dt>Limitations</dt><dd>Real miss rates depend on the program. Out of order cores overlap some miss time with other work, and the model ignores write traffic and contention between cores.</dd>
 </dl>
 </Example>
@@ -175,7 +207,11 @@ On a write miss, **write allocate** fetches the block into the cache and then wr
 
 ## Replacement policies
 
-In a set associative or fully associative cache, a miss in a full set must evict one line. Least recently used (LRU) evicts the line unused for the longest time, which suits temporal locality, but true LRU becomes costly at high associativity, so hardware often uses an approximation. First in, first out (FIFO) evicts the oldest line. Random replacement is simple to build and, for large caches, comes close to LRU in miss rate.
+In a set associative or fully associative cache, a miss in a full set must evict one line.
+
+Least recently used (LRU) evicts the line unused for the longest time, which suits temporal locality, but true LRU becomes costly at high associativity, so hardware often uses an approximation.
+
+First in, first out (FIFO) evicts the oldest line. Random replacement is simple to build and, for large caches, comes close to LRU in miss rate.
 
 A direct mapped cache needs no policy because each block has only one possible line.
 
@@ -205,9 +241,13 @@ With several cores there is a fourth kind, **coherence misses**, which come from
 
 </div>
 
+<FormulaCard title="Average memory access time" legend={[['AMAT', 'average memory access time, cycles or ns'], ['t hit', 'hit time'], ['m', 'miss rate'], ['t penalty', 'miss penalty']]}>
+
 $$
 \text{AMAT} = t_\text{hit} + m \times t_\text{penalty}
 $$
+
+</FormulaCard>
 
 ## Cache memory interview and viva questions
 

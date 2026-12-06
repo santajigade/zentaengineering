@@ -3,15 +3,15 @@ title: "DC Motor Working Principle and Types"
 description: "DC motor working principle explained: force on a conductor, commutator, back EMF, speed and torque equations, shunt, series and compound types, with example."
 pubDate: 2026-11-10
 reviewedDate: 2026-11-10
-updatedDate: 2026-11-21
+updatedDate: 2026-12-06
 discipline: electrical-engineering
 subcategory: electrical-machines
 focusKeyword: "dc motor working principle"
 image: { src: /images/featured/dc-motor-working-principle.webp, alt: "DC Motor Working Principle and Types: featured diagram" }
-featuredInline: true
 format: working-principle
 pillar: false
 math: true
+design: v2
 tags: [dc-motor, back-emf, commutator, shunt-motor, series-motor, speed-control]
 faq:
   - q: "Why should a DC series motor never be started without load?"
@@ -30,16 +30,27 @@ references:
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
 
-DC motors were the main adjustable speed drive in industry for most of the twentieth century. Many have been replaced by [induction motors](/electrical-engineering/induction-motor-working-principle/) with variable frequency drives, but brushed DC motors are still common in vehicles, small appliances, toys, battery tools and older traction and mill drives. Understanding them also makes it easier to understand brushless DC and servo motors.
+You will find brushed DC motors in vehicles, small appliances, toys, battery tools and older traction and mill drives, all using the same **DC motor working principle**. DC motors were the main adjustable speed drive in industry for most of the twentieth century, though many have been replaced by [induction motors](/electrical-engineering/induction-motor-working-principle/) with variable frequency drives.
+
+In this article we will go through the construction, the working principle step by step and the back EMF, speed and torque equations. You will then work a shunt motor example and see how DC motors are started and speed controlled, which also makes brushless DC and servo motors easier to understand.
 
 <Featured src="/images/featured/dc-motor-working-principle.webp" alt="DC Motor Working Principle and Types: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="DC motor working principle" kind="noun, electrical machines" lead="Four things to remember">
 
-The **DC motor working principle** is that a current-carrying conductor in a magnetic field experiences a force. Field poles produce the flux, armature conductors carry current, and the forces create torque. A **commutator** reverses each coil current at the right moment so torque stays in one direction, while the **back EMF** limits armature current and sets speed.
+The **DC motor working principle** is that a current-carrying conductor in a magnetic field experiences a force.
+
+- Field poles produce the flux
+- Armature conductors carry current
+- Forces on them create torque
+- Commutator keeps torque one way
+- Back EMF limits current and sets speed
 
 </Key>
 
@@ -60,12 +71,16 @@ The armature core is laminated because it rotates in the field and would otherwi
 
 ## DC motor working principle step by step
 
+<Steps>
+
 1. **Field.** Current in the field winding, or a permanent magnet, sets up a steady flux Φ across the air gap.
 2. **Force on conductors.** Supply current flows through the brushes and commutator into the armature coils. Each conductor of length L carrying current I in flux density B feels a force F = B I L, with the direction given by Fleming's left hand rule.
 3. **Torque.** Conductors under a north pole and a south pole carry current in opposite directions, so their forces turn the armature in the same rotational direction.
 4. **Commutation.** As a coil side moves from under one pole to the next, the commutator segment it is connected to passes from one brush to the other. The coil current reverses just as the field it sees reverses, so the torque stays in one direction.
 5. **Back EMF.** The rotating conductors cut the flux and, by [Faraday's law](https://www.instrumentationblog.in/faradays-law-electromagnetic-induction/), an EMF Eb is induced in them. It opposes the supply voltage.
 6. **Steady speed.** As speed rises, Eb rises and the armature current falls. The motor settles where the torque from the remaining current equals the load torque.
+
+</Steps>
 
 ## Back EMF, speed and torque equations
 
@@ -83,9 +98,13 @@ $$
 
 Combining these gives the speed equation:
 
+<FormulaCard title="DC motor speed equation" legend={[['ω', 'speed, rad/s'], ['V', 'supply voltage, V'], ['Ia', 'armature current, A'], ['Ra', 'armature resistance, Ω'], ['k', 'machine constant'], ['Φ', 'flux']]}>
+
 $$
 \omega = \frac{V - I_a R_a}{k\,\Phi}
 $$
+
+</FormulaCard>
 
 Speed is therefore proportional to the supply voltage (less the armature voltage drop) and inversely proportional to flux. The power converted from electrical to mechanical form is Eb × Ia, which equals T × ω.
 
@@ -136,27 +155,40 @@ Speed is therefore proportional to the supply voltage (less the armature voltage
 
 DC motors are classified by how the field is supplied.
 
-- **Separately excited:** the field has its own supply, so field and armature can be controlled independently. This is the classic arrangement for adjustable speed drives.
-- **Shunt:** the field winding is connected in parallel with the armature. With constant supply voltage the flux is nearly constant, so speed falls only slightly as load increases. Used for machine tools, fans and conveyors.
-- **Series:** the field winding is in series with the armature and carries the full armature current. Flux rises with load, so torque rises roughly with current squared below saturation. This gives very high starting torque, but speed rises sharply at light load. Used for traction, cranes and hoists.
-- **Compound:** has both shunt and series windings. In a **cumulative** compound motor the fields aid each other, giving high starting torque with a limited no load speed. Differential compounding is rarely used because it can be unstable.
-- **Permanent magnet (PMDC):** magnets replace the field winding. They are compact and efficient and are widely used in small and automotive motors, but flux cannot be adjusted.
+<Cards items={[
+  { icon: '', title: 'Separately excited', text: 'The field has its own supply, so field and armature can be controlled independently. This is the classic arrangement for adjustable speed drives.' },
+  { icon: '', title: 'Shunt', text: 'The field winding is connected in parallel with the armature. With constant supply voltage the flux is nearly constant, so speed falls only slightly as load increases. Used for machine tools, fans and conveyors.' },
+  { icon: '', title: 'Series', text: 'The field winding is in series with the armature and carries the full armature current. Flux rises with load, so torque rises roughly with current squared below saturation. This gives very high starting torque, but speed rises sharply at light load. Used for traction, cranes and hoists.' },
+  { icon: '', title: 'Compound', text: 'Has both shunt and series windings. In a cumulative compound motor the fields aid each other, giving high starting torque with a limited no load speed. Differential compounding is rarely used because it can be unstable.' },
+  { icon: '', title: 'Permanent magnet (PMDC)', text: 'Magnets replace the field winding. They are compact and efficient and are widely used in small and automotive motors, but flux cannot be adjusted.' },
+]} />
 
 Brushless DC motors replace the commutator with electronic switching and are closer in construction to synchronous motors. They are compared with other motion motors in [servo vs stepper motor](/automation-robotics/servo-vs-stepper-motor/).
 
 ## Starting a DC motor
 
-At standstill ω = 0, so Eb = 0 and the only thing limiting armature current is Ra, which is small. Connecting a motor directly to full voltage would draw a very large current, causing heavy sparking at the commutator and possible damage. Traditional solutions are three point and four point starters, which insert a resistance in series with the armature and cut it out in steps as the speed and back EMF build up. Modern drives use a controlled rectifier or a DC chopper, similar to a [buck converter](/electronics-engineering/buck-converter/), to ramp the armature voltage up from zero.
+At standstill ω = 0, so Eb = 0 and the only thing limiting armature current is Ra, which is small.
+
+Connecting a motor directly to full voltage would draw a very large current, causing heavy sparking at the commutator and possible damage.
+
+Traditional solutions are three point and four point starters, which insert a resistance in series with the armature and cut it out in steps as the speed and back EMF build up. Modern drives use a controlled rectifier or a DC chopper, similar to a [buck converter](/electronics-engineering/buck-converter/), to ramp the armature voltage up from zero.
 
 ## Worked example: DC shunt motor
 
 <Example>
 <dl>
 <dt>Given</dt><dd>220 V DC shunt motor, armature resistance Ra = 0.5 Ω. At full load the armature current is 20 A and the speed is 1000 rpm.</dd>
+
 <dt>Find</dt><dd>(a) Back EMF at full load, (b) developed torque at full load, (c) speed when the armature current falls to 10 A, (d) the starting resistance needed to limit starting current to 40 A.</dd>
+
 <dt>Assumptions</dt><dd>Constant field flux (shunt field on a constant supply, armature reaction neglected); brush drop neglected.</dd>
-<dt>Solution</dt><dd>(a) Eb = 220 - 20 × 0.5 = 210 V<br />(b) ω = 2π × 1000 / 60 = 104.72 rad/s; T = Eb Ia / ω = 210 × 20 / 104.72 = 40.1 N·m<br />(c) Eb2 = 220 - 10 × 0.5 = 215 V; N2 = 1000 × 215 / 210 = 1024 rpm<br />(d) Direct on line current = 220 / 0.5 = 440 A. Total resistance for 40 A = 220 / 40 = 5.5 Ω, so external resistance = 5.5 - 0.5 = 5.0 Ω</dd>
+
+<dt>Solution</dt><dd>(a) Eb = 220 - 20 × 0.5 = 210 V<br />(b) ω = 2π × 1000 / 60 = 104.72 rad/s; T = Eb Ia / ω = 210 × 20 / 104.72 = 40.1 N·m</dd>
+
+<dd>(c) Eb2 = 220 - 10 × 0.5 = 215 V; N2 = 1000 × 215 / 210 = 1024 rpm<br />(d) Direct on line current = 220 / 0.5 = 440 A. Total resistance for 40 A = 220 / 40 = 5.5 Ω, so external resistance = 5.5 - 0.5 = 5.0 Ω</dd>
+
 <dt>Answer</dt><dd><strong>Eb = 210 V, T = 40.1 N·m, speed at 10 A about 1024 rpm, starting resistance 5.0 Ω</strong></dd>
+
 <dt>Limitations</dt><dd>Developed torque includes rotational losses, so shaft torque is a little lower. Armature reaction slightly weakens the flux at high current, which changes the speed figures in practice.</dd>
 </dl>
 </Example>

@@ -3,15 +3,19 @@ title: "Modbus RTU vs Modbus TCP Explained"
 description: "Modbus RTU vs Modbus TCP compared: physical layer, frame format, addressing, CRC and MBAP header, speed, distance, topology and when to use each, with examples."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-14
+updatedDate: 2026-12-06
 discipline: automation-robotics
 subcategory: industrial-networks
 focusKeyword: "Modbus RTU vs Modbus TCP"
 image: { src: /images/featured/modbus-rtu-vs-tcp.webp, alt: "Modbus RTU vs Modbus TCP Explained: featured diagram" }
-featuredInline: true
 format: comparison
 pillar: true
 math: false
+design: v2
+quickFacts:
+  - ["Introduced", "1979, Modicon"]
+  - ["Modbus TCP port", "502"]
+  - ["RS-485 distance", "About 1200 m"]
 tags: [modbus, modbus-rtu, modbus-tcp, rs485, industrial-networks]
 faq:
   - q: "Can Modbus RTU and Modbus TCP devices talk to each other?"
@@ -31,14 +35,22 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Tabs from '../../../components/Tabs.astro';
 
-Modbus, introduced by Modicon in 1979 for its PLCs, is one of the oldest and most widely supported industrial protocols. Meters, drives, PLCs, transmitters, analysers and gateways from almost every manufacturer speak it. Its two most common forms, Modbus RTU and Modbus TCP, are often found in the same plant, so engineers need to understand both.
+The meters, drives, PLCs and transmitters you meet on site, from almost every manufacturer, speak Modbus. Introduced by Modicon in 1979 for its PLCs, it is one of the oldest and most widely supported industrial protocols. **Modbus RTU vs Modbus TCP** matters because the two forms are often found in the same plant, so you need to understand both.
+
+In this article we start from the common data model, then look at the RTU serial frame and the TCP packet with its MBAP header. You will build the same request in both forms, time it on the wire, and see when to use each and how to troubleshoot them.
 
 <Featured src="/images/featured/modbus-rtu-vs-tcp.webp" alt="Modbus RTU vs Modbus TCP Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Modbus RTU vs Modbus TCP" kind="noun, industrial networks" lead="Four differences to remember">
 
-**Modbus RTU vs Modbus TCP** compares two forms of the same Modbus protocol. Modbus RTU sends compact binary frames over RS-485 serial lines with a slave address and CRC, one master polling slaves in turn. Modbus TCP carries the same messages in TCP/IP packets over Ethernet with an MBAP header, higher speed and many connections.
+**Modbus RTU vs Modbus TCP** compares two forms of the same Modbus protocol: compact binary frames on RS-485 serial lines, or the same messages inside TCP/IP packets on Ethernet.
+
+- RTU: slave address and CRC
+- RTU: one master polls slaves
+- TCP: MBAP header, port 502
+- TCP: faster, many connections
 
 </Key>
 
@@ -104,10 +116,17 @@ Modbus TCP wraps the Modbus request in a TCP/IP packet on Ethernet.
 <Example>
 <dl>
 <dt>Given</dt><dd>A master reads 2 holding registers starting at address 0 from slave 1, over RTU at 9600 bit/s and over TCP.</dd>
+
 <dt>Find</dt><dd>The request bytes in each form and the RTU transmission time.</dd>
+
 <dt>Assumptions</dt><dd>11 bits per character on the serial line; CRC as given by the standard algorithm.</dd>
-<dt>Solution</dt><dd>RTU request: 01 03 00 00 00 02 C4 0B (address, function 03, start 0000, quantity 0002, CRC)<br />TCP request: 00 01 00 00 00 06 01 03 00 00 00 02 (transaction 1, protocol 0, length 6, unit 1, then the same PDU, no CRC)<br />RTU request time: 8 bytes × 11 bits / 9600 = 9.2 ms; reply of 9 bytes (01 03 04, 4 data bytes, CRC) = 10.3 ms</dd>
+
+<dt>Solution</dt><dd>RTU request: 01 03 00 00 00 02 C4 0B (address, function 03, start 0000, quantity 0002, CRC)<br />TCP request: 00 01 00 00 00 06 01 03 00 00 00 02 (transaction 1, protocol 0, length 6, unit 1, then the same PDU, no CRC)</dd>
+
+<dd>RTU request time: 8 bytes × 11 bits / 9600 = 9.2 ms; reply of 9 bytes (01 03 04, 4 data bytes, CRC) = 10.3 ms</dd>
+
 <dt>Answer</dt><dd><strong>About 20 ms on the wire per RTU transaction, plus device response time and 3.5 character gaps; the same TCP exchange takes well under a millisecond on the network</strong></dd>
+
 <dt>Limitations</dt><dd>Real throughput is set mostly by device response times and polling design, not raw bit rate.</dd>
 </dl>
 </Example>
@@ -128,9 +147,17 @@ Modbus TCP wraps the Modbus request in a TCP/IP packet on Ethernet.
 
 ## When to use each
 
+<Tabs><div data-tab="Use Modbus RTU">
+
 **Use Modbus RTU** for a few slow devices over long distances, retrofits with existing RS-485 cabling, energy meters, small drives and instruments in cost sensitive projects.
 
-**Use Modbus TCP** for plant wide networks, SCADA connections, many devices, faster updates and integration with IT systems. A [SCADA system](/automation-robotics/scada-system-architecture/) or [DCS](/automation-robotics/dcs-architecture/) often polls hundreds of Modbus TCP devices, and gateways connect older RTU equipment to them.
+</div><div data-tab="Use Modbus TCP">
+
+**Use Modbus TCP** for plant wide networks, SCADA connections, many devices, faster updates and integration with IT systems.
+
+A [SCADA system](/automation-robotics/scada-system-architecture/) or [DCS](/automation-robotics/dcs-architecture/) often polls hundreds of Modbus TCP devices, and gateways connect older RTU equipment to them.
+
+</div></Tabs>
 
 ## Security note
 
@@ -138,12 +165,29 @@ Classic Modbus has no authentication or encryption: any device on the network ca
 
 ## Troubleshooting tips
 
+<Tabs><div data-tab="RTU checks">
+
 <div class="v2-do">
 
-- RTU: check matching baud rate, parity and stop bits; correct A and B polarity; termination only at the two ends; unique addresses; adequate timeout.
-- TCP: check IP address, subnet and gateway; port 502 open; unit ID required by gateways; register address offsets (some manuals count from 1, others from 0).
+- Matching baud rate, parity and stop bits.
+- Correct A and B polarity.
+- Termination only at the two ends.
+- Unique addresses and an adequate timeout.
 
 </div>
+
+</div><div data-tab="TCP checks">
+
+<div class="v2-do">
+
+- IP address, subnet and gateway.
+- Port 502 open.
+- Unit ID required by gateways.
+- Register address offsets (some manuals count from 1, others from 0).
+
+</div>
+
+</div></Tabs>
 
 The serial bit framing used by RTU is the same idea as UART communication, and choosing PLC communication ports is covered in [PLC hardware selection](/automation-robotics/plc-hardware-selection/).
 

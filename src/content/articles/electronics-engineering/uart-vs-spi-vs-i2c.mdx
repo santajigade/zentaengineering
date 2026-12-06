@@ -3,15 +3,20 @@ title: "UART vs SPI vs I2C: Serial Communication Compared"
 description: "UART vs SPI vs I2C compared: wires, clocking, framing, addressing, speed and wiring rules, with a worked transfer time and I2C pull-up example."
 pubDate: 2026-11-24
 reviewedDate: 2026-11-24
-updatedDate: 2026-11-27
+updatedDate: 2026-12-06
 discipline: electronics-engineering
 subcategory: embedded-systems
 focusKeyword: "uart vs spi vs i2c"
 image: { src: /images/featured/uart-vs-spi-vs-i2c.webp, alt: "UART vs SPI vs I2C: Serial Communication Compared: featured diagram" }
-featuredInline: true
 format: comparison
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["UART 8N1", "10 bits per byte"]
+  - ["SPI modes", "4 (CPOL, CPHA)"]
+  - ["I2C Fast-mode", "400 kbit/s"]
+  - ["I2C bus capacitance", "400 pF max"]
 tags: [uart, spi, i2c, serial-communication, embedded-systems, microcontroller]
 faq:
   - q: "Which is fastest, UART, SPI or I2C?"
@@ -36,16 +41,21 @@ import Steps from '../../../components/Steps.astro';
 import More from '../../../components/More.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-UART vs SPI vs I2C is one of the first choices in any [microcontroller](/electronics-engineering/microcontroller-vs-microprocessor/) design, because sensors, memories, displays and radio modules each offer one or more of these interfaces.
+Pick up almost any sensor, memory, display or radio module and its datasheet will offer one or more of three interfaces. **UART vs SPI vs I2C** is therefore one of the first choices in any [microcontroller](/electronics-engineering/microcontroller-vs-microprocessor/) design. All three send data one bit at a time.
 
-All three send data one bit at a time, but they differ in how the receiver knows when to sample a bit, how many wires they need, how a device is selected and how fast they can run.
+They differ in how the receiver knows when to sample a bit, how many wires they need, how a device is selected and how fast they can run. In this article we will compare them side by side, work out a transfer time and an I2C pull-up range, and see when to use each one.
 
 <Featured src="/images/featured/uart-vs-spi-vs-i2c.webp" alt="UART vs SPI vs I2C: Serial Communication Compared: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="UART vs SPI vs I2C" kind="noun, embedded systems" lead="Three serial links">
 
-UART vs SPI vs I2C compares three serial links. UART is asynchronous and point to point, using TX and RX with start and stop bits. SPI is a synchronous, full duplex bus with a clock, two data lines and a chip select per device. I2C is a synchronous, two wire, addressed bus with open drain lines and pull-ups.
+**UART vs SPI vs I2C** compares three serial links that send data one bit at a time but differ in clocking, wiring and device selection.
+
+- UART: asynchronous, TX and RX
+- SPI: clock, full duplex, chip select
+- I2C: two wires, addressed, pull-ups
 
 </Key>
 
@@ -120,7 +130,9 @@ Distance and multidrop wiring come from the physical layer added on top, such as
 
 ## SPI: synchronous full duplex
 
-The Serial Peripheral Interface (SPI) was introduced by Motorola and documented in its SPI block guides. The controller drives the serial clock SCLK and pulls the chip select (CS or SS) of one peripheral low. On each clock edge one bit leaves the controller on MOSI and one bit returns from the peripheral on MISO, so the two shift registers simply exchange contents.
+The Serial Peripheral Interface (SPI) was introduced by Motorola and documented in its SPI block guides.
+
+The controller drives the serial clock SCLK and pulls the chip select (CS or SS) of one peripheral low. On each clock edge one bit leaves the controller on MOSI and one bit returns from the peripheral on MISO, so the two shift registers simply exchange contents.
 
 <More title="Other names for the SPI lines">
 
@@ -154,9 +166,13 @@ The open drain wiring allows several controllers on one bus with arbitration, an
 
 The pull-up value has limits at both ends. UM10204 and TI SLVA689 give:
 
+<FormulaCard title="I2C maximum pull-up" legend={[["R_p(max)", "largest allowed pull-up, Ω"], ["t_r", "maximum rise time, s"], ["C_b", "bus capacitance, F"]]}>
+
 $$
 R_{p(max)} = \frac{t_r}{0.8473 \, C_b}
 $$
+
+</FormulaCard>
 
 $$
 R_{p(min)} = \frac{V_{DD} - V_{OL(max)}}{I_{OL}}

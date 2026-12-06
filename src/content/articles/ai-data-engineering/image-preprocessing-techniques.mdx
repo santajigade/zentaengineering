@@ -2,15 +2,20 @@
 title: "Image Preprocessing Techniques for Computer Vision"
 description: "Image preprocessing for computer vision: resizing, colour conversion, normalization, filtering, augmentation and tensor layout, with a worked example."
 pubDate: 2026-11-14
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-14
 discipline: ai-data-engineering
 subcategory: computer-vision
 focusKeyword: "image preprocessing"
 image: { src: /images/featured/image-preprocessing-techniques.webp, alt: "Image Preprocessing Techniques for Computer Vision: featured diagram" }
-featuredInline: true
 format: explanation
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["ImageNet input", "224 × 224"]
+  - ["ImageNet means (RGB)", "0.485, 0.456, 0.406"]
+  - ["ImageNet std (RGB)", "0.229, 0.224, 0.225"]
 tags: [image-preprocessing, computer-vision, normalization, data-augmentation, opencv]
 faq:
   - q: "Is image preprocessing still needed with deep learning?"
@@ -30,26 +35,40 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Image preprocessing decides what a computer vision model actually sees. Cameras deliver images of different sizes, lighting, colour orders and noise levels, while a model expects one fixed input format. Good preprocessing makes training faster and more stable, and a mismatch between training and deployment preprocessing is one of the most common reasons a model that scored well in testing fails in the field.
+Photos from two different cameras rarely match: sizes, lighting, colour order and noise all differ, yet a computer vision model expects one fixed input format. Image preprocessing bridges that gap and decides what the model actually sees.
+
+Good preprocessing makes training faster and more stable, and a mismatch between training and deployment preprocessing is one of the most common reasons a model that scored well in testing fails in the field. In this article we will go through each step of the pipeline, then normalize a real pixel and size an input batch.
 
 <Featured src="/images/featured/image-preprocessing-techniques.webp" alt="Image Preprocessing Techniques for Computer Vision: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Image preprocessing" kind="noun, computer vision" lead="Five typical steps">
 
-**Image preprocessing** is the set of operations that turn raw images into consistent model inputs for computer vision. Typical steps are resizing and cropping, colour conversion, scaling and normalizing pixel values, noise filtering, contrast adjustment and, during training only, random data augmentation, before the image becomes a tensor for the model.
+**Image preprocessing** is the set of operations that turn raw images into consistent model inputs for computer vision, before the image becomes a tensor for the model.
+
+- Resizing and cropping
+- Colour conversion
+- Scaling and normalizing pixels
+- Noise filtering and contrast
+- Augmentation, training only
 
 </Key>
 
 ## Why image preprocessing matters
 
-A digital image is a grid of pixels. A colour image stored as 8 bit integers holds three values per pixel, for red, green and blue, each from 0 to 255. A model such as a [convolutional neural network](/ai-data-engineering/convolutional-neural-networks/) needs every input to have the same height, width, channel count, channel order and value range. Preprocessing provides that consistency.
+A digital image is a grid of pixels. A colour image stored as 8 bit integers holds three values per pixel, for red, green and blue, each from 0 to 255.
+
+A model such as a [convolutional neural network](/ai-data-engineering/convolutional-neural-networks/) needs every input to have the same height, width, channel count, channel order and value range. Preprocessing provides that consistency.
 
 It also serves three other purposes described by Gonzalez and Woods and by Szeliski:
 
-- **Enhancement:** improve contrast or reduce noise so useful detail is easier to detect.
-- **Standardization:** remove differences that do not matter for the task, such as overall brightness or image size.
-- **Regularization:** augmentation creates varied copies of training images, which helps the model generalize and reduces [overfitting](/ai-data-engineering/overfitting-and-underfitting/).
+<Cards items={[
+  { icon: '', title: 'Enhancement', text: 'Improve contrast or reduce noise so useful detail is easier to detect.' },
+  { icon: '', title: 'Standardization', text: 'Remove differences that do not matter for the task, such as overall brightness or image size.' },
+  { icon: '', title: 'Regularization', text: 'Augmentation creates varied copies of training images, which helps the model generalize and reduces [overfitting](/ai-data-engineering/overfitting-and-underfitting/).' },
+]} />
 
 ## A typical image preprocessing pipeline
 
@@ -81,7 +100,9 @@ It also serves three other purposes described by Gonzalez and Woods and by Szeli
 <figcaption>A typical image preprocessing pipeline for training a CNN. At inference the random augmentation step is skipped, but every other step must match training.</figcaption>
 </figure>
 
-The exact order varies by library, but the stages above appear in almost every deep learning project. In torchvision, for example, a training pipeline often uses a random resized crop, a random horizontal flip, conversion to a tensor and normalization, while the evaluation pipeline uses a fixed resize and a centre crop.
+The exact order varies by library, but the stages above appear in almost every deep learning project.
+
+In torchvision, for example, a training pipeline often uses a random resized crop, a random horizontal flip, conversion to a tensor and normalization, while the evaluation pipeline uses a fixed resize and a centre crop.
 
 ## Resizing, cropping and interpolation
 
@@ -91,7 +112,9 @@ Models need a fixed input size, commonly 224 × 224 for ImageNet classifiers. Tw
 - **Resize the shorter side, then crop.** The torchvision ImageNet models, for example, resize the shorter side to 256 pixels and take a 224 × 224 centre crop for evaluation. This keeps the aspect ratio but may cut off edges of the scene.
 - **Letterbox (pad).** Resize to fit inside the target and pad the remainder, common in object detection so that no part of the image is lost.
 
-Resizing needs **interpolation** to estimate new pixel values. Nearest neighbour is fastest but blocky, bilinear and bicubic give smoother results, and the OpenCV documentation recommends area interpolation (INTER_AREA) for shrinking images because it reduces aliasing. Shrinking without proper filtering can produce the aliasing patterns explained by the [sampling theorem](/electronics-engineering/sampling-theorem/). Label masks in segmentation must use nearest neighbour so class numbers are not blended.
+Resizing needs **interpolation** to estimate new pixel values. Nearest neighbour is fastest but blocky, bilinear and bicubic give smoother results, and the OpenCV documentation recommends area interpolation (INTER_AREA) for shrinking images because it reduces aliasing.
+
+Shrinking without proper filtering can produce the aliasing patterns explained by the [sampling theorem](/electronics-engineering/sampling-theorem/). Label masks in segmentation must use nearest neighbour so class numbers are not blended.
 
 ## Colour conversion and grayscale
 
@@ -109,11 +132,17 @@ Green gets the largest weight because human vision is most sensitive to it. Othe
 
 Raw 8 bit pixels range from 0 to 255. Neural networks train more reliably when inputs are small and centred near zero, so pixels are first **scaled** to 0 to 1 by dividing by 255, then often **standardized** per channel:
 
+<FormulaCard title="Pixel standardization" legend={[["x", "8 bit pixel value, 0 to 255"], ["μ", "channel mean of scaled pixels"], ["σ", "channel standard deviation of scaled pixels"]]}>
+
 $$
 x_{norm} = \frac{x/255 - \mu}{\sigma}
 $$
 
-For pretrained ImageNet models, the torchvision documentation gives channel means of 0.485, 0.456 and 0.406 and standard deviations of 0.229, 0.224 and 0.225 for R, G and B. For a model trained from scratch, the mean and standard deviation should be computed on the training set only, never on validation or test data, to avoid information leaking between them.
+</FormulaCard>
+
+For pretrained ImageNet models, the torchvision documentation gives channel means of 0.485, 0.456 and 0.406 and standard deviations of 0.229, 0.224 and 0.225 for R, G and B.
+
+For a model trained from scratch, the mean and standard deviation should be computed on the training set only, never on validation or test data, to avoid information leaking between them.
 
 Finally the image is rearranged from height, width, channels (HWC, as stored by OpenCV and image files) to channels, height, width (CHW, as PyTorch expects) and stacked into a batch.
 
@@ -121,11 +150,13 @@ Finally the image is rearranged from height, width, channels (HWC, as stored by 
 
 Classical filters from Gonzalez and Woods are still widely used, especially in industrial [machine vision](/automation-robotics/machine-vision-components/):
 
-- **Gaussian blur:** a weighted average that smooths sensor noise; also used before downsampling.
-- **Median filter:** replaces each pixel with the median of its neighbours, very effective against salt and pepper noise while keeping edges sharper than averaging.
-- **Histogram equalization:** spreads intensity values over the full range to raise contrast in dull images.
-- **CLAHE** (contrast limited adaptive histogram equalization): equalizes small tiles separately with a clip limit, avoiding over amplified noise; available in OpenCV.
-- **Thresholding and morphology:** convert to binary and clean up shapes for simple measurement tasks.
+<Cards items={[
+  { icon: '', title: 'Gaussian blur', text: 'A weighted average that smooths sensor noise; also used before downsampling.' },
+  { icon: '', title: 'Median filter', text: 'Replaces each pixel with the median of its neighbours, very effective against salt and pepper noise while keeping edges sharper than averaging.' },
+  { icon: '', title: 'Histogram equalization', text: 'Spreads intensity values over the full range to raise contrast in dull images.' },
+  { icon: '', title: 'CLAHE', text: 'Contrast limited adaptive histogram equalization: equalizes small tiles separately with a clip limit, avoiding over amplified noise; available in OpenCV.' },
+  { icon: '', title: 'Thresholding and morphology', text: 'Convert to binary and clean up shapes for simple measurement tasks.' },
+]} />
 
 For deep learning, heavy filtering is often unnecessary, because the network learns its own filters. Apply it only if it is also applied identically at inference.
 
@@ -170,10 +201,10 @@ Each change must keep the label valid. A horizontal flip is fine for cats but wr
 <div class="v2-dont">
 
 - **Training and inference mismatch:** different resize method, crop, channel order or normalization in deployment than in training.
-- **Normalizing twice** or forgetting to divide by 255, so inputs are far outside the expected range.
+- **Normalizing twice:** normalizing twice or forgetting to divide by 255, so inputs are far outside the expected range.
 - **Statistics from all data:** computing mean and standard deviation over test images leaks information.
-- **Augmenting validation data,** which makes accuracy noisy and not repeatable.
-- **Label breaking augmentation,** such as flipping digits or rotating images where orientation is the label.
+- **Augmenting validation data:** this makes accuracy noisy and not repeatable.
+- **Label breaking augmentation:** such as flipping digits or rotating images where orientation is the label.
 
 </div>
 

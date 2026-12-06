@@ -3,15 +3,19 @@ title: "Classification vs Detection vs Segmentation in Vision"
 description: "Classification vs detection vs segmentation in computer vision: outputs, labels, models such as ResNet, YOLO and U-Net, metrics like IoU and mAP, and use cases."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-13
+updatedDate: 2026-12-06
 discipline: ai-data-engineering
 subcategory: computer-vision
 focusKeyword: "classification vs detection vs segmentation"
 image: { src: /images/featured/classification-vs-detection-vs-segmentation.webp, alt: "Classification vs Detection vs Segmentation in Vision: featured diagram" }
-featuredInline: true
 format: comparison
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["Classification output", "one label per image"]
+  - ["Detection output", "boxes, classes, scores"]
+  - ["Segmentation output", "pixel mask"]
 tags: [computer-vision, image-classification, object-detection, image-segmentation, deep-learning]
 faq:
   - q: "Which computer vision task should I use for defect inspection?"
@@ -32,14 +36,24 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
 
-Computer vision teaches machines to understand images and video. Almost every practical vision system, from a phone camera to a factory inspection line, is built on one of three core tasks. Choosing the right one is the first design decision and drives the data you need, the model you train and how you measure success.
+Your phone camera and a factory inspection line both rely on computer vision, and almost every practical vision system is built on one of three core tasks. Classification vs detection vs segmentation is therefore the first design decision you make, and it drives the data you need, the model you train and how you measure success.
+
+In this article we will look at what each task outputs, the models and metrics behind it, and how to choose between them. We will also work out the IoU of a predicted defect box by hand.
 
 <Featured src="/images/featured/classification-vs-detection-vs-segmentation.webp" alt="Classification vs Detection vs Segmentation in Vision: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Classification vs detection vs segmentation" kind="noun, computer vision" lead="Four things to remember">
 
-**Classification vs detection vs segmentation** compares three computer vision tasks by how much detail they give about an image. Image classification assigns one label to the whole image, object detection draws a labelled bounding box with a confidence score around each object, and segmentation labels every pixel to give exact shapes, at rising labelling and compute cost.
+**Classification vs detection vs segmentation** compares three computer vision tasks by how much detail they give about an image.
+
+- Classification: one label per image
+- Detection: labelled box per object
+- Segmentation: label for every pixel
+- Labelling and compute cost rise
 
 </Key>
 
@@ -68,7 +82,9 @@ Computer vision teaches machines to understand images and video. Almost every pr
 
 ## Image classification
 
-Classification answers the question "what is in this image?" The model outputs a probability for each class, and the highest is the prediction. Variants include **binary** (good or defective), **multi-class** (one of 1000 categories) and **multi-label** (an image can contain both "rust" and "crack").
+Classification answers the question "what is in this image?" The model outputs a probability for each class, and the highest is the prediction.
+
+Variants include **binary** (good or defective), **multi-class** (one of 1000 categories) and **multi-label** (an image can contain both "rust" and "crack").
 
 Models are usually convolutional neural networks (CNNs) such as ResNet and EfficientNet, or vision transformers (ViT). They learn filters that detect edges, then textures, then parts and whole objects, as explained in [how neural networks work](/ai-data-engineering/how-neural-networks-work/).
 
@@ -82,14 +98,20 @@ Detection answers "what objects are here, and where?" For each object it predict
 
 Two families dominate:
 
-- **Two stage detectors** such as Faster R-CNN first propose candidate regions, then classify and refine each one. They are accurate but slower.
-- **One stage detectors** such as YOLO, SSD and RetinaNet predict boxes and classes in a single pass, fast enough for real time video. Transformer based detectors such as DETR are also widely used.
+<Cards items={[
+  { icon: '', title: 'Two stage detectors', text: 'Such as Faster R-CNN: first propose candidate regions, then classify and refine each one. They are accurate but slower.' },
+  { icon: '', title: 'One stage detectors', text: 'Such as YOLO, SSD and RetinaNet: predict boxes and classes in a single pass, fast enough for real time video. Transformer based detectors such as DETR are also widely used.' },
+]} />
 
 Box quality is measured by **intersection over union (IoU)**:
+
+<FormulaCard title="Intersection over union" legend={[["Overlap", "area shared by predicted and true box, px²"], ["Union", "total area covered by both boxes, px²"], ["IoU", "dimensionless, 0 to 1"]]}>
 
 $$
 \text{IoU} = \frac{\text{Area of overlap}}{\text{Area of union}}
 $$
+
+</FormulaCard>
 
 A prediction usually counts as correct when IoU is at least 0.5 and the class matches. Overall performance is reported as **mean average precision (mAP)**, averaging precision over classes and, in the COCO benchmark, over IoU thresholds from 0.5 to 0.95.
 
@@ -100,9 +122,11 @@ A prediction usually counts as correct when IoU is at least 0.5 and the class ma
 
 Segmentation answers "which pixels belong to what?" The output is a mask the same size as the image.
 
-- **Semantic segmentation** gives each pixel a class (road, car, sky) without separating individual objects. U-Net and DeepLab are classic models.
-- **Instance segmentation** separates each object of the same class with its own mask. Mask R-CNN extends Faster R-CNN with a mask branch.
-- **Panoptic segmentation** combines both: every pixel gets a class, and countable objects also get an instance identity.
+<Cards items={[
+  { icon: '', title: 'Semantic segmentation', text: 'Gives each pixel a class (road, car, sky) without separating individual objects. U-Net and DeepLab are classic models.' },
+  { icon: '', title: 'Instance segmentation', text: 'Separates each object of the same class with its own mask. Mask R-CNN extends Faster R-CNN with a mask branch.' },
+  { icon: '', title: 'Panoptic segmentation', text: 'Combines both: every pixel gets a class, and countable objects also get an instance identity.' },
+]} />
 
 Metrics include pixel accuracy, mean IoU across classes and the Dice coefficient, which is popular in medical imaging.
 
@@ -146,10 +170,14 @@ Metrics include pixel accuracy, mean IoU across classes and the Dice coefficient
 
 ## How to choose
 
+<Steps>
+
 1. **Start with the business question.** Do you need a decision, a location and count, or an exact shape and size?
 2. **Pick the simplest task that answers it.** Classification is cheaper to label and runs on modest hardware.
 3. **Consider the deployment hardware.** Real time detection on an edge camera may need a small YOLO style model; segmentation at high resolution needs a GPU.
 4. **Plan the labelling budget.** Segmentation labels can cost ten times more than classification labels.
+
+</Steps>
 
 Tasks can also be chained: a detector finds each part, then a classifier grades it, or a detector crops a region that a segmentation model measures.
 

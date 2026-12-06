@@ -3,15 +3,19 @@ title: "CSTR vs PFR: CSTR and PFR Difference Explained"
 description: "CSTR vs PFR explained: the CSTR and PFR difference in mixing, design equations, space time and reactor volume, with a worked example and when to use each."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-26
+updatedDate: 2026-12-06
 discipline: chemical-engineering
 subcategory: reaction-engineering
 focusKeyword: "CSTR vs PFR"
 image: { src: /images/featured/cstr-vs-pfr.webp, alt: "CSTR vs PFR: CSTR and PFR Difference Explained: featured diagram" }
-featuredInline: true
 format: comparison
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["Example: CSTR volume", "About 1800 L"]
+  - ["Example: PFR volume", "About 461 L"]
+  - ["Conversion in example", "90 percent"]
 tags: [cstr, pfr, reactor-design, residence-time, reaction-engineering]
 faq:
   - q: "Why does a PFR need less volume than a CSTR for the same conversion?"
@@ -30,14 +34,23 @@ import Example from '../../../components/Example.astro';
 import Calculator from '../../../components/Calculator.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Reactor design starts with two idealised models. Real reactors fall between them, but these ideals give the design equations, explain why reactors behave as they do and set limits for what a real reactor can achieve. Understanding the CSTR vs PFR comparison is central to chemical reaction engineering.
+When you design a reactor, you start with two idealised models, a stirred tank and a tube, and the **CSTR vs PFR** comparison is central to chemical reaction engineering. Real reactors fall between them, but these ideals give the design equations, explain why reactors behave as they do and set limits for what a real reactor can achieve.
+
+In this article we will write the design equations for both, read them off a Levenspiel plot and size each reactor for 90 percent conversion. Then we will look at tanks in series, selectivity, batch reactors and how to choose between the two.
 
 <Featured src="/images/featured/cstr-vs-pfr.webp" alt="CSTR vs PFR: CSTR and PFR Difference Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="CSTR vs PFR" kind="noun, chemical reaction engineering" lead="Four differences to remember">
 
-In the **CSTR vs PFR** comparison, a continuous stirred tank reactor is perfectly mixed, so its uniform contents equal the outlet composition, while a plug flow reactor is a tube with no back-mixing, so concentration falls along its length. For most reactions a PFR needs less volume; a CSTR gives easier temperature control.
+In the **CSTR vs PFR** comparison, a continuous stirred tank reactor is perfectly mixed, while a plug flow reactor is a tube with no back-mixing.
+
+- CSTR: uniform, equals outlet
+- PFR: concentration falls along length
+- PFR needs less volume, usually
+- CSTR gives easier temperature control
 
 </Key>
 
@@ -81,9 +94,13 @@ The CSTR rate is evaluated at the exit conditions. The PFR integrates the rate a
 
 For a **first order liquid phase reaction** (−rA = k CA, constant density), these become simple expressions in space time τ = V / v₀:
 
+<FormulaCard title="First order space time, CSTR and PFR" legend={[['τ', 'space time V / v₀, min'], ['X', 'conversion'], ['k', 'first order rate constant, min⁻¹']]}>
+
 $$
 \tau_{\text{CSTR}} = \frac{X}{k(1 - X)} \qquad \tau_{\text{PFR}} = \frac{-\ln(1 - X)}{k}
 $$
+
+</FormulaCard>
 
 ### The Levenspiel plot
 
@@ -119,7 +136,9 @@ Plotting FA0 / (−rA) against X gives a curve that rises with X for normal kine
 
 ## CSTRs in series
 
-Splitting the CSTR volume into several tanks in series lets the early tanks run at higher concentration, so the total volume falls. With N equal tanks, a first order reaction gives 1 − X = 1 / (1 + kτᵢ)ᴺ, where τᵢ is the space time of each tank. As N increases, the train approaches PFR behaviour. In the example above, two equal tanks need a total space time of about 8.6 min instead of 18. This is why industrial liquid phase processes often use a cascade of stirred tanks.
+Splitting the CSTR volume into several tanks in series lets the early tanks run at higher concentration, so the total volume falls. With N equal tanks, a first order reaction gives 1 − X = 1 / (1 + kτᵢ)ᴺ, where τᵢ is the space time of each tank.
+
+As N increases, the train approaches PFR behaviour. In the example above, two equal tanks need a total space time of about 8.6 min instead of 18. This is why industrial liquid phase processes often use a cascade of stirred tanks.
 
 ## CSTR vs PFR: comparison table
 
@@ -136,20 +155,30 @@ Splitting the CSTR volume into several tanks in series lets the early tanks run 
 
 ## Effect on selectivity
 
-When more than one reaction can occur, the reactor type affects not only volume but also how much of the desired product forms. For parallel reactions in which the desired reaction has a higher order in the reactant than the undesired one, high reactant concentration favours the desired product, so a PFR or batch reactor is better. If the desired reaction has the lower order, a CSTR, which keeps the reactant concentration low, gives better selectivity. For series reactions such as A to R to S, where R is wanted, a PFR usually gives a higher maximum yield of R because every fluid element has the same residence time and can be stopped at the optimum.
+When more than one reaction can occur, the reactor type affects not only volume but also how much of the desired product forms.
+
+For parallel reactions in which the desired reaction has a higher order in the reactant than the undesired one, high reactant concentration favours the desired product, so a PFR or batch reactor is better. If the desired reaction has the lower order, a CSTR, which keeps the reactant concentration low, gives better selectivity.
+
+For series reactions such as A to R to S, where R is wanted, a PFR usually gives a higher maximum yield of R because every fluid element has the same residence time and can be stopped at the optimum.
 
 ## Comparison with batch reactors
 
-A batch reactor is filled, reacted and emptied. Every element of fluid spends the same time in it, so for the same reaction time it achieves the same conversion as a PFR with equal space time. Batch reactors suit small volumes, many products and slow reactions, but add downtime for filling, heating, emptying and cleaning. Semi-batch operation, in which one reactant is added gradually, is used to control heat release and selectivity.
+A batch reactor is filled, reacted and emptied. Every element of fluid spends the same time in it, so for the same reaction time it achieves the same conversion as a PFR with equal space time.
+
+Batch reactors suit small volumes, many products and slow reactions, but add downtime for filling, heating, emptying and cleaning. Semi-batch operation, in which one reactant is added gradually, is used to control heat release and selectivity.
 
 ## When to use each
 
-- **Choose a CSTR** for liquid phase reactions that need agitation or suspension of solids, strongly exothermic reactions where uniform temperature is vital, reactions where a low reactant concentration improves selectivity, and multipurpose plants.
-- **Choose a PFR** for gas phase reactions, high conversion requirements, fast reactions and catalytic processes in packed tubes. Fixed bed catalytic reactors, such as the ammonia converters in the [Haber-Bosch process](/chemical-engineering/haber-bosch-ammonia-process/), approach plug flow.
+<Cards items={[
+  { icon: '', title: 'Choose a CSTR', text: 'For liquid phase reactions that need agitation or suspension of solids, strongly exothermic reactions where uniform temperature is vital, reactions where a low reactant concentration improves selectivity, and multipurpose plants.' },
+  { icon: '', title: 'Choose a PFR', text: 'For gas phase reactions, high conversion requirements, fast reactions and catalytic processes in packed tubes. Fixed bed catalytic reactors, such as the ammonia converters in the [Haber-Bosch process](/chemical-engineering/haber-bosch-ammonia-process/), approach plug flow.' },
+]} />
 
 ## Real reactors
 
-Real reactors show dead zones, channelling and partial back-mixing. Engineers measure the **residence time distribution** with tracer tests and describe it with models such as tanks in series or axial dispersion. The heat removed or added is calculated with an [energy balance](/chemical-engineering/energy-balance/) and transferred through jackets, coils or external [heat exchangers](/chemical-engineering/heat-exchanger-types/). Flows and compositions entering and leaving come from the plant [material balance](/chemical-engineering/material-balance/), and reactor vessels are designed as [pressure vessels](/chemical-engineering/pressure-vessels-basics/). Temperature, pressure, level and flow loops keep the reactor at its design point; see [process instrumentation](https://www.instrumentationblog.in/category/process-instrumentation/) on InstrumentationBlog.in.
+Real reactors show dead zones, channelling and partial back-mixing. Engineers measure the **residence time distribution** with tracer tests and describe it with models such as tanks in series or axial dispersion. The heat removed or added is calculated with an [energy balance](/chemical-engineering/energy-balance/) and transferred through jackets, coils or external [heat exchangers](/chemical-engineering/heat-exchanger-types/).
+
+Flows and compositions entering and leaving come from the plant [material balance](/chemical-engineering/material-balance/), and reactor vessels are designed as [pressure vessels](/chemical-engineering/pressure-vessels-basics/). Temperature, pressure, level and flow loops keep the reactor at its design point; see [process instrumentation](https://www.instrumentationblog.in/category/process-instrumentation/) on InstrumentationBlog.in.
 
 ## CSTR vs PFR interview and viva questions
 

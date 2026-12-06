@@ -3,15 +3,15 @@ title: "Insulation Resistance Test (Megger Test) Explained"
 description: "How an insulation resistance test works, choosing the test voltage, reading the results, polarization index and temperature effects, with IEEE 43 guidance."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-21
+updatedDate: 2026-12-06
 discipline: electrical-engineering
 subcategory: high-voltage
 focusKeyword: "insulation resistance test"
 image: { src: /images/featured/insulation-resistance-test.webp, alt: "Insulation Resistance Test (Megger Test) Explained: featured diagram" }
-featuredInline: true
 format: explanation
 pillar: true
 math: true
+design: v2
 tags: [insulation-resistance, megger, polarization-index, ieee-43, testing]
 faq:
   - q: "Why is it called a Megger test?"
@@ -29,18 +29,27 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Calculator from '../../../components/Calculator.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
 
-Before a motor or cable goes back into service, someone usually puts a tester on it and reads megohms. That is the insulation resistance test: a DC voltage is applied across the insulation and the small current through it is measured, without damaging the equipment.
+Before a motor or cable goes back into service, someone usually puts a tester on it and reads megohms. That is the **insulation resistance test**: a DC voltage is applied across the insulation and the small current through it is measured, without damaging the equipment.
 
 In this article you will see what the tester measures and how to choose the test voltage. We will cover the polarization index and dielectric absorption ratio, the effect of temperature, a safe test procedure, testing cables and how to interpret the results.
 
 <Featured src="/images/featured/insulation-resistance-test.webp" alt="Insulation Resistance Test (Megger Test) Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Insulation resistance test" kind="noun, electrical testing" lead="Five things to remember">
 
-An **insulation resistance test** is a non-destructive check that applies a DC voltage, typically 500 V to 5 kV, between a conductor and [earth](/electrical-engineering/electrical-earthing/) or between conductors, and measures the small current through the insulation. The result, in megohms or gigohms, should be high and rising; low or falling readings point to moisture, contamination or damage.
+An **insulation resistance test** is a non-destructive check that applies a DC voltage across insulation and measures the small current through it.
+
+- Typically 500 V to 5 kV DC
+- Conductor to [earth](/electrical-engineering/electrical-earthing/), or between conductors
+- Result in megohms or gigohms
+- Should be high and rising
+- Low or falling: moisture, contamination, damage
 
 </Key>
 
@@ -113,19 +122,30 @@ For low voltage installations, IEC 60364-6 specifies the test voltages and minim
 
 Because the reading rises with time, ratios of readings taken at two times are used to judge insulation quality independently of size and temperature:
 
+<FormulaCard title="Polarization index and dielectric absorption ratio" legend={[['PI', '10 minute reading over 1 minute reading'], ['DAR', '60 s reading over 30 s reading'], ['IR', 'indicated insulation resistance, MΩ']]}>
+
 $$
 \text{PI} = \frac{IR_{10\,\text{min}}}{IR_{1\,\text{min}}}, \qquad \text{DAR} = \frac{IR_{60\,\text{s}}}{IR_{30\,\text{s}}}
 $$
 
-IEEE 43 recommends a minimum PI of 2.0 for windings with class B, F and H insulation, and 1.5 for class A. A PI close to 1 means the leakage current dominates, which usually indicates moisture or contamination. IEEE 43 also notes that PI is not a meaningful indicator when the 1 minute reading is already above 5000 MΩ.
+</FormulaCard>
+
+IEEE 43 recommends a minimum PI of 2.0 for windings with class B, F and H insulation, and 1.5 for class A.
+
+A PI close to 1 means the leakage current dominates, which usually indicates moisture or contamination. IEEE 43 also notes that PI is not a meaningful indicator when the 1 minute reading is already above 5000 MΩ.
 
 <Example>
 <dl>
 <dt>Given</dt><dd>A 415 V motor winding tested at 500 V DC. Reading after 1 minute: 800 MΩ. Reading after 10 minutes: 2400 MΩ.</dd>
+
 <dt>Find</dt><dd>Polarization index and an assessment.</dd>
+
 <dt>Assumptions</dt><dd>Winding clean and at a steady temperature during the test; class F insulation.</dd>
+
 <dt>Solution</dt><dd>PI = 2400 / 800 = 3.0</dd>
+
 <dt>Answer</dt><dd><strong>PI = 3.0, above the IEEE 43 minimum of 2.0, indicating dry, clean insulation</strong></dd>
+
 <dt>Limitations</dt><dd>One test is a snapshot. Compare with earlier results taken at a similar temperature, and investigate any sharp fall even if the value is still above the minimum.</dd>
 </dl>
 </Example>
@@ -144,13 +164,21 @@ IEEE 43 gives recommended minimum 1 minute values, corrected to 40 °C, for rota
 
 ## Effect of temperature
 
-Insulation resistance falls as temperature rises. A common rule of thumb is that it roughly halves for every 10 °C increase, although the exact relationship depends on the material. Readings should therefore be corrected to a reference temperature, such as 40 °C in IEEE 43, before comparing them with limits or earlier results. Humidity also lowers readings, especially through surface leakage.
+Insulation resistance falls as temperature rises. A common rule of thumb is that it roughly halves for every 10 °C increase, although the exact relationship depends on the material.
+
+Readings should therefore be corrected to a reference temperature, such as 40 °C in IEEE 43, before comparing them with limits or earlier results. Humidity also lowers readings, especially through surface leakage.
 
 ## Keeping useful records
 
-The value of insulation testing comes from comparing results over time. Each record should include the date, equipment identity, test voltage, readings at 30 seconds, 1 minute and 10 minutes where taken, winding or ambient temperature, humidity, the instrument used and the test connections. Plotting temperature-corrected readings for the same machine over several years shows gradual deterioration long before a failure, so repairs can be planned during a shutdown.
+The value of insulation testing comes from comparing results over time.
+
+Each record should include the date, equipment identity, test voltage, readings at 30 seconds, 1 minute and 10 minutes where taken, winding or ambient temperature, humidity, the instrument used and the test connections.
+
+Plotting temperature-corrected readings for the same machine over several years shows gradual deterioration long before a failure, so repairs can be planned during a shutdown.
 
 ## Safe test procedure
+
+<Steps>
 
 1. Isolate the equipment, lock it off and prove it is dead.
 2. Disconnect sensitive electronics, surge arresters and capacitors that could be damaged or affect the result.
@@ -159,13 +187,17 @@ The value of insulation testing comes from comparing results over time. Each rec
 5. Apply the test voltage for the required time and record the readings, temperature and humidity.
 6. After the test, **discharge** the insulation by earthing it. Large windings and long cables can hold a dangerous charge; IEEE 43 recommends earthing for at least four times the test duration.
 
+</Steps>
+
 ## Testing cables
 
 Insulation resistance of cables is tested between each core and the other cores connected to earth, and between each core and the armour or screen. Points to remember:
 
-- **Length matters.** A long [cable](/electrical-engineering/cable-sizing/) has more insulation in parallel, so its resistance is lower than a short cable of the same type. Results are sometimes converted to MΩ·km for comparison.
-- **Capacitance matters.** Long cables take time to charge, so readings should be taken after the reading stabilises, and the cable must be discharged afterwards.
-- **Disconnect both ends.** Equipment at either end, such as drives, meters or surge arresters, must be disconnected or the result will reflect that equipment instead of the cable.
+<Cards items={[
+  { icon: '', title: 'Length matters', text: 'A long [cable](/electrical-engineering/cable-sizing/) has more insulation in parallel, so its resistance is lower than a short cable of the same type. Results are sometimes converted to MΩ·km for comparison.' },
+  { icon: '', title: 'Capacitance matters', text: 'Long cables take time to charge, so readings should be taken after the reading stabilises, and the cable must be discharged afterwards.' },
+  { icon: '', title: 'Disconnect both ends', text: 'Equipment at either end, such as drives, meters or surge arresters, must be disconnected or the result will reflect that equipment instead of the cable.' },
+]} />
 
 For medium and high voltage cables, an IR test is usually followed by withstand tests such as very low frequency (VLF) or DC tests according to the cable standard, and by sheath tests for cables with an outer sheath.
 

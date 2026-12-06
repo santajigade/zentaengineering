@@ -3,15 +3,19 @@ title: "How Large Language Models Work: A Plain Explanation"
 description: "How large language models work: tokens, embeddings, transformer attention, next token prediction, pre-training, fine-tuning, RLHF, sampling and limitations."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-13
+updatedDate: 2026-12-06
 discipline: ai-data-engineering
 subcategory: generative-ai
 focusKeyword: "how large language models work"
 image: { src: /images/featured/how-large-language-models-work.webp, alt: "How Large Language Models Work: A Plain Explanation: featured diagram" }
-featuredInline: true
 format: explanation
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["Architecture", "transformer (2017)"]
+  - ["Vocabulary", "50 000 to over 200 000 tokens"]
+  - ["Training data", "often trillions of tokens"]
 tags: [large-language-models, generative-ai, transformers, attention, llm]
 faq:
   - q: "Do large language models understand what they say?"
@@ -32,14 +36,24 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Large language models write text, answer questions, summarise documents, translate languages and generate code. They can seem mysterious, but the core loop is simple: read the text so far, predict what comes next, repeat. This article explains each stage in plain terms.
+You have probably asked a chatbot to draft an email, summarise a document or write some code, and watched the answer appear word by word. Knowing how large language models work takes away the mystery, because the core loop is simple: read the text so far, predict what comes next, repeat.
+
+In this article we will go through each stage in plain terms: tokens, the transformer and attention, next token prediction and training. Along the way we will work out how temperature changes the probabilities of three candidate words.
 
 <Featured src="/images/featured/how-large-language-models-work.webp" alt="How Large Language Models Work: A Plain Explanation: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="How large language models work" kind="noun, artificial intelligence" lead="Five things to remember">
 
-**How large language models work:** a large language model (LLM) is a very large **transformer** neural network trained to predict the **next token** in text. Tokens become vectors, pass through stacked **attention** layers and produce a probability for every possible next token. One token is chosen, appended and the loop repeats. Pre-training, fine-tuning and human feedback shape its behaviour.
+**How large language models work:** a large language model (LLM) is a very large transformer neural network trained to predict the next token in text.
+
+- Tokens become vectors
+- Stacked attention layers
+- Probability for every token
+- Choose, append, repeat
+- Shaped by fine-tuning and feedback
 
 </Key>
 
@@ -47,20 +61,28 @@ Large language models write text, answer questions, summarise documents, transla
 
 ## How large language models work, step 1: tokens
 
-The model does not see letters or words directly. A tokenizer splits text into **tokens**, usually subword pieces, and each token is mapped to an ID and then to an **embedding** vector. Position information is added so the model knows the order of tokens. This is covered in detail in [tokenization and embeddings](/ai-data-engineering/tokenization-and-embeddings/).
+The model does not see letters or words directly. A tokenizer splits text into **tokens**, usually subword pieces, and each token is mapped to an ID and then to an **embedding** vector. Position information is added so the model knows the order of tokens.
+
+This is covered in detail in [tokenization and embeddings](/ai-data-engineering/tokenization-and-embeddings/).
 
 ## Step 2: the transformer and attention
 
 The transformer architecture, introduced by Vaswani and colleagues in 2017, is a stack of identical layers. Each layer has two main parts:
 
-- **Self-attention:** for every token, the model computes how relevant every earlier token is and mixes their information accordingly. In "The valve on the pump was leaking, so the technician replaced it", attention helps "it" connect to "valve".
-- **Feedforward network:** a small [neural network](/ai-data-engineering/how-neural-networks-work/) applied to each token, which transforms and stores much of the model's learned knowledge.
+<Cards items={[
+  { icon: '', title: 'Self-attention', text: 'For every token, the model computes how relevant every earlier token is and mixes their information accordingly. In "The valve on the pump was leaking, so the technician replaced it", attention helps "it" connect to "valve".' },
+  { icon: '', title: 'Feedforward network', text: 'A small [neural network](/ai-data-engineering/how-neural-networks-work/) applied to each token, which transforms and stores much of the model’s learned knowledge.' },
+]} />
 
 Inside attention, each token produces three vectors: a **query** (what am I looking for?), a **key** (what do I contain?) and a **value** (what information do I pass on?). The scores are:
+
+<FormulaCard title="Scaled dot product attention" legend={[["Q", "query matrix"], ["K", "key matrix"], ["V", "value matrix"], ["d_k", "key vector dimension"]]}>
 
 $$
 \text{Attention}(Q, K, V) = \text{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V
 $$
+
+</FormulaCard>
 
 Many attention "heads" run in parallel, each free to track different relationships such as grammar, references or topic. Stacking dozens of layers lets the model build very abstract representations.
 
@@ -92,13 +114,17 @@ Many attention "heads" run in parallel, each free to track different relationshi
 
 ## Step 3: predicting the next token
 
-After the last layer, the model produces a score for every token in its vocabulary, often 50 000 to over 200 000 entries. A **softmax** turns these scores into probabilities. One token is chosen, appended to the text, and the whole sequence goes through the model again to predict the following token. This one token at a time process is called **autoregressive generation**.
+After the last layer, the model produces a score for every token in its vocabulary, often 50 000 to over 200 000 entries. A **softmax** turns these scores into probabilities.
+
+One token is chosen, appended to the text, and the whole sequence goes through the model again to predict the following token. This one token at a time process is called **autoregressive generation**.
 
 How the token is chosen is controlled by **sampling settings**:
 
-- **Greedy:** always pick the most likely token. Predictable but can be repetitive.
-- **Temperature:** divides the scores before softmax. Low temperature sharpens the distribution (focused output); high temperature flattens it (more varied, more creative, more error prone).
-- **Top-k and top-p (nucleus) sampling:** only sample from the most likely tokens, cutting off the long tail of unlikely ones.
+<Cards items={[
+  { icon: '', title: 'Greedy', text: 'Always pick the most likely token. Predictable but can be repetitive.' },
+  { icon: '', title: 'Temperature', text: 'Divides the scores before softmax. Low temperature sharpens the distribution (focused output); high temperature flattens it (more varied, more creative, more error prone).' },
+  { icon: '', title: 'Top-k and top-p (nucleus) sampling', text: 'Only sample from the most likely tokens, cutting off the long tail of unlikely ones.' },
+]} />
 
 <Example>
 <dl>
@@ -115,7 +141,9 @@ How the token is chosen is controlled by **sampling settings**:
 
 ### Pre-training
 
-The model starts with random weights and reads a huge corpus of text: web pages, books, code and articles, often trillions of tokens. For each position it predicts the next token, the error is measured with cross-entropy loss, and backpropagation adjusts billions of weights. This is **self-supervised learning**: the text provides its own labels, so no manual labelling is needed. Research on scaling laws found that performance improves predictably with more parameters, data and compute.
+The model starts with random weights and reads a huge corpus of text: web pages, books, code and articles, often trillions of tokens. For each position it predicts the next token, the error is measured with cross-entropy loss, and backpropagation adjusts billions of weights.
+
+This is **self-supervised learning**: the text provides its own labels, so no manual labelling is needed. Research on scaling laws found that performance improves predictably with more parameters, data and compute.
 
 Through this simple task, the model learns grammar, facts, reasoning patterns and styles, because predicting text well requires them.
 
@@ -133,18 +161,26 @@ A pre-trained model continues text, but does not reliably follow instructions. F
 
 **Limitations:**
 
+<div class="v2-dont">
+
 - **Hallucination:** confident but false statements, because the model predicts plausible text rather than looking up facts.
 - **Knowledge cutoff:** the model knows only what was in its training data unless given tools or documents.
 - **Context limits:** text beyond the context window is not seen.
-- **Arithmetic and exact logic** can be unreliable without tools such as a calculator or code execution.
-- **Bias** from the training data can appear in outputs.
+- **Arithmetic and exact logic:** these can be unreliable without tools such as a calculator or code execution.
+- **Bias:** bias from the training data can appear in outputs.
+
+</div>
 
 ## Using LLMs in engineering work
+
+<div class="v2-do">
 
 - **Retrieval augmented generation (RAG):** search a document store with embeddings and give the relevant passages to the model, so answers are grounded in your manuals, standards and procedures.
 - **Tool use:** let the model call calculators, databases or APIs for exact results.
 - **Prompting:** state the task, context, format and constraints clearly; give examples.
 - **Human review:** always check outputs used for safety, design or compliance decisions.
+
+</div>
 
 LLMs are a powerful layer on top of the [machine learning](/ai-data-engineering/supervised-vs-unsupervised-learning/) fundamentals. Knowing that they are next token predictors, trained on text and shaped by feedback, explains both their impressive abilities and their characteristic mistakes.
 

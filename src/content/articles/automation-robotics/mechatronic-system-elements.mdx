@@ -3,15 +3,19 @@ title: "What Is Mechatronics? Elements of a Mechatronic System"
 description: "Mechatronics explained: the elements of a mechatronic system, sensors, actuators, controllers, interfaces and mechanics, the design approach and examples."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-14
+updatedDate: 2026-12-06
 discipline: automation-robotics
 subcategory: mechatronics
 focusKeyword: "mechatronic system"
 image: { src: /images/featured/mechatronic-system-elements.webp, alt: "What Is Mechatronics? Elements of a Mechatronic System: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["Elements", "5"]
+  - ["Design guideline", "VDI 2206"]
+  - ["Example resolution", "2.5 µm per count"]
 tags: [mechatronics, sensors, actuators, control-systems, embedded-systems]
 faq:
   - q: "Who coined the term mechatronics?"
@@ -31,14 +35,24 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-A modern car, a camera with autofocus, a 3D printer, an industrial robot and a hard disk drive all have something in common: precise mechanical motion controlled by electronics and software. Designing such products requires engineers to think across disciplines from the start, rather than adding controls to a finished mechanical design. That integrated approach is mechatronics.
+Think of a modern car, a camera with autofocus, a 3D printer or a hard disk drive. Each one is a **mechatronic system**: precise mechanical motion controlled by electronics and software. Designing such products means thinking across disciplines from the start, rather than adding controls to a finished mechanical design.
+
+In this article we go through the five elements one by one, then compare open and closed loop control. You will work out the position resolution of an encoder driven conveyor and see the design approach, skills and challenges that come with mechatronics.
 
 <Featured src="/images/featured/mechatronic-system-elements.webp" alt="What Is Mechatronics? Elements of a Mechatronic System: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Mechatronic system" kind="noun, automation" lead="Five elements in one loop">
 
-A **mechatronic system** integrates mechanics, electronics, control and software in one design. Its five elements are the mechanical system, sensors that measure its state, signal conditioning and interfaces, a controller such as a microcontroller or PLC, and actuators that move the mechanism, all working together in a feedback loop.
+A **mechatronic system** integrates mechanics, electronics, control and software in one design, with all its elements working together in a feedback loop.
+
+- Mechanical system
+- Sensors that measure its state
+- Signal conditioning and interfaces
+- Controller, such as a PLC
+- Actuators that move the mechanism
 
 </Key>
 
@@ -77,20 +91,26 @@ The physical part that moves or carries load: linkages, gears, belts, lead screw
 
 Sensors measure what the controller needs to know:
 
-- **Position and speed:** encoders, resolvers, potentiometers, LVDTs, hall effect sensors.
-- **Proximity and presence:** inductive, capacitive, photoelectric and ultrasonic sensors.
-- **Force and pressure:** strain gauges, load cells, pressure transmitters.
-- **Temperature:** thermocouples, RTDs, thermistors.
-- **Acceleration and orientation:** MEMS accelerometers and gyroscopes.
-- **Vision:** cameras for inspection and guidance; see [machine vision system components](/automation-robotics/machine-vision-components/).
+<Cards items={[
+  { icon: '', title: 'Position and speed', text: 'Encoders, resolvers, potentiometers, LVDTs, hall effect sensors.' },
+  { icon: '', title: 'Proximity and presence', text: 'Inductive, capacitive, photoelectric and ultrasonic sensors.' },
+  { icon: '', title: 'Force and pressure', text: 'Strain gauges, load cells, pressure transmitters.' },
+  { icon: '', title: 'Temperature', text: 'Thermocouples, RTDs, thermistors.' },
+  { icon: '', title: 'Acceleration and orientation', text: 'MEMS accelerometers and gyroscopes.' },
+  { icon: '', title: 'Vision', text: 'Cameras for inspection and guidance; see [machine vision system components](/automation-robotics/machine-vision-components/).' },
+]} />
 
 ### 3. Signal conditioning and interfacing
 
-Raw sensor signals are often small, noisy or in the wrong form. Conditioning circuits amplify, filter, isolate and convert them. **Analog to digital converters** turn voltages into numbers for the controller, and digital to analog converters and PWM outputs do the reverse. Op-amp circuits such as the [inverting and non-inverting amplifier](/electronics-engineering/inverting-and-non-inverting-amplifier/) are standard building blocks, and the ADC must sample fast enough according to the [sampling theorem](/electronics-engineering/sampling-theorem/).
+Raw sensor signals are often small, noisy or in the wrong form. Conditioning circuits amplify, filter, isolate and convert them.
+
+**Analog to digital converters** turn voltages into numbers for the controller, and digital to analog converters and PWM outputs do the reverse. Op-amp circuits such as the [inverting and non-inverting amplifier](/electronics-engineering/inverting-and-non-inverting-amplifier/) are standard building blocks, and the ADC must sample fast enough according to the [sampling theorem](/electronics-engineering/sampling-theorem/).
 
 ### 4. Controller
 
-The controller compares measurements with the desired value and computes commands. It may be a **microcontroller** in a consumer product, a **PLC** in a machine, a motion controller or an industrial PC. Algorithms range from simple on and off logic to PID control, state machines, model based and adaptive control. Software is as much a part of the product as the mechanics.
+The controller compares measurements with the desired value and computes commands. It may be a **microcontroller** in a consumer product, a **PLC** in a machine, a motion controller or an industrial PC.
+
+Algorithms range from simple on and off logic to PID control, state machines, model based and adaptive control. Software is as much a part of the product as the mechanics.
 
 ### 5. Actuators and drivers
 
@@ -106,19 +126,28 @@ Power drivers (motor drives, H-bridges, solenoid drivers, valves) amplify low po
 
 In **open loop** control the controller sends commands without measuring the result, as in a simple stepper motor positioning system. In **closed loop** control, sensors feed back the actual output and the controller corrects the error continuously. For a PID controller, the output is:
 
+<FormulaCard title="PID controller output" legend={[['u(t)', 'controller output'], ['e(t)', 'set point minus measurement'], ['K_p, K_i, K_d', 'proportional, integral and derivative gains']]}>
+
 $$
 u(t) = K_p\,e(t) + K_i \int e(t)\,dt + K_d\,\frac{de(t)}{dt}
 $$
+
+</FormulaCard>
 
 where e(t) is the error between set point and measurement. Closed loop control compensates for disturbances and variations, which is why most precision mechatronic systems use it.
 
 <Example>
 <dl>
 <dt>Given</dt><dd>A conveyor positioning axis uses a 1000 line incremental encoder read in quadrature (4 counts per line) on the motor shaft. The motor drives a belt pulley through a 10:1 gearbox, and the pulley moves the belt 100 mm per revolution.</dd>
+
 <dt>Find</dt><dd>The position resolution at the belt.</dd>
+
 <dt>Assumptions</dt><dd>No backlash or belt stretch; encoder counts read correctly at all speeds.</dd>
+
 <dt>Solution</dt><dd>Counts per motor revolution = 1000 × 4 = 4000<br />Counts per pulley revolution = 4000 × 10 = 40,000<br />Resolution = 100 mm / 40,000 = 0.0025 mm</dd>
+
 <dt>Answer</dt><dd><strong>About 2.5 µm per count, far finer than the accuracy the belt and gearbox can actually deliver</strong></dd>
+
 <dt>Limitations</dt><dd>Real accuracy is limited by mechanical backlash, belt elasticity and temperature, which is why mechanical and control design must be considered together.</dd>
 </dl>
 </Example>

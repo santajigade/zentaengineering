@@ -3,15 +3,20 @@ title: "ECG Electrodes and Biopotential Measurement Basics"
 description: "Biopotential measurement basics: ECG, EEG and EMG signals, electrodes, skin interface, instrumentation amplifiers, CMRR, filtering, safety and a gain example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-15
+updatedDate: 2026-12-06
 discipline: biomedical-engineering
 subcategory: biomedical-sensors
 focusKeyword: "biopotential measurement"
 image: { src: /images/featured/biopotential-measurement-basics.webp, alt: "ECG Electrodes and Biopotential Measurement Basics: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["ECG amplitude", "0.5 to 4 mV"]
+  - ["EEG amplitude", "5 to 300 µV"]
+  - ["Amplifier CMRR", "100 dB or more"]
+  - ["Safety standard", "IEC 60601-1"]
 tags: [ecg, biopotential, electrodes, instrumentation-amplifier, biomedical-instrumentation]
 faq:
   - q: "What is the difference between wet and dry electrodes?"
@@ -33,14 +38,24 @@ import Calculator from '../../../components/Calculator.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
 
-Measuring the body's electrical activity is one of the oldest and most important tools in medicine. Willem Einthoven recorded the first practical ECG in 1903; today ECG, EEG and EMG are used everywhere from intensive care units to smartwatches. The engineering challenge is to capture very small signals reliably and safely.
+If you have worn a smartwatch that shows your heart rhythm, you have used **biopotential measurement**, one of the oldest and most important tools in medicine. Willem Einthoven recorded the first practical ECG in 1903, and today ECG, EEG and EMG are used everywhere from intensive care units to wrists.
+
+The engineering challenge is to capture very small signals reliably and safely. In this article we will follow the signal from the cell membrane through the electrodes, the instrumentation amplifier and the filters, then size the gain of a real ECG front end and look at the safety rules that protect the patient.
 
 <Featured src="/images/featured/biopotential-measurement-basics.webp" alt="ECG Electrodes and Biopotential Measurement Basics: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Biopotential measurement" kind="noun, biomedical engineering" lead="Five things to remember">
 
-**Biopotential measurement** is the recording of the small electrical signals produced by the heart (ECG), brain (EEG), muscles (EMG) and eyes (EOG). Silver/silver chloride electrodes convert ionic body currents into electronic currents, and a high CMRR instrumentation amplifier amplifies the millivolt or microvolt difference before filtering, isolation and digitisation under IEC 60601 safety rules.
+**Biopotential measurement** is the recording of the small electrical signals produced by the heart (ECG), brain (EEG), muscles (EMG) and eyes (EOG).
+
+- Ag/AgCl electrodes convert ionic current
+- High CMRR instrumentation amplifier
+- Microvolt to millivolt signals
+- Filtering, isolation, digitisation
+- IEC 60601 safety rules
 
 </Key>
 
@@ -107,9 +122,13 @@ A **differential instrumentation amplifier** amplifies the difference between tw
 
 The classic three op-amp design, described in [inverting and non-inverting amplifiers](/electronics-engineering/inverting-and-non-inverting-amplifier/), sets gain with a single resistor:
 
+<FormulaCard title="Three op-amp instrumentation amplifier gain" legend={[['G', 'differential gain'], ['R_1', 'matched first stage resistors, Ω'], ['R_G', 'gain setting resistor, Ω']]}>
+
 $$
 G = 1 + \frac{2R_1}{R_G}
 $$
+
+</FormulaCard>
 
 <Calculator path="electronics/instrumentation-amplifier-gain" title="Instrumentation Amplifier Gain Calculator" />
 
@@ -125,10 +144,14 @@ A **driven right leg** circuit senses the common mode voltage and feeds an inver
 
 ## Filtering and digitisation
 
-- **High pass filter** (0.05 Hz for diagnostic ECG, 0.5 Hz for monitoring) removes baseline wander from breathing and electrode drift.
-- **Low pass filter** (40 Hz for monitoring, 150 Hz or more for diagnostic ECG) removes high frequency noise and prevents aliasing before sampling, following the [sampling theorem](/electronics-engineering/sampling-theorem/).
-- **Notch filter** at 50 or 60 Hz suppresses remaining mains interference.
-- **ADC:** modern front ends use 16 to 24 bit sigma-delta converters sampling at 250 to 1000 samples per second or more.
+<Steps>
+
+1. **High pass filter** (0.05 Hz for diagnostic ECG, 0.5 Hz for monitoring) removes baseline wander from breathing and electrode drift.
+2. **Low pass filter** (40 Hz for monitoring, 150 Hz or more for diagnostic ECG) removes high frequency noise and prevents aliasing before sampling, following the [sampling theorem](/electronics-engineering/sampling-theorem/).
+3. **Notch filter** at 50 or 60 Hz suppresses remaining mains interference.
+4. **ADC:** modern front ends use 16 to 24 bit sigma-delta converters sampling at 250 to 1000 samples per second or more.
+
+</Steps>
 
 Digital processing then detects QRS complexes, calculates heart rate and classifies rhythms.
 
@@ -159,7 +182,11 @@ Digital processing then detects QRS complexes, calculates heart rate and classif
 
 ## Patient safety
 
-Electrodes create a direct path into the body, so medical equipment must limit leakage current to microamp levels under **IEC 60601-1**. Measures include **isolated power supplies** and **isolation amplifiers or digital isolators** between the patient side and mains powered parts, **defibrillation protection** so the input survives shocks of several kV, and classification of applied parts (B, BF and CF, with CF for direct cardiac contact having the strictest limits). Good [electrical earthing](/electrical-engineering/electrical-earthing/) practice in hospitals adds further protection.
+Electrodes create a direct path into the body, so medical equipment must limit leakage current to microamp levels under **IEC 60601-1**.
+
+Measures include **isolated power supplies** and **isolation amplifiers or digital isolators** between the patient side and mains powered parts, **defibrillation protection** so the input survives shocks of several kV.
+
+They also include classification of applied parts (B, BF and CF, with CF for direct cardiac contact having the strictest limits). Good [electrical earthing](/electrical-engineering/electrical-earthing/) practice in hospitals adds further protection.
 
 ## Biopotential measurement interview and viva questions
 
@@ -173,9 +200,13 @@ Electrodes create a direct path into the body, so medical equipment must limit l
 
 ## Common problems and solutions in biopotential measurement
 
+<div class="v2-dont">
+
 - **Baseline wander:** improve skin preparation, use appropriate high pass filtering.
 - **Mains interference:** check electrode contact and lead dress, use shielded cables and right leg drive.
 - **Motion artefacts:** secure electrodes and cables, use good quality Ag/AgCl electrodes.
 - **EMG noise on ECG:** keep the patient relaxed and warm, use low pass filtering.
+
+</div>
 
 Biopotential measurement links physiology with electronics, and the same front end principles apply in wearables, sleep labs, brain computer interfaces and the myoelectric [prosthetic limbs](/biomedical-engineering/prosthetic-limbs/) that use EMG to control motors.

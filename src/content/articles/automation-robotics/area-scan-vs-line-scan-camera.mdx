@@ -2,15 +2,20 @@
 title: "Area Scan vs Line Scan Cameras: Industrial Camera Types"
 description: "Area scan vs line scan cameras compared: how each sensor builds an image, line rate and exposure, encoder sync, lighting and where each camera type fits."
 pubDate: 2026-11-30
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-30
 discipline: automation-robotics
 subcategory: machine-vision
 focusKeyword: "area scan vs line scan"
 image: { src: /images/featured/area-scan-vs-line-scan-camera.webp, alt: "Area Scan vs Line Scan Cameras: Industrial Camera Types: featured diagram" }
-featuredInline: true
 format: comparison
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Line scan sensor", "4096 or 8192 pixels"]
+  - ["Example line rate", "About 8.2 kHz"]
+  - ["Blur target", "About 1 pixel"]
 tags: [machine-vision, line-scan-camera, area-scan-camera, industrial-camera, inspection]
 faq:
   - q: "Can a line scan camera inspect parts that are not moving?"
@@ -35,16 +40,21 @@ import More from '../../../components/More.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Area scan vs line scan is one of the first decisions when a machine vision station is specified. Both cameras use the same kind of CMOS pixels, lenses and interfaces. What differs is the shape of the sensor, and that changes how the image is formed, how the part must move and how the light is arranged.
+When you specify a machine vision station, **area scan vs line scan** is one of the first choices you make. Both cameras use the same kind of CMOS pixels, lenses and interfaces. What differs is the shape of the sensor, and that changes how the image is formed, how the part must move and how the light is arranged.
 
-The other parts of a vision station are covered in [machine vision components](/automation-robotics/machine-vision-components/).
+In this article we compare the two types, work out the line rate for a paper web, and set up a line scan station step by step. The other parts of a vision station are covered in [machine vision components](/automation-robotics/machine-vision-components/).
 
 <Featured src="/images/featured/area-scan-vs-line-scan-camera.webp" alt="Area Scan vs Line Scan Cameras: Industrial Camera Types: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Area scan vs line scan" kind="noun, machine vision" lead="Four differences to remember">
 
-**Area scan vs line scan** is the choice between two industrial camera sensor layouts. An area scan camera has a 2D pixel array and captures a whole frame in one exposure. A line scan camera has one row of pixels and builds the image line by line while the object moves past, usually triggered by an encoder.
+**Area scan vs line scan** is the choice between two industrial camera sensor layouts: a 2D pixel array that captures a whole frame in one exposure, or one row of pixels that builds the image line by line.
+
+- Area scan: one frame per trigger
+- Line scan: one line per trigger
+- Line scan needs motion
 
 </Key>
 
@@ -110,7 +120,9 @@ Some line scan sensors have two, three or more rows. Colour line scan cameras us
 
 <More title="TDI line scan sensors">
 
-Time delay integration (TDI) sensors have many rows. As the object moves, the charge from one row is passed to the next in step with the motion, so the same point on the object is exposed many times and the signal adds up. This gives more sensitivity at high speed without longer exposure, but the line trigger must track the motion closely.
+Time delay integration (TDI) sensors have many rows.
+
+As the object moves, the charge from one row is passed to the next in step with the motion, so the same point on the object is exposed many times and the signal adds up. This gives more sensitivity at high speed without longer exposure, but the line trigger must track the motion closely.
 
 </More>
 
@@ -137,9 +149,13 @@ $$
 
 where W is the field of view across the web in mm and N is the number of sensor pixels. Along the direction of motion, the pixel size is the distance the web moves between two lines. For square pixels both must be equal, which gives the line rate:
 
+<FormulaCard title="Line rate for square pixels" legend={[['f_line', 'line rate, lines per second'], ['v', 'web speed, mm/s'], ['p_y', 'pixel size along the motion, mm']]}>
+
 $$
 f_{line} = \frac{v}{p_y}
 $$
+
+</FormulaCard>
 
 where v is the web speed in mm/s and p_y is the pixel size along the motion in mm. The exposure time cannot be longer than one line period:
 

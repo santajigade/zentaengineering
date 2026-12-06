@@ -2,15 +2,20 @@
 title: "Soil Moisture Sensors: Types and Working"
 description: "Soil moisture sensors explained: TDR, capacitance, resistance blocks, tensiometers, neutron probes, calibration, installation and a worked TDR example."
 pubDate: 2026-11-16
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-16
 discipline: agricultural-engineering
 subcategory: precision-agriculture
 focusKeyword: "soil moisture sensors"
 image: { src: /images/featured/soil-moisture-sensors.webp, alt: "Soil Moisture Sensors: Types and Working: featured diagram" }
-featuredInline: true
 format: working-principle
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Water permittivity", "about 80"]
+  - ["Dry soil minerals", "about 3 to 5"]
+  - ["Tensiometer limit", "about 80 kPa"]
 tags: [soil-moisture-sensor, tdr, capacitance-sensor, tensiometer, precision-agriculture, irrigation-scheduling]
 faq:
   - q: "Which soil moisture sensor is most accurate?"
@@ -31,14 +36,23 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Soil moisture sensors are the eyes of a modern irrigation system. This article explains how each type of soil moisture sensor works, what it actually measures, how to calibrate and install it, and how to turn a reading into an irrigation decision.
+If you have seen a probe pushed into the ground next to a drip line or a centre pivot, you have met the eyes of a modern irrigation system. Soil moisture sensors tell the grower how much water the root zone holds, or how tightly the soil holds it, so irrigation starts and stops at the right time.
+
+In this article we will see how each type of sensor works and what it actually measures. We will then calibrate and install one, and turn a TDR reading into an irrigation depth.
 
 <Featured src="/images/featured/soil-moisture-sensors.webp" alt="Soil Moisture Sensors: Types and Working: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Soil moisture sensors" kind="noun, agricultural engineering" lead="Four things to remember">
 
-**Soil moisture sensors** are instruments that measure how much water the soil holds, either as volumetric water content or as soil water tension. TDR and capacitance sensors infer water content from the soil dielectric permittivity, while tensiometers and resistance blocks measure how tightly water is held, which tells growers when to irrigate.
+**Soil moisture sensors** are instruments that measure how much water the soil holds, either as volumetric water content or as soil water tension.
+
+- TDR and capacitance: permittivity
+- Tensiometers measure tension
+- Resistance blocks measure tension
+- Calibrate against gravimetric samples
 
 </Key>
 
@@ -46,10 +60,14 @@ Soil moisture sensors are the eyes of a modern irrigation system. This article e
 
 Soil water can be described in two different ways, and every sensor measures one of them.
 
-- **Water content** is the amount of water present. **Gravimetric water content** θg is the mass of water divided by the mass of oven dry soil. **Volumetric water content** θv is the volume of water per unit volume of soil (m³/m³), which is what irrigation calculations need.
-- **Soil water potential** (also called tension or suction) is the energy with which the soil holds the water, in kPa. Plants feel tension, not content. Field capacity is commonly taken near 33 kPa of suction and the permanent wilting point near 1500 kPa.
+<Cards items={[
+  { icon: '', title: 'Water content', text: 'The amount of water present. Gravimetric water content θg is the mass of water divided by the mass of oven dry soil. Volumetric water content θv is the volume of water per unit volume of soil (m³/m³), which is what irrigation calculations need.' },
+  { icon: '', title: 'Soil water potential', text: 'Also called tension or suction: the energy with which the soil holds the water, in kPa. Plants feel tension, not content. Field capacity is commonly taken near 33 kPa of suction and the permanent wilting point near 1500 kPa.' },
+]} />
 
-The two are linked by the **soil water retention curve**, which differs for sand, loam and clay. The same 0.20 m³/m³ can be comfortably wet in a sand and severely dry in a clay, so content readings must always be interpreted against soil specific limits.
+The two are linked by the **soil water retention curve**, which differs for sand, loam and clay.
+
+The same 0.20 m³/m³ can be comfortably wet in a sand and severely dry in a clay, so content readings must always be interpreted against soil specific limits.
 
 The reference method is **gravimetric sampling**: a sample is weighed, dried in an oven at 110 ± 5 °C to constant mass (ASTM D2216) and weighed again. It is used mainly to calibrate field sensors. Volumetric content follows from the dry bulk density:
 
@@ -104,7 +122,9 @@ Most electronic soil moisture sensors exploit one physical fact: the relative pe
 
 ### Time domain reflectometry (TDR)
 
-A TDR probe has two or three parallel steel rods acting as a transmission line. The instrument sends a fast rising voltage pulse along the cable; the pulse travels down the rods, reflects at their open ends and returns. The propagation velocity is v = c ÷ √Ka, so the round trip time over rods of length L gives the permittivity:
+A TDR probe has two or three parallel steel rods acting as a transmission line.
+
+The instrument sends a fast rising voltage pulse along the cable; the pulse travels down the rods, reflects at their open ends and returns. The propagation velocity is v = c ÷ √Ka, so the round trip time over rods of length L gives the permittivity:
 
 $$
 K_a = \left(\frac{c\,t}{2L}\right)^2
@@ -112,27 +132,45 @@ $$
 
 Topp, Davis and Annan (1980) fitted a widely used empirical equation relating Ka to volumetric water content for many mineral soils:
 
+<FormulaCard title="Topp equation" legend={[["θv", "volumetric water content, m³/m³"], ["Ka", "apparent permittivity (dimensionless)"]]}>
+
 $$
 \theta_v = -5.3\times10^{-2} + 2.92\times10^{-2}K_a - 5.5\times10^{-4}K_a^2 + 4.3\times10^{-6}K_a^3
 $$
 
-TDR is accurate, needs little soil specific calibration in mineral soils and also measures bulk electrical conductivity from the signal attenuation. Its drawbacks are cost and signal loss in very saline or heavy clay soils. Organic and volcanic soils need their own calibration.
+</FormulaCard>
+
+TDR is accurate, needs little soil specific calibration in mineral soils and also measures bulk electrical conductivity from the signal attenuation.
+
+Its drawbacks are cost and signal loss in very saline or heavy clay soils. Organic and volcanic soils need their own calibration.
 
 ### Capacitance and FDR sensors
 
-Capacitance sensors place two electrodes (rings on an access tube, or flat plates or prongs) in the soil, which forms the dielectric of a capacitor. The capacitor is part of an oscillator circuit, so the oscillation frequency shifts as water content changes; such devices are often called **frequency domain reflectometry (FDR)** sensors. They are cheaper, use little power and suit data loggers and wireless nodes, which is why they dominate [precision agriculture](/agricultural-engineering/precision-agriculture-technologies/) networks. Their sensing volume is small and concentrated near the electrodes, so air gaps cause large errors, and readings are more affected by salinity and temperature than TDR. A soil specific calibration against gravimetric samples is recommended.
+Capacitance sensors place two electrodes (rings on an access tube, or flat plates or prongs) in the soil, which forms the dielectric of a capacitor. The capacitor is part of an oscillator circuit, so the oscillation frequency shifts as water content changes; such devices are often called **frequency domain reflectometry (FDR)** sensors.
+
+They are cheaper, use little power and suit data loggers and wireless nodes, which is why they dominate [precision agriculture](/agricultural-engineering/precision-agriculture-technologies/) networks.
+
+Their sensing volume is small and concentrated near the electrodes, so air gaps cause large errors, and readings are more affected by salinity and temperature than TDR. A soil specific calibration against gravimetric samples is recommended.
 
 ### Electrical resistance blocks
 
-**Gypsum blocks** and **granular matrix sensors** contain two electrodes embedded in a porous material that comes into water equilibrium with the surrounding soil. As the soil dries, the block dries, and resistance between the electrodes rises. The reading is converted to soil water tension. They are cheap and suit the drier range but respond slowly. Bare metal prong sensors sold for hobby use measure soil resistance directly, which depends strongly on salt content, so they only give a rough wet or dry indication.
+**Gypsum blocks** and **granular matrix sensors** contain two electrodes embedded in a porous material that comes into water equilibrium with the surrounding soil. As the soil dries, the block dries, and resistance between the electrodes rises.
+
+The reading is converted to soil water tension. They are cheap and suit the drier range but respond slowly.
+
+Bare metal prong sensors sold for hobby use measure soil resistance directly, which depends strongly on salt content, so they only give a rough wet or dry indication.
 
 ### Tensiometers
 
-A tensiometer is a sealed water filled tube with a porous ceramic cup at the bottom and a vacuum gauge or pressure transducer at the top. As the soil dries, water is drawn out through the cup into the soil, creating suction in the tube that equals the soil water tension. When the soil is wetted, water flows back in and the reading falls. Tensiometers measure what the plant feels and need no soil calibration, but they only work up to about 80 kPa of suction because the water column breaks (cavitates) beyond that.
+A tensiometer is a sealed water filled tube with a porous ceramic cup at the bottom and a vacuum gauge or pressure transducer at the top. As the soil dries, water is drawn out through the cup into the soil, creating suction in the tube that equals the soil water tension.
+
+When the soil is wetted, water flows back in and the reading falls. Tensiometers measure what the plant feels and need no soil calibration, but they only work up to about 80 kPa of suction because the water column breaks (cavitates) beyond that.
 
 ### Neutron probes
 
-A neutron moisture meter lowers a radioactive source of fast neutrons into an access tube. Collisions with hydrogen nuclei, mostly in soil water, slow the neutrons, and a detector counts the slow (thermal) neutrons returning. The count rate rises with water content. It requires a radiation licence, so it is used mainly in research.
+A neutron moisture meter lowers a radioactive source of fast neutrons into an access tube. Collisions with hydrogen nuclei, mostly in soil water, slow the neutrons, and a detector counts the slow (thermal) neutrons returning.
+
+The count rate rises with water content. It requires a radiation licence, so it is used mainly in research.
 
 ## Comparison of soil moisture sensors
 
@@ -177,6 +215,8 @@ The deficit then feeds straight into an irrigation schedule, as shown in [irriga
 
 ## Installation and calibration
 
+<div class="v2-do">
+
 - **Location:** choose a spot representative of the irrigation zone, avoiding wheel tracks, low wet spots and field edges. Use at least two locations per zone.
 - **Depth:** install in the active root zone, typically one sensor in the upper root zone and one near the bottom of the roots. For drip irrigation, place sensors in the wetted bulb near an emitter.
 - **Contact:** sensors must touch undisturbed soil with no air gaps. Use the manufacturer's installation tool or a slurry of native soil, and backfill carefully.
@@ -184,9 +224,15 @@ The deficit then feeds straight into an irrigation schedule, as shown in [irriga
 - **Signals:** field sensors usually output an analogue voltage, 4 to 20 mA, SDI-12 or Modbus RS-485 for a logger or [PLC](/automation-robotics/plc-hardware-selection/), and many connect through LoRaWAN or cellular nodes.
 - **Checks:** confirm readings rise after every irrigation or rain.
 
+</div>
+
 ## Using soil moisture sensors for irrigation
 
-Readings are compared with soil limits. Irrigation starts when the root zone has used the **management allowed depletion**, a fraction of the available water between field capacity and wilting point, and stops before the soil passes field capacity, which would only cause drainage and nutrient leaching. With tensiometers, the trigger is a tension value suited to the crop and soil. This closed loop logic is described in [automated irrigation control](/agricultural-engineering/automated-irrigation-control/), and the trade-offs between delivery methods in [drip vs sprinkler irrigation](/agricultural-engineering/drip-vs-sprinkler-irrigation/). FAO Paper 56 explains how the depletion fraction varies with crop and evaporative demand.
+Readings are compared with soil limits. Irrigation starts when the root zone has used the **management allowed depletion**, a fraction of the available water between field capacity and wilting point, and stops before the soil passes field capacity, which would only cause drainage and nutrient leaching.
+
+With tensiometers, the trigger is a tension value suited to the crop and soil. This closed loop logic is described in [automated irrigation control](/agricultural-engineering/automated-irrigation-control/), and the trade-offs between delivery methods in [drip vs sprinkler irrigation](/agricultural-engineering/drip-vs-sprinkler-irrigation/).
+
+FAO Paper 56 explains how the depletion fraction varies with crop and evaporative demand.
 
 ## Soil moisture sensors interview and viva questions
 

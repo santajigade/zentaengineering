@@ -2,15 +2,16 @@
 title: "CPU Scheduling Algorithms Explained"
 description: "CPU scheduling algorithms explained: FCFS, SJF, SRTF, priority, round robin and multilevel queues, with criteria, Gantt charts and a worked example."
 pubDate: 2026-11-14
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-14
 discipline: computer-science
 subcategory: operating-systems
 focusKeyword: "cpu scheduling algorithms"
 image: { src: /images/featured/cpu-scheduling-algorithms.webp, alt: "CPU Scheduling Algorithms Explained: featured diagram" }
-featuredInline: true
 format: explanation
 pillar: false
 math: true
+design: v2
 tags: [cpu-scheduling, operating-systems, round-robin, sjf, fcfs]
 faq:
   - q: "Which CPU scheduling algorithm is the best?"
@@ -29,23 +30,35 @@ references:
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 import QA from '../../../components/v2/QA.astro';
 
-CPU scheduling algorithms decide how a single processor core is shared among many ready programs. A modern computer keeps dozens or hundreds of processes alive at once, but each core can execute only one thread at a time. The scheduler picks the next one, and its choice shapes how fast programs finish, how responsive the desktop feels and whether any job is left waiting forever.
+Your computer keeps dozens or hundreds of processes alive at once, but each core can execute only one thread at a time. **CPU scheduling algorithms** decide how that core is shared among the ready programs.
+
+The scheduler's choice shapes how fast programs finish, how responsive the desktop feels and whether any job is left waiting forever. In this article we will go through FCFS, SJF, priority, round robin and MLFQ, and compare three of them on the same four processes with Gantt charts.
 
 <Featured src="/images/featured/cpu-scheduling-algorithms.webp" alt="CPU Scheduling Algorithms Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="CPU scheduling algorithms" kind="noun, operating systems" lead="Common algorithms">
 
-**CPU scheduling algorithms** are the rules an operating system uses to choose which ready process or thread runs next on the processor. Common ones are first come first served, shortest job first, priority and round robin. Each trades off waiting time, response time, throughput and fairness differently, so real systems often combine them.
+**CPU scheduling algorithms** are the rules an operating system uses to choose which ready process or thread runs next on the processor. Each trades off waiting, response, throughput and fairness.
+
+- First come first served
+- Shortest job first
+- Priority scheduling
+- Round robin
 
 </Key>
 
 ## Why CPU scheduling is needed
 
-Most programs alternate between **CPU bursts** (computing) and **I/O bursts** (waiting for disk, network or user input). Silberschatz describes this as the CPU and I/O burst cycle. While one process waits for I/O, the CPU would sit idle unless another ready process is given the core. Scheduling keeps the CPU busy and is the basis of multiprogramming.
+Most programs alternate between **CPU bursts** (computing) and **I/O bursts** (waiting for disk, network or user input). Silberschatz describes this as the CPU and I/O burst cycle.
 
-Processes waiting for the CPU sit in the **ready queue**, which is usually a set of linked lists of process control blocks (see [process vs thread](/computer-science/process-vs-thread/) for what a PCB holds). The **short term scheduler** picks one, and the **dispatcher** performs the context switch, switches to user mode and jumps to the right instruction. The time this takes is the **dispatch latency**, pure overhead that every switch adds.
+While one process waits for I/O, the CPU would sit idle unless another ready process is given the core. Scheduling keeps the CPU busy and is the basis of multiprogramming.
+
+Processes waiting for the CPU sit in the **ready queue**, which is usually a set of linked lists of process control blocks (see [process vs thread](/computer-science/process-vs-thread/) for what a PCB holds).
+
+The **short term scheduler** picks one, and the **dispatcher** performs the context switch, switches to user mode and jumps to the right instruction. The time this takes is the **dispatch latency**, pure overhead that every switch adds.
 
 A scheduling decision can occur when a process:
 
@@ -66,7 +79,9 @@ If scheduling happens only in cases 1 and 4, the scheme is **non-preemptive**. I
 | Waiting time | Total time spent in the ready queue | Minimize |
 | Response time | Time from arrival to the first time the process runs | Minimize |
 
-Batch systems care most about throughput and turnaround. Interactive systems care about response time. Real time systems care about meeting deadlines. No algorithm wins on all criteria.
+Batch systems care most about throughput and turnaround. Interactive systems care about response time.
+
+Real time systems care about meeting deadlines. No algorithm wins on all criteria.
 
 ## Main CPU scheduling algorithms
 
@@ -76,11 +91,17 @@ The process that requests the CPU first gets it first, using a simple FIFO queue
 
 ### Shortest job first (SJF)
 
-The scheduler picks the process with the shortest next CPU burst. For a given set of processes, SJF is provably optimal: it gives the minimum average waiting time, because moving a short job ahead of a long one reduces the short job's wait by more than it increases the long one's. The difficulty is that the next burst length is not known, so systems estimate it with an exponential average of previous bursts:
+The scheduler picks the process with the shortest next CPU burst.
+
+For a given set of processes, SJF is provably optimal: it gives the minimum average waiting time, because moving a short job ahead of a long one reduces the short job's wait by more than it increases the long one's. The difficulty is that the next burst length is not known, so systems estimate it with an exponential average of previous bursts:
+
+<FormulaCard title="Exponential average burst prediction" legend={[['τ n+1', 'next burst prediction'], ['t n', 'length of the latest burst'], ['τ n', 'previous prediction'], ['α', 'between 0 and 1, often 0.5']]}>
 
 $$
 \tau_{n+1} = \alpha \, t_n + (1 - \alpha)\, \tau_n
 $$
+
+</FormulaCard>
 
 where t_n is the length of the latest burst, τ_n is the previous prediction and α is between 0 and 1 (often 0.5).
 
@@ -90,17 +111,27 @@ This is the preemptive version of SJF. When a new process arrives with a burst s
 
 ### Priority scheduling
 
-Each process has a priority number and the highest priority ready process runs. SJF is a special case where priority is the inverse of the predicted burst. Priority scheduling can be preemptive or not. Its main risk is **starvation** (indefinite blocking) of low priority processes, solved by **aging**, which slowly raises the priority of processes that have waited a long time.
+Each process has a priority number and the highest priority ready process runs. SJF is a special case where priority is the inverse of the predicted burst. Priority scheduling can be preemptive or not.
+
+Its main risk is **starvation** (indefinite blocking) of low priority processes, solved by **aging**, which slowly raises the priority of processes that have waited a long time.
 
 ### Round robin (RR)
 
-Round robin is FCFS with preemption. Each process gets a small unit of CPU time called a **time quantum** or time slice, typically 10 to 100 ms according to Silberschatz. When the quantum expires, a timer interrupt moves the process to the tail of the ready queue. With n ready processes and quantum q, no process waits more than (n − 1) × q before its next turn, which gives good response time.
+Round robin is FCFS with preemption. Each process gets a small unit of CPU time called a **time quantum** or time slice, typically 10 to 100 ms according to Silberschatz.
 
-The quantum size matters. A very large quantum makes RR behave like FCFS. A very small one wastes time on context switches. Silberschatz gives the rule of thumb that about 80% of CPU bursts should be shorter than the quantum.
+When the quantum expires, a timer interrupt moves the process to the tail of the ready queue. With n ready processes and quantum q, no process waits more than (n − 1) × q before its next turn, which gives good response time.
+
+The quantum size matters. A very large quantum makes RR behave like FCFS. A very small one wastes time on context switches.
+
+Silberschatz gives the rule of thumb that about 80% of CPU bursts should be shorter than the quantum.
 
 ### Multilevel queue and multilevel feedback queue
 
-A **multilevel queue** splits the ready queue into separate queues, for example real time, system, interactive and batch, each with its own algorithm and a fixed priority between queues. A **multilevel feedback queue (MLFQ)** lets processes move between queues: a process that uses its whole quantum drops to a lower priority queue, while one that gives up the CPU early for I/O stays high. OSTEP explains that MLFQ learns from observed behaviour, favouring short interactive jobs without knowing burst lengths in advance, and uses a periodic priority boost to prevent starvation.
+A **multilevel queue** splits the ready queue into separate queues, for example real time, system, interactive and batch, each with its own algorithm and a fixed priority between queues.
+
+A **multilevel feedback queue (MLFQ)** lets processes move between queues: a process that uses its whole quantum drops to a lower priority queue, while one that gives up the CPU early for I/O stays high.
+
+OSTEP explains that MLFQ learns from observed behaviour, favouring short interactive jobs without knowing burst lengths in advance, and uses a periodic priority boost to prevent starvation.
 
 ## Worked example with Gantt charts
 
@@ -148,10 +179,21 @@ A **multilevel queue** splits the ready queue into separate queues, for example 
 <Example>
 <dl>
 <dt>Given</dt><dd>Four processes arrive at time 0 in the order P1, P2, P3, P4 with CPU bursts of 6, 8, 7 and 3 ms.</dd>
+
 <dt>Find</dt><dd>Average waiting time and average turnaround time under FCFS, non-preemptive SJF and round robin with a 4 ms quantum.</dd>
+
 <dt>Assumptions</dt><dd>One CPU core, no I/O, context switch time ignored, ties broken by arrival order.</dd>
-<dt>Solution</dt><dd>Turnaround = completion time minus arrival time; waiting = turnaround minus burst.<br />FCFS: completions 6, 14, 21, 24. Waiting 0, 6, 14, 21, average 41 ÷ 4 = 10.25 ms. Turnaround average 65 ÷ 4 = 16.25 ms.<br />SJF: order P4, P1, P3, P2, completions P4 = 3, P1 = 9, P3 = 16, P2 = 24. Waiting P1 = 3, P2 = 16, P3 = 9, P4 = 0, average 28 ÷ 4 = 7 ms. Turnaround average 52 ÷ 4 = 13 ms.<br />RR q = 4: P1 0 to 4, P2 4 to 8, P3 8 to 12, P4 12 to 15, P1 15 to 17, P2 17 to 21, P3 21 to 24. Completions P1 = 17, P2 = 21, P3 = 24, P4 = 15. Waiting 11, 13, 17, 12, average 53 ÷ 4 = 13.25 ms. Turnaround average 77 ÷ 4 = 19.25 ms.</dd>
+
+<dt>Solution</dt><dd>Turnaround = completion time minus arrival time; waiting = turnaround minus burst.</dd>
+
+<dd>FCFS: completions 6, 14, 21, 24. Waiting 0, 6, 14, 21, average 41 ÷ 4 = 10.25 ms. Turnaround average 65 ÷ 4 = 16.25 ms.</dd>
+
+<dd>SJF: order P4, P1, P3, P2, completions P4 = 3, P1 = 9, P3 = 16, P2 = 24. Waiting P1 = 3, P2 = 16, P3 = 9, P4 = 0, average 28 ÷ 4 = 7 ms. Turnaround average 52 ÷ 4 = 13 ms.</dd>
+
+<dd>RR q = 4: P1 0 to 4, P2 4 to 8, P3 8 to 12, P4 12 to 15, P1 15 to 17, P2 17 to 21, P3 21 to 24. Completions P1 = 17, P2 = 21, P3 = 24, P4 = 15. Waiting 11, 13, 17, 12, average 53 ÷ 4 = 13.25 ms. Turnaround average 77 ÷ 4 = 19.25 ms.</dd>
+
 <dt>Answer</dt><dd><strong>Average waiting time: FCFS 10.25 ms, SJF 7 ms, RR 13.25 ms. Average turnaround: 16.25 ms, 13 ms and 19.25 ms</strong></dd>
+
 <dt>Limitations</dt><dd>RR has the worst averages here but gives every process its first turn within 12 ms, while FCFS makes P4 wait 21 ms. Real systems add context switch overhead and I/O, and SJF needs burst lengths that must be predicted.</dd>
 </dl>
 </Example>
@@ -174,9 +216,13 @@ This matches the textbook result that SJF minimizes average waiting time, and sh
 
 </div>
 
+<FormulaCard title="Turnaround and waiting time" legend={[['TAT', 'turnaround time, ms'], ['WT', 'waiting time, ms'], ['t completion, t arrival', 'completion and arrival times'], ['t burst', 'CPU burst time']]}>
+
 $$
 \text{TAT} = t_\text{completion} - t_\text{arrival}, \qquad \text{WT} = \text{TAT} - t_\text{burst}
 $$
+
+</FormulaCard>
 
 ## CPU scheduling algorithms compared
 
@@ -193,7 +239,13 @@ $$
 
 Real kernels schedule threads rather than processes and must also handle multiple cores, keeping a thread on the same core where possible (processor affinity) and balancing load between cores. Tanenbaum describes Windows as using 32 priority levels with round robin inside each level and temporary priority boosts for threads that finish I/O.
 
-Linux used the **Completely Fair Scheduler (CFS)** from kernel 2.6.23. CFS tracks each task's virtual runtime and runs the task that has received the least, keeping tasks in a red black tree, so selection cost grows with the logarithm of the number of tasks (see [Big O notation](/computer-science/big-o-notation/)). Since kernel 6.6 the default fair class uses **EEVDF** (Earliest Eligible Virtual Deadline First), which keeps the fairness goal but chooses among eligible tasks by virtual deadline to improve latency. Embedded and real time systems, often running on the chips described in [microcontroller vs microprocessor](/electronics-engineering/microcontroller-vs-microprocessor/), use fixed priority preemptive scheduling so that deadlines can be analysed.
+Linux used the **Completely Fair Scheduler (CFS)** from kernel 2.6.23.
+
+CFS tracks each task's virtual runtime and runs the task that has received the least, keeping tasks in a red black tree, so selection cost grows with the logarithm of the number of tasks (see [Big O notation](/computer-science/big-o-notation/)).
+
+Since kernel 6.6 the default fair class uses **EEVDF** (Earliest Eligible Virtual Deadline First), which keeps the fairness goal but chooses among eligible tasks by virtual deadline to improve latency.
+
+Embedded and real time systems, often running on the chips described in [microcontroller vs microprocessor](/electronics-engineering/microcontroller-vs-microprocessor/), use fixed priority preemptive scheduling so that deadlines can be analysed.
 
 ## CPU scheduling algorithms interview and viva questions
 

@@ -3,15 +3,15 @@ title: "Database Normalization: 1NF, 2NF and 3NF Explained"
 description: "Database normalization explained: anomalies, functional dependencies, keys, first, second and third normal form and BCNF, with a step-by-step worked example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-19
+updatedDate: 2026-12-06
 discipline: computer-science
 subcategory: databases
 focusKeyword: "database normalization"
 image: { src: /images/featured/database-normalization.webp, alt: "Database Normalization: 1NF, 2NF and 3NF Explained: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
 math: false
+design: v2
 tags: [normalization, relational-database, 1nf, 2nf, 3nf, bcnf]
 faq:
   - q: "Why do we normalize a database?"
@@ -30,15 +30,23 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import Cards from '../../../components/v2/Cards.astro';
 import QA from '../../../components/v2/QA.astro';
 
-A relational database stores data in tables of rows and columns. Poor table design repeats the same information in many rows, so a single change must be made in many places and mistakes creep in. Normalization, introduced by Edgar Codd in the early 1970s, is a set of rules for splitting tables so that data stays consistent.
+A relational database, like the one behind many apps you use, stores data in tables of rows and columns. Poor table design repeats the same information in many rows, so one change must be made in many places and mistakes creep in. **Database normalization**, introduced by Edgar Codd in the early 1970s, is a set of rules for splitting tables so that data stays consistent.
+
+In this article we will start from one messy enrolment table and its anomalies, learn the key concepts, and take it step by step through 1NF, 2NF and 3NF. You will also see how keys in SQL enforce the design, and when it makes sense to break the rules.
 
 <Featured src="/images/featured/database-normalization.webp" alt="Database Normalization: 1NF, 2NF and 3NF Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Database normalization" kind="noun, databases" lead="The normal forms">
 
-**Database normalization** organises relational tables so each fact is stored in exactly one place, removing redundancy and update, insert and delete anomalies. **1NF** requires atomic values. **2NF** removes attributes depending on only part of a composite key. **3NF** removes attributes depending on other non-key attributes. Most transactional databases target 3NF or BCNF.
+**Database normalization** organises relational tables so each fact is stored in exactly one place, removing redundancy and update, insert and delete anomalies.
+
+- 1NF: atomic values
+- 2NF: no partial key dependency
+- 3NF: no transitive dependency
+- Transactional databases: 3NF or BCNF
 
 </Key>
 
@@ -56,18 +64,22 @@ Consider a single table for course enrolments:
 
 This design causes three anomalies:
 
-- **Update anomaly:** if Rao's phone changes, every row for CS201 must change; missing one leaves inconsistent data.
-- **Insertion anomaly:** a new course cannot be recorded until a student enrols in it.
-- **Deletion anomaly:** if Vikram and Asha drop CS201, the fact that Rao teaches it disappears.
+<Cards items={[
+  { icon: '', title: 'Update anomaly', text: "If Rao's phone changes, every row for CS201 must change; missing one leaves inconsistent data." },
+  { icon: '', title: 'Insertion anomaly', text: 'A new course cannot be recorded until a student enrols in it.' },
+  { icon: '', title: 'Deletion anomaly', text: 'If Vikram and Asha drop CS201, the fact that Rao teaches it disappears.' },
+]} />
 
 ## Key concepts
 
-- **Functional dependency (X → Y):** the value of X determines the value of Y. CourseID → CourseTitle means each course ID has exactly one title.
-- **Candidate key:** a minimal set of attributes that uniquely identifies a row. One is chosen as the **primary key**.
-- **Composite key:** a key made of more than one attribute, such as (StudentID, CourseID).
-- **Prime attribute:** an attribute that is part of some candidate key.
-- **Partial dependency:** a non-prime attribute depends on part of a composite key.
-- **Transitive dependency:** a non-prime attribute depends on another non-prime attribute, which depends on the key.
+<Cards items={[
+  { icon: '', title: 'Functional dependency (X → Y)', text: 'The value of X determines the value of Y. CourseID → CourseTitle means each course ID has exactly one title.' },
+  { icon: '', title: 'Candidate key', text: 'A minimal set of attributes that uniquely identifies a row. One is chosen as the primary key.' },
+  { icon: '', title: 'Composite key', text: 'A key made of more than one attribute, such as (StudentID, CourseID).' },
+  { icon: '', title: 'Prime attribute', text: 'An attribute that is part of some candidate key.' },
+  { icon: '', title: 'Partial dependency', text: 'A non-prime attribute depends on part of a composite key.' },
+  { icon: '', title: 'Transitive dependency', text: 'A non-prime attribute depends on another non-prime attribute, which depends on the key.' },
+]} />
 
 ## First normal form (1NF)
 
@@ -116,17 +128,24 @@ In the Course table, CourseID → Instructor and Instructor → InstructorPhone,
 <Example>
 <dl>
 <dt>Given</dt><dd>The original enrolment table with functional dependencies StudentID → StudentName; CourseID → CourseTitle, Instructor; Instructor → InstructorPhone.</dd>
+
 <dt>Find</dt><dd>A 3NF design and how it fixes the update anomaly.</dd>
+
 <dt>Assumptions</dt><dd>Each course has one instructor; each instructor has one phone; instructor names are replaced by an InstructorID key.</dd>
+
 <dt>Solution</dt><dd>1NF: one row per (StudentID, CourseID); already satisfied<br />2NF: remove partial dependencies into Student(StudentID, StudentName) and Course(CourseID, CourseTitle, InstructorID), keeping Enrolment(StudentID, CourseID)<br />3NF: remove the transitive dependency into Instructor(InstructorID, Name, Phone)</dd>
+
 <dt>Answer</dt><dd><strong>Four tables: Student, Enrolment, Course and Instructor. Rao's phone is now stored once, so changing it is a single row update</strong></dd>
+
 <dt>Limitations</dt><dd>Queries that need all the details must now join tables; indexes on the key columns keep those joins fast.</dd>
 </dl>
 </Example>
 
 ## Normalization and keys in SQL
 
-In SQL, each normalized table becomes a CREATE TABLE statement with a PRIMARY KEY, and each relationship becomes a FOREIGN KEY constraint that references the parent table. The database then refuses an enrolment for a course that does not exist, or the deletion of a course that still has enrolments, unless a cascade rule says otherwise. This makes the design rules enforceable rather than just documented.
+In SQL, each normalized table becomes a CREATE TABLE statement with a PRIMARY KEY, and each relationship becomes a FOREIGN KEY constraint that references the parent table.
+
+The database then refuses an enrolment for a course that does not exist, or the deletion of a course that still has enrolments, unless a cascade rule says otherwise. This makes the design rules enforceable rather than just documented.
 
 ## Denormalization: when to break the rules
 

@@ -2,15 +2,19 @@
 title: "Retrieval Augmented Generation (RAG) Explained"
 description: "Retrieval augmented generation explained: chunking, embeddings, vector search, prompt building and LLM answers, with a worked cosine similarity example."
 pubDate: 2026-11-21
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-21
 discipline: ai-data-engineering
 subcategory: generative-ai
 focusKeyword: "retrieval augmented generation"
 image: { src: /images/featured/retrieval-augmented-generation.webp, alt: "Retrieval Augmented Generation (RAG) Explained: featured diagram" }
-featuredInline: true
 format: explanation
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Chunk size in RAG paper", "100 words"]
+  - ["DPR vs BM25", "9% to 19% better top-20"]
 tags: [rag, retrieval-augmented-generation, vector-search, embeddings, large-language-models]
 faq:
   - q: "Does RAG stop a language model from hallucinating?"
@@ -31,14 +35,24 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
 
-Retrieval augmented generation lets a language model answer from your own documents instead of only from what it memorised during training. A plain LLM stores its knowledge in its weights, which are fixed at training time and cannot point to where a fact came from. RAG adds a search step in front of the model: find the passages that match the question, paste them into the prompt, and let the model write the answer from them.
+Ask a plain language model about a document it never saw, and it can only answer from what it memorised in training. **Retrieval augmented generation** lets it answer from your own documents instead. We add a search step in front of the model, paste the matching passages into the prompt, and let the model answer from them.
+
+In this article you will follow the indexing and query paths, see how cosine similarity ranks chunks, and work out how many chunks fit in a prompt. You will also see the design choices that decide quality and the limits of the method.
 
 <Featured src="/images/featured/retrieval-augmented-generation.webp" alt="Retrieval Augmented Generation (RAG) Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Retrieval augmented generation" kind="noun, generative AI" lead="Four steps on every question">
 
-**Retrieval augmented generation (RAG)** is a method that answers a question by first searching a document collection for relevant passages and then giving those passages to a large language model together with the question. The model writes its answer from the retrieved text, so answers can use private or recent documents and cite their sources.
+**Retrieval augmented generation (RAG)** answers a question by searching a document collection for relevant passages and giving them to a large language model with the question, so answers can use private or recent documents and cite sources.
+
+- Embed the question
+- Search the vector index
+- Build the augmented prompt
+- Generate the answer
 
 </Key>
 
@@ -48,7 +62,9 @@ Retrieval augmented generation lets a language model answer from your own docume
 
 A [large language model](/ai-data-engineering/how-large-language-models-work/) predicts the most plausible next token. When its training data is thin or out of date on a topic, a plausible answer can still be wrong, and the model has no way to show where the claim came from. It also knows nothing about documents it never saw, such as a plant's own maintenance procedures.
 
-Lewis and colleagues (2020) described this as combining two kinds of memory. The **parametric memory** is the knowledge stored in the generator's weights. The **non-parametric memory** is an external index of text passages that a retriever can search. In their system the retriever was Dense Passage Retrieval (DPR) and the generator was a pre-trained sequence to sequence model, BART. Because the index sits outside the model, it can be replaced to update the system's knowledge without retraining the generator.
+Lewis and colleagues (2020) described this as combining two kinds of memory. The **parametric memory** is the knowledge stored in the generator's weights. The **non-parametric memory** is an external index of text passages that a retriever can search.
+
+In their system the retriever was Dense Passage Retrieval (DPR) and the generator was a pre-trained sequence to sequence model, BART. Because the index sits outside the model, it can be replaced to update the system's knowledge without retraining the generator.
 
 ## The RAG pipeline
 
@@ -105,25 +121,37 @@ Indexing runs offline, once for the document collection and again when documents
 
 ### Offline indexing
 
+<Steps>
+
 1. Collect the documents: manuals, standards, procedures, reports or web pages.
 2. Split each document into short passages, called chunks. Lewis and colleagues split Wikipedia into passages of 100 words, following DPR. Chunks must be small enough to fit several into a prompt but large enough to carry a complete idea.
 3. Pass each chunk through an embedding model to get a dense vector. See [tokenization and embeddings](/ai-data-engineering/tokenization-and-embeddings/) for how text becomes vectors.
 4. Save each vector with its chunk text and source in a vector index. Moving and cleaning the documents into this store is ordinary data engineering, much like an [ETL or ELT pipeline](/ai-data-engineering/etl-vs-elt/).
 
+</Steps>
+
 ### Online query
+
+<Steps>
 
 1. Embed the question with the same embedding model, so the query and the chunks live in the same vector space.
 2. Search the index for the k chunk vectors with the highest similarity to the query vector.
 3. Put the retrieved chunks and the question into one prompt, with an instruction to answer from the given text.
 4. The LLM writes the answer, ideally citing the chunks it used.
 
+</Steps>
+
 ## How retrieval works
 
 The retriever scores every chunk against the query. In the vector space model described by Manning, Raghavan and Schütze, a common score is **cosine similarity**, the cosine of the angle between two vectors:
 
+<FormulaCard title="Cosine similarity" legend={[['q', 'query vector'], ['d', 'chunk vector'], ['cos θ', 'from −1 to 1, dimensionless']]}>
+
 $$
 \cos\theta = \frac{\mathbf{q}\cdot\mathbf{d}}{\lVert\mathbf{q}\rVert\,\lVert\mathbf{d}\rVert}
 $$
+
+</FormulaCard>
 
 A score near 1 means the vectors point the same way, which for a good embedding model means similar meaning. DPR uses two separate BERT encoders, one for questions and one for passages, and scores a pair by the dot product of their vectors:
 
@@ -143,29 +171,40 @@ $$
 p(y \mid x) \approx \sum_{z \in \text{top-}k} p_\eta(z \mid x)\, p_\theta(y \mid x, z)
 $$
 
-The paper gives two versions. **RAG-Sequence** uses the same document for the whole answer and then combines across documents. **RAG-Token** can draw on a different document for each generated token. The retriever and generator were trained together, end to end, on question and answer pairs. On open domain question answering, RAG set new state of the art results on several benchmarks, and human raters judged its generated text more factual and specific than a generator without retrieval.
+The paper gives two versions. **RAG-Sequence** uses the same document for the whole answer and then combines across documents. **RAG-Token** can draw on a different document for each generated token.
+
+The retriever and generator were trained together, end to end, on question and answer pairs. On open domain question answering, RAG set new state of the art results on several benchmarks, and human raters judged its generated text more factual and specific than a generator without retrieval.
 
 Most RAG systems built today on general purpose LLMs skip the joint training and simply paste the top-k chunks into the prompt.
 
 <Example>
 <dl>
 <dt>Given</dt><dd>A query vector q = (0.8, 0.4, 0.2) and three chunk vectors from a pump manual: A, seal replacement = (0.9, 0.3, 0.1); B, motor wiring = (0.1, 0.9, 0.2); C, bearing lubrication = (0.6, 0.2, 0.7). The LLM context window is 4096 tokens. The instructions and question take 300 tokens, 500 tokens are kept free for the answer, and each chunk is 512 tokens.</dd>
+
 <dt>Find</dt><dd>The ranking of the three chunks by cosine similarity, and the largest number of whole chunks that fit in the prompt.</dd>
+
 <dt>Assumptions</dt><dd>Three dimensional vectors stand in for real embeddings, which have hundreds of dimensions. All chunks are the same length.</dd>
-<dt>Solution</dt><dd>‖q‖ = √(0.64 + 0.16 + 0.04) = √0.84 = 0.917<br />A: q · A = 0.72 + 0.12 + 0.02 = 0.86; ‖A‖ = √0.91 = 0.954; cos = 0.86 ÷ (0.917 × 0.954) = 0.984<br />B: q · B = 0.08 + 0.36 + 0.04 = 0.48; ‖B‖ = √0.86 = 0.927; cos = 0.48 ÷ (0.917 × 0.927) = 0.565<br />C: q · C = 0.48 + 0.08 + 0.14 = 0.70; ‖C‖ = √0.89 = 0.943; cos = 0.70 ÷ (0.917 × 0.943) = 0.810<br />Space for chunks = 4096 − 300 − 500 = 3296 tokens; 3296 ÷ 512 = 6.44, so 6 whole chunks (3072 tokens)</dd>
+
+<dt>Solution</dt><dd>‖q‖ = √(0.64 + 0.16 + 0.04) = √0.84 = 0.917<br />A: q · A = 0.72 + 0.12 + 0.02 = 0.86; ‖A‖ = √0.91 = 0.954; cos = 0.86 ÷ (0.917 × 0.954) = 0.984<br />B: q · B = 0.08 + 0.36 + 0.04 = 0.48; ‖B‖ = √0.86 = 0.927; cos = 0.48 ÷ (0.917 × 0.927) = 0.565</dd>
+
+<dd>C: q · C = 0.48 + 0.08 + 0.14 = 0.70; ‖C‖ = √0.89 = 0.943; cos = 0.70 ÷ (0.917 × 0.943) = 0.810<br />Space for chunks = 4096 − 300 − 500 = 3296 tokens; 3296 ÷ 512 = 6.44, so 6 whole chunks (3072 tokens)</dd>
+
 <dt>Answer</dt><dd><strong>Ranking: A (0.984), C (0.810), B (0.565). Up to 6 chunks of 512 tokens fit, using 3872 of 4096 tokens in total.</strong></dd>
+
 <dt>Limitations</dt><dd>A high similarity score means similar direction in the embedding space, not a correct or complete answer. Real token counts depend on the tokenizer, and a chunk boundary can cut an instruction in half.</dd>
 </dl>
 </Example>
 
 ## Design choices that decide RAG quality
 
-- Chunk size and overlap. Short chunks match the query precisely but may lose context. Long chunks carry context but use up the prompt budget, as the example shows.
-- The embedding model. Use one trained for retrieval, and embed queries and chunks with the same model.
-- k, the number of chunks. More chunks raise the chance that the answer is included, but they add noise and tokens.
-- Keyword plus dense search. A keyword score such as BM25 still helps with part numbers, codes and rare terms that dense vectors can blur.
-- Metadata. Store the document title, section and date with each chunk so answers can cite sources and old revisions can be filtered out.
-- Evaluation. Measure retrieval with precision and recall, as defined in information retrieval, and check answers against the source chunks.
+<Cards items={[
+  { icon: '', title: 'Chunk size and overlap', text: 'Short chunks match the query precisely but may lose context. Long chunks carry context but use up the prompt budget, as the example shows.' },
+  { icon: '', title: 'The embedding model', text: 'Use one trained for retrieval, and embed queries and chunks with the same model.' },
+  { icon: '', title: 'k, the number of chunks', text: 'More chunks raise the chance that the answer is included, but they add noise and tokens.' },
+  { icon: '', title: 'Keyword plus dense search', text: 'A keyword score such as BM25 still helps with part numbers, codes and rare terms that dense vectors can blur.' },
+  { icon: '', title: 'Metadata', text: 'Store the document title, section and date with each chunk so answers can cite sources and old revisions can be filtered out.' },
+  { icon: '', title: 'Evaluation', text: 'Measure retrieval with precision and recall, as defined in information retrieval, and check answers against the source chunks.' },
+]} />
 
 ## Limitations of retrieval augmented generation
 

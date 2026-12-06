@@ -3,15 +3,15 @@ title: "Types of Software Testing: Unit, Integration and System"
 description: "Types of software testing explained: unit, integration, system and acceptance tests, functional and non-functional testing, black box and the test pyramid."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-20
+updatedDate: 2026-12-06
 discipline: computer-science
 subcategory: software-testing
 focusKeyword: "types of software testing"
 image: { src: /images/featured/types-of-software-testing.webp, alt: "Types of Software Testing: Unit, Integration and System: featured diagram" }
-featuredInline: true
 format: explanation
 pillar: true
 math: false
+design: v2
 tags: [software-testing, unit-testing, integration-testing, test-pyramid, qa]
 faq:
   - q: "What is the difference between unit testing and integration testing?"
@@ -28,16 +28,26 @@ references:
 ---
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import Steps from '../../../components/Steps.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
 
-Software testing checks that a program behaves as intended and finds defects before users do. No single kind of test can catch every problem, so teams combine several types at different levels. Knowing what each type covers, and how much of each to write, is the basis of an effective test strategy.
+Any program you ship will have defects, and testing is how you find them before users do. No single kind of test can catch every problem, so teams combine several **types of software testing** at different levels.
+
+In this article we will go through unit, integration, system and acceptance testing, then the test pyramid and the functional and non-functional types. You will also design a minimal set of test inputs, and see how to build a testing strategy of your own.
 
 <Featured src="/images/featured/types-of-software-testing.webp" alt="Types of Software Testing: Unit, Integration and System: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Types of software testing" kind="noun, software engineering" lead="Four levels, two groupings">
 
-The main **types of software testing** by level are **unit testing** of single functions or classes, **integration testing** of components working together, **system testing** of the complete application against its requirements and **acceptance testing** by users. Tests are also grouped as functional or non-functional, and as black box or white box.
+The main **types of software testing** by level check a program from single functions up to the whole application in users' hands.
+
+- Unit: single functions or classes
+- Integration: components working together
+- System: complete application against requirements
+- Acceptance: by users
+- Also functional or non-functional, black or white box
 
 </Key>
 
@@ -45,7 +55,9 @@ The main **types of software testing** by level are **unit testing** of single f
 
 ### Unit testing
 
-A unit test exercises the smallest testable part of the code, usually a function, method or class, in isolation. Dependencies such as databases, networks or clocks are replaced with **test doubles** (mocks, stubs or fakes). Unit tests are written by developers, run in milliseconds and pinpoint failures precisely. Designing code with clear dependencies, as the [SOLID principles](/computer-science/solid-principles/) recommend, makes unit testing much easier.
+A unit test exercises the smallest testable part of the code, usually a function, method or class, in isolation. Dependencies such as databases, networks or clocks are replaced with **test doubles** (mocks, stubs or fakes). 
+
+Unit tests are written by developers, run in milliseconds and pinpoint failures precisely. Designing code with clear dependencies, as the [SOLID principles](/computer-science/solid-principles/) recommend, makes unit testing much easier.
 
 ```python
 def discount(price, percent):
@@ -93,7 +105,9 @@ Acceptance testing decides whether the software is ready to be accepted by its u
 <figcaption>The test pyramid: many unit tests, fewer integration tests, few end-to-end tests.</figcaption>
 </figure>
 
-Mike Cohn's test pyramid suggests a large number of fast unit tests at the base, fewer integration tests in the middle and a small number of slow, brittle end-to-end tests at the top. This keeps feedback fast and failures easy to diagnose while still checking the whole system. An "ice cream cone", with mostly manual and E2E tests, is slow and costly to maintain.
+Mike Cohn's test pyramid suggests a large number of fast unit tests at the base, fewer integration tests in the middle and a small number of slow, brittle end-to-end tests at the top.
+
+This keeps feedback fast and failures easy to diagnose while still checking the whole system. An "ice cream cone", with mostly manual and E2E tests, is slow and costly to maintain.
 
 ## Functional and non-functional testing
 
@@ -109,9 +123,11 @@ Mike Cohn's test pyramid suggests a large number of fast unit tests at the base,
 
 ## Black box, white box and grey box
 
-- **Black box:** tests are based on requirements and behaviour, without knowledge of the code.
-- **White box:** tests are designed from the code structure, aiming at statement, branch or path coverage.
-- **Grey box:** testers know some internals, such as the database schema, but test through external interfaces.
+<Cards items={[
+  { icon: '', title: 'Black box', text: 'Tests are based on requirements and behaviour, without knowledge of the code.' },
+  { icon: '', title: 'White box', text: 'Tests are designed from the code structure, aiming at statement, branch or path coverage.' },
+  { icon: '', title: 'Grey box', text: 'Testers know some internals, such as the database schema, but test through external interfaces.' },
+]} />
 
 ## Other common test types
 
@@ -124,27 +140,44 @@ Mike Cohn's test pyramid suggests a large number of fast unit tests at the base,
 <Example>
 <dl>
 <dt>Given</dt><dd>The discount function above, which accepts a percentage from 0 to 100.</dd>
+
 <dt>Find</dt><dd>A minimal set of test inputs using equivalence partitioning and boundary value analysis.</dd>
+
 <dt>Assumptions</dt><dd>Percent is a number; values outside 0 to 100 must raise an error.</dd>
+
 <dt>Solution</dt><dd>Partitions: below range (invalid), in range (valid), above range (invalid)<br />Boundaries: −1, 0, 100, 101<br />One typical valid value: 10</dd>
+
 <dt>Answer</dt><dd><strong>Test −1 and 101 (expect an error), 0 and 100 (edge results) and 10 (normal case): five tests cover every partition and boundary</strong></dd>
+
 <dt>Limitations</dt><dd>Add tests for non-numeric input and rounding if the function's contract covers them.</dd>
 </dl>
 </Example>
 
 ## Manual and automated testing
 
-**Manual testing** is done by people following test cases or exploring freely. It suits usability checks, exploratory testing and features that change too often to automate. **Automated testing** uses scripts and frameworks such as pytest, JUnit, Jest, Selenium or Playwright to run tests repeatedly at no extra cost per run. Automation pays off for regression tests, which run on every change, and for tests that need precise timing or large data volumes. Most teams automate the bulk of unit, integration and regression tests and keep manual effort for exploratory and acceptance work.
+**Manual testing** is done by people following test cases or exploring freely. It suits usability checks, exploratory testing and features that change too often to automate.
+
+**Automated testing** uses scripts and frameworks such as pytest, JUnit, Jest, Selenium or Playwright to run tests repeatedly at no extra cost per run. Automation pays off for regression tests, which run on every change, and for tests that need precise timing or large data volumes.
+
+Most teams automate the bulk of unit, integration and regression tests and keep manual effort for exploratory and acceptance work.
 
 ## Test cases and documentation
 
-A test case records the preconditions, input data, steps and expected result, and links to the requirement it checks. Test plans describe scope, approach, environments, schedule and exit criteria for a release. Defect reports describe how to reproduce a failure, the expected and actual results, severity and priority. Standards such as ISO/IEC/IEEE 29119 and the ISTQB syllabus give common terms and templates, which help teams and clients communicate clearly about quality.
+A test case records the preconditions, input data, steps and expected result, and links to the requirement it checks. Test plans describe scope, approach, environments, schedule and exit criteria for a release. Defect reports describe how to reproduce a failure, the expected and actual results, severity and priority.
+
+Standards such as ISO/IEC/IEEE 29119 and the ISTQB syllabus give common terms and templates, which help teams and clients communicate clearly about quality.
 
 ## Measuring test effectiveness
 
-Code coverage tools report which lines and branches the tests execute. High coverage does not guarantee good tests, but low coverage shows clearly which code is never checked. Mutation testing goes further by deliberately introducing small faults into the code and checking that at least one test fails for each; surviving mutants reveal weak assertions. Defect trends, escaped defects found in production and the time taken to run the suite are other useful measures of how well a testing process works.
+Code coverage tools report which lines and branches the tests execute. High coverage does not guarantee good tests, but low coverage shows clearly which code is never checked.
+
+Mutation testing goes further by deliberately introducing small faults into the code and checking that at least one test fails for each; surviving mutants reveal weak assertions.
+
+Defect trends, escaped defects found in production and the time taken to run the suite are other useful measures of how well a testing process works.
 
 ## Building a testing strategy
+
+<Steps>
 
 1. Write unit tests alongside the code; consider test-driven development for complex logic.
 2. Add integration tests for every boundary: database, message queue, external API.
@@ -152,6 +185,8 @@ Code coverage tools report which lines and branches the tests execute. High cove
 4. Run all automated tests in continuous integration on every change.
 5. Add performance and security testing before major releases and for high risk features.
 6. Track defects found in production and add tests that would have caught them.
+
+</Steps>
 
 Testing applies to every layer covered in this series, from database schemas designed by [normalization](/computer-science/database-normalization/) to the [HTTP](/computer-science/how-http-works/) behaviour of web applications and the efficiency of algorithms measured with [Big O notation](/computer-science/big-o-notation/).
 

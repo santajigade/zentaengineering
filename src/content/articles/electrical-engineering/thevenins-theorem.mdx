@@ -3,15 +3,15 @@ title: "Thevenin's Theorem: Steps and Solved Examples"
 description: "Thevenin's theorem explained step by step: finding Vth and Rth, dependent sources, the Norton link and maximum power transfer, with a solved example."
 pubDate: 2026-11-07
 reviewedDate: 2026-11-07
-updatedDate: 2026-11-22
+updatedDate: 2026-12-06
 discipline: electrical-engineering
 subcategory: circuit-fundamentals
 focusKeyword: "thevenin's theorem"
 image: { src: /images/featured/thevenins-theorem.webp, alt: "Thevenin's Theorem: Steps and Solved Examples: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: false
 math: true
+design: v2
 tags: [thevenins-theorem, norton-theorem, network-theorems, maximum-power-transfer, circuit-analysis]
 faq:
   - q: "Can Thevenin's theorem be used for AC circuits?"
@@ -28,15 +28,26 @@ references:
 ---
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
+import QA from '../../../components/v2/QA.astro';
 import Featured from '../../../components/v2/Featured.astro';
 
-Thevenin's theorem is one of the most useful tools in circuit analysis. It lets an engineer collapse a large network into a two-element model and then study what happens when only the load changes. This guide explains the theorem, gives the step by step method, covers circuits with dependent sources, links Thevenin and Norton forms, and solves a complete example including maximum power transfer.
+When you only care about what one load sees, re-solving a whole network every time that load changes is slow. **Thevenin's theorem** is one of the most useful tools in circuit analysis because it lets you collapse a large network into a two-element model.
+
+In this guide we will go through the theorem and the step by step method, then circuits with dependent sources and the link between Thevenin and Norton forms. You will then solve a complete example, including maximum power transfer.
 
 <Featured src="/images/featured/thevenins-theorem.webp" alt="Thevenin's Theorem: Steps and Solved Examples: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Thevenin's theorem" kind="noun, circuit theory" lead="Four things to remember">
 
-**Thevenin's theorem** states that any linear two-terminal circuit can be replaced at its terminals by one voltage source V<sub>th</sub> in series with one resistance R<sub>th</sub>. V<sub>th</sub> is the open-circuit terminal voltage, and R<sub>th</sub> is the resistance seen at the terminals with all independent sources turned off.
+**Thevenin's theorem** states that any linear two-terminal circuit can be replaced at its terminals by one voltage source in series with one resistance.
+
+- Vth: open-circuit terminal voltage
+- Rth: resistance seen at the terminals
+- Independent sources turned off for Rth
+- Same load voltage and current
 
 </Key>
 
@@ -51,9 +62,13 @@ The French engineer Léon Charles Thévenin published the theorem in 1883. It ap
 
 The load current follows directly from the model:
 
+<FormulaCard title="Load current from the Thevenin equivalent" legend={[['I_L', 'load current, A'], ['V_th', 'Thevenin voltage, V'], ['R_th', 'Thevenin resistance, Ω'], ['R_L', 'load resistance, Ω']]}>
+
 $$
 I_L = \frac{V_{th}}{R_{th} + R_L}
 $$
+
+</FormulaCard>
 
 <figure class="anim">
 <svg width="600" height="280" viewBox="0 0 600 280" fill="none" role="img" aria-label="Left: a 24 volt source with series resistor R1 of 6 ohms, a shunt resistor R2 of 3 ohms, and a series resistor R3 of 2 ohms leading to terminals A and B with load RL. Right: the Thevenin equivalent, a source Vth of 8 volts in series with Rth of 4 ohms feeding the same terminals.">
@@ -98,13 +113,19 @@ $$
 
 ## Steps to apply Thevenin's theorem
 
+<Steps>
+
 1. **Identify the load.** Choose the element or branch you want to study and remove it. Mark the two terminals A and B where it was connected.
 2. **Find V<sub>th</sub>.** Calculate the open-circuit voltage between A and B using any method: voltage divider, nodal analysis, mesh analysis or superposition. The basic tools are covered in [Ohm's law and Kirchhoff's laws](/electrical-engineering/ohms-law-kirchhoffs-laws/).
 3. **Find R<sub>th</sub>.** Turn off every independent source: replace voltage sources with short circuits and current sources with open circuits. Then find the equivalent resistance between A and B by series and parallel reduction. Where resistors form a bridge, a [star delta transformation](https://www.instrumentationblog.in/star-delta-transformation-formula/) may be needed.
 4. **Draw the equivalent.** Place V<sub>th</sub> in series with R<sub>th</sub>, with the polarity that gives the open-circuit voltage you found.
 5. **Reconnect the load.** Calculate the load current and voltage from the simple series circuit.
 
-An alternative to step 3 is to find the short-circuit current I<sub>sc</sub> between A and B. Then R<sub>th</sub> = V<sub>th</sub> / I<sub>sc</sub>. This is also how an equivalent is found from measurements on real equipment: measure the open-circuit voltage, then the current into a known load, and solve for R<sub>th</sub>.
+</Steps>
+
+An alternative to step 3 is to find the short-circuit current I<sub>sc</sub> between A and B. Then R<sub>th</sub> = V<sub>th</sub> / I<sub>sc</sub>.
+
+This is also how an equivalent is found from measurements on real equipment: measure the open-circuit voltage, then the current into a known load, and solve for R<sub>th</sub>.
 
 ### Circuits with dependent sources
 
@@ -133,37 +154,52 @@ $$
 P_{max} = \frac{V_{th}^2}{4 R_{th}}
 $$
 
-At this point the efficiency is only 50 percent, because equal power is lost in R<sub>th</sub>. Power systems therefore do not operate at matched conditions; they keep the source resistance much smaller than the load to achieve high efficiency. Matching is used in communication and signal circuits, where getting the most power to a load matters more than efficiency. In AC circuits the condition becomes a load impedance equal to the complex conjugate of the source impedance.
+At this point the efficiency is only 50 percent, because equal power is lost in R<sub>th</sub>.
+
+Power systems therefore do not operate at matched conditions; they keep the source resistance much smaller than the load to achieve high efficiency.
+
+Matching is used in communication and signal circuits, where getting the most power to a load matters more than efficiency. In AC circuits the condition becomes a load impedance equal to the complex conjugate of the source impedance.
 
 <Example>
 <dl>
 <dt>Given</dt><dd>A 24 V DC source feeds R1 = 6 Ω in series, then R2 = 3 Ω connected across the circuit, then R3 = 2 Ω in series to terminals A and B, as in the figure. A load R<sub>L</sub> = 4 Ω is connected across A and B.</dd>
+
 <dt>Find</dt><dd>The Thevenin equivalent at A and B, the load current, and the load power. Check whether this load receives maximum power.</dd>
+
 <dt>Assumptions</dt><dd>Ideal source with zero internal resistance, linear resistors, steady DC conditions.</dd>
-<dt>Solution</dt><dd>Remove R<sub>L</sub>. With A and B open, no current flows in R3, so V<sub>th</sub> equals the voltage across R2.<br />V<sub>th</sub> = 24 × 3 / (6 + 3) = 8 V<br />Short the 24 V source. R1 and R2 are now in parallel, in series with R3.<br />R<sub>th</sub> = (6 × 3) / (6 + 3) + 2 = 2 + 2 = 4 Ω<br />I<sub>L</sub> = 8 / (4 + 4) = 1.0 A<br />P<sub>L</sub> = 1.0² × 4 = 4.0 W<br />P<sub>max</sub> = 8² / (4 × 4) = 4.0 W</dd>
+
+<dt>Solution</dt><dd>Remove R<sub>L</sub>. With A and B open, no current flows in R3, so V<sub>th</sub> equals the voltage across R2.<br />V<sub>th</sub> = 24 × 3 / (6 + 3) = 8 V<br />Short the 24 V source. R1 and R2 are now in parallel, in series with R3.</dd>
+
+<dd>R<sub>th</sub> = (6 × 3) / (6 + 3) + 2 = 2 + 2 = 4 Ω<br />I<sub>L</sub> = 8 / (4 + 4) = 1.0 A<br />P<sub>L</sub> = 1.0² × 4 = 4.0 W<br />P<sub>max</sub> = 8² / (4 × 4) = 4.0 W</dd>
+
 <dt>Answer</dt><dd><strong>V<sub>th</sub> = 8 V, R<sub>th</sub> = 4 Ω, load current 1.0 A, load power 4.0 W. Since R<sub>L</sub> = R<sub>th</sub>, this is the maximum power the network can deliver.</strong></dd>
+
 <dt>Limitations</dt><dd>The equivalent predicts only terminal quantities. The power lost inside R1, R2 and R3 is not 4 W and must be found from the original circuit. A real source has internal resistance, which would add to R1.</dd>
 </dl>
 </Example>
 
-To check the result, solve the original circuit directly with the 4 Ω load. R3 plus R<sub>L</sub> is 6 Ω, which in parallel with R2 gives 2 Ω. The total resistance is 8 Ω, so the source current is 3 A and the voltage across R2 is 6 V. The load branch current is 6 / 6 = 1 A, matching the Thevenin result.
+To check the result, solve the original circuit directly with the 4 Ω load. R3 plus R<sub>L</sub> is 6 Ω, which in parallel with R2 gives 2 Ω.
+
+The total resistance is 8 Ω, so the source current is 3 A and the voltage across R2 is 6 V. The load branch current is 6 / 6 = 1 A, matching the Thevenin result.
 
 ## Where Thevenin's theorem is used
 
-- **Load studies:** finding the current in one branch for many values of load without re-solving the whole network.
-- **Fault calculations:** the Thevenin impedance at a bus in a power system sets the short circuit current at that point.
-- **Electronics:** modelling a sensor, signal source or bias network as a source with an output resistance, which shows how much the reading drops when a meter or amplifier input loads it.
-- **Instrumentation:** checking that a transmitter loop or bridge output is not pulled down by the input resistance of the measuring device.
+<Cards items={[
+  { icon: '', title: 'Load studies', text: 'Finding the current in one branch for many values of load without re-solving the whole network.' },
+  { icon: '', title: 'Fault calculations', text: 'The Thevenin impedance at a bus in a power system sets the short circuit current at that point.' },
+  { icon: '', title: 'Electronics', text: 'Modelling a sensor, signal source or bias network as a source with an output resistance, which shows how much the reading drops when a meter or amplifier input loads it.' },
+  { icon: '', title: 'Instrumentation', text: 'Checking that a transmitter loop or bridge output is not pulled down by the input resistance of the measuring device.' },
+]} />
 
 ## Common mistakes
 
 <div class="v2-dont">
 
-- Leaving the load connected while finding V<sub>th</sub>.
-- Opening a voltage source instead of shorting it when finding R<sub>th</sub>.
-- Switching off dependent sources.
-- Using the equivalent to calculate power inside the original network.
-- Getting the polarity of V<sub>th</sub> wrong, which reverses the load current.
+- **Load left connected:** leaving the load connected while finding V<sub>th</sub>.
+- **Opened voltage source:** opening a voltage source instead of shorting it when finding R<sub>th</sub>.
+- **Dependent sources off:** switching off dependent sources.
+- **Internal power from the equivalent:** using the equivalent to calculate power inside the original network.
+- **Wrong polarity:** getting the polarity of V<sub>th</sub> wrong, which reverses the load current.
 
 </div>
 
@@ -183,11 +219,13 @@ To check the result, solve the original circuit directly with the 4 Ω load. R3 
 
 ## Thevenin's theorem interview and viva questions
 
-1. **What does Thevenin's theorem state?** Any linear two-terminal circuit can be replaced at its terminals by a voltage source V<sub>th</sub> in series with a resistance R<sub>th</sub>, giving the same load voltage and current for any load.
-2. **How do you find R<sub>th</sub> in a circuit with only independent sources?** Remove the load, replace voltage sources with short circuits and current sources with open circuits, then find the equivalent resistance between the terminals.
-3. **Why must dependent sources not be switched off?** Their value depends on a voltage or current elsewhere in the circuit, so they are left active and R<sub>th</sub> is found with a test source or from V<sub>th</sub> / I<sub>sc</sub>.
-4. **How are the Thevenin and Norton equivalents related?** They are linked by source transformation: R<sub>N</sub> = R<sub>th</sub> and I<sub>N</sub> = V<sub>th</sub> / R<sub>th</sub>.
-5. **What is the efficiency at maximum power transfer?** It is 50 percent, because equal power is lost in R<sub>th</sub>, which is why power systems are not operated at matched conditions.
+<QA items={[
+  {"q": "What does Thevenin's theorem state?", "a": "Any linear two-terminal circuit can be replaced at its terminals by a voltage source Vth in series with a resistance Rth, giving the same load voltage and current for any load."},
+  {"q": "How do you find Rth in a circuit with only independent sources?", "a": "Remove the load, replace voltage sources with short circuits and current sources with open circuits, then find the equivalent resistance between the terminals."},
+  {"q": "Why must dependent sources not be switched off?", "a": "Their value depends on a voltage or current elsewhere in the circuit, so they are left active and Rth is found with a test source or from Vth / Isc."},
+  {"q": "How are the Thevenin and Norton equivalents related?", "a": "They are linked by source transformation: RN = Rth and IN = Vth / Rth."},
+  {"q": "What is the efficiency at maximum power transfer?", "a": "It is 50 percent, because equal power is lost in Rth, which is why power systems are not operated at matched conditions."},
+]} />
 
 ## Related reading
 

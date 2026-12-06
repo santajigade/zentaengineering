@@ -2,15 +2,20 @@
 title: "Robot End Effectors: Grippers and Tools"
 description: "Robot end effectors explained: mechanical, vacuum and magnetic grippers, process tools, tool changers, gripping force equations and a sizing example."
 pubDate: 2026-11-18
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-18
 discipline: automation-robotics
 subcategory: industrial-robotics
 focusKeyword: "robot end effectors"
 image: { src: /images/featured/robot-end-effectors.webp, alt: "Robot End Effectors: Grippers and Tools: featured diagram" }
-featuredInline: true
 format: explanation
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Definition", "ISO 8373"]
+  - ["Flange standard", "ISO 9409-1"]
+  - ["Example grip force", "About 99 N"]
 tags: [end-effector, robot-gripper, vacuum-gripper, tool-changer, robotics]
 faq:
   - q: "What is the difference between an end effector and a gripper?"
@@ -31,14 +36,24 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
 
-Robot end effectors turn a general purpose arm into a machine for a specific job. The same six axis robot can weld car bodies, pack biscuits or tend a lathe, and the main difference is the device bolted to its wrist. ISO 8373 defines the end effector as the device specifically designed for attachment to the mechanical interface to enable the robot to perform its task. Choosing and sizing it correctly is often the hardest part of a robot cell design.
+The same six axis robot can weld car bodies, pack biscuits or tend a lathe, and the main difference is the device bolted to its wrist. **Robot end effectors** turn a general purpose arm into a machine for a specific job. ISO 8373 defines it as the device designed for attachment to the mechanical interface to enable the robot to perform its task.
+
+Choosing and sizing it correctly is often the hardest part of a robot cell design. In this article we look at grippers and process tools, work out the gripping force for a jaw gripper and a vacuum gripper, and go through selection, safety and reliability.
 
 <Featured src="/images/featured/robot-end-effectors.webp" alt="Robot End Effectors: Grippers and Tools: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Robot end effectors" kind="noun, robotics" lead="Two families and their methods">
 
-**Robot end effectors** are the devices mounted on a robot's wrist flange that let it interact with the work. They are either grippers, which hold parts using fingers, vacuum, magnets or adhesion, or process tools such as welding torches, spray guns, spindles and screwdrivers. The end effector largely decides what a robot can do.
+**Robot end effectors** are the devices mounted on a robot's wrist flange that let it interact with the work, and they largely decide what a robot can do.
+
+- Mechanical grippers with fingers
+- Vacuum grippers with cups
+- Magnetic and adhesive grippers
+- Process tools such as torches
 
 </Key>
 
@@ -46,9 +61,11 @@ Robot end effectors turn a general purpose arm into a machine for a specific job
 
 An end effector has three jobs:
 
-- **Interface:** fix securely to the robot wrist and carry air, power and signals to the tool.
-- **Function:** grip, hold, release or process the workpiece.
-- **Feedback:** tell the controller what happened, for example jaw open, jaw closed, part present or vacuum reached.
+<Cards items={[
+  { icon: '', title: 'Interface', text: 'Fix securely to the robot wrist and carry air, power and signals to the tool.' },
+  { icon: '', title: 'Function', text: 'Grip, hold, release or process the workpiece.' },
+  { icon: '', title: 'Feedback', text: 'Tell the controller what happened, for example jaw open, jaw closed, part present or vacuum reached.' },
+]} />
 
 The robot itself only positions the flange in space. Whether the cell succeeds depends on the gripper holding the part securely through every acceleration, releasing it accurately, and doing so for millions of cycles.
 
@@ -56,7 +73,9 @@ The robot itself only positions the flange in space. Whether the cell succeeds d
 
 The wrist ends in a **mechanical interface plate**, usually a circular flange with a bolt circle, a locating spigot and a dowel pin hole. ISO 9409-1 standardises the main dimensions of these plates so that end effectors from different makers can be fitted to different robots, often through a simple adapter plate.
 
-Between the flange and the gripper many cells use a **tool changer**. The robot side half stays on the robot and the tool side half sits on each tool. A pneumatic or electric locking mechanism couples them, and built in modules pass compressed air, electrical power and signals across the joint. This lets one robot switch between grippers or between a gripper and a tool during a cycle.
+Between the flange and the gripper many cells use a **tool changer**. The robot side half stays on the robot and the tool side half sits on each tool.
+
+A pneumatic or electric locking mechanism couples them, and built in modules pass compressed air, electrical power and signals across the joint. This lets one robot switch between grippers or between a gripper and a tool during a cycle.
 
 ## Types of grippers
 
@@ -76,7 +95,9 @@ Mechanical grippers are driven by pneumatic cylinders, which are simple and fast
 
 ### Vacuum (astrictive) grippers
 
-Suction cups seal against a smooth surface. Air is removed from the cup, and atmospheric pressure on the far side of the part pushes it against the cup. Vacuum is made either by a **venturi ejector**, where compressed air flows through a nozzle and draws air out of the cup, or by an electric vacuum pump. Vacuum grippers handle sheet metal, glass, cartons and panels, but struggle with porous, oily or very rough surfaces.
+Suction cups seal against a smooth surface. Air is removed from the cup, and atmospheric pressure on the far side of the part pushes it against the cup.
+
+Vacuum is made either by a **venturi ejector**, where compressed air flows through a nozzle and draws air out of the cup, or by an electric vacuum pump. Vacuum grippers handle sheet metal, glass, cartons and panels, but struggle with porous, oily or very rough surfaces.
 
 ### Magnetic grippers
 
@@ -142,9 +163,13 @@ Process tools often need a **compliance device** so the tool can follow small po
 
 A friction gripper must hold the part against its weight plus the inertia force from robot acceleration. For a part lifted vertically and held by friction between n jaws, the required clamping force is:
 
+<FormulaCard title="Friction grip force" legend={[['F', 'clamping force, N'], ['m', 'part mass, kg'], ['g, a', 'gravity and robot acceleration, m/s²'], ['S', 'safety factor'], ['μ', 'friction coefficient'], ['n', 'number of jaws']]}>
+
 $$
 F = \frac{m (g + a) S}{\mu n}
 $$
+
+</FormulaCard>
 
 where m is the part mass, g gravitational acceleration, a the maximum acceleration of the robot, S a safety factor, μ the coefficient of friction between finger and part, and n the number of contact jaws.
 
@@ -159,10 +184,17 @@ Real cups give somewhat less, because the effective area shrinks as the lip comp
 <Example>
 <dl>
 <dt>Given</dt><dd>Part A: a 2 kg steel block lifted vertically by a two-jaw parallel gripper, friction coefficient 0.3, maximum robot acceleration 5 m/s², safety factor 2. Part B: a 5 kg sheet held flat by 4 vacuum cups of 40 mm diameter at a vacuum of 60 kPa below atmospheric.</dd>
+
 <dt>Find</dt><dd>The clamping force for Part A and the theoretical holding force and safety margin for Part B.</dd>
+
 <dt>Assumptions</dt><dd>g = 9.81 m/s². Part A is held by friction only. Cup force acts on the full cup area. Part B is lifted with its surface horizontal.</dd>
-<dt>Solution</dt><dd>Part A: m (g + a) = 2 × (9.81 + 5) = 29.62 N<br />F = 29.62 × 2 ÷ (0.3 × 2) = 98.7 N<br />Part B: A = π × 0.02² = 0.001257 m² per cup<br />F per cup = 60 000 × 0.001257 = 75.4 N<br />Total = 4 × 75.4 = 301.6 N<br />Weight = 5 × 9.81 = 49.05 N, ratio = 301.6 ÷ 49.05 = 6.1</dd>
+
+<dt>Solution</dt><dd>Part A: m (g + a) = 2 × (9.81 + 5) = 29.62 N<br />F = 29.62 × 2 ÷ (0.3 × 2) = 98.7 N</dd>
+
+<dd>Part B: A = π × 0.02² = 0.001257 m² per cup<br />F per cup = 60 000 × 0.001257 = 75.4 N<br />Total = 4 × 75.4 = 301.6 N<br />Weight = 5 × 9.81 = 49.05 N, ratio = 301.6 ÷ 49.05 = 6.1</dd>
+
 <dt>Answer</dt><dd><strong>Part A needs about 99 N of clamping force. Part B has about 302 N of theoretical holding force, roughly 6 times its weight.</strong></dd>
+
 <dt>Limitations</dt><dd>Friction coefficients vary with surface, oil and wear. Real cup force is lower than theoretical, and horizontal acceleration loads the cups in shear, which needs separate checks from catalogue data.</dd>
 </dl>
 </Example>
@@ -184,6 +216,8 @@ Real cups give somewhat less, because the effective area shrinks as the lip comp
 
 Good selection starts with the part and the process, not the robot:
 
+<Steps>
+
 1. **Part properties:** mass, size, material, surface finish, porosity, temperature and fragility.
 2. **Gripping surfaces:** which faces are accessible at pick and at place, and whether features allow form closure.
 3. **Forces:** weight plus acceleration loads, with a safety factor; check the gripper force rating at the actual finger length.
@@ -193,11 +227,15 @@ Good selection starts with the part and the process, not the robot:
 7. **Sensing:** jaw position switches, vacuum switches or force sensors that confirm a good grip before the robot moves.
 8. **Changeover:** quick change fingers or a tool changer when part types vary.
 
+</Steps>
+
 Sensors and actuators in the gripper are part of the wider [mechatronic system](/automation-robotics/mechatronic-system-elements/), and their signals are usually wired to the robot controller or a [PLC](/automation-robotics/plc-hardware-selection/).
 
 ## Safety and reliability
 
-A dropped part is a hazard, so grippers should fail safe. Pneumatic grippers can use spring assisted jaws or check valves that keep the grip if air pressure is lost, and vacuum systems can use non return valves or switchable permanent magnets. On collaborative robots the end effector is often the most dangerous part: sharp fingers, hot tools or a swinging part can exceed the contact limits that ISO/TS 15066 sets for human body regions, so the risk assessment must include the tool.
+A dropped part is a hazard, so grippers should fail safe. Pneumatic grippers can use spring assisted jaws or check valves that keep the grip if air pressure is lost, and vacuum systems can use non return valves or switchable permanent magnets.
+
+On collaborative robots the end effector is often the most dangerous part: sharp fingers, hot tools or a swinging part can exceed the contact limits that ISO/TS 15066 sets for human body regions, so the risk assessment must include the tool.
 
 Common reliability issues include worn finger pads, leaking cups, blocked ejector silencers and loose fittings. Planned inspection of these items keeps grip forces at their design values.
 

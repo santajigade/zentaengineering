@@ -3,15 +3,15 @@ title: "REST API Basics: Methods, Status Codes and Design"
 description: "REST API basics explained: resources and URLs, HTTP methods, status codes, JSON, statelessness, versioning, pagination, security and design best practices."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-20
+updatedDate: 2026-12-06
 discipline: computer-science
 subcategory: apis-backend
 focusKeyword: "REST API"
 image: { src: /images/featured/rest-api-basics.webp, alt: "REST API Basics: Methods, Status Codes and Design: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
 math: false
+design: v2
 tags: [rest-api, http, backend, json, api-design]
 faq:
   - q: "What is the difference between REST and HTTP?"
@@ -28,16 +28,26 @@ references:
 ---
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
+import More from '../../../components/More.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
 
-Mobile apps, web front ends, IoT devices and other services all talk to backends through APIs. REST (Representational State Transfer) is the most common style for web APIs because it builds directly on the way [HTTP works](/computer-science/how-http-works/). This article covers the basics a developer needs to use and design REST APIs well.
+Every mobile app, web front end or IoT device you have used talks to a backend through an API, and most of the time that is a **REST API**. REST (Representational State Transfer) is the most common style for web APIs because it builds directly on the way [HTTP works](/computer-science/how-http-works/).
+
+In this article we will go through the constraints behind REST, how to name resources and URLs, and which status codes to return. You will also see which requests are safe to retry, and the design practices that help you use and build REST APIs well.
 
 <Featured src="/images/featured/rest-api-basics.webp" alt="REST API Basics: Methods, Status Codes and Design: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="REST API" kind="noun, computer science" lead="Five things to remember">
 
-A **REST API** exposes an application's data as **resources** identified by URLs, such as /users/42. Clients use standard **HTTP methods**: GET to read, POST to create, PUT or PATCH to update and DELETE to remove. The server replies with a **status code** and usually JSON. Each request is **stateless**, so REST APIs scale and cache well.
+A **REST API** exposes an application's data as resources identified by URLs, such as /users/42, and clients work on them with standard HTTP methods.
+
+- GET reads, POST creates
+- PUT or PATCH updates
+- DELETE removes
+- Status code plus JSON reply
+- Stateless, so it scales
 
 </Key>
 
@@ -45,12 +55,14 @@ A **REST API** exposes an application's data as **resources** identified by URLs
 
 Roy Fielding defined REST in his 2000 dissertation as a set of constraints:
 
-1. **Client-server:** user interface and data storage are separated, so each can evolve independently.
-2. **Stateless:** each request contains all the information the server needs; the server keeps no client session between requests.
-3. **Cacheable:** responses say whether they can be cached, reducing load and latency.
-4. **Uniform interface:** resources are identified by URIs and manipulated through representations using standard methods, with self-descriptive messages.
-5. **Layered system:** clients cannot tell whether they talk to the origin server or to proxies, gateways or load balancers in between.
-6. **Code on demand (optional):** servers may send executable code such as scripts.
+<Cards items={[
+  { icon: '', title: '1. Client-server', text: 'User interface and data storage are separated, so each can evolve independently.' },
+  { icon: '', title: '2. Stateless', text: 'Each request contains all the information the server needs; the server keeps no client session between requests.' },
+  { icon: '', title: '3. Cacheable', text: 'Responses say whether they can be cached, reducing load and latency.' },
+  { icon: '', title: '4. Uniform interface', text: 'Resources are identified by URIs and manipulated through representations using standard methods, with self-descriptive messages.' },
+  { icon: '', title: '5. Layered system', text: 'Clients cannot tell whether they talk to the origin server or to proxies, gateways or load balancers in between.' },
+  { icon: '', title: '6. Code on demand (optional)', text: 'Servers may send executable code such as scripts.' },
+]} />
 
 ## Resources and URLs
 
@@ -119,15 +131,22 @@ Return a consistent error body, for example a code, a human readable message and
 <Example>
 <dl>
 <dt>Given</dt><dd>A mobile app retries a request after a network timeout and is not sure whether the first attempt reached the server.</dd>
+
 <dt>Find</dt><dd>Which operations are safe to retry automatically.</dd>
+
 <dt>Assumptions</dt><dd>The API follows HTTP semantics for each method.</dd>
+
 <dt>Solution</dt><dd>GET, PUT and DELETE are idempotent: repeating them leaves the same final state<br />POST is not idempotent: a retry could create a second order<br />Many APIs accept an Idempotency-Key header on POST so the server can detect and ignore duplicates</dd>
+
 <dt>Answer</dt><dd><strong>Retry GET, PUT and DELETE freely; retry POST only with an idempotency key or after checking whether the first request succeeded</strong></dd>
+
 <dt>Limitations</dt><dd>Idempotency depends on the server implementing methods correctly; a GET that changes data breaks these guarantees.</dd>
 </dl>
 </Example>
 
 ## Design best practices
+
+<div class="v2-do">
 
 - **Versioning:** include a version in the path (/v1/orders) or a header, and avoid breaking changes within a version.
 - **Pagination:** never return unbounded lists; use page and size or cursor based paging, and return links or a next cursor.
@@ -137,15 +156,25 @@ Return a consistent error body, for example a code, a human readable message and
 - **Statelessness:** keep session state out of server memory so any instance can serve any request and the API scales horizontally behind a load balancer.
 - **Caching:** use Cache-Control and ETag headers on read endpoints.
 
+</div>
+
 ## Testing and documenting a REST API
 
-During development, tools such as curl, Postman or the browser's developer console send requests and show the raw status, headers and body. An OpenAPI description lets teams generate interactive documentation, client libraries and contract tests from one source. Automated tests should check each endpoint for the success case, validation errors, missing authentication, missing resources and permission failures, comparing both the status code and the shape of the JSON. Monitoring in production then tracks error rates and response times per endpoint, so problems are found before users report them.
+During development, tools such as curl, Postman or the browser's developer console send requests and show the raw status, headers and body. An OpenAPI description lets teams generate interactive documentation, client libraries and contract tests from one source.
+
+Automated tests should check each endpoint for the success case, validation errors, missing authentication, missing resources and permission failures, comparing both the status code and the shape of the JSON. Monitoring in production then tracks error rates and response times per endpoint, so problems are found before users report them.
+
+<More title="Rate limits, quotas and deprecation">
 
 Rate limits, quotas and clear deprecation notices in responses help clients adapt when an API changes or is under heavy load. Publish a changelog so integrators know what changed and when.
 
+</More>
+
 ## REST and the backend
 
-Behind the API, a backend application validates requests, applies business rules and reads or writes a database whose tables should be well designed; see [database normalization](/computer-science/database-normalization/). Clean code structure, such as the [SOLID principles](/computer-science/solid-principles/), keeps controllers, services and data access layers separate and testable. Every endpoint should be covered by [integration tests](/computer-science/types-of-software-testing/) that check status codes and response bodies.
+Behind the API, a backend application validates requests, applies business rules and reads or writes a database whose tables should be well designed; see [database normalization](/computer-science/database-normalization/).
+
+Clean code structure, such as the [SOLID principles](/computer-science/solid-principles/), keeps controllers, services and data access layers separate and testable. Every endpoint should be covered by [integration tests](/computer-science/types-of-software-testing/) that check status codes and response bodies.
 
 Alternatives to REST include **GraphQL**, where clients specify exactly the fields they need in one query, and **gRPC**, which uses binary messages over HTTP/2 for fast service to service calls. REST remains the most common choice for public web APIs because it is simple, cache friendly and works with every HTTP tool.
 

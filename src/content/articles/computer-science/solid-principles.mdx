@@ -3,15 +3,15 @@ title: "SOLID Principles of Software Design Explained"
 description: "The SOLID principles explained with code examples: single responsibility, open closed, Liskov substitution, interface segregation, dependency inversion."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-20
+updatedDate: 2026-12-06
 discipline: computer-science
 subcategory: software-design
 focusKeyword: "SOLID principles"
 image: { src: /images/featured/solid-principles.webp, alt: "SOLID Principles of Software Design Explained: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
 math: false
+design: v2
 tags: [solid, software-design, object-oriented-design, clean-code, design-principles]
 faq:
   - q: "Who introduced the SOLID principles?"
@@ -28,16 +28,26 @@ references:
 ---
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
+import More from '../../../components/More.astro';
+import Tabs from '../../../components/Tabs.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
 
-Software rarely stays the same. Requirements change, new features arrive and bugs must be fixed without breaking what already works. Code that is tangled together turns every change into a risk. The SOLID principles, popularised by Robert C. Martin, describe how to structure code so that changes stay local, components can be reused and tested, and the design remains understandable as it grows.
+If you have ever fixed a bug and broken something that already worked, you have met tangled code, where every change is a risk. The **SOLID principles**, popularised by Robert C. Martin, describe how to structure code so that changes stay local and the design stays understandable as it grows.
+
+In this article we will take the five principles one at a time, with short Python examples. You will then refactor a mixed up report class, and see the benefits, the cautions and where to start in your own code.
 
 <Featured src="/images/featured/solid-principles.webp" alt="SOLID Principles of Software Design Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="SOLID principles" kind="noun, software design" lead="The five letters">
 
-The **SOLID principles** are five guidelines for designing classes and modules that are easy to change: **S**ingle responsibility (one reason to change), **O**pen closed (open for extension, closed for modification), **L**iskov substitution (subtypes must work wherever their base type is expected), **I**nterface segregation (small, focused interfaces) and **D**ependency inversion (depend on abstractions, not concrete details).
+The **SOLID principles** are five guidelines, popularised by Robert C. Martin, for designing classes and modules that are easy to change.
+
+- Single responsibility: one reason to change
+- Open closed: extend, do not modify
+- Liskov substitution: subtypes fit anywhere
+- Interface segregation: small, focused interfaces
+- Dependency inversion: depend on abstractions
 
 </Key>
 
@@ -56,7 +66,9 @@ The **SOLID principles** are five guidelines for designing classes and modules t
 
 ## S: Single responsibility principle
 
-A class or module should have **one reason to change**: it should serve one actor or one concern. A class that calculates an invoice, formats it as PDF and emails it will change when tax rules change, when the layout changes and when the mail server changes. Splitting it into InvoiceCalculator, InvoiceRenderer and InvoiceSender keeps each change local.
+A class or module should have **one reason to change**: it should serve one actor or one concern.
+
+A class that calculates an invoice, formats it as PDF and emails it will change when tax rules change, when the layout changes and when the mail server changes. Splitting it into InvoiceCalculator, InvoiceRenderer and InvoiceSender keeps each change local.
 
 ```python
 class InvoiceCalculator:
@@ -92,11 +104,17 @@ def total_area(shapes): return sum(s.area() for s in shapes)   # new shapes need
 
 Objects of a subtype must be usable **wherever the base type is expected** without breaking correctness. A subclass must honour the base class contract: accept the same inputs, not strengthen preconditions, not weaken guarantees and not throw unexpected errors.
 
+<More title="The classic counterexample: Square and Rectangle">
+
 The classic counterexample is a Square class inheriting from Rectangle. Code that sets width and height independently, then expects area to equal width × height, breaks when given a Square that forces both sides equal. The fix is to avoid that inheritance, for example by making both independent shapes.
+
+</More>
 
 ## I: Interface segregation principle
 
-Clients should not be forced to depend on methods they do not use. A large interface such as Machine with print, scan and fax forces a simple printer class to implement scan and fax with empty or failing methods. Splitting it into Printer, Scanner and Fax lets each class implement only what it supports, and changes to one capability do not affect unrelated clients.
+Clients should not be forced to depend on methods they do not use.
+
+A large interface such as Machine with print, scan and fax forces a simple printer class to implement scan and fax with empty or failing methods. Splitting it into Printer, Scanner and Fax lets each class implement only what it supports, and changes to one capability do not affect unrelated clients.
 
 ## D: Dependency inversion principle
 
@@ -121,36 +139,58 @@ This is what makes [unit testing](/computer-science/types-of-software-testing/) 
 <Example>
 <dl>
 <dt>Given</dt><dd>A ReportService class that queries the database, calculates statistics, builds HTML and sends the report by email. A new requirement asks for the same report as a CSV download through a REST API.</dd>
+
 <dt>Find</dt><dd>Which SOLID principles the current design violates and a better structure.</dd>
+
 <dt>Assumptions</dt><dd>Python or a similar language; the email and HTML output must keep working unchanged.</dd>
+
 <dt>Solution</dt><dd>Single responsibility is violated: data access, calculation, formatting and delivery are mixed<br />Open closed is violated: adding CSV means editing the class<br />Refactor into a ReportData repository (abstraction), a StatisticsCalculator, a Formatter interface with HtmlFormatter and CsvFormatter, and delivery classes for email and API<br />Inject the repository and formatter into a coordinating service</dd>
+
 <dt>Answer</dt><dd><strong>CSV support is added as a new CsvFormatter class with no change to calculation or email code, and each part can be tested alone</strong></dd>
+
 <dt>Limitations</dt><dd>For a one-off script, this structure would be overkill; apply it where the code will keep changing.</dd>
 </dl>
 </Example>
 
 ## Benefits of the SOLID principles and cautions
 
-**Benefits:**
+<Tabs>
+<div data-tab="Benefits">
+
+<div class="v2-do">
 
 - Changes stay local, so fewer regressions.
 - Smaller units are easier to understand, reuse and test.
 - Teams can work on separate modules in parallel.
 - Implementations can be swapped, for example changing a database or payment provider.
 
-**Cautions:**
+</div>
 
-- Do not create abstractions for variations that may never happen (a principle often summarised as "you aren't gonna need it").
-- Too many tiny classes can scatter logic and make code harder to follow.
-- Apply the principles where requirements are most likely to change, and refactor towards them when change actually arrives.
+</div>
+<div data-tab="Cautions">
+
+<div class="v2-dont">
+
+- **Speculative abstractions:** do not create abstractions for variations that may never happen (a principle often summarised as "you aren't gonna need it").
+- **Too many tiny classes:** they can scatter logic and make code harder to follow.
+- **Applying everywhere:** apply the principles where requirements are most likely to change, and refactor towards them when change actually arrives.
+
+</div>
+
+</div>
+</Tabs>
 
 ## How to start applying SOLID
 
-Begin with existing code that changes often or is hard to test. Look for classes with many unrelated methods, long conditional chains on type fields, subclasses that override methods to do nothing, and objects created deep inside business logic. Each is a sign of a specific principle being broken, and each can be fixed with a small, safe refactoring covered by tests.
+Begin with existing code that changes often or is hard to test.
+
+Look for classes with many unrelated methods, long conditional chains on type fields, subclasses that override methods to do nothing, and objects created deep inside business logic. Each is a sign of a specific principle being broken, and each can be fixed with a small, safe refactoring covered by tests.
 
 ## SOLID in the bigger picture
 
-SOLID works alongside other ideas: design patterns such as Strategy, Factory and Adapter implement it; layered and clean architectures apply dependency inversion at the system level; and the same thinking about clean interfaces shapes good [REST API design](/computer-science/rest-api-basics/). Even the choice of [data structures](/computer-science/arrays-vs-linked-lists/) can be hidden behind an interface, so it can be changed later if performance analysis with [Big O notation](/computer-science/big-o-notation/) shows a better option.
+SOLID works alongside other ideas: design patterns such as Strategy, Factory and Adapter implement it; layered and clean architectures apply dependency inversion at the system level. The same thinking about clean interfaces shapes good [REST API design](/computer-science/rest-api-basics/).
+
+Even the choice of [data structures](/computer-science/arrays-vs-linked-lists/) can be hidden behind an interface, so it can be changed later if performance analysis with [Big O notation](/computer-science/big-o-notation/) shows a better option.
 
 ## SOLID principles interview and viva questions
 

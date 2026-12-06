@@ -3,15 +3,19 @@ title: "Precision Agriculture Technologies Explained"
 description: "Precision agriculture technologies explained: GNSS guidance, RTK, yield mapping, soil sampling, NDVI, variable rate application, drones and an example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-12
+updatedDate: 2026-12-06
 discipline: agricultural-engineering
 subcategory: precision-agriculture
 focusKeyword: "precision agriculture"
 image: { src: /images/featured/precision-agriculture-technologies.webp, alt: "Precision Agriculture Technologies Explained: featured diagram" }
-featuredInline: true
 format: explanation
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["RTK accuracy", "about 2 cm"]
+  - ["Healthy crop NDVI", "0.6 to 0.9"]
+  - ["Machine standard", "ISOBUS (ISO 11783)"]
 tags: [precision-agriculture, gnss, variable-rate, ndvi, remote-sensing]
 faq:
   - q: "What is the main benefit of precision agriculture?"
@@ -32,14 +36,24 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Stats from '../../../components/v2/Stats.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Cards from '../../../components/v2/Cards.astro';
 
-No field is uniform. Soil texture, organic matter, nutrients, drainage, slope and pest pressure vary from place to place, so crop yield varies too. Conventional farming applies the same inputs everywhere, over-supplying some areas and under-supplying others. Precision agriculture, defined by the International Society of Precision Agriculture as a management strategy that uses data to support decisions according to estimated variability, aims to do the right thing, in the right place, at the right time and in the right amount.
+Walk across any farm field and you will notice that no field is uniform: soil texture, organic matter, nutrients, drainage, slope and pest pressure change from place to place, so yield does too. The International Society of Precision Agriculture defines precision agriculture as a management strategy that uses data to support decisions according to estimated variability.
+
+Conventional farming applies the same inputs everywhere, over-supplying some areas and under-supplying others, while precision agriculture aims to do the right thing, in the right place, at the right time and in the right amount. In this article we will go through the technologies behind precision agriculture, from GNSS guidance to NDVI and variable rate application, and then work out a nitrogen saving for two zones of a wheat field.
 
 <Featured src="/images/featured/precision-agriculture-technologies.webp" alt="Precision Agriculture Technologies Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Precision agriculture" kind="noun, agricultural engineering" lead="Four technologies to know">
 
-**Precision agriculture** is a management strategy that uses data and technology to manage crops and soils according to the variation within each field. GNSS guidance with RTK, yield and soil maps, satellite and drone imagery assessed with indices such as NDVI, and variable rate technology let farmers apply seed, fertiliser, water and chemicals only where needed.
+**Precision agriculture** is a management strategy that uses data and technology to manage crops and soils according to the variation within each field.
+
+- GNSS guidance with RTK
+- Yield and soil maps
+- Satellite and drone NDVI
+- Variable rate technology
 
 </Key>
 
@@ -72,11 +86,13 @@ No field is uniform. Soil texture, organic matter, nutrients, drainage, slope an
 
 **Global navigation satellite systems (GNSS)**, including GPS, GLONASS, Galileo, BeiDou and India's NavIC, give machine positions. Accuracy levels:
 
-- **Standalone GNSS:** about 1 to 3 m, adequate for mapping and scouting.
-- **SBAS corrections** (such as GAGAN in India, WAAS, EGNOS): about 0.5 to 1 m.
-- **RTK (real time kinematic):** about 2 cm, using a local base station or network.
+<Stats items={[
+  ["Standalone GNSS", "1 to 3 m", "adequate for mapping and scouting"],
+  ["SBAS corrections", "0.5 to 1 m", "such as GAGAN in India, WAAS, EGNOS"],
+  ["RTK (real time kinematic)", "about 2 cm", "local base station or network"],
+]} />
 
-Uses include **auto-steering** (reduces overlap and gaps, operator fatigue and night work errors), **section control** that switches sprayer or planter sections off over already treated areas or headlands, and **controlled traffic farming**, where machines always use the same wheel tracks to limit soil compaction.
+Uses include **auto-steering**, which reduces overlap and gaps, operator fatigue and night work errors. There is also **section control** that switches sprayer or planter sections off over already treated areas or headlands, and **controlled traffic farming**, where machines always use the same wheel tracks to limit soil compaction.
 
 ## 2. Mapping variability
 
@@ -89,20 +105,28 @@ Uses include **auto-steering** (reduces overlap and gaps, operator fatigue and n
 
 Healthy vegetation reflects strongly in near infrared (NIR) and absorbs red light for photosynthesis. The **normalised difference vegetation index** combines the two:
 
+<FormulaCard title="Normalised difference vegetation index" legend={[["NIR", "near infrared reflectance (fraction)"], ["Red", "red reflectance (fraction)"], ["NDVI", "from -1 to +1"]]}>
+
 $$
 NDVI = \frac{NIR - Red}{NIR + Red}
 $$
 
-NDVI ranges from −1 to +1; dense, healthy crops are typically 0.6 to 0.9, stressed or sparse crops lower, and bare soil about 0.1 to 0.2. Satellites such as Sentinel-2 provide free 10 m imagery every few days; **drones** with multispectral cameras give centimetre resolution on demand. Other indices such as NDRE (red edge) are more sensitive in dense canopies. Thermal cameras detect water stress.
+</FormulaCard>
+
+NDVI ranges from −1 to +1; dense, healthy crops are typically 0.6 to 0.9, stressed or sparse crops lower, and bare soil about 0.1 to 0.2.
+
+Satellites such as Sentinel-2 provide free 10 m imagery every few days; **drones** with multispectral cameras give centimetre resolution on demand. Other indices such as NDRE (red edge) are more sensitive in dense canopies. Thermal cameras detect water stress.
 
 ## 4. Variable rate technology (VRT)
 
 Controllers on ISOBUS (ISO 11783) compatible tractors read **prescription maps** and adjust rates in real time:
 
-- **Variable rate seeding:** higher density on productive soils, lower on poor ones.
-- **Variable rate fertiliser and lime:** based on soil tests, yield potential or crop sensors that measure canopy greenness on the go.
-- **Targeted spraying:** camera based "see and spray" systems detect weeds and spray only them, cutting herbicide use dramatically.
-- **Variable rate irrigation:** centre pivots adjust nozzles by zone, linked to [automated irrigation control](/agricultural-engineering/automated-irrigation-control/).
+<Cards items={[
+  { icon: '', title: 'Variable rate seeding', text: 'Higher density on productive soils, lower on poor ones.' },
+  { icon: '', title: 'Variable rate fertiliser and lime', text: 'Based on soil tests, yield potential or crop sensors that measure canopy greenness on the go.' },
+  { icon: '', title: 'Targeted spraying', text: 'Camera based see and spray systems detect weeds and spray only them, cutting herbicide use dramatically.' },
+  { icon: '', title: 'Variable rate irrigation', text: 'Centre pivots adjust nozzles by zone, linked to [automated irrigation control](/agricultural-engineering/automated-irrigation-control/).' },
+]} />
 
 ## 5. Sensors, IoT and data platforms
 
@@ -145,8 +169,9 @@ Drones scout fields, map crops and increasingly spray pesticides and fertilisers
 
 The key is to start with a clear question, such as where yields are lowest and why.
 
+Begin with guidance and section control, which pay back quickly through input savings, then add yield mapping and soil sampling to understand variability, and move to variable rate application once zones are reliable.
 
-Begin with guidance and section control, which pay back quickly through input savings, then add yield mapping and soil sampling to understand variability, and move to variable rate application once zones are reliable. Water management through efficient methods such as those in [drip vs sprinkler irrigation](/agricultural-engineering/drip-vs-sprinkler-irrigation/) is another high value area for precision agriculture.
+Water management through efficient methods such as those in [drip vs sprinkler irrigation](/agricultural-engineering/drip-vs-sprinkler-irrigation/) is another high value area for precision agriculture.
 
 ## Precision agriculture interview and viva questions
 

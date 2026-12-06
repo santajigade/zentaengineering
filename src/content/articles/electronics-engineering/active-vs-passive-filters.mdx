@@ -3,15 +3,19 @@ title: "Active vs Passive Filters: Differences Explained"
 description: "Active vs passive filters compared: components, gain, loading, power, frequency range and noise, with cutoff formulas and a worked RC loading example."
 pubDate: 2026-11-10
 reviewedDate: 2026-11-10
-updatedDate: 2026-11-22
+updatedDate: 2026-12-06
 discipline: electronics-engineering
 subcategory: analog-electronics
 focusKeyword: "active vs passive filters"
 image: { src: /images/featured/active-vs-passive-filters.webp, alt: "Active vs Passive Filters: Differences Explained: featured diagram" }
-featuredInline: true
 format: comparison
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["RC cutoff", "fc = 1 / (2π R C)"]
+  - ["First order roll off", "20 dB per decade"]
+  - ["Second order roll off", "40 dB per decade"]
 tags: [filters, active-filter, passive-filter, rc-filter, sallen-key, op-amp]
 faq:
   - q: "Can a passive filter have gain?"
@@ -32,14 +36,23 @@ import Example from '../../../components/Example.astro';
 import Calculator from '../../../components/Calculator.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Filters pass the frequencies you want and attenuate the rest. They appear in audio equipment, sensor interfaces, power supplies, radio receivers and in front of every analog to digital converter to prevent aliasing, as explained in the [sampling theorem](/electronics-engineering/sampling-theorem/). The comparison below follows Horowitz and Hill, Sedra and Smith, and the Texas Instruments book Op Amps for Everyone.
+You meet filters in audio equipment, sensor interfaces, power supplies, radio receivers and in front of every analog to digital converter, where they prevent aliasing as explained in the [sampling theorem](/electronics-engineering/sampling-theorem/). A filter passes the frequencies you want and attenuates the rest, and the choice of **active vs passive filters** comes up as soon as you design one.
+
+In this article we will compare the two types feature by feature, following Horowitz and Hill, Sedra and Smith, and the Texas Instruments book Op Amps for Everyone. You will then see with a worked RC example why loading matters, and learn when to choose each type.
 
 <Featured src="/images/featured/active-vs-passive-filters.webp" alt="Active vs Passive Filters: Differences Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Active vs passive filters" kind="noun, analog electronics" lead="Four things to remember">
 
-**Active vs passive filters** differ in the amplifying device. A passive filter uses only resistors, capacitors and inductors, needs no supply and cannot give power gain. An active filter adds an op amp or transistor, giving gain and a low output impedance unaffected by the load. Passive suits RF and high power; active suits low frequencies.
+**Active vs passive filters** differ in the amplifying device: a passive filter uses only resistors, capacitors and inductors, while an active filter adds an op amp or transistor.
+
+- Passive: no supply, no gain
+- Active: gain, low output impedance
+- Passive suits RF, high power
+- Active suits low frequencies
 
 </Key>
 
@@ -63,22 +76,40 @@ Filters pass the frequencies you want and attenuate the rest. They appear in aud
 
 The simplest passive filter is an RC low pass: a series resistor and a shunt capacitor. Its cutoff frequency, where the output has fallen by 3 dB (to about 70.7 percent of the input voltage), is:
 
+<FormulaCard title="RC cutoff frequency" legend={[["fc", "cutoff (minus 3 dB) frequency, Hz"], ["R", "resistance, Ω"], ["C", "capacitance, F"]]}>
+
 $$
 f_c = \frac{1}{2\pi R C}
 $$
 
-Swapping R and C gives a high pass filter with the same cutoff formula. A single RC stage is **first order**: above cutoff the gain falls at 20 dB per decade. Sharper roll off needs more reactive components. LC ladder filters, for example, give second order or higher responses with low loss, because ideal inductors and capacitors dissipate no power. That is why LC filters dominate in radio frequency circuits and in power supply and mains filters, where large currents and voltages must be handled.
+</FormulaCard>
 
-The weakness of passive filters is **loading**. The source impedance driving the filter and the load impedance at its output both become part of the circuit. Connecting a low impedance load shifts the cutoff and reduces the passband gain, as the worked example below shows. Cascading two RC stages to get a second order response also gives a poor result, because the second stage loads the first.
+Swapping R and C gives a high pass filter with the same cutoff formula. A single RC stage is **first order**: above cutoff the gain falls at 20 dB per decade.
+
+Sharper roll off needs more reactive components. LC ladder filters, for example, give second order or higher responses with low loss, because ideal inductors and capacitors dissipate no power.
+
+That is why LC filters dominate in radio frequency circuits and in power supply and mains filters, where large currents and voltages must be handled.
+
+The weakness of passive filters is **loading**. The source impedance driving the filter and the load impedance at its output both become part of the circuit.
+
+Connecting a low impedance load shifts the cutoff and reduces the passband gain, as the worked example below shows. Cascading two RC stages to get a second order response also gives a poor result, because the second stage loads the first.
 
 ## Active filters explained
 
-An active filter places an amplifier inside or after the RC network. The amplifier provides a high input impedance and a very low output impedance, so the filter response is set by its own components and does not change with the load. The two most common second order topologies, described in Op Amps for Everyone and TI application report SLOA049, are:
+An active filter places an amplifier inside or after the RC network. The amplifier provides a high input impedance and a very low output impedance, so the filter response is set by its own components and does not change with the load.
 
-- **Sallen-Key:** a unity gain or non-inverting amplifier with two resistors and two capacitors. It is simple, needs few parts and has low sensitivity to op amp gain at unity gain.
-- **Multiple feedback (MFB):** an inverting amplifier with the filter components in its feedback paths. It gives an inverted output and is less sensitive to component tolerances at higher Q.
+The two most common second order topologies, described in Op Amps for Everyone and TI application report SLOA049, are:
 
-Each second order stage gives a roll off of 40 dB per decade. Higher orders are built by cascading second order stages and, for odd orders, one first order stage. The response shape is chosen from classic approximations: **Butterworth** for the flattest passband, **Chebyshev** for a steeper transition with passband ripple, and **Bessel** for the best phase linearity and step response. The basic amplifier circuits used are those in [inverting and non-inverting amplifiers](/electronics-engineering/inverting-and-non-inverting-amplifier/), and a detailed Sallen-Key design walk-through is available on [InstrumentationBlog](https://www.instrumentationblog.in/active-filter-sallen-and-key/).
+<Cards items={[
+  { icon: '', title: 'Sallen-Key', text: 'A unity gain or non-inverting amplifier with two resistors and two capacitors. It is simple, needs few parts and has low sensitivity to op amp gain at unity gain.' },
+  { icon: '', title: 'Multiple feedback (MFB)', text: 'An inverting amplifier with the filter components in its feedback paths. It gives an inverted output and is less sensitive to component tolerances at higher Q.' },
+]} />
+
+Each second order stage gives a roll off of 40 dB per decade. Higher orders are built by cascading second order stages and, for odd orders, one first order stage.
+
+The response shape is chosen from classic approximations: **Butterworth** for the flattest passband, **Chebyshev** for a steeper transition with passband ripple, and **Bessel** for the best phase linearity and step response.
+
+The basic amplifier circuits used are those in [inverting and non-inverting amplifiers](/electronics-engineering/inverting-and-non-inverting-amplifier/), and a detailed Sallen-Key design walk-through is available on [InstrumentationBlog](https://www.instrumentationblog.in/active-filter-sallen-and-key/).
 
 <figure class="anim">
 <svg viewBox="0 0 640 330" width="640" height="330" fill="none" role="img" aria-label="Bode magnitude plot of a first order passive RC low pass filter and a second order active Butterworth low pass filter, both with a 1 kilohertz cutoff. Both are 3 dB down at the cutoff; the first order curve then falls at 20 dB per decade and the second order curve at 40 dB per decade.">
@@ -116,10 +147,19 @@ Each second order stage gives a roll off of 40 dB per decade. Higher orders are 
 <Example>
 <dl>
 <dt>Given</dt><dd>Passive RC low pass with R = 10 kΩ and C = 10 nF, driven from an ideal voltage source. The output is connected to a load of RL = 10 kΩ.</dd>
+
 <dt>Find</dt><dd>Cutoff frequency unloaded, then the passband gain and cutoff frequency with the load connected, and the effect of adding a unity gain op amp buffer.</dd>
+
 <dt>Assumptions</dt><dd>Ideal source with zero output impedance; ideal op amp buffer with infinite input impedance and zero output impedance.</dd>
-<dt>Solution</dt><dd>Unloaded: fc = 1 / (2π × 10 000 × 10 × 10⁻⁹) = 1592 Hz, passband gain = 1 (0 dB)<br />Loaded: the source sees R in series with C parallel RL. Using Thevenin's theorem at the capacitor, the source becomes a divider gain RL / (R + RL) = 10 / 20 = 0.5 behind a resistance R parallel RL = 5 kΩ<br />Passband gain = 0.5, which is 20 log10(0.5) = -6.0 dB<br />fc = 1 / (2π × 5000 × 10 × 10⁻⁹) = 3183 Hz<br />With a buffer between the capacitor and the load, the RC network sees no load, so fc = 1592 Hz and gain = 1 are restored</dd>
+
+<dt>Solution</dt><dd>Unloaded: fc = 1 / (2π × 10 000 × 10 × 10⁻⁹) = 1592 Hz, passband gain = 1 (0 dB)</dd>
+
+<dd>Loaded: the source sees R in series with C parallel RL. Using Thevenin's theorem at the capacitor, the source becomes a divider gain RL / (R + RL) = 10 / 20 = 0.5 behind a resistance R parallel RL = 5 kΩ<br />Passband gain = 0.5, which is 20 log10(0.5) = -6.0 dB</dd>
+
+<dd>fc = 1 / (2π × 5000 × 10 × 10⁻⁹) = 3183 Hz<br />With a buffer between the capacitor and the load, the RC network sees no load, so fc = 1592 Hz and gain = 1 are restored</dd>
+
 <dt>Answer</dt><dd><strong>Unloaded fc = 1592 Hz at 0 dB; loaded fc = 3183 Hz at -6.0 dB; buffered (active) fc = 1592 Hz at 0 dB</strong></dd>
+
 <dt>Limitations</dt><dd>A real op amp has finite bandwidth and output impedance, which matter at high frequencies, and a real source has some output resistance that adds to R.</dd>
 </dl>
 </Example>

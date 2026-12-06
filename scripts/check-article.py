@@ -6,7 +6,10 @@ for f in sys.argv[1:]:
     s = open(f).read(); fm, body = s.split('---', 2)[1:]
     body = re.sub(r'<QA items=\{\[(.*?)\]\} />', lambda m: '\n'.join('- ' + q + ' ' + a for q, a in re.findall(r'"q": "(.*?)", "a": "(.*?)"', m.group(1))), body, flags=re.S)  # count QA text
     b = re.sub(r'<svg.*?</svg>', '', body, flags=re.S); b = re.sub(r'\$\$.*?\$\$', '', b, flags=re.S)
-    b = re.sub(r'^import .*$', '', b, flags=re.M); b = re.sub(r'<[^>]+>', ' ', b)
+    b = re.sub(r'^import .*$', '', b, flags=re.M)
+    b = re.sub(r'<(Cards|Stats|LayerStack)\b(.*?)/>', lambda m: '\n'.join('- ' + x for x in re.findall(r"'([^']{12,})'|\"([^\"]{12,})\"", m.group(2)) and [a or c for a, c in re.findall(r"'([^']{12,})'|\"([^\"]{12,})\"", m.group(2))]), b, flags=re.S)  # count text inside v2 block props
+    b = re.sub(r'</?d[dt]>|<br\s*/?>', '\n\n', b)  # each worked example row and line is its own paragraph
+    b = re.sub(r'<[^>]+>', ' ', b)
     words = len(re.findall(r"[A-Za-z0-9][A-Za-z0-9'.,/%]*", b))
     dashes = len(re.findall('[–—]', s))
     bad = [p for p in re.findall(r'<Calculator path="([^"]+)"', body) if p not in calc]
@@ -15,7 +18,7 @@ for f in sys.argv[1:]:
     math = re.search(r'^math:\s*true', fm, re.M)
     paras = [x for x in re.split(r'\n\s*\n', b) if x.strip() and not re.match(r'\s*([-*|#>]|\d+\.)', x)]
     longp = sum(1 for x in paras if len(x.split()) > 70)
-    blocks = len(re.findall(r'<(Tabs|Steps|More|LayerStack|Cards|WorkedExample|QA|FormulaCard)\b', body))
+    blocks = len(re.findall(r'<(Tabs|Steps|More|LayerStack|Cards|Stats|WorkedExample|QA|FormulaCard)\b', body))
     missing = [n for n, ok in [
         (f'{longp} paragraph(s) over 70 words', longp == 0),
         ('2 interactive blocks (Tabs/Steps/More or v2 blocks)', blocks >= 2),

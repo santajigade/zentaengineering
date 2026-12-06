@@ -3,15 +3,19 @@ title: "Machine Vision Components: Parts of a Vision System"
 description: "Machine vision components explained: lighting, lenses, cameras and sensors, processors, software and interfaces, with a camera resolution sizing example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-14
+updatedDate: 2026-12-06
 discipline: automation-robotics
 subcategory: machine-vision
 focusKeyword: "machine vision components"
 image: { src: /images/featured/machine-vision-components.webp, alt: "Machine Vision Components: Parts of a Vision System: featured diagram" }
-featuredInline: true
 format: equipment
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["Main components", "5"]
+  - ["Pixels per feature", "At least 2 to 4"]
+  - ["Sensor standard", "EMVA 1288"]
 tags: [machine-vision, industrial-camera, lighting, image-processing, inspection]
 faq:
   - q: "What is the difference between machine vision and computer vision?"
@@ -31,14 +35,24 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Machine vision gives automated equipment the ability to see. It checks that labels are present and straight, reads barcodes and printed dates, measures dimensions, finds defects on surfaces and tells robots where to pick parts. A reliable system depends on all components working together, so each one must be chosen for the task.
+On a packaging line you may have seen a small camera checking every box that passes. Machine vision gives automated equipment the ability to see: it checks labels, reads barcodes and printed dates, measures dimensions, finds surface defects and tells robots where to pick parts. A reliable system depends on all the **machine vision components** working together.
+
+In this article we take each component in turn, from lighting and lens to camera, software and I/O, and see how to choose it for the task. You will then size the camera resolution for a label inspection and pick up tips for a reliable system.
 
 <Featured src="/images/featured/machine-vision-components.webp" alt="Machine Vision Components: Parts of a Vision System: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Machine vision components" kind="noun, automation" lead="Five parts of a vision system">
 
-The main **machine vision components** are lighting, which creates contrast on the part; a lens, which forms the image; a camera sensor, which converts light into pixels; a processor running vision software that finds, measures, reads or classifies features; and communication and I/O that send results to a PLC or robot.
+**Machine vision components** are the parts of a vision system that together create contrast, form an image, convert it to pixels, analyse it and send results to a PLC or robot.
+
+- Lighting for contrast
+- Lens to form the image
+- Camera sensor for pixels
+- Processor with vision software
+- Communication and I/O
 
 </Key>
 
@@ -70,13 +84,15 @@ The main **machine vision components** are lighting, which creates contrast on t
 
 Lighting is the most important and most underestimated component. Its job is to make the feature of interest stand out and hide everything else. Common techniques:
 
-- **Ring lights:** general illumination around the lens; simple but can cause glare on shiny parts.
-- **Bright field (front) lighting:** light reflects from flat surfaces into the camera.
-- **Dark field (low angle) lighting:** only scratches, edges and embossed features scatter light into the lens, so they appear bright on a dark background.
-- **Backlighting:** the part is between light and camera, giving a sharp silhouette for dimension and presence checks.
-- **Diffuse dome lighting:** even, shadow free light for curved or shiny surfaces.
-- **Coaxial lighting:** light along the lens axis for flat, reflective surfaces.
-- **Structured light:** projected lines or patterns for 3D measurement.
+<Cards items={[
+  { icon: '', title: 'Ring lights', text: 'General illumination around the lens; simple but can cause glare on shiny parts.' },
+  { icon: '', title: 'Bright field (front) lighting', text: 'Light reflects from flat surfaces into the camera.' },
+  { icon: '', title: 'Dark field (low angle) lighting', text: 'Only scratches, edges and embossed features scatter light into the lens, so they appear bright on a dark background.' },
+  { icon: '', title: 'Backlighting', text: 'The part is between light and camera, giving a sharp silhouette for dimension and presence checks.' },
+  { icon: '', title: 'Diffuse dome lighting', text: 'Even, shadow free light for curved or shiny surfaces.' },
+  { icon: '', title: 'Coaxial lighting', text: 'Light along the lens axis for flat, reflective surfaces.' },
+  { icon: '', title: 'Structured light', text: 'Projected lines or patterns for 3D measurement.' },
+]} />
 
 Colour (wavelength) also matters: red light is common and cheap, coloured light can enhance or suppress coloured features, and infrared or ultraviolet reveal things invisible to the eye. Strobing the light synchronised with the camera freezes motion and overpowers ambient light.
 
@@ -117,23 +133,34 @@ Images are analysed by a **smart camera** with a built-in processor, a **vision 
 
 ### 5. Communication and I/O
 
-Results are useful only when acted on. Vision systems use digital I/O for trigger inputs and pass or fail outputs, and industrial Ethernet protocols (such as PROFINET, EtherNet/IP or Modbus TCP, compared in [Modbus RTU vs Modbus TCP](/automation-robotics/modbus-rtu-vs-tcp/)) to exchange data with the [PLC](/automation-robotics/plc-hardware-selection/) or robot. Camera interfaces include GigE Vision, USB3 Vision and CoaXPress, with the GenICam standard for common configuration.
+Results are useful only when acted on.
+
+Vision systems use digital I/O for trigger inputs and pass or fail outputs, and industrial Ethernet protocols (such as PROFINET, EtherNet/IP or Modbus TCP, compared in [Modbus RTU vs Modbus TCP](/automation-robotics/modbus-rtu-vs-tcp/)) to exchange data with the [PLC](/automation-robotics/plc-hardware-selection/) or robot. Camera interfaces include GigE Vision, USB3 Vision and CoaXPress, with the GenICam standard for common configuration.
 
 ## Sizing the camera: field of view and resolution
 
 A practical rule is that the smallest feature to be detected should span several pixels, often at least 2 to 4, and more for precise measurement. The required number of pixels along one axis is:
 
+<FormulaCard title="Required pixels along one axis" legend={[['field of view', 'mm'], ['smallest feature', 'mm'], ['pixels per feature', 'often at least 2 to 4']]}>
+
 $$
 \text{pixels} = \frac{\text{field of view}}{\text{smallest feature}} \times \text{pixels per feature}
 $$
 
+</FormulaCard>
+
 <Example>
 <dl>
 <dt>Given</dt><dd>A label on a box must be inspected across a 120 mm field of view (the longer side). The smallest defect to detect is 0.2 mm, and each defect should cover at least 3 pixels.</dd>
+
 <dt>Find</dt><dd>The minimum sensor resolution along that axis.</dd>
+
 <dt>Assumptions</dt><dd>Lens resolves the detail; field of view includes positioning tolerance.</dd>
+
 <dt>Solution</dt><dd>Pixels = 120 / 0.2 × 3 = 1800 pixels</dd>
+
 <dt>Answer</dt><dd><strong>At least 1800 pixels across the 120 mm side, so a camera of about 2048 pixels wide (for example a 5 megapixel sensor) would be a sensible choice</strong></dd>
+
 <dt>Limitations</dt><dd>Check frame rate, exposure time for motion blur and lens resolution as well as pixel count.</dd>
 </dl>
 </Example>
@@ -162,11 +189,15 @@ Vision is used wherever human inspection would be too slow, too tiring or too in
 
 ## Tips for reliable systems
 
-1. Start with sample parts, including good and every type of bad.
-2. Experiment with lighting first; it solves most problems.
-3. Fix the mechanics: consistent part position and distance.
-4. Shield from ambient light and vibration.
-5. Validate with large sample sets and track false rejects and escapes.
+<div class="v2-do">
+
+- **Sample parts:** start with sample parts, including good and every type of bad.
+- **Lighting first:** experiment with lighting first; it solves most problems.
+- **Fixed mechanics:** consistent part position and distance.
+- **Shielding:** shield from ambient light and vibration.
+- **Validation:** validate with large sample sets and track false rejects and escapes.
+
+</div>
 
 Machine vision is a key sensing element in [mechatronic systems](/automation-robotics/mechatronic-system-elements/) and in smart factories, where inspection data feeds analytics and [digital twins](/automation-robotics/digital-twin-explained/). The image sensor itself works on the [sampling theorem](/electronics-engineering/sampling-theorem/) in space as well as time, which is why fine detail needs enough pixels.
 

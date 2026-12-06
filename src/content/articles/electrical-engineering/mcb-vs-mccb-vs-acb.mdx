@@ -2,15 +2,16 @@
 title: "MCB vs MCCB vs ACB: Differences, Ratings and Uses"
 description: "MCB vs MCCB vs ACB compared: current ratings, breaking capacity, trip units, standards and where each low voltage breaker belongs, with a worked example."
 pubDate: 2026-11-20
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-20
 discipline: electrical-engineering
 subcategory: switchgear
 focusKeyword: "mcb vs mccb vs acb"
 image: { src: /images/featured/mcb-vs-mccb-vs-acb.webp, alt: "MCB vs MCCB vs ACB: Differences, Ratings and Uses: featured diagram" }
-featuredInline: true
 format: comparison
 pillar: false
 math: true
+design: v2
 tags: [mcb, mccb, acb, circuit-breaker, switchgear, low-voltage]
 faq:
   - q: "Can an MCCB be used in place of an MCB?"
@@ -29,16 +30,27 @@ references:
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Stats from '../../../components/v2/Stats.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
 
-Comparing MCB vs MCCB vs ACB comes down to current rating, breaking capacity and how much the trip settings can be adjusted. In a typical building, an ACB sits at the main switchboard, MCCBs protect the feeders and MCBs protect the lighting and socket circuits. All three interrupt the arc in air using arc chutes, as described in [circuit breaker working principle](/electrical-engineering/circuit-breaker-working-principle/), but they are built and rated for very different jobs.
+Walk through a typical building and you will find all three: an ACB at the main switchboard, MCCBs on the feeders and MCBs on the lighting and socket circuits. Comparing **MCB vs MCCB vs ACB** comes down to current rating, breaking capacity and how much the trip settings can be adjusted.
+
+All three interrupt the arc in air using arc chutes, as described in [circuit breaker working principle](/electrical-engineering/circuit-breaker-working-principle/), but they are built and rated for very different jobs. In this article we will compare them feature by feature, and then you will choose the breakers for a small building.
 
 <Featured src="/images/featured/mcb-vs-mccb-vs-acb.webp" alt="MCB vs MCCB vs ACB: Differences, Ratings and Uses: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="MCB vs MCCB vs ACB" kind="noun, electrical protection" lead="Where each one works">
 
-**MCB vs MCCB vs ACB:** all three are low voltage circuit breakers. An MCB is a fixed trip breaker up to 125 A for final circuits. An MCCB, often adjustable, protects feeders up to about 1600 A. An ACB is a large air breaker with an electronic trip unit for main incomers up to 6300 A.
+**MCB vs MCCB vs ACB** compares three low voltage circuit breakers that differ in current rating, breaking capacity and trip settings.
+
+- MCB: fixed trip, up to 125 A
+- MCB: final circuits
+- MCCB: often adjustable, feeders up to about 1600 A
+- ACB: electronic trip unit
+- ACB: main incomers up to 6300 A
 
 </Key>
 
@@ -59,6 +71,12 @@ Comparing MCB vs MCCB vs ACB comes down to current rating, breaking capacity and
 | Typical use | Final circuits: lighting, sockets, small loads | Feeders, motor circuits, sub-distribution boards | Main incomers, bus couplers, generator breakers |
 
 The ranges above are typical of manufacturer catalogues. Always check the data sheet of the actual breaker.
+
+<Stats items={[
+  ['MCB', 'Up to 125 A', 'final circuits'],
+  ['MCCB', 'About 16 to 1600 A', 'feeders and motor circuits'],
+  ['ACB', 'About 630 to 6300 A', 'main incomers'],
+]} />
 
 <figure class="anim">
 <svg width="640" height="320" viewBox="0 0 640 320" fill="none" role="img" aria-label="Single line diagram of a low voltage distribution system: a transformer feeds an ACB main incomer onto the LV busbar; MCCBs on the busbar protect a motor feeder and a feeder to a final distribution board, where MCBs protect lighting, socket and small load circuits">
@@ -109,14 +127,18 @@ The ranges above are typical of manufacturer catalogues. Always check the data s
 
 ### Current rating and frame size
 
-An MCB is a single module, about 18 mm wide per pole, clipped onto a DIN rail. Ratings go up to 125 A. An MCCB is built in a sealed moulded insulating case, and each case size (frame) covers a band of ratings. An ACB is an open frame breaker with large contacts and arc chutes, built for the biggest currents in a low voltage system.
+An MCB is a single module, about 18 mm wide per pole, clipped onto a DIN rail. Ratings go up to 125 A.
+
+An MCCB is built in a sealed moulded insulating case, and each case size (frame) covers a band of ratings. An ACB is an open frame breaker with large contacts and arc chutes, built for the biggest currents in a low voltage system.
 
 ### Breaking capacity
 
 IEC 60898-1 gives an MCB a single rated short-circuit capacity Icn, with standard values up to 25 kA. Breakers built to IEC 60947-2 have two ratings:
 
-- **Icu**, the ultimate breaking capacity: the highest prospective fault current the breaker can interrupt.
-- **Ics**, the service breaking capacity: the fault current it can interrupt and still carry its rated current afterwards. It is given as 25, 50, 75 or 100% of Icu.
+<Cards items={[
+  { icon: '', title: 'Icu, ultimate breaking capacity', text: 'The highest prospective fault current the breaker can interrupt.' },
+  { icon: '', title: 'Ics, service breaking capacity', text: 'The fault current it can interrupt and still carry its rated current afterwards. It is given as 25, 50, 75 or 100% of Icu.' },
+]} />
 
 The breaking capacity must be at least the prospective short-circuit current where the breaker is installed. Close to a large transformer that current can reach tens of kiloamperes, which is why the incomer is an MCCB or ACB with a high Icu.
 
@@ -134,17 +156,25 @@ MCCBs come with fixed or adjustable thermal-magnetic trips, or electronic trip u
 
 ### Selectivity and short-time withstand
 
-IEC 60947-2 divides breakers into two utilization categories. Category A breakers have no intentional short-time delay, which covers most MCCBs. Category B breakers have a rated short-time withstand current Icw, so they can stay closed through a downstream fault for a set time. For a breaker rated up to 2500 A, the standard requires Icw of at least 12 × In or 5 kA, whichever is greater, and at least 30 kA above 2500 A. Most ACBs are category B. This is what lets a feeder MCCB clear a fault while the main ACB stays closed. Grading breakers this way is the same idea as coordinating an [overcurrent relay](/electrical-engineering/overcurrent-relay/).
+IEC 60947-2 divides breakers into two utilization categories. Category A breakers have no intentional short-time delay, which covers most MCCBs.
+
+Category B breakers have a rated short-time withstand current Icw, so they can stay closed through a downstream fault for a set time. For a breaker rated up to 2500 A, the standard requires Icw of at least 12 × In or 5 kA, whichever is greater, and at least 30 kA above 2500 A.
+
+Most ACBs are category B. This is what lets a feeder MCCB clear a fault while the main ACB stays closed. Grading breakers this way is the same idea as coordinating an [overcurrent relay](/electrical-engineering/overcurrent-relay/).
 
 ### Mounting, operation and maintenance
 
-MCBs are cheap and sealed, and are replaced rather than repaired. MCCBs are sealed too, though many accept accessories such as shunt trips, auxiliary contacts and motor operators. ACBs are maintainable: draw-out versions slide out of the switchboard to a test or isolated position, and their contacts and arc chutes can be inspected. A stored energy spring mechanism closes them, and they can be closed and tripped remotely.
+MCBs are cheap and sealed, and are replaced rather than repaired. MCCBs are sealed too, though many accept accessories such as shunt trips, auxiliary contacts and motor operators.
+
+ACBs are maintainable: draw-out versions slide out of the switchboard to a test or isolated position, and their contacts and arc chutes can be inspected. A stored energy spring mechanism closes them, and they can be closed and tripped remotely.
 
 ## When to use which breaker
 
-- MCB: final circuits in homes, offices and shops, for lighting, sockets and small appliances, where the fault level at the board is within its Icn.
-- MCCB: sub-main feeders, motor circuits such as an [induction motor](/electrical-engineering/induction-motor-working-principle/) feeder, small incomers and anywhere the current or fault level is beyond an MCB.
-- ACB: main incomers from a [transformer](/electrical-engineering/transformer-working-principle/) or generator, bus couplers and large feeders, where high current, high Icu, selectivity and maintainability are needed.
+<Cards items={[
+  { icon: '', title: 'MCB', text: 'Final circuits in homes, offices and shops, for lighting, sockets and small appliances, where the fault level at the board is within its Icn.' },
+  { icon: '', title: 'MCCB', text: 'Sub-main feeders, motor circuits such as an [induction motor](/electrical-engineering/induction-motor-working-principle/) feeder, small incomers and anywhere the current or fault level is beyond an MCB.' },
+  { icon: '', title: 'ACB', text: 'Main incomers from a [transformer](/electrical-engineering/transformer-working-principle/) or generator, bus couplers and large feeders, where high current, high Icu, selectivity and maintainability are needed.' },
+]} />
 
 Breakers protect cables, so the breaker rating and the cable rating go together, as covered in [cable sizing](/electrical-engineering/cable-sizing/). The free [cable sizing calculator](/resources/free-tools/cable-sizing-voltage-drop-calculator/) checks Ib ≤ In ≤ Iz for a breaker rating you enter. The fault current that operates the breaker for an earth fault also depends on the [earthing](/electrical-engineering/electrical-earthing/) system.
 
@@ -152,17 +182,26 @@ Breakers protect cables, so the breaker rating and the cable rating go together,
 
 The full-load current and prospective fault current at the transformer LV terminals are estimated with an infinite source behind the transformer:
 
+<FormulaCard title="Full-load and prospective fault current" legend={[['I_FL', 'full-load current, A'], ['S', 'transformer rating, VA'], ['V', 'line voltage, V'], ['Z_pu', 'transformer impedance per unit (5% = 0.05)']]}>
+
 $$
 I_{FL} = \frac{S}{\sqrt{3}\,V}, \qquad I_{sc} \approx \frac{I_{FL}}{Z_{pu}}
 $$
 
+</FormulaCard>
+
 <Example>
 <dl>
 <dt>Given</dt><dd>630 kVA transformer, 415 V secondary, impedance 5 percent. A lighting circuit on a final distribution board is protected by a 16 A curve B MCB. Prospective fault current at that board is 4.2 kA. Earth fault loop impedance at the far end of the circuit is 0.575 Ω at 230 V.</dd>
+
 <dt>Find</dt><dd>The incomer current and breaking capacity, a suitable MCB breaking capacity, and whether the MCB trips instantaneously for a fault at the far end.</dd>
+
 <dt>Assumptions</dt><dd>Infinite upstream source; bolted fault at the LV terminals; cable impedance to the main switchboard ignored.</dd>
+
 <dt>Solution</dt><dd>IFL = 630,000 / (1.732 × 415) = 876 A<br />Isc ≈ 876 / 0.05 = 17,530 A, about 17.5 kA<br />Final circuit fault current = 230 / 0.575 = 400 A<br />Curve B instantaneous trip needs at most 5 × 16 = 80 A</dd>
+
 <dt>Answer</dt><dd><strong>A 1000 A ACB (or large MCCB) incomer with Icu above 17.5 kA; an MCB with Icn of 6 kA (above 4.2 kA); 400 A is above 80 A, so the MCB trips instantaneously</strong></dd>
+
 <dt>Limitations</dt><dd>The transformer estimate ignores source impedance, so it is on the safe side. A full fault study to IEC 60909 includes the network, cables and motor contribution, and selectivity must be checked with the manufacturer's tables.</dd>
 </dl>
 </Example>

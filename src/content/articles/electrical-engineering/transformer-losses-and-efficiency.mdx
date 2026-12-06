@@ -3,14 +3,19 @@ title: "Transformer Losses and Efficiency Explained"
 description: "Transformer losses explained: core and copper loss, efficiency, maximum efficiency, all-day efficiency and a worked example with clear formulas."
 pubDate: 2026-11-13
 reviewedDate: 2026-11-13
+updatedDate: 2026-12-06
 discipline: electrical-engineering
 subcategory: transformers
 focusKeyword: "transformer losses"
 image: { src: /images/featured/transformer-losses-and-efficiency.webp, alt: "Transformer Losses and Efficiency Explained: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Core loss", "Constant, hysteresis + eddy"]
+  - ["Copper loss", "Varies with x²"]
+  - ["Maximum efficiency", "Copper loss = core loss"]
 tags: [transformer, transformer-losses, efficiency, core-loss, copper-loss]
 faq:
   - q: "Why is core loss called a constant loss?"
@@ -31,16 +36,24 @@ import Example from '../../../components/Example.astro';
 import Calculator from '../../../components/Calculator.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
 
-Transformer losses decide how much of the input power actually reaches the load and how hot the transformer runs. A large power transformer may be more than 99% efficient, yet the small percentage lost is still a large amount of energy over a lifetime of continuous service. This article explains where the losses occur, how efficiency is calculated, and why maximum efficiency and all-day efficiency matter when choosing a transformer.
+Put your hand near a loaded distribution transformer and you can feel the warmth: that heat is **transformer losses** at work. A large power transformer may be more than 99% efficient, yet the small percentage lost is still a large amount of energy over a lifetime of continuous service.
 
-If you are new to the subject, start with the [transformer working principle](/electrical-engineering/transformer-working-principle/), which explains mutual induction, construction and the EMF equation.
+In this article we will find where the losses occur, how the two standard tests measure them and how you calculate efficiency, maximum efficiency and all-day efficiency. If you are new to the subject, start with the [transformer working principle](/electrical-engineering/transformer-working-principle/), which explains mutual induction, construction and the EMF equation.
 
 <Featured src="/images/featured/transformer-losses-and-efficiency.webp" alt="Transformer Losses and Efficiency Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Transformer losses" kind="noun, electrical machines" lead="Four things to remember">
 
-**Transformer losses** are the power lost as heat inside a transformer while it transfers energy. They are mainly **core loss** (hysteresis and eddy current loss in the core, almost constant) and **copper loss** (I²R loss in the windings, varying with load squared). Efficiency is output over input, and it is highest when copper loss equals core loss.
+**Transformer losses** are the power lost as heat inside a transformer while it transfers energy, and efficiency is output over input.
+
+- Core loss: almost constant
+- Copper loss: varies with load squared
+- Open and short-circuit tests
+- Peak efficiency when losses equal
 
 </Key>
 
@@ -86,14 +99,18 @@ A transformer has no moving parts, so there is no friction or windage loss. All 
 
 Core loss is caused by the alternating flux in the steel core. It has two parts:
 
-- **Hysteresis loss:** energy used each cycle to reverse the magnetic domains in the steel. It is proportional to frequency and to roughly the 1.6 power of peak flux density (the Steinmetz relation). Grain oriented silicon steel has a narrow hysteresis loop and keeps this loss low.
-- **Eddy current loss:** the changing flux induces circulating currents in the core itself. This loss is proportional to the square of frequency, flux density and lamination thickness, which is why cores are built from thin insulated laminations.
+<Cards items={[
+  { icon: '', title: 'Hysteresis loss', text: 'Energy used each cycle to reverse the magnetic domains in the steel. It is proportional to frequency and to roughly the 1.6 power of peak flux density (the Steinmetz relation). Grain oriented silicon steel has a narrow hysteresis loop and keeps this loss low.' },
+  { icon: '', title: 'Eddy current loss', text: 'The changing flux induces circulating currents in the core itself. This loss is proportional to the square of frequency, flux density and lamination thickness, which is why cores are built from thin insulated laminations.' },
+]} />
 
 Since flux depends on applied voltage and frequency, and both stay almost fixed in service, core loss is treated as a **constant loss** that is present whenever the transformer is energised, even at no load.
 
 ### Copper (winding) loss
 
-Copper loss is the I²R heating in the primary and secondary winding resistances. It depends on load current, so it is a **variable loss**. At a fraction x of full load, copper loss is x² times the full load copper loss. Half load therefore produces only one quarter of the full load copper loss.
+Copper loss is the I²R heating in the primary and secondary winding resistances. It depends on load current, so it is a **variable loss**.
+
+At a fraction x of full load, copper loss is x² times the full load copper loss. Half load therefore produces only one quarter of the full load copper loss.
 
 ### Stray and dielectric losses
 
@@ -103,8 +120,12 @@ Leakage flux induces small eddy currents in the tank, clamps and winding conduct
 
 Two standard tests give the loss values without loading the transformer with its full output power:
 
+<Steps>
+
 1. **Open-circuit (no-load) test:** rated voltage is applied to one winding with the other open. The wattmeter reads the core loss, because the no-load current is small and its copper loss is negligible.
 2. **Short-circuit (load) test:** one winding is shorted and a reduced voltage is applied until rated current flows. Since flux is very low, the wattmeter reads the full load copper loss.
+
+</Steps>
 
 Good [insulation resistance](/electrical-engineering/insulation-resistance-test/) readings are normally confirmed before these tests on site.
 
@@ -118,9 +139,13 @@ $$
 
 At a load fraction x of the rated apparent power S, with load [power factor](/electrical-engineering/power-factor/) cos φ:
 
+<FormulaCard title="Efficiency at load fraction x" legend={[["η", "efficiency, %"], ["x", "load fraction of rated kVA"], ["S", "rated apparent power, kVA"], ["cos φ", "load power factor"], ["P_i", "core loss, kW"], ["P_cu,fl", "full load copper loss, kW"]]}>
+
 $$
 \eta = \frac{x\,S\cos\varphi}{x\,S\cos\varphi + P_\text{i} + x^2 P_\text{cu,fl}} \times 100\%
 $$
+
+</FormulaCard>
 
 Here P_i is the core loss and P_cu,fl is the full load copper loss. A lower power factor reduces output for the same current, so efficiency falls even though the losses stay the same. This is also why transformers are rated in kVA rather than kW.
 
@@ -149,10 +174,17 @@ where t_k is the time in hours spent at load fraction x_k. Because the core loss
 <Example>
 <dl>
 <dt>Given</dt><dd>A 200 kVA single-phase transformer has a core loss of 1.5 kW (open-circuit test) and a full load copper loss of 3.0 kW (short-circuit test). The load power factor is 0.8 lagging.</dd>
+
 <dt>Find</dt><dd>(a) Efficiency at full load. (b) The load in kVA at which efficiency is maximum, and the maximum efficiency.</dd>
+
 <dt>Assumptions</dt><dd>Rated voltage and frequency, so core loss is constant. Stray loss is included in the measured copper loss. Power factor is the same at all loads.</dd>
-<dt>Solution</dt><dd>(a) Output = 1 × 200 × 0.8 = 160 kW<br />Total loss = 1.5 + 3.0 = 4.5 kW<br />η = 160 ÷ (160 + 4.5) = 0.97264, or 97.26%<br />(b) x = √(1.5 ÷ 3.0) = 0.7071<br />Load = 0.7071 × 200 = 141.4 kVA<br />Output = 141.4 × 0.8 = 113.14 kW<br />Copper loss = 0.7071² × 3.0 = 1.5 kW, equal to core loss, so total loss = 3.0 kW<br />η_max = 113.14 ÷ (113.14 + 3.0) = 0.97417, or 97.42%</dd>
+
+<dt>Solution</dt><dd>(a) Output = 1 × 200 × 0.8 = 160 kW<br />Total loss = 1.5 + 3.0 = 4.5 kW<br />η = 160 ÷ (160 + 4.5) = 0.97264, or 97.26%<br />(b) x = √(1.5 ÷ 3.0) = 0.7071<br />Load = 0.7071 × 200 = 141.4 kVA<br />Output = 141.4 × 0.8 = 113.14 kW</dd>
+
+<dd>Copper loss = 0.7071² × 3.0 = 1.5 kW, equal to core loss, so total loss = 3.0 kW<br />η_max = 113.14 ÷ (113.14 + 3.0) = 0.97417, or 97.42%</dd>
+
 <dt>Answer</dt><dd><strong>Full load efficiency is about 97.26%. Maximum efficiency is about 97.42% at about 141 kVA (70.7% of rated load).</strong></dd>
+
 <dt>Limitations</dt><dd>Winding resistance rises with temperature, so copper loss should be corrected to the reference temperature given in the standard. Harmonic currents add extra stray loss that this simple model ignores.</dd>
 </dl>
 </Example>
@@ -161,11 +193,15 @@ where t_k is the time in hours spent at load fraction x_k. Because the core loss
 
 ## Reducing transformer losses
 
+<div class="v2-do">
+
 - **Core material:** cold rolled grain oriented silicon steel or amorphous metal reduces hysteresis loss.
 - **Thin laminations:** thinner insulated sheets cut eddy current loss.
 - **Larger conductor section:** lowers winding resistance and copper loss, at the cost of more copper or aluminium.
 - **Correct sizing:** a transformer far larger than the load keeps a high core loss for little output, while an overloaded one has high copper loss. Sizing practice is similar to [cable sizing](/electrical-engineering/cable-sizing/), where current and heating set the limit.
 - **Good power factor:** correcting power factor lowers current for the same kW and reduces I²R loss in the transformer and the wider [power system](/electrical-engineering/generation-transmission-distribution/).
+
+</div>
 
 ## Key formulas for transformer losses
 

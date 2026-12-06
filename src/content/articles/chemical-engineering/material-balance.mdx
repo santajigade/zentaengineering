@@ -3,15 +3,19 @@ title: "Material Balance in Chemical Engineering with Examples"
 description: "Material balance explained: the general balance equation, steady and unsteady state, systems with and without reaction, degrees of freedom and worked examples."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-17
+updatedDate: 2026-12-06
 discipline: chemical-engineering
 subcategory: process-fundamentals
 focusKeyword: "material balance"
 image: { src: /images/featured/material-balance.webp, alt: "Material Balance in Chemical Engineering with Examples: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["Steady state", "Accumulation = 0"]
+  - ["Example water added", "300 kg/h"]
+  - ["Example product", "400 kg/h of 5 percent NaOH"]
 tags: [material-balance, mass-balance, process-calculations, stoichiometry, recycle]
 faq:
   - q: "What is the difference between a material balance and an energy balance?"
@@ -30,14 +34,25 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
 
-Before a chemical engineer can size a pump, choose a heat exchanger or estimate the cost of a plant, they need to know how much material flows in every stream and what it contains. The material balance provides those numbers. It is simple in principle, since matter is neither created nor destroyed, but applying it carefully to mixers, separators, reactors and recycle loops is a core professional skill.
+Before you can size a pump, choose a heat exchanger or estimate the cost of a plant, you need to know how much material flows in every stream and what it contains. The **material balance** provides those numbers, and it is simple in principle, since matter is neither created nor destroyed.
+
+Applying it carefully to mixers, separators, reactors and recycle loops is a core professional skill. In this article we will write the general equation, follow a systematic procedure through a dilution example, and then add reactions, recycle, bypass and purge.
 
 <Featured src="/images/featured/material-balance.webp" alt="Material Balance in Chemical Engineering with Examples: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Material balance" kind="noun, chemical engineering" lead="Five things to remember">
 
-**Material balance** is the application of conservation of mass to a process system: input plus generation minus output minus consumption equals accumulation. At steady state accumulation is zero. Balances written for total mass and for each component give the unknown flow rates and compositions of every stream, making it the first calculation in most chemical engineering problems.
+**Material balance** is the application of conservation of mass to a process system: input plus generation minus output minus consumption equals accumulation.
+
+- Steady state: zero accumulation
+- Total and component balances
+- Count degrees of freedom
+- Start with a tie component
+- First calculation in most problems
 
 </Key>
 
@@ -47,9 +62,13 @@ Before a chemical engineer can size a pump, choose a heat exchanger or estimate 
 
 Draw a boundary around the system of interest: a single unit, a group of units or a whole plant. For any quantity crossing that boundary:
 
+<FormulaCard title="General material balance" legend={[['Input, Output', 'material entering and leaving through the boundary in streams'], ['Generation, Consumption', 'formation or disappearance of a species by reaction inside the system'], ['Accumulation', 'build-up or depletion inside the system with time']]}>
+
 $$
 \text{Input} + \text{Generation} - \text{Output} - \text{Consumption} = \text{Accumulation}
 $$
+
+</FormulaCard>
 
 - **Input and output:** material entering and leaving through the boundary in streams.
 - **Generation and consumption:** formation or disappearance of a species by chemical reaction inside the system.
@@ -85,12 +104,16 @@ The equation can be written as a **differential balance** (rates, such as kg/h, 
 
 Most errors in material balances come from rushing. A reliable method is:
 
+<Steps>
+
 1. **Draw and label a flowchart.** Show every stream with its flow rate and composition, known or unknown. Use symbols for unknowns.
 2. **Choose a basis of calculation,** such as 100 kg of feed or 1 hour of operation, if none is given. Results can be scaled later.
 3. **Convert units** so all quantities are consistent (mass or moles, not a mixture).
 4. **Count degrees of freedom:** number of unknowns minus number of independent equations (balances, specifications, physical relations). If it is zero the problem can be solved; if positive, information is missing; if negative, the problem is over specified or inconsistent.
 5. **Write balances** starting with those that involve the fewest unknowns, often a component that passes through one stream only (a "tie component").
 6. **Solve and check:** verify the total balance and that compositions sum to 1.
+
+</Steps>
 
 For several connected units, balances can be written on each unit, on mixing and splitting points, and on the overall process. Only a set of independent equations can be used.
 
@@ -130,17 +153,23 @@ When reactions occur, species balances need generation and consumption terms, wh
 - **Conversion:** fraction of a reactant fed that reacts.
 - **Yield and selectivity:** how much desired product forms compared with the reactant consumed or with undesired by-products.
 
-There are three equivalent approaches: species balances with generation terms, **atomic (element) balances**, which need no reaction terms because atoms are conserved, and the **extent of reaction** method. For combustion, it is common to work in moles, using air as 21 percent O₂ and 79 percent N₂ by mole.
+There are three equivalent approaches: species balances with generation terms, **atomic (element) balances**, which need no reaction terms because atoms are conserved, and the **extent of reaction** method.
+
+For combustion, it is common to work in moles, using air as 21 percent O₂ and 79 percent N₂ by mole.
 
 As an example, in ammonia synthesis N₂ + 3H₂ → 2NH₃, producing 2 kmol of NH₃ consumes 1 kmol N₂ and 3 kmol H₂. The [Haber-Bosch process](/chemical-engineering/haber-bosch-ammonia-process/) applies these balances to a reactor with a large recycle stream.
 
 ## Recycle, bypass and purge
 
-- **Recycle:** part of an outlet stream is returned to an earlier point. Unreacted feed is often separated and recycled so that overall conversion approaches 100 percent while single pass conversion stays modest. The difference between the two is an important design quantity.
-- **Bypass:** part of the feed skips a unit and rejoins the product, used to control product composition.
-- **Purge:** a small stream removed from a recycle loop to stop inert or unwanted species building up. Without a purge, the inert would accumulate until the plant could not run.
+<Cards items={[
+  { icon: '', title: 'Recycle', text: 'Part of an outlet stream is returned to an earlier point. Unreacted feed is often separated and recycled so that overall conversion approaches 100 percent while single pass conversion stays modest. The difference between the two is an important design quantity.' },
+  { icon: '', title: 'Bypass', text: 'Part of the feed skips a unit and rejoins the product, used to control product composition.' },
+  { icon: '', title: 'Purge', text: 'A small stream removed from a recycle loop to stop inert or unwanted species building up. Without a purge, the inert would accumulate until the plant could not run.' },
+]} />
 
-Recycle problems are solved by writing balances around the overall process (where the recycle stream is internal and cancels), then around the mixing point, reactor or separator. The same reasoning applies to [CSTR and PFR reactors](/chemical-engineering/cstr-vs-pfr/) in a flowsheet and to separators such as a [distillation column](/chemical-engineering/distillation-column-working-principle/), where the feed must equal top product plus bottoms.
+Recycle problems are solved by writing balances around the overall process (where the recycle stream is internal and cancels), then around the mixing point, reactor or separator.
+
+The same reasoning applies to [CSTR and PFR reactors](/chemical-engineering/cstr-vs-pfr/) in a flowsheet and to separators such as a [distillation column](/chemical-engineering/distillation-column-working-principle/), where the feed must equal top product plus bottoms.
 
 ## Where material balances are used
 
@@ -153,10 +182,10 @@ Recycle problems are solved by writing balances around the overall process (wher
 
 <div class="v2-dont">
 
-- Mixing mass and mole units, or mass fractions and mole fractions, in one equation.
-- Forgetting generation and consumption terms for reacting species.
-- Writing dependent equations (for example, all component balances plus the total balance) and thinking more information is available than there is.
-- Leaving out inert components such as nitrogen in combustion air.
+- **Mixed units:** mixing mass and mole units, or mass fractions and mole fractions, in one equation.
+- **Missing reaction terms:** forgetting generation and consumption terms for reacting species.
+- **Dependent equations:** writing dependent equations (for example, all component balances plus the total balance) and thinking more information is available than there is.
+- **Missing inerts:** leaving out inert components such as nitrogen in combustion air.
 
 </div>
 

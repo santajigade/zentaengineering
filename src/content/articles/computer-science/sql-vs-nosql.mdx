@@ -2,15 +2,16 @@
 title: "SQL vs NoSQL Databases Compared"
 description: "SQL vs NoSQL databases compared: data models, schemas, ACID and BASE, scaling, CAP trade-offs, quorum reads and when to choose each type."
 pubDate: 2026-11-17
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-17
 discipline: computer-science
 subcategory: databases
 focusKeyword: "sql vs nosql"
 image: { src: /images/featured/sql-vs-nosql.webp, alt: "SQL vs NoSQL Databases Compared: featured diagram" }
-featuredInline: true
 format: comparison
 pillar: false
 math: false
+design: v2
 tags: [sql, nosql, relational-database, cap-theorem, distributed-databases]
 faq:
   - q: "Is NoSQL faster than SQL?"
@@ -29,29 +30,43 @@ references:
 ---
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import Tabs from '../../../components/Tabs.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
 
-Every application needs somewhere to keep its data, and the first design decision is often SQL vs NoSQL. Relational databases have been the default since the 1980s, while NoSQL systems grew in the 2000s when large web services needed to spread data across clusters of commodity servers. Neither is better in every case. This article compares their data models, guarantees and scaling, then shows how to reason about consistency with a worked quorum example.
+Every application you build needs somewhere to keep its data, and the first design decision is often **SQL vs NoSQL**. Relational databases have been the default since the 1980s, while NoSQL systems grew in the 2000s when large web services needed to spread data across clusters of commodity servers.
+
+Neither is better in every case. In this article we will compare their data models, guarantees and scaling, and then you will reason about consistency with a worked quorum example.
 
 <Featured src="/images/featured/sql-vs-nosql.webp" alt="SQL vs NoSQL Databases Compared: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="SQL vs NoSQL" kind="noun, databases" lead="Where they differ">
 
-**SQL vs NoSQL** is a choice between relational databases, which store data in tables with a fixed schema, joins and ACID transactions queried in SQL, and non-relational databases (key-value, document, column-family and graph), which use flexible data models, usually scale out across many servers and often relax consistency for availability.
+**SQL vs NoSQL** is a choice between relational databases queried in SQL and non-relational databases with flexible data models.
+
+- SQL: tables with fixed schema
+- SQL: joins and ACID transactions
+- NoSQL: key-value, document, column-family, graph
+- NoSQL: usually scales out
+- NoSQL: often relaxes consistency
 
 </Key>
 
 ## What SQL and NoSQL mean
 
-A **SQL database** is a relational database management system (RDBMS). It follows the relational model proposed by Edgar Codd in 1970: data lives in tables (relations) of rows and columns, every table has a key, and tables are linked by foreign keys. SQL is the standard language for defining and querying this data, published by ISO as ISO/IEC 9075. Good relational design follows the rules of [database normalization](/computer-science/database-normalization/) so that each fact is stored once.
+A **SQL database** is a relational database management system (RDBMS). It follows the relational model proposed by Edgar Codd in 1970: data lives in tables (relations) of rows and columns, every table has a key, and tables are linked by foreign keys.
+
+SQL is the standard language for defining and querying this data, published by ISO as ISO/IEC 9075. Good relational design follows the rules of [database normalization](/computer-science/database-normalization/) so that each fact is stored once.
 
 **NoSQL** is not one technology. Sadalage and Fowler describe it as a loose group of non-relational, mostly open source, cluster friendly databases with flexible schemas. They group NoSQL stores into four families by data model:
 
-- **Key-value:** a value, opaque to the database, stored and fetched by a unique key. Amazon's Dynamo is the classic design.
-- **Document:** each record is a self-describing document, typically JSON or a binary form of it, which can hold nested fields and arrays and can be queried by its contents.
-- **Column-family (wide column):** rows identified by a key, with columns grouped into families, and different rows free to hold different columns. Google Bigtable and Apache Cassandra follow this model.
-- **Graph:** nodes and edges with properties, built for queries that follow relationships, such as social networks or route finding.
+<Cards items={[
+  { icon: '', title: 'Key-value', text: 'A value, opaque to the database, stored and fetched by a unique key. Amazon\'s Dynamo is the classic design.' },
+  { icon: '', title: 'Document', text: 'Each record is a self-describing document, typically JSON or a binary form of it, which can hold nested fields and arrays and can be queried by its contents.' },
+  { icon: '', title: 'Column-family (wide column)', text: 'Rows identified by a key, with columns grouped into families, and different rows free to hold different columns. Google Bigtable and Apache Cassandra follow this model.' },
+  { icon: '', title: 'Graph', text: 'Nodes and edges with properties, built for queries that follow relationships, such as social networks or route finding.' },
+]} />
 
 ## SQL vs NoSQL comparison table
 
@@ -118,9 +133,15 @@ A **SQL database** is a relational database management system (RDBMS). It follow
 
 ### Schema and data modeling
 
-A relational schema is declared with CREATE TABLE before any row is stored, and the database rejects data that breaks types or constraints. Related data is split across tables and recombined with joins at query time. A document or key-value store accepts records of varying shape, so new fields can appear without a schema migration. Kleppmann calls this schema on read: the structure still exists, but the application code interprets it. The cost is that checks the database used to enforce now move into the application.
+A relational schema is declared with CREATE TABLE before any row is stored, and the database rejects data that breaks types or constraints.
 
-NoSQL stores also favour **aggregates**, the term Sadalage and Fowler borrow from domain driven design: a cluster of related data that is read and written as one unit. An order with its line items is a natural aggregate, so a document database stores it as one document, while a relational design splits it into several tables.
+Related data is split across tables and recombined with joins at query time. A document or key-value store accepts records of varying shape, so new fields can appear without a schema migration.
+
+Kleppmann calls this schema on read: the structure still exists, but the application code interprets it. The cost is that checks the database used to enforce now move into the application.
+
+NoSQL stores also favour **aggregates**, the term Sadalage and Fowler borrow from domain driven design: a cluster of related data that is read and written as one unit.
+
+An order with its line items is a natural aggregate, so a document database stores it as one document, while a relational design splits it into several tables.
 
 ### Transactions: ACID and BASE
 
@@ -132,26 +153,41 @@ Many NoSQL systems follow the **BASE** style instead: basically available, soft 
 
 Scaling **vertically** means moving to a server with more CPU, memory and disk. It is simple but has an upper limit. Scaling **horizontally** means **sharding** (partitioning) data across many machines and **replicating** each partition. Aggregate oriented NoSQL stores fit this well because each aggregate can live on one node.
 
-Once data is replicated across a network, the **CAP theorem** applies. Eric Brewer conjectured in 2000, and Gilbert and Lynch proved in 2002, that a distributed system cannot guarantee consistency, availability and partition tolerance at the same time. Since network partitions cannot be ruled out, the real choice during a partition is between staying consistent (refusing some requests) and staying available (possibly serving stale data). Kleppmann notes that CAP is narrow and does not describe behaviour when the network is healthy, so it should guide thinking rather than label products.
+Once data is replicated across a network, the **CAP theorem** applies. Eric Brewer conjectured in 2000, and Gilbert and Lynch proved in 2002, that a distributed system cannot guarantee consistency, availability and partition tolerance at the same time.
+
+Since network partitions cannot be ruled out, the real choice during a partition is between staying consistent (refusing some requests) and staying available (possibly serving stale data).
+
+Kleppmann notes that CAP is narrow and does not describe behaviour when the network is healthy, so it should guide thinking rather than label products.
 
 ## Quorum reads and writes
 
-Dynamo style stores keep N copies of each key and let the client set how many replicas must answer. A write succeeds after W replicas acknowledge it, and a read waits for R replicas. If R + W > N, every read set overlaps every write set in at least one replica, so a read sees the latest acknowledged write. DeCandia et al. report (N, R, W) = (3, 2, 2) as the common Dynamo configuration.
+Dynamo style stores keep N copies of each key and let the client set how many replicas must answer. A write succeeds after W replicas acknowledge it, and a read waits for R replicas.
+
+If R + W > N, every read set overlaps every write set in at least one replica, so a read sees the latest acknowledged write. DeCandia et al. report (N, R, W) = (3, 2, 2) as the common Dynamo configuration.
 
 <Example>
 <dl>
 <dt>Given</dt><dd>A key-value store with replication factor N = 3, read quorum R = 2 and write quorum W = 2.</dd>
+
 <dt>Find</dt><dd>Whether reads are guaranteed to overlap the latest write, the minimum overlap, and how many replica failures reads and writes can each tolerate.</dd>
+
 <dt>Assumptions</dt><dd>Strict quorums (no sloppy quorum or hinted handoff); a replica either responds or has failed; clocks and conflict resolution are ignored.</dd>
-<dt>Solution</dt><dd>R + W = 2 + 2 = 4, which is greater than N = 3, so the quorum condition holds<br />Minimum overlap = R + W minus N = 4 minus 3 = 1 replica<br />Write failures tolerated = N minus W = 3 minus 2 = 1<br />Read failures tolerated = N minus R = 3 minus 2 = 1<br />Check: R = 1 and W = 1 give 2, not greater than 3, so a read could miss the latest write</dd>
+
+<dt>Solution</dt><dd>R + W = 2 + 2 = 4, which is greater than N = 3, so the quorum condition holds<br />Minimum overlap = R + W minus N = 4 minus 3 = 1 replica</dd>
+
+<dd>Write failures tolerated = N minus W = 3 minus 2 = 1<br />Read failures tolerated = N minus R = 3 minus 2 = 1<br />Check: R = 1 and W = 1 give 2, not greater than 3, so a read could miss the latest write</dd>
+
 <dt>Answer</dt><dd><strong>Yes: at least 1 replica is shared by every read and write quorum, and both reads and writes keep working with 1 of the 3 replicas down</strong></dd>
+
 <dt>Limitations</dt><dd>Kleppmann shows that even with R + W greater than N, edge cases such as concurrent writes, sloppy quorums and failed partial writes can still return stale values, so quorums are not the same as full linearizable consistency.</dd>
 </dl>
 </Example>
 
 ## Modeling the same order both ways
 
-Take one order by one customer with three line items. A normalized relational design stores 1 row in Customer, 1 row in Orders and 3 rows in OrderLine, that is 5 rows in 3 tables, and showing the order needs a query that joins the three tables. A document database stores one order document with the customer summary and an array of three items embedded:
+Take one order by one customer with three line items. A normalized relational design stores 1 row in Customer, 1 row in Orders and 3 rows in OrderLine, that is 5 rows in 3 tables, and showing the order needs a query that joins the three tables.
+
+A document database stores one order document with the customer summary and an array of three items embedded:
 
 ```json
 {
@@ -169,17 +205,26 @@ The document is read in one lookup, but if Asha changes her name, every order do
 
 ## When to use SQL vs NoSQL
 
+<Tabs>
+<div data-tab="Choose SQL">
+
 Choose a **relational database** when:
 
 - Data is highly structured and its relationships matter, as in accounting, inventory and booking systems.
 - You need multi-row ACID transactions and strong integrity constraints.
 - Users run ad hoc queries and reports that join data in ways not known in advance.
 
+</div>
+<div data-tab="Choose NoSQL">
+
 Choose a **NoSQL database** when:
 
 - Access is mostly by key or by whole aggregate, such as user profiles, carts and sessions.
 - Data volume or write rate needs horizontal scaling across many nodes.
 - The record structure varies or changes often, or the data is naturally a graph.
+
+</div>
+</Tabs>
 
 Many systems use both, an approach Sadalage and Fowler call **polyglot persistence**. Services usually expose either kind of store through a [REST API](/computer-science/rest-api-basics/) carried over [HTTP](/computer-science/how-http-works/), and index choice still decides lookup cost in [Big O](/computer-science/big-o-notation/) terms whichever model you pick.
 

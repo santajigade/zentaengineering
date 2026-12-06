@@ -3,15 +3,19 @@ title: "Automated Irrigation Control with Soil Moisture Feedback"
 description: "Automated irrigation control with soil moisture sensors: sensor types, field capacity, thresholds, controller logic, valves, IoT and a scheduling example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-12
+updatedDate: 2026-12-06
 discipline: agricultural-engineering
 subcategory: agricultural-automation
 focusKeyword: "automated irrigation control"
 image: { src: /images/featured/automated-irrigation-control.webp, alt: "Automated Irrigation Control with Soil Moisture Feedback: featured diagram" }
-featuredInline: true
 format: application
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["Allowed depletion p", "often 0.3 to 0.5"]
+  - ["Reported water savings", "20 to 50%"]
+  - ["Sensor signals", "4 to 20 mA, 0 to 10 V, SDI-12, Modbus"]
 tags: [irrigation-automation, soil-moisture-sensor, iot, plc, agricultural-automation]
 faq:
   - q: "Where should soil moisture sensors be installed?"
@@ -32,14 +36,25 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
 
-Irrigation is often scheduled by habit or a fixed timer. But crop water use changes daily with weather and growth stage, and rainfall or soil differences make fixed schedules wasteful. Closed loop control based on soil moisture applies water only when the crop needs it, saving water, energy and fertiliser, and preventing waterlogging and leaching.
+On many farms you will see irrigation run by habit or a fixed timer, even though crop water use changes daily with weather and growth stage. **Automated irrigation control** based on soil moisture closes the loop and applies water only when the crop needs it. That saves water, energy and fertiliser, and prevents waterlogging and leaching.
+
+In this article we will start with the soil water terms you need, then build the system from sensors, controller logic, valves and IoT links. You will also set a start threshold and an irrigation interval for a tomato crop.
 
 <Featured src="/images/featured/automated-irrigation-control.webp" alt="Automated Irrigation Control with Soil Moisture Feedback: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Automated irrigation control" kind="noun, agricultural engineering" lead="How the loop works">
 
-**Automated irrigation control** is a closed loop system that measures root zone soil moisture with sensors and switches irrigation automatically. A controller opens solenoid valves and starts the pump when moisture falls to a lower threshold set by management allowed depletion, then stops near field capacity, after a set volume, or at a maximum run time.
+**Automated irrigation control** is a closed loop system that measures root zone soil moisture with sensors and switches irrigation automatically.
+
+- Start threshold from MAD
+- Controller opens solenoid valves
+- Pump starts
+- Stops near field capacity
+- Or after set volume or time
 
 </Key>
 
@@ -47,14 +62,20 @@ Irrigation is often scheduled by habit or a fixed timer. But crop water use chan
 
 ## Soil water basics
 
-- **Saturation:** all pores full of water; drains quickly.
-- **Field capacity (FC):** water held after free drainage stops, usually a day or two after heavy irrigation.
-- **Permanent wilting point (PWP):** plants can no longer extract water.
-- **Total available water (TAW):** the difference between FC and PWP in the root zone.
+<Cards items={[
+  { icon: '', title: 'Saturation', text: 'All pores full of water; drains quickly.' },
+  { icon: '', title: 'Field capacity (FC)', text: 'Water held after free drainage stops, usually a day or two after heavy irrigation.' },
+  { icon: '', title: 'Permanent wilting point (PWP)', text: 'Plants can no longer extract water.' },
+  { icon: '', title: 'Total available water (TAW)', text: 'The difference between FC and PWP in the root zone.' },
+]} />
+
+<FormulaCard title="Total available water" legend={[['TAW', 'total available water, mm'], ['θ_FC', 'volumetric water content at field capacity, m³/m³'], ['θ_PWP', 'volumetric water content at wilting point, m³/m³'], ['Z_r', 'root depth, mm']]}>
 
 $$
 TAW = (\theta_{FC} - \theta_{PWP}) \times Z_r
 $$
+
+</FormulaCard>
 
 where θ is volumetric water content and Z_r the root depth. Irrigation is triggered when depletion reaches the **management allowed depletion (MAD)**, a fraction p of TAW:
 
@@ -109,11 +130,15 @@ Sensors output analogue signals such as 4 to 20 mA or 0 to 10 V, or digital prot
 
 The controller compares measured moisture with setpoints and decides when to irrigate. Typical logic:
 
+<Steps>
+
 1. Read sensors every few minutes; average multiple sensors and reject faulty readings.
 2. If moisture at the shallow sensor falls below the **start threshold** and no rain is forecast, open the zone valve and start the pump.
 3. Irrigate until the **stop threshold** is reached, a target volume has passed the flow meter, or a maximum run time expires.
 4. Use the deeper sensor to check that water is not draining below the roots; if it rises sharply, shorten future cycles.
 5. Lock out irrigation during rain, high wind (for sprinklers) or low tank level, and raise alarms for low pressure, no flow or high flow.
+
+</Steps>
 
 Simple systems use **on-off control with hysteresis**; advanced systems combine soil data with evapotranspiration forecasts and crop models. The control approach is the same as level control in industry, described in [PLC hardware selection](/automation-robotics/plc-hardware-selection/) and [SCADA system architecture](/automation-robotics/scada-system-architecture/).
 
@@ -128,10 +153,15 @@ Wireless links (LoRaWAN, NB-IoT, cellular or Wi-Fi) connect sensors and valves a
 <Example>
 <dl>
 <dt>Given</dt><dd>A loam soil has θ_FC = 0.30 and θ_PWP = 0.14 (m³/m³). Tomato root depth is 0.5 m and p = 0.4. The drip system applies water with 90% efficiency. Daily crop water use is 6 mm.</dd>
+
 <dt>Find</dt><dd>TAW, the start threshold moisture, the gross depth per irrigation and the approximate interval between irrigations.</dd>
+
 <dt>Assumptions</dt><dd>Uniform root zone; no rain; irrigation refills to field capacity.</dd>
+
 <dt>Solution</dt><dd>TAW = (0.30 − 0.14) × 500 mm = 80 mm<br />RAW = 0.4 × 80 = 32 mm<br />Start threshold θ = 0.30 − 32 ÷ 500 = 0.30 − 0.064 = 0.236<br />Gross depth = 32 ÷ 0.90 = 35.6 mm<br />Interval = 32 ÷ 6 ≈ 5.3 days</dd>
+
 <dt>Answer</dt><dd><strong>Start irrigation when moisture falls to about 0.24 m³/m³, apply about 36 mm gross, roughly every 5 days in these conditions</strong></dd>
+
 <dt>Limitations</dt><dd>Drip often uses smaller, more frequent pulses to keep moisture steady; sensor calibration and spatial variability must be checked.</dd>
 </dl>
 </Example>
@@ -152,7 +182,9 @@ Wireless links (LoRaWAN, NB-IoT, cellular or Wi-Fi) connect sensors and valves a
 
 ## Weather based control
 
-Soil sensors measure the result of crop water use; weather based controllers estimate it directly. They calculate reference evapotranspiration from temperature, humidity, wind and solar radiation, using the FAO Penman-Monteith method, multiply by the crop coefficient and subtract effective rain to keep a running soil water balance. Combining both approaches is most robust: the weather model predicts demand, and soil sensors correct the model and catch problems such as blocked emitters or unexpected drainage.
+Soil sensors measure the result of crop water use; weather based controllers estimate it directly. They calculate reference evapotranspiration from temperature, humidity, wind and solar radiation, using the FAO Penman-Monteith method, multiply by the crop coefficient and subtract effective rain to keep a running soil water balance.
+
+Combining both approaches is most robust: the weather model predicts demand, and soil sensors correct the model and catch problems such as blocked emitters or unexpected drainage.
 
 ## Installation and maintenance tips
 

@@ -3,15 +3,15 @@ title: "Compiled vs Interpreted Languages Explained"
 description: "Compiled vs interpreted languages explained: how compilers, interpreters, bytecode and JIT work, speed, portability, debugging and which languages use each."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-19
+updatedDate: 2026-12-06
 discipline: computer-science
 subcategory: programming-languages
 focusKeyword: "compiled vs interpreted languages"
 image: { src: /images/featured/compiled-vs-interpreted-languages.webp, alt: "Compiled vs Interpreted Languages Explained: featured diagram" }
-featuredInline: true
 format: comparison
 pillar: true
 math: false
+design: v2
 tags: [compiler, interpreter, jit, bytecode, programming-languages]
 faq:
   - q: "Is Python compiled or interpreted?"
@@ -29,15 +29,25 @@ references:
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import Steps from '../../../components/Steps.astro';
+import Cards from '../../../components/v2/Cards.astro';
 import QA from '../../../components/v2/QA.astro';
 
-A processor only executes machine code: binary instructions for its own instruction set. Programs written in high level languages must be translated before the hardware can run them. Whether that translation happens once in advance or continuously while the program runs affects speed, portability, error checking and the development workflow. Strictly speaking, "compiled" and "interpreted" describe implementations, not languages, but most languages have a usual implementation, which is what people mean.
+Every program you write in a high level language must be translated before the hardware can run it, because a processor only executes machine code. The question in **compiled vs interpreted languages** is whether that translation happens once in advance or continuously while the program runs. Strictly speaking, "compiled" and "interpreted" describe implementations, not languages, but most languages have a usual implementation, which is what people mean.
+
+That choice affects speed, portability, error checking and your development workflow. In this article we will follow a compiler and an interpreter step by step, see where bytecode and JIT fit, and compare a loop in C and Python.
 
 <Featured src="/images/featured/compiled-vs-interpreted-languages.webp" alt="Compiled vs Interpreted Languages Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Compiled vs interpreted languages" kind="noun, programming" lead="When the code is translated">
 
-In **compiled vs interpreted languages**, the difference is when source code is translated. A **compiler** translates the whole program into machine code before it runs (C, C++, Rust, Go). An **interpreter** executes it statement by statement at run time. Java, C# and Python compile to **bytecode** that a virtual machine interprets or JIT compiles.
+In **compiled vs interpreted languages**, the difference is when source code is translated into something the machine can run.
+
+- Compiler: whole program before running
+- Compiled: C, C++, Rust, Go
+- Interpreter: statement by statement
+- Java, C#, Python: bytecode
+- Virtual machine interprets or JITs
 
 </Key>
 
@@ -69,6 +79,8 @@ In **compiled vs interpreted languages**, the difference is when source code is 
 
 A compiler works in stages:
 
+<Steps>
+
 1. **Lexical analysis** splits the text into tokens: keywords, names, numbers and symbols.
 2. **Parsing** checks the grammar and builds a syntax tree.
 3. **Semantic analysis** checks types, scopes and declarations.
@@ -76,13 +88,19 @@ A compiler works in stages:
 5. **Code generation** emits machine code for a particular processor and operating system.
 6. **Linking** combines the program with libraries into an executable.
 
+</Steps>
+
 Because all of this happens before the program runs, many errors are caught at build time and the resulting executable runs at full hardware speed. The cost is a build step after every change and a separate executable for each target platform.
 
 ## How an interpreter works
 
-An interpreter also parses the source, but instead of producing an executable it carries out the operations directly. A simple interpreter walks the syntax tree and performs each statement as it reaches it. Most practical interpreters first translate source into a compact **bytecode** and then run a loop that fetches, decodes and executes one bytecode instruction at a time, much like a software processor.
+An interpreter also parses the source, but instead of producing an executable it carries out the operations directly. A simple interpreter walks the syntax tree and performs each statement as it reaches it.
 
-Interpreters start immediately and make interactive work easy: type a line, see the result. The same program runs anywhere the interpreter exists. The cost is speed, since every instruction pays a translation overhead each time it runs, and errors such as a misspelt variable may appear only when that line executes.
+Most practical interpreters first translate source into a compact **bytecode** and then run a loop that fetches, decodes and executes one bytecode instruction at a time, much like a software processor.
+
+Interpreters start immediately and make interactive work easy: type a line, see the result. The same program runs anywhere the interpreter exists.
+
+The cost is speed, since every instruction pays a translation overhead each time it runs, and errors such as a misspelt variable may appear only when that line executes.
 
 ## Bytecode, virtual machines and JIT
 
@@ -98,21 +116,30 @@ This gives portability ("compile once, run on any JVM") with speed close to comp
 <Example>
 <dl>
 <dt>Given</dt><dd>A loop that adds one million numbers, written in C and in Python, run on the same computer.</dd>
+
 <dt>Find</dt><dd>Where the time goes in each case.</dd>
+
 <dt>Assumptions</dt><dd>GCC with optimisation for C; standard CPython for Python.</dd>
+
 <dt>Solution</dt><dd>C: the compiler turns the loop into a few machine instructions per iteration, often vectorised, before the program runs<br />Python: each iteration dispatches several bytecode instructions, checks object types and creates or updates number objects at run time</dd>
+
 <dt>Answer</dt><dd><strong>The C loop typically runs many times faster; Python closes the gap by calling compiled libraries such as NumPy for heavy numerical work</strong></dd>
+
 <dt>Limitations</dt><dd>The exact ratio depends on versions, hardware and code style; measure with a profiler rather than relying on general figures.</dd>
 </dl>
 </Example>
 
 ## Transpilers and WebAssembly
 
-Some tools translate between high level languages rather than into machine code. TypeScript is compiled (transpiled) to JavaScript, and many languages can be compiled to **WebAssembly**, a compact binary format that browsers run at near native speed. This blurs the line further: a C++ library can be compiled once to WebAssembly and then run inside a browser alongside interpreted and JIT compiled JavaScript.
+Some tools translate between high level languages rather than into machine code. TypeScript is compiled (transpiled) to JavaScript, and many languages can be compiled to **WebAssembly**, a compact binary format that browsers run at near native speed.
+
+This blurs the line further: a C++ library can be compiled once to WebAssembly and then run inside a browser alongside interpreted and JIT compiled JavaScript.
 
 ## Compile time and run time errors
 
-A compiler for a statically typed language rejects many mistakes before the program runs: calling a function with the wrong number or type of arguments, using an undeclared variable, or returning the wrong type. In dynamically typed, interpreted languages the same mistakes appear only when the faulty line executes, possibly in production. Linters, type hints (for example in Python) and automated tests close much of this gap.
+A compiler for a statically typed language rejects many mistakes before the program runs: calling a function with the wrong number or type of arguments, using an undeclared variable, or returning the wrong type.
+
+In dynamically typed, interpreted languages the same mistakes appear only when the faulty line executes, possibly in production. Linters, type hints (for example in Python) and automated tests close much of this gap.
 
 ## Compiled vs interpreted languages: comparison
 
@@ -129,12 +156,16 @@ A compiler for a statically typed language rejects many mistakes before the prog
 
 ## Which should you choose?
 
-- **Systems software, embedded firmware and games** need predictable speed and low memory, so compiled languages such as C, C++ and Rust dominate. Firmware for a [microcontroller](/electronics-engineering/microcontroller-vs-microprocessor/) is almost always compiled.
-- **Scripting, data analysis and automation** value fast development, so Python and similar languages are common.
-- **Enterprise and Android applications** often use JVM languages for portability and mature tooling.
-- **Web front ends** use JavaScript or languages compiled to JavaScript or WebAssembly, served over the [HTTP request and response](/computer-science/how-http-works/) cycle.
+<Cards items={[
+  { icon: '', title: 'Systems software, embedded firmware and games', text: 'These need predictable speed and low memory, so compiled languages such as C, C++ and Rust dominate. Firmware for a [microcontroller](/electronics-engineering/microcontroller-vs-microprocessor/) is almost always compiled.' },
+  { icon: '', title: 'Scripting, data analysis and automation', text: 'These value fast development, so Python and similar languages are common.' },
+  { icon: '', title: 'Enterprise and Android applications', text: 'These often use JVM languages for portability and mature tooling.' },
+  { icon: '', title: 'Web front ends', text: 'These use JavaScript or languages compiled to JavaScript or WebAssembly, served over the [HTTP request and response](/computer-science/how-http-works/) cycle.' },
+]} />
 
-Performance also depends far more on the algorithm than on the language: an O(n²) algorithm in C will lose to an O(n log n) algorithm in Python for large inputs, as [Big O notation](/computer-science/big-o-notation/) explains. How the processor fetches compiled instructions from memory is covered in [Von Neumann vs Harvard architecture](/computer-science/von-neumann-vs-harvard-architecture/).
+Performance also depends far more on the algorithm than on the language: an O(n²) algorithm in C will lose to an O(n log n) algorithm in Python for large inputs, as [Big O notation](/computer-science/big-o-notation/) explains.
+
+How the processor fetches compiled instructions from memory is covered in [Von Neumann vs Harvard architecture](/computer-science/von-neumann-vs-harvard-architecture/).
 
 ## Compiled vs interpreted languages interview and viva questions
 
