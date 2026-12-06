@@ -2,15 +2,20 @@
 title: "Optical Fiber Splicing: Fusion vs Mechanical"
 description: "Fiber splicing compared: how fusion and mechanical splices work, splice loss, reflectance, cost, when to use each, and a link loss budget example."
 pubDate: 2026-11-15
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-15
 discipline: telecommunication-engineering
 subcategory: fiber-optics
 focusKeyword: "fiber splicing"
 image: { src: /images/featured/fiber-splicing-fusion-vs-mechanical.webp, alt: "Optical Fiber Splicing: Fusion vs Mechanical: featured diagram" }
-featuredInline: true
 format: comparison
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Fusion splice loss", "below 0.1 dB"]
+  - ["TIA-568.3-D max per splice", "0.3 dB"]
+  - ["G.652 mode field diameter", "8.6 to 9.2 µm at 1310 nm"]
 tags: [fiber-optics, fiber-splicing, fusion-splice, mechanical-splice, loss-budget]
 faq:
   - q: "Is fusion splicing always better than mechanical splicing?"
@@ -28,17 +33,27 @@ references:
   - text: "J. Hecht, Understanding Fiber Optics, 5th ed., Pearson Prentice Hall, 2006"
 ---
 import Key from '../../../components/Key.astro';
+import Steps from '../../../components/Steps.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 import QA from '../../../components/v2/QA.astro';
 
-Fiber splicing is needed whenever a link is longer than one cable reel, when a pigtail is joined to a trunk cable, or when a damaged cable must be repaired. The two methods, fusion and mechanical, both aim to line up two cores only a few micrometres across, but they do it in very different ways.
+You will meet **fiber splicing** on almost every cable job: it is needed whenever a link is longer than one cable reel, when a pigtail joins a trunk cable, or when a damaged cable must be repaired. Both methods, fusion and mechanical, line up two cores only a few micrometres across, but in very different ways.
+
+In this article we will see why the joint must be so precise and how each method works step by step. You will then compare loss, reflectance, cost and reliability, and work out a 10 km link budget with each type of splice.
 
 <Featured src="/images/featured/fiber-splicing-fusion-vs-mechanical.webp" alt="Optical Fiber Splicing: Fusion vs Mechanical: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Fiber splicing" kind="noun, fiber optics" lead="Four things to remember">
 
-**Fiber splicing** is the permanent joining of two optical fibers so that light passes from one core into the next with minimal loss. **Fusion splicing** melts the aligned fiber ends together with an electric arc, giving very low loss and reflection. **Mechanical splicing** holds cleaved ends in an alignment sleeve with index matching gel, which is quicker but lossier.
+**Fiber splicing** is the permanent joining of two optical fibers so that light passes from one core into the next with minimal loss.
+
+- Fusion: arc welded glass
+- Fusion loss below 0.1 dB
+- Mechanical: sleeve and gel
+- Mechanical: quicker but lossier
 
 </Key>
 
@@ -46,16 +61,22 @@ Fiber splicing is needed whenever a link is longer than one cable reel, when a p
 
 A single-mode fiber to ITU-T G.652 has a mode field diameter of roughly 8.6 to 9.2 µm at 1310 nm inside a 125 µm cladding (see [single-mode vs multimode fiber](/telecommunication-engineering/single-mode-vs-multimode-fiber/)). Light only crosses a joint efficiently if the two light carrying regions overlap almost perfectly. Keiser and Hecht list the main causes of splice loss:
 
-- **Lateral offset:** the core axes are displaced sideways.
-- **Angular misalignment:** the fiber axes meet at an angle, often from a poor cleave.
-- **End gap:** an air gap between the end faces causes Fresnel reflection at each glass and air surface.
-- **Intrinsic mismatch:** the two fibers have different mode field diameters, core sizes or numerical apertures. No amount of alignment removes this part.
+<Cards items={[
+  { icon: '', title: 'Lateral offset', text: 'The core axes are displaced sideways.' },
+  { icon: '', title: 'Angular misalignment', text: 'The fiber axes meet at an angle, often from a poor cleave.' },
+  { icon: '', title: 'End gap', text: 'An air gap between the end faces causes Fresnel reflection at each glass and air surface.' },
+  { icon: '', title: 'Intrinsic mismatch', text: 'The two fibers have different mode field diameters, core sizes or numerical apertures. No amount of alignment removes this part.' },
+]} />
 
 For a single-mode fiber with an approximately Gaussian mode of radius w, the loss from a lateral offset d is approximately:
+
+<FormulaCard title="Lateral offset loss" legend={[['L', 'splice loss from offset, dB'], ['d', 'lateral core offset, µm'], ['w', 'mode field radius, µm']]}>
 
 $$
 L_\text{offset} \approx 4.34 \left( \frac{d}{w} \right)^2 \ \text{dB}
 $$
+
+</FormulaCard>
 
 With w about 4.6 µm, an offset of only 1 µm already costs about 0.2 dB. This is why splicing tools must align fibers to a fraction of a micrometre.
 
@@ -63,11 +84,15 @@ With w about 4.6 µm, an offset of only 1 µm already costs about 0.2 dB. This i
 
 A fusion splicer is a precision machine that aligns two fibers and welds them with an electric arc.
 
+<Steps>
+
 1. **Strip and clean:** the coating is removed and the bare glass is cleaned with alcohol.
 2. **Cleave:** a precision cleaver scores and breaks the fiber to give a flat end face almost perpendicular to the axis.
 3. **Load and align:** each fiber is clamped in a **V-groove** holder. Cladding alignment machines rely on the precise V-grooves; core alignment machines use cameras and motors to image the cores and move them into line.
 4. **Fuse:** two electrodes strike an arc that heats the ends to their softening point while the fibers are pushed together, forming one continuous piece of glass.
 5. **Estimate and protect:** the splicer images the joint and estimates its loss, then the bare splice is covered with a **heat shrink splice protector** containing a strength member, the type of protector covered by IEC 61073-1.
+
+</Steps>
 
 Because the joint is solid glass with no gap, a fusion splice has essentially no Fresnel reflection, and its loss is typically below 0.1 dB.
 
@@ -112,7 +137,9 @@ Because the joint is solid glass with no gap, a fusion splice has essentially no
 
 ## How mechanical splicing works
 
-A mechanical splice is a small housing that aligns two fibers without melting them. The fiber is stripped, cleaned and cleaved exactly as for fusion splicing. Each end is then pushed into the splice until the two faces meet in the middle of an **alignment element**, usually a precision V-groove or a fine capillary sleeve. A clamp or cam then grips the fibers.
+A mechanical splice is a small housing that aligns two fibers without melting them. The fiber is stripped, cleaned and cleaved exactly as for fusion splicing.
+
+Each end is then pushed into the splice until the two faces meet in the middle of an **alignment element**, usually a precision V-groove or a fine capillary sleeve. A clamp or cam then grips the fibers.
 
 The small gap left between the faces is filled with **index matching gel**, whose refractive index is close to that of glass. Without it, each glass and air surface would reflect light. Using the Fresnel formula with a glass index of 1.47:
 
@@ -120,7 +147,9 @@ $$
 R = \left( \frac{n_1 - n}{n_1 + n} \right)^2 \approx 0.036
 $$
 
-That is about 3.6% reflected, or about 0.16 dB lost at each surface. The gel removes most of this, but a mechanical splice still reflects more than a fusion splice, and its loss is typically a few tenths of a dB. TIA-568.3-D allows up to 0.3 dB per splice of either type.
+That is about 3.6% reflected, or about 0.16 dB lost at each surface. The gel removes most of this, but a mechanical splice still reflects more than a fusion splice, and its loss is typically a few tenths of a dB.
+
+TIA-568.3-D allows up to 0.3 dB per splice of either type.
 
 ## Fiber splicing comparison table
 
@@ -137,13 +166,19 @@ That is about 3.6% reflected, or about 0.16 dB lost at each surface. The gel rem
 
 ## Differences explained
 
-**Loss and reflectance.** Fusion splices have lower loss because the glass becomes one piece and the arc surface tension even helps pull small offsets into line. With no gap there is no reflection. Mechanical splices depend on the cleave and alignment quality, and the gel only partly hides the end faces. Low reflectance matters for high speed laser systems and analogue video, where reflected light disturbs the source.
+**Loss and reflectance.** Fusion splices have lower loss because the glass becomes one piece and the arc surface tension even helps pull small offsets into line. With no gap there is no reflection.
+
+Mechanical splices depend on the cleave and alignment quality, and the gel only partly hides the end faces. Low reflectance matters for high speed laser systems and analogue video, where reflected light disturbs the source.
 
 **Long term reliability.** A protected fusion splice behaves like the fiber itself. A mechanical splice relies on the clamp and on gel that can change with temperature and age, so IEC 61073-1 defines environmental and mechanical test requirements for both mechanical splices and fusion splice protectors.
 
-**Cost.** A fusion splicer is a large investment, but each splice then costs little more than a protection sleeve. Mechanical splices need only a cleaver and cheap tools, but each splice is a separate component. For crews doing many splices, fusion is cheaper overall; for a technician making occasional repairs, mechanical is often cheaper.
+**Cost.** A fusion splicer is a large investment, but each splice then costs little more than a protection sleeve. Mechanical splices need only a cleaver and cheap tools, but each splice is a separate component.
 
-**Measurement.** Splice loss is usually verified with an OTDR. Because fibers with different mode field diameters backscatter differently, ITU-T G.652 tolerances alone can make a splice look slightly better from one end than the other. Using the formula below for mode field radii of 4.6 and 4.3 µm gives an intrinsic loss of only about 0.02 dB, yet OTDR readings can differ much more than that between directions, so best practice is to measure from both ends and average.
+For crews doing many splices, fusion is cheaper overall; for a technician making occasional repairs, mechanical is often cheaper.
+
+**Measurement.** Splice loss is usually verified with an OTDR. Because fibers with different mode field diameters backscatter differently, ITU-T G.652 tolerances alone can make a splice look slightly better from one end than the other.
+
+Using the formula below for mode field radii of 4.6 and 4.3 µm gives an intrinsic loss of only about 0.02 dB, yet OTDR readings can differ much more than that between directions, so best practice is to measure from both ends and average.
 
 $$
 L_\text{MFD} = -20 \log_{10} \left( \frac{2 w_1 w_2}{w_1^2 + w_2^2} \right) \ \text{dB}

@@ -2,15 +2,20 @@
 title: "Bluetooth vs WiFi vs Zigbee: Range, Speed and Power"
 description: "Bluetooth vs WiFi vs Zigbee compared: standards, bands, data rates, topology, power use and when to pick each, with a path loss worked example."
 pubDate: 2026-11-21
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-21
 discipline: telecommunication-engineering
 subcategory: wireless
 focusKeyword: "bluetooth vs wifi vs zigbee"
 image: { src: /images/featured/bluetooth-vs-wifi-vs-zigbee.webp, alt: "Bluetooth vs WiFi vs Zigbee: Range, Speed and Power: featured diagram" }
-featuredInline: true
 format: comparison
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Shared band", "2.4 GHz ISM"]
+  - ["Zigbee rate", "250 kbit/s"]
+  - ["Bluetooth LE rate", "up to 2 Mbit/s"]
 tags: [bluetooth, wifi, zigbee, ieee-802-15-4, wireless, iot]
 faq:
   - q: "Can Bluetooth, Wi-Fi and Zigbee work in the same room?"
@@ -32,15 +37,24 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 import QA from '../../../components/v2/QA.astro';
 
-You face Bluetooth vs WiFi vs Zigbee in almost any smart home, wearable or factory sensor project. All three can run in the 2.4 GHz ISM band (2400 to 2483.5 MHz), but each was designed for a different job. Bluetooth replaces the cable between a phone and its accessories, Wi-Fi extends an IP network to laptops and phones, and Zigbee connects many small battery powered devices that send a few bytes at a time. Each standard fixes the data rate, topology and power budget, so start from what the device has to do.
+You meet **Bluetooth vs WiFi vs Zigbee** in almost any smart home, wearable or factory sensor project. All three can run in the 2.4 GHz ISM band (2400 to 2483.5 MHz), but each was designed for a different job: Bluetooth replaces the cable to phone accessories, Wi-Fi extends an IP network, and Zigbee connects many small battery powered devices.
+
+In this article we will compare their bands, data rates, topology and power use side by side. You will work out path loss and air time for one file over each radio, then see when to pick each one, starting from what your device has to do.
 
 <Featured src="/images/featured/bluetooth-vs-wifi-vs-zigbee.webp" alt="Bluetooth vs WiFi vs Zigbee: Range, Speed and Power: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Bluetooth vs WiFi vs Zigbee" kind="noun, wireless networking" lead="Four things to remember">
 
-**Bluetooth vs WiFi vs Zigbee** compares three short range radios. Bluetooth links personal devices at 1 to 3 Mbit/s in 2.4 GHz. Wi-Fi (IEEE 802.11) is the wireless LAN, using 2.4, 5 and 6 GHz for high throughput through an access point. Zigbee builds low power mesh networks on IEEE 802.15.4 at 250 kbit/s.
+**Bluetooth vs WiFi vs Zigbee** compares three short range radios: Bluetooth links personal devices, Wi-Fi (IEEE 802.11) is the wireless LAN, and Zigbee builds low power mesh networks on IEEE 802.15.4.
+
+- Bluetooth: 1 to 3 Mbit/s
+- Wi-Fi: 2.4, 5 and 6 GHz
+- Zigbee: 250 kbit/s mesh
+- All share 2.4 GHz
 
 </Key>
 
@@ -125,7 +139,9 @@ The data rates are raw PHY rates from the standards. Application throughput is a
 
 ### Radio and data rate
 
-Bluetooth Classic (BR/EDR) hops across 79 channels of 1 MHz at 1600 hops per second. Basic rate uses GFSK at 1 Mbit/s, and Enhanced Data Rate adds π/4-DQPSK at 2 Mbit/s and 8DPSK at 3 Mbit/s. Bluetooth Low Energy uses 40 channels of 2 MHz, three of which are primary advertising channels. Since version 5.0 it offers the LE 1M and LE 2M PHYs and the LE Coded PHY at 500 or 125 kbit/s, which trades rate for range.
+Bluetooth Classic (BR/EDR) hops across 79 channels of 1 MHz at 1600 hops per second. Basic rate uses GFSK at 1 Mbit/s, and Enhanced Data Rate adds π/4-DQPSK at 2 Mbit/s and 8DPSK at 3 Mbit/s.
+
+Bluetooth Low Energy uses 40 channels of 2 MHz, three of which are primary advertising channels. Since version 5.0 it offers the LE 1M and LE 2M PHYs and the LE Coded PHY at 500 or 125 kbit/s, which trades rate for range.
 
 Wi-Fi uses OFDM on channels of 20 MHz or wider, with higher order QAM and several spatial streams, so its throughput is far above the other two. Its standards, bands and generations are covered in [Wi-Fi standards and bands](/telecommunication-engineering/wi-fi-standards-and-bands/), and the modulation schemes in [modulation techniques](/telecommunication-engineering/modulation-techniques/).
 
@@ -137,15 +153,21 @@ A Bluetooth Classic piconet has one central device that sets the hopping sequenc
 
 Wi-Fi normally works as an infrastructure basic service set: every station associates with one access point, which bridges the radio to the wired LAN. How that LAN forwards frames is explained in [router vs switch](/telecommunication-engineering/router-vs-switch/).
 
-Zigbee is built for mesh. One coordinator forms the network, routers relay traffic for others, and end devices talk only to their parent router, so they can sleep most of the time. If a router fails, the network finds another route. That is why Zigbee is used for lighting and building systems spread across many rooms.
+Zigbee is built for mesh. One coordinator forms the network, routers relay traffic for others, and end devices talk only to their parent router, so they can sleep most of the time.
+
+If a router fails, the network finds another route. That is why Zigbee is used for lighting and building systems spread across many rooms.
 
 ### Power
 
-Power use follows how long the radio stays on. Wi-Fi radios move a lot of data quickly but usually stay associated with the access point, so they draw more average power; target wake time in 802.11ax lets IoT clients schedule when they wake. Bluetooth LE and Zigbee end devices sleep between short transmissions, which lets small sensors run from coin cells. Bluetooth Classic defines power classes of 100 mW (Class 1), 2.5 mW (Class 2) and 1 mW (Class 3).
+Power use follows how long the radio stays on. Wi-Fi radios move a lot of data quickly but usually stay associated with the access point, so they draw more average power; target wake time in 802.11ax lets IoT clients schedule when they wake.
+
+Bluetooth LE and Zigbee end devices sleep between short transmissions, which lets small sensors run from coin cells. Bluetooth Classic defines power classes of 100 mW (Class 1), 2.5 mW (Class 2) and 1 mW (Class 3).
 
 ### Coexistence in 2.4 GHz
 
-All three share 2.4 GHz with microwave ovens and other devices. Bluetooth uses adaptive frequency hopping to avoid busy channels. Wi-Fi channels 1, 6 and 11 are centred at 2412, 2437 and 2462 MHz and are about 20 MHz wide, so Zigbee channels 15 (2425 MHz), 20 (2450 MHz), 25 (2475 MHz) and 26 (2480 MHz) fall in the gaps between them. Pick one of those when Zigbee and Wi-Fi share a building.
+All three share 2.4 GHz with microwave ovens and other devices. Bluetooth uses adaptive frequency hopping to avoid busy channels.
+
+Wi-Fi channels 1, 6 and 11 are centred at 2412, 2437 and 2462 MHz and are about 20 MHz wide, so Zigbee channels 15 (2425 MHz), 20 (2450 MHz), 25 (2475 MHz) and 26 (2480 MHz) fall in the gaps between them. Pick one of those when Zigbee and Wi-Fi share a building.
 
 ## Key formulas for Bluetooth, Wi-Fi and Zigbee links
 
@@ -162,9 +184,13 @@ All three share 2.4 GHz with microwave ovens and other devices. Bluetooth uses a
 
 Free space loss comes from the Friis equation in Rappaport:
 
+<FormulaCard title="Free space path loss (Friis)" legend={[['FSPL', 'free space path loss, dB'], ['d', 'distance, m'], ['f', 'frequency, Hz'], ['c', 'speed of light, 3 × 10^8 m/s']]}>
+
 $$
 \text{FSPL} = 20\log_{10}\!\left(\frac{4\pi d f}{c}\right)\ \text{dB}
 $$
+
+</FormulaCard>
 
 <Example>
 <dl>
@@ -181,11 +207,11 @@ Antenna gain changes the received power from the same path loss; see [antenna ga
 
 ## When to use which
 
-Use Bluetooth for headsets, speakers, fitness bands, medical wearables and any accessory paired to a phone, because every phone already has the radio. Bluetooth LE also suits beacons and battery sensors that one phone or gateway reads.
-
-Use Wi-Fi for anything that needs IP and real throughput, such as laptops, cameras, displays and HMI tablets. It works through existing access points and reaches the internet directly, but draws more power.
-
-Use Zigbee for many low rate nodes spread over a building, such as lights, switches, door sensors and thermostats, where a self healing mesh and long battery life matter more than speed. A gateway connects it to the IP network.
+<Cards items={[
+  { icon: '', title: 'Use Bluetooth', text: 'For headsets, speakers, fitness bands, medical wearables and any accessory paired to a phone, because every phone already has the radio. Bluetooth LE also suits beacons and battery sensors that one phone or gateway reads.' },
+  { icon: '', title: 'Use Wi-Fi', text: 'For anything that needs IP and real throughput, such as laptops, cameras, displays and HMI tablets. It works through existing access points and reaches the internet directly, but draws more power.' },
+  { icon: '', title: 'Use Zigbee', text: 'For many low rate nodes spread over a building, such as lights, switches, door sensors and thermostats, where a self healing mesh and long battery life matter more than speed. A gateway connects it to the IP network.' },
+]} />
 
 Many products use more than one. A smart home hub often has Wi-Fi or Ethernet towards the router and a Zigbee radio towards the devices, while a phone sets it up over Bluetooth LE. For wired field networks, see [Modbus RTU vs TCP](/automation-robotics/modbus-rtu-vs-tcp/).
 

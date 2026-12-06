@@ -3,15 +3,15 @@ title: "Inventory Control: EOQ Model with Worked Example"
 description: "EOQ inventory model explained: ordering and holding costs, the economic order quantity formula, reorder point, safety stock, assumptions and a worked example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-25
+updatedDate: 2026-12-06
 discipline: manufacturing-engineering
 subcategory: supply-chain
 focusKeyword: "eoq"
 image: { src: /images/featured/eoq-inventory-model.webp, alt: "Inventory Control: EOQ Model with Worked Example: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
 math: true
+design: v2
 tags: [inventory-control, eoq, reorder-point, safety-stock, supply-chain]
 faq:
   - q: "What does EOQ stand for?"
@@ -31,14 +31,25 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Steps from '../../../components/Steps.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Inventory protects production and customers against delays, but it ties up cash, takes space and risks damage and obsolescence. Ordering too often is also costly, because each order or production setup has fixed administrative, transport or changeover costs. The EOQ model, one of the oldest results in operations management (Harris, 1913), balances these opposing costs.
+Walk through any stores room and you will see inventory protecting production and customers against delays, while tying up cash, taking space and risking damage and obsolescence. Ordering too often is costly too, because each order or setup has fixed administrative, transport or changeover costs. The **EOQ** model, one of the oldest results in operations management (Harris, 1913), balances these opposing costs.
+
+In this article we set out the assumptions, build the cost equations and derive the EOQ formula. Then you will work through a real bearing example with safety stock and a reorder point, and see the extensions used in practice.
 
 <Featured src="/images/featured/eoq-inventory-model.webp" alt="Inventory Control: EOQ Model with Worked Example: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="EOQ" kind="noun, operations management" lead="Five things to remember">
 
-The **EOQ** (economic order quantity) model gives the order size that minimises the total annual cost of ordering and holding inventory: EOQ = √(2DS/H), where D is annual demand, S the cost per order and H the holding cost per unit per year. At the EOQ, ordering cost equals holding cost.
+**EOQ** (economic order quantity) is the order size that minimises the total annual cost of ordering and holding inventory.
+
+- EOQ = √(2DS/H)
+- D: annual demand
+- S: cost per order
+- H: holding cost per unit per year
+- Ordering cost equals holding cost
 
 </Key>
 
@@ -96,9 +107,13 @@ where D is annual demand (units per year), S the cost per order or setup, and H 
 
 Setting the derivative of TC with respect to Q to zero:
 
+<FormulaCard title="Economic order quantity" legend={[["D", "annual demand, units per year"], ["S", "cost per order or setup"], ["H", "holding cost per unit per year"], ["Q", "order quantity, units"]]}>
+
 $$
 -\frac{DS}{Q^2} + \frac{H}{2} = 0 \quad\Rightarrow\quad EOQ = \sqrt{\frac{2DS}{H}}
 $$
+
+</FormulaCard>
 
 At this quantity, ordering cost equals holding cost, and total cost is TC* = √(2DSH).
 
@@ -142,17 +157,23 @@ $$
 
 ## Extensions of the EOQ model
 
-- **Economic production quantity (EPQ):** when items are produced gradually at rate p rather than arriving all at once, EPQ = √(2DS ÷ (H(1 − d/p))). S is the machine setup cost.
-- **Quantity discounts:** compare total cost including purchase price at each price break.
-- **Planned backorders:** allow shortages at a cost when customers will wait.
-- **Periodic review systems:** order up to a target level at fixed intervals.
-- **ABC analysis:** apply tight control and EOQ calculations to high value A items, simpler rules to low value C items.
+<Cards items={[
+  {"icon": "", "title": "Economic production quantity (EPQ)", "text": "When items are produced gradually at rate p rather than arriving all at once, EPQ = √(2DS ÷ (H(1 − d/p))). S is the machine setup cost."},
+  {"icon": "", "title": "Quantity discounts", "text": "Compare total cost including purchase price at each price break."},
+  {"icon": "", "title": "Planned backorders", "text": "Allow shortages at a cost when customers will wait."},
+  {"icon": "", "title": "Periodic review systems", "text": "Order up to a target level at fixed intervals."},
+  {"icon": "", "title": "ABC analysis", "text": "Apply tight control and EOQ calculations to high value A items, simpler rules to low value C items."},
+]} />
 
 ## Where EOQ is used
 
-EOQ calculations are common for purchased parts and materials with steady usage, such as fasteners, bearings, packaging, chemicals and spare parts for maintenance stores. In manufacturing, the EPQ version sets batch sizes for parts made on shared machines, where each changeover has a setup cost. Distribution centres use EOQ logic to decide how often to replenish fast moving items from suppliers. ERP systems often include EOQ as one of several lot sizing rules, alongside lot for lot and fixed period ordering.
+EOQ calculations are common for purchased parts and materials with steady usage, such as fasteners, bearings, packaging, chemicals and spare parts for maintenance stores. In manufacturing, the EPQ version sets batch sizes for parts made on shared machines, where each changeover has a setup cost.
+
+Distribution centres use EOQ logic to decide how often to replenish fast moving items from suppliers. ERP systems often include EOQ as one of several lot sizing rules, alongside lot for lot and fixed period ordering.
 
 ## Steps to apply the EOQ model
+
+<Steps>
 
 1. Estimate annual demand from sales forecasts or consumption history.
 2. Estimate ordering or setup cost: purchasing staff time, transport, receiving, inspection or machine changeover.
@@ -161,13 +182,17 @@ EOQ calculations are common for purchased parts and materials with steady usage,
 5. Set safety stock and reorder point based on lead time and demand variation.
 6. Review parameters regularly, at least yearly or when demand or costs change.
 
+</Steps>
+
 ## A note on units
 
 Keep units consistent: if demand is annual, holding cost must be per unit per year. If demand is monthly, use a monthly holding cost. Mixing periods is the most common mistake in EOQ calculations and gives answers that are wrong by a factor of √12 or more.
 
 ## Sensitivity and practical use
 
-Because the total cost curve is flat near its minimum, ordering 20% more or less than the EOQ raises cost by only about 2%. This makes the model useful even with rough estimates. More important is the insight it gives: **reducing ordering or setup cost reduces the optimal batch size**, which is the logic behind quick changeover and small lot production in lean manufacturing, where excess stock is one of the [seven wastes](/manufacturing-engineering/seven-wastes-lean/). In MRP systems, EOQ is one of the lot sizing options used in [production planning and control](/manufacturing-engineering/production-planning-and-control/).
+Because the total cost curve is flat near its minimum, ordering 20% more or less than the EOQ raises cost by only about 2%. This makes the model useful even with rough estimates.
+
+More important is the insight it gives: **reducing ordering or setup cost reduces the optimal batch size**, which is the logic behind quick changeover and small lot production in lean manufacturing, where excess stock is one of the [seven wastes](/manufacturing-engineering/seven-wastes-lean/). In MRP systems, EOQ is one of the lot sizing options used in [production planning and control](/manufacturing-engineering/production-planning-and-control/).
 
 ## EOQ interview and viva questions
 

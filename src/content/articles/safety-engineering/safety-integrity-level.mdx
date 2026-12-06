@@ -3,15 +3,20 @@ title: "Safety Integrity Level (SIL) Explained"
 description: "Safety integrity level explained: IEC 61508 and 61511, SIL 1 to 4, PFDavg and risk reduction, SIL determination with LOPA, SIF design and a PFDavg example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-04
+updatedDate: 2026-12-06
 discipline: safety-engineering
 subcategory: functional-safety
 focusKeyword: "safety integrity level"
 image: { src: /images/featured/safety-integrity-level.webp, alt: "Safety Integrity Level (SIL) Explained: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["Standards", "IEC 61508, IEC 61511"]
+  - ["Levels", "SIL 1 to 4"]
+  - ["SIL 2 RRF", "100 to 1000"]
+  - ["SIL 2 PFDavg", "10⁻³ to below 10⁻²"]
 tags: [functional-safety, sil, iec-61511, sis, pfd]
 faq:
   - q: "Is a SIL rating given to a device or a function?"
@@ -34,16 +39,23 @@ import Steps from '../../../components/Steps.astro';
 import Tabs from '../../../components/Tabs.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Process plants rely on several layers of protection against hazards such as overpressure, overfilling, runaway reactions and toxic releases. One of the most important is the **safety instrumented system (SIS)**: sensors, a safety PLC and final elements such as valves that automatically bring the process to a safe state when a dangerous condition is detected.
+Walk around any process plant and you will see shutdown valves and transmitters tagged as part of the **safety instrumented system (SIS)**. The SIS is one of several layers of protection against overpressure, overfilling, runaway reactions and toxic releases, and the **safety integrity level** tells engineers how dependable each of its functions must be.
 
-SIL tells engineers how dependable each of those functions must be.
+In this article we will see what a safety instrumented function is, read the SIL bands, find the required SIL from LOPA, and check whether a real 1oo1 design meets SIL 2.
 
 <Featured src="/images/featured/safety-integrity-level.webp" alt="Safety Integrity Level (SIL) Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Safety integrity level" kind="noun, functional safety" lead="Four things to remember">
 
-A **safety integrity level** (SIL) is a measure of the reliability required from a **safety instrumented function**, defined in IEC 61508 and IEC 61511. There are four levels. In low demand mode each is a band of **PFDavg** and risk reduction, from 10 to 100 for SIL 1 up to 10 000 to 100 000 for SIL 4.
+A **safety integrity level** (SIL) is a measure of the reliability required from a **safety instrumented function**, defined in IEC 61508 and IEC 61511.
+
+- Four levels, SIL 1 to 4
+- Each a PFDavg band
+- SIL 1: RRF 10 to 100
+- SIL 4: RRF 10 000 to 100 000
 
 </Key>
 
@@ -51,9 +63,11 @@ A **safety integrity level** (SIL) is a measure of the reliability required from
 
 A SIF has three parts:
 
-- **Sensor(s):** pressure, level, temperature or flow transmitters, switches or analysers that detect the hazardous condition. Reliable [pressure measurement](https://www.instrumentationblog.in/category/process-instrumentation/pressure-measurement/) and level measurement are common SIF inputs.
-- **Logic solver:** a certified safety PLC that evaluates inputs and decides to trip.
-- **Final element(s):** shutdown valves, motor contactors or breakers that act on the process.
+<Cards items={[
+  { icon: '', title: 'Sensor(s)', text: 'Pressure, level, temperature or flow transmitters, switches or analysers that detect the hazardous condition. Reliable [pressure measurement](https://www.instrumentationblog.in/category/process-instrumentation/pressure-measurement/) and level measurement are common SIF inputs.' },
+  { icon: '', title: 'Logic solver', text: 'A certified safety PLC that evaluates inputs and decides to trip.' },
+  { icon: '', title: 'Final element(s)', text: 'Shutdown valves, motor contactors or breakers that act on the process.' },
+]} />
 
 Example: "On high-high pressure in the separator (PT-101 above 18 barg), close the inlet shutdown valve XV-101 within 5 seconds."
 
@@ -91,9 +105,13 @@ For **low demand mode** (the SIF is called on less than once a year, typical in 
 
 For **high demand or continuous mode**, such as machinery safety, SIL is defined by the average frequency of dangerous failure per hour (PFH), for example SIL 2 is 10⁻⁷ to below 10⁻⁶ per hour.
 
+<FormulaCard title="Risk reduction factor" legend={[["RRF", "risk reduction factor"], ["PFDavg", "average probability of failure on demand"]]}>
+
 $$
 RRF = \frac{1}{PFD_{avg}}
 $$
+
+</FormulaCard>
 
 ## SIL determination
 

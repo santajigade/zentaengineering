@@ -3,15 +3,15 @@ title: "Finite Element Analysis (FEA): Basic Steps Explained"
 description: "Finite element analysis explained: elements, nodes and meshing, the stiffness method, pre-processing, solving, post-processing and how to verify results."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-30
+updatedDate: 2026-12-06
 discipline: mechanical-engineering
 subcategory: cad-cae-fea
 focusKeyword: "finite element analysis"
 image: { src: /images/featured/finite-element-analysis-basics.webp, alt: "Finite Element Analysis (FEA): Basic Steps Explained: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
 math: true
+design: v2
 tags: [fea, finite-element-method, meshing, cae, simulation]
 faq:
   - q: "What is the difference between FEA and FEM?"
@@ -32,18 +32,25 @@ import Key from '../../../components/Key.astro';
 import Steps from '../../../components/Steps.astro';
 import Tabs from '../../../components/Tabs.astro';
 import Example from '../../../components/Example.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
 
-Most real parts have shapes too complex for textbook formulas. Finite element analysis turns such a problem into a large but straightforward set of algebraic equations that a computer can solve.
+Look at most real parts and you will see shapes too complex for textbook formulas. **Finite element analysis** turns such a problem into a large but straightforward set of algebraic equations that a computer can solve. It is used for stress and deflection, heat transfer, vibration, fluid flow and electromagnetics.
 
-It is used for stress and deflection, heat transfer, vibration, fluid flow and electromagnetics. This article explains the basic idea and the steps every engineer should follow, so that results can be trusted rather than just admired.
+In this article we will go through the basic idea and the steps every engineer should follow. You will also check an FEA result with a hand calculation, so that results can be trusted rather than just admired.
 
 <Featured src="/images/featured/finite-element-analysis-basics.webp" alt="Finite Element Analysis (FEA): Basic Steps Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Finite element analysis" kind="noun, mechanical engineering" lead="Four things to remember">
 
-**Finite element analysis** (FEA) predicts how a part behaves under load by dividing it into small, simple elements connected at nodes. Equations for each element are assembled into one large system and solved by computer for the nodal displacements, from which strains and stresses follow. Every analysis has three stages: pre-processing, solution and post-processing.
+**Finite element analysis** (FEA) predicts how a part behaves under load by dividing it into small, simple elements connected at nodes.
+
+- Element equations form one system
+- Solve for nodal displacements
+- Strains and stresses follow
+- Pre-processing, solution, post-processing
 
 </Key>
 
@@ -72,9 +79,13 @@ A continuous body has infinitely many points, so its exact deformation is hard t
 
 For linear static problems, each element gives a stiffness relation between its nodal forces and nodal displacements. These are assembled into a global system:
 
+<FormulaCard title="Global stiffness system" legend={[['K', 'global stiffness matrix'], ['u', 'vector of unknown nodal displacements'], ['F', 'vector of applied nodal forces']]}>
+
 $$
 [K]\{u\} = \{F\}
 $$
+
+</FormulaCard>
 
 K is the global stiffness matrix, u the vector of unknown nodal displacements and F the vector of applied nodal forces. It is the same idea as a spring, F = k x, scaled up to thousands or millions of equations.
 
@@ -88,12 +99,14 @@ Decide what question the analysis must answer: peak stress, deflection, natural 
 
 ### 2. Pre-processing
 
-- **Geometry:** import from CAD and simplify. Remove small features that do not affect the result (logos, small holes far from critical areas), but keep fillets and holes in high stress regions. Use symmetry to reduce model size.
-- **Element type:** beams and shells for slender or thin parts; solid tetrahedral or hexahedral elements for chunky parts. Second order (quadratic) elements are usually more accurate for stress.
-- **Material properties:** Young's modulus, Poisson's ratio and density for linear static work; plasticity, temperature dependence or anisotropy where needed.
-- **Mesh:** generate elements and refine them where stress gradients are high.
-- **Boundary conditions:** supports and constraints that represent how the part is really held. This is the most common source of error.
-- **Loads:** forces, pressures, temperatures, accelerations, bolt preloads. Spread point loads over realistic areas.
+<Cards items={[
+  { icon: '', title: 'Geometry', text: 'Import from CAD and simplify. Remove small features that do not affect the result (logos, small holes far from critical areas), but keep fillets and holes in high stress regions. Use symmetry to reduce model size.' },
+  { icon: '', title: 'Element type', text: 'Beams and shells for slender or thin parts; solid tetrahedral or hexahedral elements for chunky parts. Second order (quadratic) elements are usually more accurate for stress.' },
+  { icon: '', title: 'Material properties', text: "Young's modulus, Poisson's ratio and density for linear static work; plasticity, temperature dependence or anisotropy where needed." },
+  { icon: '', title: 'Mesh', text: 'Generate elements and refine them where stress gradients are high.' },
+  { icon: '', title: 'Boundary conditions', text: 'Supports and constraints that represent how the part is really held. This is the most common source of error.' },
+  { icon: '', title: 'Loads', text: 'Forces, pressures, temperatures, accelerations, bolt preloads. Spread point loads over realistic areas.' },
+]} />
 
 ### 3. Solution
 

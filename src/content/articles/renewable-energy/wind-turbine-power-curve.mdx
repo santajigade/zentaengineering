@@ -3,15 +3,20 @@ title: "Wind Turbine Power Curve: Cut-in, Rated, Cut-out Speeds"
 description: "Wind turbine power curve explained: cut-in, rated and cut-out wind speeds, IEC 61400-12-1 testing, annual energy and capacity factor with an example."
 pubDate: 2026-11-12
 reviewedDate: 2026-11-12
-updatedDate: 2026-11-26
+updatedDate: 2026-12-06
 discipline: renewable-energy
 subcategory: wind-energy
 focusKeyword: "wind turbine power curve"
 image: { src: /images/featured/wind-turbine-power-curve.webp, alt: "Wind Turbine Power Curve: Cut-in, Rated, Cut-out Speeds: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Cut-in", "about 3 to 4 m/s"]
+  - ["Rated speed", "about 11 to 13 m/s"]
+  - ["Cut-out", "about 25 m/s"]
+  - ["Betz limit", "16/27, about 0.593"]
 tags: [wind-energy, power-curve, capacity-factor, annual-energy-production, iec-61400]
 faq:
   - q: "Why is the capacity factor of a wind turbine never close to 100%?"
@@ -33,20 +38,32 @@ import Example from '../../../components/Example.astro';
 import Calculator from '../../../components/Calculator.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import Stats from '../../../components/v2/Stats.astro';
 
-The wind turbine power curve is the single most important performance document for a wind turbine. Combined with the wind speed distribution at a site, it tells you how much energy the machine will produce in a year, and from that its **capacity factor** and earnings. This article explains each part of the curve, how it is measured under IEC 61400-12-1, and how to turn it into annual energy. For the machine itself (blades, gearbox, generator, yaw and pitch systems), see [how wind turbines generate electricity](/renewable-energy/how-wind-turbines-work/).
+When you compare two wind turbines for a project, the page you study most is the **wind turbine power curve**. Combined with the wind speed distribution at a site it tells you how much energy the machine will produce in a year, and from that its **capacity factor** and earnings. That makes it the single most important performance document for a turbine.
+
+In this article we will go through each region of the curve, see how it is measured under IEC 61400-12-1, and turn it into annual energy with a worked example. For the machine itself (blades, gearbox, generator, yaw and pitch systems), see [how wind turbines generate electricity](/renewable-energy/how-wind-turbines-work/).
 
 <Featured src="/images/featured/wind-turbine-power-curve.webp" alt="Wind Turbine Power Curve: Cut-in, Rated, Cut-out Speeds: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Wind turbine power curve" kind="noun, wind energy" lead="Four regions to remember">
 
-A **wind turbine power curve** is the graph of a turbine's electrical output against hub height wind speed. Output is zero below the **cut-in speed**, rises roughly with the cube of wind speed up to the **rated speed**, stays at **rated power** under pitch control, and drops to zero at the **cut-out speed**.
+A **wind turbine power curve** is the graph of a turbine's electrical output against hub height wind speed.
+
+- Zero output below cut-in speed
+- Rises roughly with cube of wind speed
+- Flat at rated power under pitch control
+- Zero again above cut-out speed
 
 </Key>
 
 ## What a wind turbine power curve shows
 
-A power curve plots the steady electrical power at the turbine terminals on the vertical axis against the ten-minute average wind speed at hub height on the horizontal axis. It is not a curve of instantaneous values: each point is an average over many ten-minute periods with similar wind speed. Manufacturers publish it as a table of power in 0.5 m/s or 1 m/s steps, referred to a standard air density of 1.225 kg/m³.
+A power curve plots the steady electrical power at the turbine terminals on the vertical axis against the ten-minute average wind speed at hub height on the horizontal axis. It is not a curve of instantaneous values: each point is an average over many ten-minute periods with similar wind speed.
+
+Manufacturers publish it as a table of power in 0.5 m/s or 1 m/s steps, referred to a standard air density of 1.225 kg/m³.
 
 <figure class="anim">
 <svg width="600" height="340" viewBox="0 0 600 340" fill="none" role="img" aria-label="Wind turbine power curve: power as a percentage of rated power against hub height wind speed from 0 to 30 m/s. Output is zero below cut-in at 3 m/s (Region 1), rises roughly with the cube of wind speed to rated power at about 12 m/s (Region 2), stays flat at rated power under pitch control up to cut-out at 25 m/s (Region 3), then drops to zero with the turbine stopped (Region 4)">
@@ -88,11 +105,17 @@ A power curve plots the steady electrical power at the turbine terminals on the 
 
 **Region 2, partial load.** Between cut-in and rated speed the turbine tries to capture as much energy as possible. The power extracted is
 
+<FormulaCard title="Power extracted from the wind" legend={[["P", "power, W"], ["ρ", "air density, kg/m³"], ["A", "swept area, m²"], ["v", "wind speed, m/s"], ["Cp", "power coefficient, at most 16/27"]]}>
+
 $$
 P = \tfrac{1}{2}\,\rho\,A\,v^{3}\,C_p
 $$
 
-where ρ is air density, A the swept area, v the wind speed and C_p the power coefficient. C_p can never exceed the **Betz limit** of 16/27, about 0.593. A variable speed turbine changes rotor speed in step with the wind to hold the tip speed ratio, and therefore C_p, near its optimum, so output rises roughly with the cube of wind speed.
+</FormulaCard>
+
+where ρ is air density, A the swept area, v the wind speed and C_p the power coefficient. C_p can never exceed the **Betz limit** of 16/27, about 0.593.
+
+A variable speed turbine changes rotor speed in step with the wind to hold the tip speed ratio, and therefore C_p, near its optimum, so output rises roughly with the cube of wind speed.
 
 **Region 3, full load.** At the rated wind speed, commonly about 11 to 13 m/s, the generator reaches its rated power. Above this, the blades are pitched to shed the extra aerodynamic power, so the curve is flat. Older stall regulated turbines used blade stall instead, which gives a rounded peak and some overshoot.
 
@@ -104,11 +127,13 @@ The sharp rise in Region 2 is why small changes in mean wind speed matter so muc
 
 IEC 61400-12-1 defines how a power curve is measured on a real turbine so that results from different sites can be compared:
 
-- **Wind measurement:** a calibrated cup or sonic anemometer on a met mast placed 2 to 4 rotor diameters upwind, 2.5 diameters being recommended, at hub height. The 2017 edition also allows rotor equivalent wind speed and nacelle lidar methods.
-- **Data:** ten-minute averages of wind speed, wind direction, power, air temperature and pressure. Periods with the turbine unavailable, or with wind from sectors disturbed by obstacles or other turbines, are excluded.
-- **Density normalisation:** for a pitch regulated turbine the wind speed is corrected to the reference density as v_n = v (ρ/ρ0)^(1/3), where ρ0 is 1.225 kg/m³.
-- **Method of bins:** data are sorted into 0.5 m/s wind speed bins and averaged. The database must contain at least 180 hours in total and at least 30 minutes in every bin, covering from 1 m/s below cut-in up to 1.5 times the wind speed at 85% of rated power.
-- **Uncertainty:** the report states the measurement uncertainty bin by bin, which feeds into energy yield risk.
+<Cards items={[
+  { icon: '', title: 'Wind measurement', text: 'A calibrated cup or sonic anemometer on a met mast placed 2 to 4 rotor diameters upwind, 2.5 diameters being recommended, at hub height. The 2017 edition also allows rotor equivalent wind speed and nacelle lidar methods.' },
+  { icon: '', title: 'Data', text: 'Ten-minute averages of wind speed, wind direction, power, air temperature and pressure. Periods with the turbine unavailable, or with wind from sectors disturbed by obstacles or other turbines, are excluded.' },
+  { icon: '', title: 'Density normalisation', text: 'For a pitch regulated turbine the wind speed is corrected to the reference density as v_n = v (ρ/ρ0)^(1/3), where ρ0 is 1.225 kg/m³.' },
+  { icon: '', title: 'Method of bins', text: 'Data are sorted into 0.5 m/s wind speed bins and averaged. The database must contain at least 180 hours in total and at least 30 minutes in every bin, covering from 1 m/s below cut-in up to 1.5 times the wind speed at 85% of rated power.' },
+  { icon: '', title: 'Uncertainty', text: 'The report states the measurement uncertainty bin by bin, which feeds into energy yield risk.' },
+]} />
 
 Turbulence intensity and wind shear also change the measured curve. High turbulence tends to round off the knee near rated speed, which is why site specific power curves are often adjusted for local conditions.
 
@@ -134,11 +159,21 @@ $$
 CF = \frac{E_{year}}{P_{rated} \times 8760}
 $$
 
-Capacity factor is not an efficiency. It depends mostly on the site wind resource and on how large the rotor is relative to the generator rating, called **specific power** (rated power divided by swept area, in W/m²). A low specific power turbine reaches rated output at a lower wind speed, so it spends more hours in Region 3 and achieves a higher capacity factor, at the cost of a larger rotor. Onshore wind farms typically reach about 25 to 40%, and modern offshore farms about 40 to 50%.
+Capacity factor is not an efficiency.
+
+It depends mostly on the site wind resource and on how large the rotor is relative to the generator rating, called **specific power** (rated power divided by swept area, in W/m²).
+
+A low specific power turbine reaches rated output at a lower wind speed, so it spends more hours in Region 3 and achieves a higher capacity factor, at the cost of a larger rotor.
+
+<Stats items={[
+  ['Onshore wind farms', '25 to 40%', 'typical capacity factor'],
+  ['Modern offshore farms', '40 to 50%', 'typical capacity factor'],
+  ['Hours in a year', '8760', 'denominator with rated power'],
+]} />
 
 <Example>
 <dl>
-<dt>Given</dt><dd>A 2 MW turbine at a site with the following hours per year in each wind speed band, and the turbine's power curve value for that band: below 3 m/s, 1500 h at 0 kW; 3 to 6 m/s, 2800 h at 150 kW; 6 to 9 m/s, 2600 h at 700 kW; 9 to 12 m/s, 1300 h at 1500 kW; 12 to 25 m/s, 500 h at 2000 kW; above 25 m/s, 60 h at 0 kW.</dd>
+<dt>Given</dt><dd>A 2 MW turbine at a site with the following hours per year in each wind speed band, and the turbine's power curve value for that band:<br />below 3 m/s, 1500 h at 0 kW; 3 to 6 m/s, 2800 h at 150 kW; 6 to 9 m/s, 2600 h at 700 kW; 9 to 12 m/s, 1300 h at 1500 kW; 12 to 25 m/s, 500 h at 2000 kW; above 25 m/s, 60 h at 0 kW.</dd>
 <dt>Find</dt><dd>The annual energy production and the capacity factor.</dd>
 <dt>Assumptions</dt><dd>Power values are bin averages from the power curve at site air density; 100% availability; no wake, electrical or curtailment losses.</dd>
 <dt>Solution</dt><dd>Check hours: 1500 + 2800 + 2600 + 1300 + 500 + 60 = 8760 h<br />E = 2800 × 150 + 2600 × 700 + 1300 × 1500 + 500 × 2000<br />E = 420 000 + 1 820 000 + 1 950 000 + 1 000 000 = 5 190 000 kWh<br />Maximum possible = 2000 kW × 8760 h = 17 520 000 kWh<br />CF = 5 190 000 ÷ 17 520 000 = 0.296</dd>

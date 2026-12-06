@@ -2,15 +2,16 @@
 title: "Process Capability: Cp, Cpk, Pp and Ppk Explained"
 description: "Process capability explained: Cp, Cpk, Pp, Ppk and Cpm formulas, what values like 1.33 mean, and a worked shaft diameter example."
 pubDate: 2026-11-26
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-26
 discipline: manufacturing-engineering
 subcategory: spc
 focusKeyword: "process capability"
 image: { src: /images/featured/what-is-process-capability.webp, alt: "Process Capability: Cp, Cpk, Pp and Ppk Explained: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: false
 math: true
+design: v2
 tags: [spc, process-capability, cp-cpk, quality-control, six-sigma]
 faq:
   - q: "Can Cpk be higher than Cp?"
@@ -32,14 +33,22 @@ import Calculator from '../../../components/Calculator.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Process capability tells you whether a stable process can make parts inside the tolerance the drawing asks for. A control chart answers a different question: whether the process is stable at all. Capability only makes sense after that, because the indices assume the spread you measured today is the spread you will get tomorrow. Two numbers do most of the work on the shop floor, Cp and Cpk, and both come from the same two inputs: the specification limits and the process standard deviation.
+Every drawing you read puts a tolerance on a dimension, and **process capability** tells you whether a stable process can make parts inside it. A control chart answers a different question, whether the process is stable at all, and capability only makes sense after that, because the indices assume today's spread is tomorrow's spread.
+
+Two numbers do most of the work on the shop floor, Cp and Cpk, and both come from the specification limits and the process standard deviation. In this article we build both, meet Pp, Ppk and Cpm, and work out the capability of a real shaft diameter on a CNC lathe.
 
 <Featured src="/images/featured/what-is-process-capability.webp" alt="Process Capability: Cp, Cpk, Pp and Ppk Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Process capability" kind="noun, quality engineering" lead="Four things to remember">
 
-**Process capability** is a measure of how well a stable process can hold a dimension or property within its specification limits. It compares the tolerance width with the natural spread of the process, six standard deviations. Cp looks at spread alone; Cpk also accounts for how far the mean sits from the nearer limit.
+**Process capability** is a measure of how well a stable process can hold a dimension or property within its specification limits.
+
+- Tolerance compared with 6σ spread
+- Cp: spread alone
+- Cpk: also mean to nearer limit
+- Control chart stability first
 
 </Key>
 
@@ -49,7 +58,9 @@ Process capability tells you whether a stable process can make parts inside the 
 
 The **specification limits** come from the design: an upper specification limit (USL) and a lower specification limit (LSL), for example a shaft diameter of 25.00 ± 0.05 mm. The distance USL − LSL is the tolerance.
 
-The **natural spread** comes from the process. For a normally distributed characteristic, about 99.73% of parts fall within ±3σ of the mean, so the process occupies a band 6σ wide. Capability compares these two widths. If 6σ is smaller than the tolerance, the process has room to spare; if it is wider, some parts will fall outside the limits however carefully the machine is set.
+The **natural spread** comes from the process. For a normally distributed characteristic, about 99.73% of parts fall within ±3σ of the mean, so the process occupies a band 6σ wide. Capability compares these two widths.
+
+If 6σ is smaller than the tolerance, the process has room to spare; if it is wider, some parts will fall outside the limits however carefully the machine is set.
 
 Here σ is the short term (within subgroup) standard deviation. From an X-bar and R chart it is estimated as R-bar divided by the constant d2, which depends on the subgroup size (2.326 for subgroups of 5). The [control charts in SPC](/manufacturing-engineering/control-charts-spc/) article covers how these charts are built.
 
@@ -85,25 +96,41 @@ Here σ is the short term (within subgroup) standard deviation. From an X-bar an
 
 ## Cp: the potential capability
 
+<FormulaCard title="Potential capability" legend={[["USL", "upper specification limit"], ["LSL", "lower specification limit"], ["σ", "within subgroup standard deviation"]]}>
+
 $$
 C_p = \frac{USL - LSL}{6\sigma}
 $$
 
-Cp is the ratio of tolerance to process spread. It ignores where the process is centred, so it shows what the process could do if the mean sat exactly in the middle of the tolerance. Cp = 1 means the 6σ band just fills the tolerance, and a centred normal process then makes about 2700 parts per million (0.27%) outside the limits. Cp = 2 means the spread uses half the tolerance.
+</FormulaCard>
+
+Cp is the ratio of tolerance to process spread. It ignores where the process is centred, so it shows what the process could do if the mean sat exactly in the middle of the tolerance.
+
+Cp = 1 means the 6σ band just fills the tolerance, and a centred normal process then makes about 2700 parts per million (0.27%) outside the limits. Cp = 2 means the spread uses half the tolerance.
 
 ## Cpk: capability with centring
+
+<FormulaCard title="Capability with centring" legend={[["μ", "process mean"], ["USL, LSL", "specification limits"], ["σ", "within subgroup standard deviation"]]}>
 
 $$
 C_{pk} = \min\left( \frac{USL - \mu}{3\sigma}, \frac{\mu - LSL}{3\sigma} \right)
 $$
 
-Cpk measures the distance from the mean μ to the nearer specification limit, in units of 3σ. The two terms inside the brackets are often written Cpu and Cpl. When the process is perfectly centred, Cpu = Cpl = Cp = Cpk. When the mean drifts toward one limit, Cpk falls while Cp stays the same, and that gap tells you the fix is to re-centre the process, not to reduce its variation. For a one sided specification, such as a minimum tensile strength or a maximum surface roughness, only the relevant term is used.
+</FormulaCard>
+
+Cpk measures the distance from the mean μ to the nearer specification limit, in units of 3σ. The two terms inside the brackets are often written Cpu and Cpl. When the process is perfectly centred, Cpu = Cpl = Cp = Cpk.
+
+When the mean drifts toward one limit, Cpk falls while Cp stays the same, and that gap tells you the fix is to re-centre the process, not to reduce its variation.
+
+For a one sided specification, such as a minimum tensile strength or a maximum surface roughness, only the relevant term is used.
 
 A useful way to read Cpk is through the distance to the limit in standard deviations: Z = 3 × Cpk. A Cpk of 1.33 puts the nearer limit 4σ from the mean; a Cpk of 1.67 puts it 5σ away.
 
 ## Pp and Ppk: process performance
 
-Pp and Ppk use the same formulas as Cp and Cpk, but with the overall sample standard deviation of all readings instead of the within subgroup estimate. The overall figure includes shifts between subgroups, such as tool wear, material batches and shift changes, so it is usually larger, and Pp and Ppk usually come out lower than Cp and Cpk. ISO 22514-2 and the AIAG SPC manual separate the two families this way: Cp and Cpk describe what the process can do in the short term, while Pp and Ppk describe what it actually delivered over the study period. A big gap between Cpk and Ppk points to variation between subgroups that a control chart should be able to find.
+Pp and Ppk use the same formulas as Cp and Cpk, but with the overall sample standard deviation of all readings instead of the within subgroup estimate. The overall figure includes shifts between subgroups, such as tool wear, material batches and shift changes, so it is usually larger, and Pp and Ppk usually come out lower than Cp and Cpk.
+
+ISO 22514-2 and the AIAG SPC manual separate the two families this way: Cp and Cpk describe what the process can do in the short term, while Pp and Ppk describe what it actually delivered over the study period. A big gap between Cpk and Ppk points to variation between subgroups that a control chart should be able to find.
 
 ## Cpm: capability around the target
 
@@ -159,14 +186,20 @@ Here Cp looks healthy and Cpk does not, so the fix is an offset correction on th
 | 1.67 | about 0.54 ppm |
 | 2.00 | about 0.002 ppm |
 
-Montgomery recommends minimum capability of 1.33 for existing processes and 1.50 for new ones, with higher values for safety, strength or critical parameters. In automotive work, the AIAG PPAP manual treats a preliminary Ppk above 1.67 as meeting the acceptance criteria, and 1.33 to 1.67 as possibly acceptable after customer review. A [Six Sigma](/manufacturing-engineering/six-sigma-dmaic/) process has Cp = 2; allowing the conventional 1.5σ long term drift of the mean gives Cpk = 1.5 and the familiar 3.4 defects per million.
+Montgomery recommends minimum capability of 1.33 for existing processes and 1.50 for new ones, with higher values for safety, strength or critical parameters.
+
+In automotive work, the AIAG PPAP manual treats a preliminary Ppk above 1.67 as meeting the acceptance criteria, and 1.33 to 1.67 as possibly acceptable after customer review. A [Six Sigma](/manufacturing-engineering/six-sigma-dmaic/) process has Cp = 2; allowing the conventional 1.5σ long term drift of the mean gives Cpk = 1.5 and the familiar 3.4 defects per million.
 
 ## Before you trust a capability index
 
-- Check a control chart first. Indices calculated from a process that is out of control do not describe anything stable.
-- The ppm figures assume a normal distribution. Flatness, runout and other characteristics bounded at zero are often skewed and need a transformation or a non-normal method (ISO 22514-2 covers these).
-- Gauge variation adds to the observed σ, so a poor gauge makes a good process look worse. A gauge study should come before the capability study.
-- An index is an estimate. Montgomery gives confidence intervals for Cp and Cpk, and they are wide when the sample is small, so a Cp from a short run can sit well above or below the true value.
+<div class="v2-do">
+
+- **Check a control chart first.** Indices calculated from a process that is out of control do not describe anything stable.
+- **Check the distribution.** The ppm figures assume a normal distribution. Flatness, runout and other characteristics bounded at zero are often skewed and need a transformation or a non-normal method (ISO 22514-2 covers these).
+- **Check the gauge.** Gauge variation adds to the observed σ, so a poor gauge makes a good process look worse. A gauge study should come before the capability study.
+- **Treat the index as an estimate.** Montgomery gives confidence intervals for Cp and Cpk, and they are wide when the sample is small, so a Cp from a short run can sit well above or below the true value.
+
+</div>
 
 Capability studies feed the wider quality system described in [quality control vs quality assurance](/manufacturing-engineering/quality-control-vs-quality-assurance/), and low Cpk characteristics are natural inputs to a [process FMEA](/safety-engineering/fmea-explained/).
 

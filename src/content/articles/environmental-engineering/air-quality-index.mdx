@@ -2,15 +2,21 @@
 title: "Air Quality Index (AQI): Calculation and Pollutants"
 description: "Air quality index explained: the pollutants it covers, breakpoint tables, the sub-index formula, US and Indian AQI categories and a worked calculation."
 pubDate: 2026-11-22
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-22
 discipline: environmental-engineering
 subcategory: eia
 focusKeyword: "air quality index"
 image: { src: /images/featured/air-quality-index.webp, alt: "Air Quality Index (AQI): Calculation and Pollutants: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Scale", "0 to 500"]
+  - ["US pollutants", "5"]
+  - ["Indian pollutants", "8"]
+  - ["Reported AQI", "highest sub-index"]
 tags: [aqi, air-quality, particulate-matter, pm2-5, air-pollution]
 faq:
   - q: "Why is the AQI set by only one pollutant?"
@@ -31,20 +37,36 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Stats from '../../../components/v2/Stats.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
 
-The air quality index is how most people meet air pollution data: a number on a weather app or a coloured board at a city junction. Behind it are continuous monitoring stations, averaging rules and breakpoint tables set by environmental agencies.
+You have probably checked the **air quality index** on a weather app, or seen it on a coloured board at a city junction. That single number is how most people meet air pollution data. Behind it are continuous monitoring stations, averaging rules and breakpoint tables set by environmental agencies.
+
+In this article we will look at which pollutants go into the index and how each one becomes a sub-index by linear interpolation. You will then compare the US EPA and Indian CPCB scales and work one set of readings through both.
 
 <Featured src="/images/featured/air-quality-index.webp" alt="Air Quality Index (AQI): Calculation and Pollutants: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Air quality index" kind="noun, environmental engineering" lead="Four things to remember">
 
-The **air quality index** (AQI) is a number from 0 to 500 that converts measured concentrations of the main air pollutants into one health-based value. Each pollutant gets a sub-index from breakpoint tables using linear interpolation, and the reported AQI is the highest sub-index, shown with a colour and category.
+The **air quality index** (AQI) is a number from 0 to 500 that converts measured concentrations of the main air pollutants into one health-based value.
+
+- Sub-index per pollutant
+- Breakpoint tables, linear interpolation
+- Highest sub-index is reported
+- Shown with colour and category
 
 </Key>
 
 <ArticleVideo slug="air-quality-index" title="How the air quality index works" uploadDate="2026-11-22" />
 
 ## Pollutants in the air quality index
+
+<Stats items={[
+  ['AQI scale', '0 to 500', 'one health-based value'],
+  ['US categories', '6', 'each with a fixed colour'],
+  ['Indian pollutants', '8', 'CPCB index, 2014'],
+]} />
 
 The US AQI covers the five pollutants regulated by the US national ambient air quality standards:
 
@@ -104,18 +126,26 @@ Averaging periods matter because health effects depend on exposure time. A one-h
 
 For each pollutant, the agency publishes a **breakpoint table**: ranges of concentration that match ranges of index value. The sub-index is found by straight-line interpolation inside the range that contains the measured concentration:
 
+<FormulaCard title="Pollutant sub-index" legend={[["I_p", "sub-index of pollutant p"], ["C_p", "truncated concentration of pollutant p"], ["BP_Lo, BP_Hi", "breakpoints below and above C_p"], ["I_Lo, I_Hi", "index values at those breakpoints"]]}>
+
 $$
 I_p = \frac{I_\text{Hi} - I_\text{Lo}}{BP_\text{Hi} - BP_\text{Lo}} \left( C_p - BP_\text{Lo} \right) + I_\text{Lo}
 $$
+
+</FormulaCard>
 
 where C_p is the truncated concentration of pollutant p, BP_Lo and BP_Hi are the breakpoints below and above it, and I_Lo and I_Hi are the index values at those breakpoints. The result is rounded to the nearest whole number.
 
 The steps are:
 
+<Steps>
+
 1. Average the raw monitor data over the required period for each pollutant.
 2. Truncate the concentration to the precision the table uses (for the US index, PM2.5 to one decimal place in µg/m³ and PM10 to a whole number).
 3. Find the breakpoint range and calculate the sub-index.
 4. Report the highest sub-index as the AQI and name that pollutant as the responsible pollutant.
+
+</Steps>
 
 Sub-indices are never added. A day with three pollutants at a sub-index of 90 still has an AQI of 90.
 
@@ -174,7 +204,9 @@ The Indian bands are tied to India's own national ambient air quality standards;
 
 ## Limits of the air quality index
 
-The AQI is a communication tool, not a full exposure assessment. It reports one pollutant at a time and ignores combined effects. It describes outdoor air near the monitor, which may differ from indoor air or a busy roadside. The 2021 WHO air quality guidelines are stricter than most national standards, so a Good or Satisfactory index does not mean pollution is at the WHO guideline level.
+The AQI is a communication tool, not a full exposure assessment. It reports one pollutant at a time and ignores combined effects.
+
+It describes outdoor air near the monitor, which may differ from indoor air or a busy roadside. The 2021 WHO air quality guidelines are stricter than most national standards, so a Good or Satisfactory index does not mean pollution is at the WHO guideline level.
 
 For engineers, the AQI sits at the end of a chain that starts at emission sources. Stack monitoring is covered in [continuous emission monitoring systems](/environmental-engineering/cems-overview/), particle control in the [electrostatic precipitator](/environmental-engineering/electrostatic-precipitator/) and [wet scrubber](/environmental-engineering/wet-scrubber-working-principle/) articles, and baseline air quality studies in [environmental impact assessment](/environmental-engineering/environmental-impact-assessment/).
 

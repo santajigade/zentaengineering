@@ -2,15 +2,20 @@
 title: "MPPT Explained: Maximum Power Point Tracking"
 description: "MPPT explained: why a solar panel has a maximum power point, how perturb and observe and incremental conductance track it, and a charge controller example."
 pubDate: 2026-11-22
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-22
 discipline: renewable-energy
 subcategory: inverters
 focusKeyword: "mppt"
 image: { src: /images/featured/mppt-explained.webp, alt: "MPPT Explained: Maximum Power Point Tracking: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Vmp ≈ k1 × Voc", "k1 about 0.71 to 0.78"]
+  - ["Imp ≈ k2 × Isc", "k2 about 0.78 to 0.92"]
+  - ["Efficiency test standard", "EN 50530"]
 tags: [mppt, solar-pv, charge-controller, inverter, dc-dc-converter]
 faq:
   - q: "Is an MPPT charge controller better than a PWM controller?"
@@ -30,14 +35,24 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-MPPT is built into almost every solar inverter and modern charge controller. A solar panel does not have a fixed output voltage. The voltage and current it delivers depend on the load connected to it, and only one point on its curve gives the most power.
+Look at almost any solar inverter or modern charge controller and you will find **MPPT** built in. A solar panel does not have a fixed output voltage. The voltage and current it delivers depend on the load connected to it, and only one point on its curve gives the most power.
+
+In this article we will find that point on the panel curves, see how a converter moves the panel to it, and compare the main tracking algorithms. You will then work out how much more charging power an MPPT controller gives than a PWM controller on a 12 V battery.
 
 <Featured src="/images/featured/mppt-explained.webp" alt="MPPT Explained: Maximum Power Point Tracking: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="MPPT" kind="noun, solar energy" lead="Four things to remember">
 
-**MPPT** (maximum power point tracking) is a control method that keeps a solar panel operating at the voltage where its output power is highest. A DC-DC converter or inverter adjusts the panel voltage, measures voltage and current, and keeps moving towards the peak as sunlight and temperature change.
+**MPPT** (maximum power point tracking) is a control method that keeps a solar panel operating at the voltage where its output power is highest.
+
+- DC-DC converter or inverter does it
+- Adjusts the panel voltage
+- Measures voltage and current
+- Follows sunlight and temperature changes
 
 </Key>
 
@@ -93,11 +108,15 @@ Power is the product of voltage and current, so the **P-V curve** is zero at bot
 
 The MPP moves all the time:
 
-- Irradiance mainly changes the current. Halving the sunlight roughly halves Isc and Imp, while Vmp changes only a little.
-- Temperature mainly changes the voltage. A hotter cell has a lower Voc and Vmp, so the MPP shifts to the left.
-- Partial shading with bypass diodes can give the P-V curve several peaks, only one of which is the true global maximum.
+<Cards items={[
+  { icon: '', title: 'Irradiance', text: 'Mainly changes the current. Halving the sunlight roughly halves Isc and Imp, while Vmp changes only a little.' },
+  { icon: '', title: 'Temperature', text: 'Mainly changes the voltage. A hotter cell has a lower Voc and Vmp, so the MPP shifts to the left.' },
+  { icon: '', title: 'Partial shading', text: 'With bypass diodes it can give the P-V curve several peaks, only one of which is the true global maximum.' },
+]} />
 
-If the panel were connected straight to a load, the operating point would be wherever the load line crosses the I-V curve. A battery, for example, holds the panel close to battery voltage. That point is rarely the MPP, so power is lost. MPPT puts a controllable converter between the panel and the load so the panel can work at Vmp whatever the load needs.
+If the panel were connected straight to a load, the operating point would be wherever the load line crosses the I-V curve. A battery, for example, holds the panel close to battery voltage.
+
+That point is rarely the MPP, so power is lost. MPPT puts a controllable converter between the panel and the load so the panel can work at Vmp whatever the load needs.
 
 ## How MPPT moves the operating point
 
@@ -107,7 +126,9 @@ $$
 R_\text{in} = \frac{R_\text{load}}{D^2}
 $$
 
-For an ideal boost converter it is the load resistance multiplied by (1 − D) squared. By changing the duty cycle D, the controller slides the operating point along the I-V curve. The converter types themselves are explained in the [buck converter](/electronics-engineering/buck-converter/) and [boost converter](/electronics-engineering/boost-converter/) articles. In a grid-tied inverter, a DC-DC stage or the inverter's own DC link voltage control does the same job.
+For an ideal boost converter it is the load resistance multiplied by (1 − D) squared. By changing the duty cycle D, the controller slides the operating point along the I-V curve.
+
+The converter types themselves are explained in the [buck converter](/electronics-engineering/buck-converter/) and [boost converter](/electronics-engineering/boost-converter/) articles. In a grid-tied inverter, a DC-DC stage or the inverter's own DC link voltage control does the same job.
 
 ## MPPT algorithms
 
@@ -115,17 +136,25 @@ Esram and Chapman compared many tracking techniques. These are the common ones.
 
 ### Perturb and observe (P&O)
 
-The controller changes the operating voltage by a small step and measures the new power. If power went up, it keeps stepping in the same direction; if power went down, it reverses. This **hill climbing** method is simple and needs no panel data, which is why it is widely used. Its weaknesses are a steady oscillation around the MPP, set by the step size, and a tendency to step the wrong way when irradiance changes quickly, because the controller cannot tell a change in sunlight from the effect of its own step.
+The controller changes the operating voltage by a small step and measures the new power. If power went up, it keeps stepping in the same direction; if power went down, it reverses. This **hill climbing** method is simple and needs no panel data, which is why it is widely used.
+
+Its weaknesses are a steady oscillation around the MPP, set by the step size, and a tendency to step the wrong way when irradiance changes quickly, because the controller cannot tell a change in sunlight from the effect of its own step.
 
 ### Incremental conductance
 
 At the MPP the slope of the P-V curve is zero. Since P = VI:
 
+<FormulaCard title="Incremental conductance condition" legend={[['P', 'panel power, W'], ['V', 'panel voltage, V'], ['I', 'panel current, A'], ['dI/dV', 'incremental conductance'], ['I/V', 'instantaneous conductance']]}>
+
 $$
 \frac{dP}{dV} = I + V\frac{dI}{dV} = 0 \quad \Rightarrow \quad \frac{dI}{dV} = -\frac{I}{V}
 $$
 
-The controller compares the incremental conductance dI/dV with the instantaneous conductance minus I/V. If dI/dV is greater than minus I/V, the operating point is left of the MPP and the voltage is raised; if it is smaller, the point is to the right and the voltage is lowered. When they are equal, the tracker holds. This reacts better to fast irradiance changes than basic P&O, at the cost of more computation.
+</FormulaCard>
+
+The controller compares the incremental conductance dI/dV with the instantaneous conductance minus I/V.
+
+If dI/dV is greater than minus I/V, the operating point is left of the MPP and the voltage is raised; if it is smaller, the point is to the right and the voltage is lowered. When they are equal, the tracker holds. This reacts better to fast irradiance changes than basic P&O, at the cost of more computation.
 
 ### Fractional open circuit voltage and short circuit current
 
@@ -179,8 +208,10 @@ MPPT gets the most out of whatever the panels can produce, but it cannot raise t
 
 ## MPPT interview and viva questions
 
-1. **What is the maximum power point of a PV module?** It is the point on the I-V curve where the product of voltage and current is greatest, at Vmp and Imp, near the knee of the curve.
-2. **Why is a DC-DC converter needed for MPPT?** The converter changes the resistance the panel sees through its duty cycle, so the panel can run at Vmp while the load or battery works at its own voltage.
-3. **What is the main drawback of perturb and observe?** It oscillates around the MPP in steady state and can step in the wrong direction when irradiance changes quickly.
-4. State the incremental conductance condition at the MPP. dI/dV equals minus I/V, which comes from setting dP/dV = I + V dI/dV to zero.
-5. **How do irradiance and temperature move the MPP?** Higher irradiance raises the current and so the power, while higher temperature lowers the voltage and shifts the MPP to a lower voltage.
+<QA items={[
+  {"q": "What is the maximum power point of a PV module?", "a": "It is the point on the I-V curve where the product of voltage and current is greatest, at Vmp and Imp, near the knee of the curve."},
+  {"q": "Why is a DC-DC converter needed for MPPT?", "a": "The converter changes the resistance the panel sees through its duty cycle, so the panel can run at Vmp while the load or battery works at its own voltage."},
+  {"q": "What is the main drawback of perturb and observe?", "a": "It oscillates around the MPP in steady state and can step in the wrong direction when irradiance changes quickly."},
+  {"q": "State the incremental conductance condition at the MPP.", "a": "dI/dV equals minus I/V, which comes from setting dP/dV = I + V dI/dV to zero."},
+  {"q": "How do irradiance and temperature move the MPP?", "a": "Higher irradiance raises the current and so the power, while higher temperature lowers the voltage and shifts the MPP to a lower voltage."},
+]} />

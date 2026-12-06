@@ -3,15 +3,19 @@ title: "Ship Resistance and Powering Basics"
 description: "Ship resistance explained: frictional and residuary resistance, Froude and Reynolds numbers, the ITTC 1957 line and a worked powering example."
 pubDate: 2026-11-10
 reviewedDate: 2026-11-10
-updatedDate: 2026-11-27
+updatedDate: 2026-12-06
 discipline: marine-engineering
 subcategory: naval-architecture
 focusKeyword: "ship resistance"
 image: { src: /images/featured/ship-resistance-and-powering.webp, alt: "Ship Resistance and Powering Basics: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["ITTC 1957 line", "CF = 0.075 ÷ (log10 Re − 2)²"]
+  - ["Example resistance", "about 200 kN at 15 knots"]
+  - ["Friction share in example", "about 62 percent"]
 tags: [ship-resistance, effective-power, froude-number, ittc-1957, propulsive-efficiency]
 faq:
   - q: "Why is ship resistance split into frictional and residuary parts?"
@@ -34,14 +38,23 @@ import Tabs from '../../../components/Tabs.astro';
 import Steps from '../../../components/Steps.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Predicting resistance is one of the first tasks in ship design. It sets the size of the [main engine](/marine-engineering/two-stroke-marine-diesel-engine/), the fuel the ship will burn and its emissions. The methods below follow Molland, Turnock and Hudson, Ship Resistance and Propulsion, and the Principles of Naval Architecture published by SNAME.
+Every ship you see at sea was sized around one early number: its **ship resistance**. Predicting it is one of the first tasks in ship design, because it sets the size of the [main engine](/marine-engineering/two-stroke-marine-diesel-engine/), the fuel the ship will burn and its emissions.
+
+In this article we will split resistance into its parts, see why model tests use the Froude and Reynolds numbers, and use the ITTC 1957 line to power a cargo ship at 15 knots. The methods follow Molland, Turnock and Hudson, Ship Resistance and Propulsion, and the Principles of Naval Architecture published by SNAME.
 
 <Featured src="/images/featured/ship-resistance-and-powering.webp" alt="Ship Resistance and Powering Basics: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Ship resistance" kind="noun, naval architecture" lead="Four things to remember">
 
-**Ship resistance** is the force water and air exert against a ship moving at constant speed. It is mainly frictional resistance from water shearing along the wetted hull plus residuary resistance from wave making and viscous pressure losses. Resistance times speed gives effective power, and dividing by the propulsive and shaft efficiencies gives the engine power.
+**Ship resistance** is the force water and air exert against a ship moving at constant speed.
+
+- Frictional resistance along the wetted hull
+- Residuary resistance from waves and form
+- Effective power = resistance × speed
+- Engine power adds propulsive and shaft losses
 
 </Key>
 
@@ -49,12 +62,14 @@ Predicting resistance is one of the first tasks in ship design. It sets the size
 
 A ship moving in calm water experiences several kinds of resistance:
 
-- **Frictional resistance (RF):** the water in the thin boundary layer next to the hull is dragged along, and the shear stress over the whole wetted surface adds up to a force. For large, slow ships it is the largest component.
-- **Wave making resistance (RW):** the hull creates a wave system at the bow and stern. The energy carried away by these waves must be supplied by the ship. It rises steeply at higher speeds.
-- **Viscous pressure (form) resistance:** the boundary layer thickens towards the stern and may separate, so the pressure on the afterbody does not recover fully. Full, bluff sterns have more of it.
-- **Appendage resistance:** rudders, bilge keels, shaft brackets and stabiliser fins add their own drag.
-- **Air resistance:** the superstructure and deck cargo moving through air, small in still air but larger in a head wind.
-- **Added resistance in waves:** in a seaway the ship needs extra power, which is normally covered by a sea margin.
+<Cards items={[
+  {"icon": "", "title": "Frictional resistance (RF)", "text": "The water in the thin boundary layer next to the hull is dragged along, and the shear stress over the whole wetted surface adds up to a force. For large, slow ships it is the largest component."},
+  {"icon": "", "title": "Wave making resistance (RW)", "text": "The hull creates a wave system at the bow and stern. The energy carried away by these waves must be supplied by the ship. It rises steeply at higher speeds."},
+  {"icon": "", "title": "Viscous pressure (form) resistance", "text": "The boundary layer thickens towards the stern and may separate, so the pressure on the afterbody does not recover fully. Full, bluff sterns have more of it."},
+  {"icon": "", "title": "Appendage resistance", "text": "Rudders, bilge keels, shaft brackets and stabiliser fins add their own drag."},
+  {"icon": "", "title": "Air resistance", "text": "The superstructure and deck cargo moving through air, small in still air but larger in a head wind."},
+  {"icon": "", "title": "Added resistance in waves", "text": "In a seaway the ship needs extra power, which is normally covered by a sea margin."},
+]} />
 
 William Froude grouped wave making and viscous pressure resistance together as **residuary resistance (RR)**, so that total resistance is RT = RF + RR in the simplest form.
 
@@ -83,9 +98,13 @@ Matching Froude number at model scale gives a Reynolds number far smaller than t
 
 Resistance is expressed as a non dimensional coefficient based on the wetted surface area S:
 
+<FormulaCard title="Total ship resistance" legend={[["RT", "total resistance, N"], ["ρ", "water density, kg/m³"], ["S", "wetted surface area, m²"], ["V", "ship speed, m/s"], ["CT", "total resistance coefficient"]]}>
+
 $$
 R_T = \tfrac{1}{2}\,\rho\,S\,V^2\,C_T
 $$
+
+</FormulaCard>
 
 The frictional coefficient is normally taken from the **ITTC 1957 model ship correlation line**, which is used in the ITTC resistance test procedure:
 
@@ -190,17 +209,23 @@ In this example friction gives 0.001616 of the 0.002616 total, about 62 percent 
 
 ## How ship resistance changes with speed
 
-At low Froude numbers, frictional resistance dominates and total resistance rises roughly with the square of speed. As speed increases, the bow and stern wave systems grow and interfere. Wave making resistance rises much faster than speed squared, with humps and hollows depending on whether the bow and stern waves reinforce or cancel. Since power is resistance times speed, power rises faster still.
+At low Froude numbers, frictional resistance dominates and total resistance rises roughly with the square of speed. As speed increases, the bow and stern wave systems grow and interfere.
+
+Wave making resistance rises much faster than speed squared, with humps and hollows depending on whether the bow and stern waves reinforce or cancel. Since power is resistance times speed, power rises faster still.
 
 This is why slow steaming, reducing service speed by a few knots, is so effective at cutting fuel use.
 
 ## Ways to reduce ship resistance
+
+<div class="v2-do">
 
 - **Hull form:** a slender hull with a suitable block coefficient and a well designed bulbous bow reduces wave making at the design speed.
 - **Smooth hull surface:** good coatings and regular cleaning keep frictional resistance close to the design value.
 - **Stern design:** a fair afterbody avoids flow separation and improves the wake for the propeller.
 - **Trim optimisation:** small changes in trim at a given draught can change wave making.
 - **Appendages:** aligning rudders, brackets and fins with the local flow cuts their drag.
+
+</div>
 
 Hull form choices also affect [ship stability](/marine-engineering/ship-stability-basics/), so the naval architect balances resistance against stability, cargo capacity and seakeeping.
 

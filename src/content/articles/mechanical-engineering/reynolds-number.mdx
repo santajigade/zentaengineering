@@ -2,15 +2,16 @@
 title: "Reynolds Number: Laminar and Turbulent Flow"
 description: "The Reynolds number explained: formula, laminar, transitional and turbulent pipe flow limits, flat plate values, and a worked water pipe example."
 pubDate: 2026-11-17
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-17
 discipline: mechanical-engineering
 subcategory: fluid-mechanics
 focusKeyword: "reynolds number"
 image: { src: /images/featured/reynolds-number.webp, alt: "Reynolds Number: Laminar and Turbulent Flow: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: false
 math: true
+design: v2
 tags: [reynolds-number, fluid-mechanics, laminar-flow, turbulent-flow, pipe-flow]
 faq:
   - q: "Is the Reynolds number dimensionless?"
@@ -29,32 +30,49 @@ references:
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Calculator from '../../../components/Calculator.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
 
-The Reynolds number is the first quantity an engineer calculates for almost any flow problem. It tells you whether fluid in a pipe, duct or around a body moves in smooth layers or in chaotic eddies, and that single answer decides which friction factor, heat transfer correlation and drag coefficient to use. This article explains the definition, the physical meaning, the critical values and how to use it in practice.
+Whenever you meet fluid in a pipe, a duct or flowing around a body, the first quantity to calculate is the **Reynolds number**. It tells you whether the fluid moves in smooth layers or in chaotic eddies. That single answer decides which friction factor, heat transfer correlation and drag coefficient you use.
+
+In this article we will go through the definition, the physical meaning and the critical values. Then you will calculate Re for water in a real pipe and see how to use it in practice.
 
 <Featured src="/images/featured/reynolds-number.webp" alt="Reynolds Number: Laminar and Turbulent Flow: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Reynolds number" kind="noun, fluid mechanics" lead="Pipe flow limits to remember">
 
-The **Reynolds number** is a dimensionless ratio of inertial forces to viscous forces in a moving fluid, Re = ρVD/μ. It predicts the flow regime. In a circular pipe, flow is laminar below about 2300, transitional from about 2300 to 4000 and turbulent above about 4000, which sets friction, pressure drop and heat transfer.
+The **Reynolds number** is a dimensionless ratio of inertial forces to viscous forces in a moving fluid, Re = ρVD/μ, and it predicts the flow regime.
+
+- Laminar: below about 2300
+- Transitional: 2300 to 4000
+- Turbulent: above about 4000
+- Sets friction, pressure drop, heat transfer
 
 </Key>
 
 ## What the Reynolds number means
 
-Osborne Reynolds published his classic pipe experiments in 1883. He injected a thin filament of dye into water flowing through a glass tube. At low speed the dye stayed as a straight, sharp line. As the speed increased, the filament began to waver and then suddenly broke up and mixed across the whole tube. Reynolds showed that the change did not depend on velocity, diameter or viscosity alone, but on one combination of them.
+Osborne Reynolds published his classic pipe experiments in 1883. He injected a thin filament of dye into water flowing through a glass tube.
+
+At low speed the dye stayed as a straight, sharp line. As the speed increased, the filament began to waver and then suddenly broke up and mixed across the whole tube. Reynolds showed that the change did not depend on velocity, diameter or viscosity alone, but on one combination of them.
 
 That combination is:
+
+<FormulaCard title="Reynolds number" legend={[['ρ', 'fluid density, kg/m³'], ['V', 'mean velocity, m/s'], ['D', 'characteristic length, m'], ['μ', 'dynamic viscosity, Pa·s'], ['ν', 'kinematic viscosity μ/ρ, m²/s']]}>
 
 $$
 Re = \frac{\rho V D}{\mu} = \frac{V D}{\nu}
 $$
 
+</FormulaCard>
+
 where ρ is fluid density (kg/m³), V is the mean velocity (m/s), D is a characteristic length such as pipe diameter (m), μ is dynamic viscosity (Pa·s) and ν = μ/ρ is kinematic viscosity (m²/s).
 
-Physically, the numerator measures the momentum the fluid carries (inertia), which tends to amplify small disturbances. The denominator measures viscous friction, which damps them out. At low Re, viscosity wins and any disturbance dies away, giving orderly **laminar flow**. At high Re, inertia wins, disturbances grow and the flow becomes **turbulent**.
+Physically, the numerator measures the momentum the fluid carries (inertia), which tends to amplify small disturbances. The denominator measures viscous friction, which damps them out.
+
+At low Re, viscosity wins and any disturbance dies away, giving orderly **laminar flow**. At high Re, inertia wins, disturbances grow and the flow becomes **turbulent**.
 
 ## Laminar, transitional and turbulent flow
 
@@ -134,7 +152,9 @@ so pressure drop is directly proportional to velocity. Laminar flow is common wi
 
 ### Turbulent flow characteristics
 
-Turbulent flow carries swirling eddies of many sizes. They transport momentum and heat across the pipe far faster than viscosity alone, so the mean profile is flatter, often approximated by a one seventh power law, with a steep gradient in a thin layer near the wall. The friction factor depends on both Re and the relative roughness ε/D and is read from the Moody chart or the Colebrook equation:
+Turbulent flow carries swirling eddies of many sizes. They transport momentum and heat across the pipe far faster than viscosity alone, so the mean profile is flatter, often approximated by a one seventh power law, with a steep gradient in a thin layer near the wall.
+
+The friction factor depends on both Re and the relative roughness ε/D and is read from the Moody chart or the Colebrook equation:
 
 $$
 \frac{1}{\sqrt{f}} = -2.0 \log_{10}\left(\frac{\varepsilon/D}{3.7} + \frac{2.51}{Re\sqrt{f}}\right)
@@ -165,10 +185,12 @@ For turbulent flow the entrance length is much shorter and is often taken as abo
 
 ## Why the Reynolds number matters in design
 
-- **Pressure drop and pump sizing:** Re selects the friction factor for the Darcy-Weisbach equation, which gives the head loss a pump must overcome. See the [centrifugal pump working principle](/mechanical-engineering/centrifugal-pump-working-principle/) and the [Bernoulli equation](/mechanical-engineering/bernoulli-equation/) energy balance.
-- **Heat transfer:** convection coefficients are given as Nusselt number correlations in terms of Re and Prandtl number. Turbulent flow transfers far more heat, which is why exchanger tubes are designed for turbulent velocities; see [modes of heat transfer](/mechanical-engineering/modes-of-heat-transfer/) and [heat exchanger types](/chemical-engineering/heat-exchanger-types/).
-- **Flow measurement:** discharge coefficients of orifice plates and venturis, and the K factor of many meters, vary with Re.
-- **Model testing:** two geometrically similar flows behave the same way when their Reynolds numbers match. This **dynamic similarity** lets wind tunnel and water channel models predict full size results.
+<Cards items={[
+  { icon: '', title: 'Pressure drop and pump sizing', text: 'Re selects the friction factor for the Darcy-Weisbach equation, which gives the head loss a pump must overcome. See the [centrifugal pump working principle](/mechanical-engineering/centrifugal-pump-working-principle/) and the [Bernoulli equation](/mechanical-engineering/bernoulli-equation/) energy balance.' },
+  { icon: '', title: 'Heat transfer', text: 'Convection coefficients are given as Nusselt number correlations in terms of Re and Prandtl number. Turbulent flow transfers far more heat, which is why exchanger tubes are designed for turbulent velocities; see [modes of heat transfer](/mechanical-engineering/modes-of-heat-transfer/) and [heat exchanger types](/chemical-engineering/heat-exchanger-types/).' },
+  { icon: '', title: 'Flow measurement', text: 'Discharge coefficients of orifice plates and venturis, and the K factor of many meters, vary with Re.' },
+  { icon: '', title: 'Model testing', text: 'Two geometrically similar flows behave the same way when their Reynolds numbers match. This dynamic similarity lets wind tunnel and water channel models predict full size results.' },
+]} />
 
 <Example>
 <dl>

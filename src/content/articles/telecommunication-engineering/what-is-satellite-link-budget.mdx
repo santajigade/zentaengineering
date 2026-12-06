@@ -2,15 +2,20 @@
 title: "Satellite Link Budget: Calculation, Formulas and Example"
 description: "Satellite link budget explained: EIRP, free space path loss, G/T, C/N0, C/N, Eb/N0 and link margin, with a worked Ku band GEO downlink calculation."
 pubDate: 2026-11-25
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-25
 discipline: telecommunication-engineering
 subcategory: satellite-communication
 focusKeyword: "satellite link budget"
 image: { src: /images/featured/what-is-satellite-link-budget.webp, alt: "Satellite Link Budget: Calculation, Formulas and Example: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["GEO Ku band path loss", "about 205 to 206 dB"]
+  - ["Boltzmann constant k", "−228.6 dBW/K/Hz"]
+  - ["Example clear sky margin", "6.5 dB"]
 tags: [satellite-communication, link-budget, free-space-path-loss, eirp, g-over-t]
 faq:
   - q: "Why are link budgets calculated in decibels?"
@@ -32,15 +37,24 @@ import Example from '../../../components/Example.astro';
 import Calculator from '../../../components/Calculator.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 import QA from '../../../components/v2/QA.astro';
 
-A satellite link budget answers one practical question: will enough signal reach the receiver, compared with the noise, for the modem to decode it? A geostationary satellite is more than 35 786 km away, so the received carrier is extremely weak. Engineers therefore list every gain and loss in decibels and add them up, one line at a time, the same way an accountant balances a budget.
+A **satellite link budget** answers one practical question you will meet on any satellite job: will enough signal reach the receiver, compared with the noise, for the modem to decode it? A geostationary satellite is more than 35 786 km away, so the received carrier is extremely weak.
+
+So we list every gain and loss in decibels and add them up one line at a time, the way an accountant balances a budget. In this article you will build each line, from EIRP and path loss to G/T and C/N, then work a Ku band GEO downlink through to its margin.
 
 <Featured src="/images/featured/what-is-satellite-link-budget.webp" alt="Satellite Link Budget: Calculation, Formulas and Example: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Satellite link budget" kind="noun, satellite communication" lead="Four steps to the answer">
 
-A **satellite link budget** is a decibel accounting of every gain and loss between transmitter and receiver. Start from the transmitter EIRP, subtract free space path loss and atmospheric losses, add the receive antenna's figure of merit G/T, and get the carrier to noise ratio. The margin above the modem's required value shows whether the link works.
+A **satellite link budget** is a decibel accounting of every gain and loss between transmitter and receiver, ending in the carrier to noise ratio.
+
+- Start from transmitter EIRP
+- Subtract path and atmospheric losses
+- Add receive G/T
+- Compare C/N with the modem's need
 
 </Key>
 
@@ -94,11 +108,13 @@ A **satellite link budget** is a decibel accounting of every gain and loss betwe
 
 Uplink or downlink, a link budget has the same parts:
 
-- Transmit side: transmitter power Pt, feed and waveguide losses, and transmit antenna gain Gt. Together they give the **EIRP** (effective isotropic radiated power).
-- Path: free space path loss Lp, which is by far the largest term, plus atmospheric gas absorption, rain attenuation and small losses such as antenna pointing error and polarisation mismatch.
-- Receive side: receive antenna gain Gr and the system noise temperature Tsys, combined into the figure of merit **G/T**.
-- Noise and data rate: Boltzmann's constant, the noise bandwidth B and the bit rate Rb turn the received carrier into C/N0, C/N and Eb/N0.
-- Required value and margin: the modem needs a minimum C/N or Eb/N0 for its modulation and coding. The difference between what arrives and what is needed is the **link margin**.
+<Cards items={[
+  { icon: '', title: 'Transmit side', text: 'Transmitter power Pt, feed and waveguide losses, and transmit antenna gain Gt. Together they give the EIRP (effective isotropic radiated power).' },
+  { icon: '', title: 'Path', text: 'Free space path loss Lp, which is by far the largest term, plus atmospheric gas absorption, rain attenuation and small losses such as antenna pointing error and polarisation mismatch.' },
+  { icon: '', title: 'Receive side', text: 'Receive antenna gain Gr and the system noise temperature Tsys, combined into the figure of merit G/T.' },
+  { icon: '', title: 'Noise and data rate', text: 'Boltzmann constant, the noise bandwidth B and the bit rate Rb turn the received carrier into C/N0, C/N and Eb/N0.' },
+  { icon: '', title: 'Required value and margin', text: 'The modem needs a minimum C/N or Eb/N0 for its modulation and coding. The difference between what arrives and what is needed is the link margin.' },
+]} />
 
 Working in decibels turns all the multiplications into additions. If decibel arithmetic is new to you, this [guide to dB and dBm](https://www.instrumentationblog.in/decibel-in-electronics-db-dbm/) covers the basics; here dBW means decibels relative to 1 W.
 
@@ -114,7 +130,9 @@ $$
 G = \eta \left( \frac{\pi D}{\lambda} \right)^2
 $$
 
-with η the aperture efficiency and λ the wavelength. Gain rises with the square of both diameter and frequency, which is why small Ku band dishes can do the work of much larger C band ones. The same relationship is covered in [antenna gain and directivity](/electronics-engineering/antenna-gain-and-directivity/). Satellite operators publish EIRP contour maps, so a ground station designer usually reads the downlink EIRP for their location straight from the map.
+with η the aperture efficiency and λ the wavelength. Gain rises with the square of both diameter and frequency, which is why small Ku band dishes can do the work of much larger C band ones.
+
+The same relationship is covered in [antenna gain and directivity](/electronics-engineering/antenna-gain-and-directivity/). Satellite operators publish EIRP contour maps, so a ground station designer usually reads the downlink EIRP for their location straight from the map.
 
 ## Free space path loss
 
@@ -130,13 +148,21 @@ $$
 L_p\,(\text{dB}) = 20\log_{10} d + 20\log_{10} f + 92.45
 $$
 
-For a geostationary satellite the distance is 35 786 km for a station directly below it and about 41 679 km for a station at 0° elevation, so the slant range depends on where the earth station is. At Ku band frequencies the path loss is about 205 to 206 dB. Because loss rises 20 dB per decade of distance, a GEO link loses about 36 dB more than a LEO link at 550 km at the same frequency, as compared in [GEO vs MEO vs LEO satellites](/telecommunication-engineering/geo-meo-leo-satellites/).
+For a geostationary satellite the distance is 35 786 km for a station directly below it and about 41 679 km for a station at 0° elevation, so the slant range depends on where the earth station is.
+
+At Ku band frequencies the path loss is about 205 to 206 dB. Because loss rises 20 dB per decade of distance, a GEO link loses about 36 dB more than a LEO link at 550 km at the same frequency, as compared in [GEO vs MEO vs LEO satellites](/telecommunication-engineering/geo-meo-leo-satellites/).
 
 <Calculator path="electronics/free-space-path-loss" title="Free Space Path Loss Calculator" />
 
 ## Atmospheric and rain losses
 
-The atmosphere adds loss on top of free space loss. Oxygen and water vapour absorb a small amount (ITU-R P.676). Rain is the big variable above about 10 GHz: drops absorb and scatter the signal, so Ku and especially Ka band links suffer **rain fade**. ITU-R P.618 predicts the attenuation exceeded for a given percentage of the year from local rain rate, elevation angle, frequency and polarisation. That prediction sets the margin the link budget must hold back. Rain also raises the antenna noise temperature, so the carrier falls and the noise rises at the same time.
+The atmosphere adds loss on top of free space loss. Oxygen and water vapour absorb a small amount (ITU-R P.676).
+
+Rain is the big variable above about 10 GHz: drops absorb and scatter the signal, so Ku and especially Ka band links suffer **rain fade**.
+
+ITU-R P.618 predicts the attenuation exceeded for a given percentage of the year from local rain rate, elevation angle, frequency and polarisation. That prediction sets the margin the link budget must hold back.
+
+Rain also raises the antenna noise temperature, so the carrier falls and the noise rises at the same time.
 
 ## G/T and the noise side
 
@@ -152,15 +178,21 @@ Tsys combines the antenna noise temperature (sky, ground and rain seen by the di
 
 The full chain, in decibels:
 
+<FormulaCard title="Carrier to noise density" legend={[['C/N0', 'carrier to noise density, dBHz'], ['EIRP', 'effective isotropic radiated power, dBW'], ['Lp', 'free space path loss, dB'], ['La', 'atmospheric loss, dB'], ['G/T', 'receive figure of merit, dB/K'], ['k', 'Boltzmann constant, −228.6 dBW/K/Hz']]}>
+
 $$
 C/N_0 = EIRP - L_p - L_a + G/T - k \quad \text{(dBHz)}
 $$
+
+</FormulaCard>
 
 $$
 C/N = C/N_0 - 10\log_{10} B, \qquad E_b/N_0 = C/N_0 - 10\log_{10} R_b
 $$
 
-Margin = received C/N (or Eb/N0) minus the value the modem needs. The required value depends on the [modulation](/telecommunication-engineering/modulation-techniques/) and error correction code: higher order schemes carry more bits per hertz but need a higher C/N. A complete system has an uplink and a downlink, and their noise adds, so the overall C/N is always a little worse than the weaker of the two.
+Margin = received C/N (or Eb/N0) minus the value the modem needs.
+
+The required value depends on the [modulation](/telecommunication-engineering/modulation-techniques/) and error correction code: higher order schemes carry more bits per hertz but need a higher C/N. A complete system has an uplink and a downlink, and their noise adds, so the overall C/N is always a little worse than the weaker of the two.
 
 ## Key formulas for satellite link budget
 
@@ -196,11 +228,15 @@ The level diagram above shows the same steps: received carrier C = 50 − 205.6 
 
 ## How to improve a weak satellite link budget
 
-- Bigger receive dish: doubling the diameter adds about 6 dB of gain.
-- Quieter LNB: a lower noise temperature lowers Tsys and raises G/T.
-- More EIRP: a higher power amplifier on the uplink, or a spot beam on the satellite.
-- Lower data rate or more robust coding: reduces the required Eb/N0 or C/N.
-- Lower frequency band: C band suffers much less rain fade than Ku or Ka band.
+<div class="v2-do">
+
+- **Bigger receive dish:** doubling the diameter adds about 6 dB of gain.
+- **Quieter LNB:** a lower noise temperature lowers Tsys and raises G/T.
+- **More EIRP:** a higher power amplifier on the uplink, or a spot beam on the satellite.
+- **Lower data rate or more robust coding:** reduces the required Eb/N0 or C/N.
+- **Lower frequency band:** C band suffers much less rain fade than Ku or Ka band.
+
+</div>
 
 Satellite power and antenna size are limited by the spacecraft bus, as described in [satellite subsystems](/aerospace-engineering/satellite-subsystems/), which is why ground stations usually carry most of the burden.
 

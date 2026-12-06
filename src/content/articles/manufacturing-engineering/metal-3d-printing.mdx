@@ -2,15 +2,16 @@
 title: "Metal 3D Printing: Powder Bed Fusion Explained"
 description: "Metal 3D printing by powder bed fusion: how L-PBF and EBM work, supports, post-processing, materials, defects and an energy density example."
 pubDate: 2026-11-15
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-15
 discipline: manufacturing-engineering
 subcategory: additive-manufacturing
 focusKeyword: "metal 3d printing"
 image: { src: /images/featured/metal-3d-printing.webp, alt: "Metal 3D Printing: Powder Bed Fusion Explained: featured diagram" }
-featuredInline: true
 format: working-principle
 pillar: false
 math: true
+design: v2
 tags: [metal-3d-printing, powder-bed-fusion, slm, dmls, ebm, additive-manufacturing]
 faq:
   - q: "What is the difference between SLM and DMLS?"
@@ -29,14 +30,24 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Steps from '../../../components/Steps.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Metal 3D printing makes complex metal parts, such as conformally cooled moulds, lattice implants and lightweight brackets, directly from a digital model with no tooling. Powder bed fusion (PBF) dominates the field, so this article explains how laser and electron beam PBF machines work, what happens after printing, and which defects engineers must control. For polymer methods such as FDM, SLA and SLS, see [3D printing technologies](/manufacturing-engineering/3d-printing-technologies/).
+You may have seen conformally cooled moulds, lattice implants or lightweight brackets that no machine shop could cut. **Metal 3D printing** makes such parts directly from a digital model with no tooling, and powder bed fusion (PBF) dominates the field. For polymer methods such as FDM, SLA and SLS, see [3D printing technologies](/manufacturing-engineering/3d-printing-technologies/).
+
+In this article we look at how laser and electron beam PBF machines work, what happens after printing and which defects you must control. You will also calculate the energy density and build time for a real L-PBF job.
 
 <Featured src="/images/featured/metal-3d-printing.webp" alt="Metal 3D Printing: Powder Bed Fusion Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Metal 3D printing" kind="noun, manufacturing" lead="Powder bed fusion in four points">
 
-**Metal 3D printing** is additive manufacturing that builds dense metal parts layer by layer from CAD data. In the most common method, powder bed fusion, a laser or electron beam selectively melts thin layers of metal powder spread by a recoater, while the build platform lowers one layer at a time inside an inert or vacuum chamber.
+**Metal 3D printing** is additive manufacturing that builds dense metal parts layer by layer from CAD data.
+
+- Recoater spreads thin powder layers
+- Laser or electron beam melts them
+- Build platform lowers each layer
+- Inert or vacuum chamber
 
 </Key>
 
@@ -44,9 +55,11 @@ Metal 3D printing makes complex metal parts, such as conformally cooled moulds, 
 
 ISO/ASTM 52900 sorts additive manufacturing into seven process categories. Three of them are used for metals:
 
-- **Powder bed fusion (PBF):** thermal energy selectively fuses regions of a powder bed. Laser based PBF (L-PBF) is sold under names such as SLM (selective laser melting) and DMLS (direct metal laser sintering). Electron beam PBF (EB-PBF) is often called EBM.
-- **Directed energy deposition (DED):** a focused laser, electron beam or arc melts powder or wire as it is fed into the melt pool. It builds large parts and repairs worn components, but with coarser resolution than PBF.
-- **Binder jetting:** a print head deposits a liquid binder onto metal powder to form a fragile green part, which is then debound and sintered in a furnace. It is fast and needs no supports, but parts shrink during sintering.
+<Cards items={[
+  {"icon": "", "title": "Powder bed fusion (PBF)", "text": "Thermal energy selectively fuses regions of a powder bed. Laser based PBF (L-PBF) is sold under names such as SLM (selective laser melting) and DMLS (direct metal laser sintering). Electron beam PBF (EB-PBF) is often called EBM."},
+  {"icon": "", "title": "Directed energy deposition (DED)", "text": "A focused laser, electron beam or arc melts powder or wire as it is fed into the melt pool. It builds large parts and repairs worn components, but with coarser resolution than PBF."},
+  {"icon": "", "title": "Binder jetting", "text": "A print head deposits a liquid binder onto metal powder to form a fragile green part, which is then debound and sintered in a furnace. It is fast and needs no supports, but parts shrink during sintering."},
+]} />
 
 Within the wider [classification of manufacturing processes](/manufacturing-engineering/manufacturing-processes-classification/), all three are additive, in contrast to subtractive [CNC machining](/manufacturing-engineering/cnc-machine-working-principle/) and formative casting.
 
@@ -98,13 +111,19 @@ Within the wider [classification of manufacturing processes](/manufacturing-engi
 <figcaption>Laser powder bed fusion: the scanner steers the beam over each layer while the recoater spreads fresh powder and argon sweeps fumes and spatter away.</figcaption>
 </figure>
 
-An L-PBF machine has four main systems: a high power fibre laser, a galvanometer scanner with two fast mirrors and an f-theta lens, a powder handling system (feed supply, recoater blade or roller, build piston and overflow), and a sealed chamber filled with argon or nitrogen. The process repeats the same cycle for every layer:
+An L-PBF machine has four main systems: a high power fibre laser, a galvanometer scanner with two fast mirrors and an f-theta lens, a powder handling system (feed supply, recoater blade or roller, build piston and overflow), and a sealed chamber filled with argon or nitrogen.
+
+The process repeats the same cycle for every layer:
+
+<Steps>
 
 1. **Prepare the build.** The CAD model is oriented, given support structures and sliced into layers, typically 20 to 100 µm thick. A metal build plate is fixed to the build piston and the chamber is purged with inert gas to a very low oxygen level.
 2. **Spread a layer.** The feed piston rises slightly and the recoater sweeps a thin, even layer of powder across the build area. Surplus powder falls into the overflow.
 3. **Scan the layer.** The galvo mirrors move the focused laser spot along the contour and hatch lines of the cross section. Each track melts the powder and partly remelts the layer below, so the new material fuses metallurgically with the part.
 4. **Remove by-products.** A steady laminar gas flow across the bed carries away metal vapour, condensate and spatter so they do not absorb the beam or fall onto the part.
 5. **Lower and repeat.** The build piston drops by one layer thickness and the cycle repeats until the part is complete. The part is then cooled, unpacked from the powder cake and the unused powder is sieved for reuse.
+
+</Steps>
 
 ## Electron beam powder bed fusion (EBM)
 
@@ -121,7 +140,9 @@ EB-PBF uses an electron beam steered by electromagnetic coils instead of mirrors
 
 ## Supports and design rules
 
-In metal PBF, supports anchor the part to the build plate, hold up overhangs and conduct heat away from them. ISO/ASTM 52911-1 gives L-PBF design guidance: downward facing surfaces at a shallow angle to the plate need support, self-supporting angles are commonly around 45° from horizontal, and holes, channels and thin walls have practical minimum sizes. Designers also add powder escape holes to hollow regions and choose an orientation that limits support volume on functional surfaces.
+In metal PBF, supports anchor the part to the build plate, hold up overhangs and conduct heat away from them.
+
+ISO/ASTM 52911-1 gives L-PBF design guidance: downward facing surfaces at a shallow angle to the plate need support, self-supporting angles are commonly around 45° from horizontal, and holes, channels and thin walls have practical minimum sizes. Designers also add powder escape holes to hollow regions and choose an orientation that limits support volume on functional surfaces.
 
 ## Post-processing after metal 3D printing
 
@@ -134,7 +155,9 @@ In metal PBF, supports anchor the part to the build plate, hold up overhangs and
 
 ## Materials for powder bed fusion
 
-Common alloys include stainless steels such as 316L and 17-4 PH, maraging tool steel, aluminium alloys such as AlSi10Mg, titanium alloy Ti-6Al-4V, nickel superalloys such as Inconel 625 and 718, and cobalt chrome. Powders are usually gas atomised and spherical so they flow and pack well. Rapid solidification gives a very fine microstructure, so as-built strength often equals or exceeds that of castings, but ductility and fatigue depend strongly on defects and post-processing.
+Common alloys include stainless steels such as 316L and 17-4 PH, maraging tool steel, aluminium alloys such as AlSi10Mg, titanium alloy Ti-6Al-4V, nickel superalloys such as Inconel 625 and 718, and cobalt chrome. Powders are usually gas atomised and spherical so they flow and pack well.
+
+Rapid solidification gives a very fine microstructure, so as-built strength often equals or exceeds that of castings, but ductility and fatigue depend strongly on defects and post-processing.
 
 ## Defects in metal 3D printing
 
@@ -152,11 +175,15 @@ Pores act as crack starters and cut [fatigue life](/materials-engineering/fatigu
 
 A widely used first indicator for choosing L-PBF parameters is the volumetric energy density:
 
+<FormulaCard title="Volumetric energy density" legend={[["E", "energy density, J/mm³"], ["P", "laser power, W"], ["v", "scan speed, mm/s"], ["h", "hatch spacing, mm"], ["t", "layer thickness, mm"]]}>
+
 $$
 E = \frac{P}{v \, h \, t}
 $$
 
-where P is laser power (W), v scan speed (mm/s), h hatch spacing (mm) and t layer thickness (mm), giving E in J/mm³. Too low an E tends towards lack of fusion; too high an E tends towards keyholing. It is only a guide, because the same E can give different melt pools.
+</FormulaCard>
+
+Here P is laser power (W), v scan speed (mm/s), h hatch spacing (mm) and t layer thickness (mm), giving E in J/mm³. Too low an E tends towards lack of fusion; too high an E tends towards keyholing. It is only a guide, because the same E can give different melt pools.
 
 <Example>
 <dl>

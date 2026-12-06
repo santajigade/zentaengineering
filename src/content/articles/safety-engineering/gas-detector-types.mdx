@@ -2,15 +2,21 @@
 title: "Gas Detectors: Types and Working Principles"
 description: "Gas detectors explained: catalytic bead, infrared, electrochemical, PID, semiconductor and thermal conductivity sensors, LEL units and a worked example."
 pubDate: 2026-11-23
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-23
 discipline: safety-engineering
 subcategory: fire-detection
 focusKeyword: "gas detector"
 image: { src: /images/featured/gas-detector-types.webp, alt: "Gas Detectors: Types and Working Principles: featured diagram" }
-featuredInline: true
 format: working-principle
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Methane LEL", "4.4% vol"]
+  - ["Typical alarms", "20% and 40% LEL"]
+  - ["Normal oxygen", "20.9% vol"]
+  - ["Common PID lamp", "10.6 eV"]
 tags: [gas-detection, catalytic-bead, infrared-gas-detector, electrochemical-sensor, photoionisation-detector]
 faq:
   - q: "Why can an infrared detector not detect hydrogen?"
@@ -35,14 +41,24 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Gas detectors guard against three hazards: fire or explosion from flammable gas, poisoning from toxic gas, and asphyxiation in oxygen deficient air. A fixed gas detector on a refinery skid and a portable monitor clipped to a worker's collar use the same few sensing principles. The performance standards are IEC 60079-29 for flammable gases and EN 45544 for toxic gases.
+You may have seen a fixed **gas detector** on a refinery skid or a portable monitor clipped to a worker's collar. Both guard against three hazards: fire or explosion from flammable gas, poisoning from toxic gas, and asphyxiation in oxygen deficient air.
+
+They also use the same few sensing principles. In this article we will see how each sensor turns gas into a signal, compare their strengths, and convert an infrared reading into %LEL.
 
 <Featured src="/images/featured/gas-detector-types.webp" alt="Gas Detectors: Types and Working Principles: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Gas detector" kind="noun, safety engineering" lead="Five common sensor types">
 
-**Gas detectors** are instruments that measure the concentration of flammable, toxic or oxygen gases in air and raise an alarm before a hazard develops. The main sensor types are catalytic bead (pellistor), infrared, electrochemical, photoionisation (PID), semiconductor and thermal conductivity, each turning a physical or chemical reaction into an electrical signal.
+A **gas detector** is an instrument that measures the concentration of flammable, toxic or oxygen gases in air and raises an alarm before a hazard develops.
+
+- Catalytic bead (pellistor)
+- Infrared (NDIR), no poisoning
+- Electrochemical for toxic gases
+- Photoionisation (PID) for VOCs
+- Semiconductor and thermal conductivity
 
 </Key>
 
@@ -50,9 +66,13 @@ Gas detectors guard against three hazards: fire or explosion from flammable gas,
 
 ## How a gas detector expresses concentration
 
-- Flammable gases are read in **%LEL**, the percentage of the lower explosive limit. Under IEC 60079-20-1 the LEL of methane is 4.4% by volume, so at 100% LEL there is 4.4% vol methane in air and the mixture can ignite. The Honeywell Gas Book describes alarms set well below this, for example a first alarm at 20% LEL and a second at 40% LEL.
-- Toxic gases such as carbon monoxide (CO), hydrogen sulfide (H₂S) and chlorine are read in **ppm** (parts per million by volume). 1% vol equals 10,000 ppm.
-- Oxygen is read in **% vol**. Normal air contains 20.9%, and OSHA 29 CFR 1910.146 treats air below 19.5% as oxygen deficient and above 23.5% as oxygen enriched.
+<Cards items={[
+  { icon: '', title: 'Flammable gases: %LEL', text: 'The percentage of the lower explosive limit. Under IEC 60079-20-1 the LEL of methane is 4.4% by volume, so at 100% LEL there is 4.4% vol methane in air and the mixture can ignite. The Honeywell Gas Book describes alarms set well below this, for example a first alarm at 20% LEL and a second at 40% LEL.' },
+  { icon: '', title: 'Toxic gases: ppm', text: 'Carbon monoxide (CO), hydrogen sulfide (H₂S) and chlorine are read in parts per million by volume. 1% vol equals 10,000 ppm.' },
+  { icon: '', title: 'Oxygen: % vol', text: 'Normal air contains 20.9%, and OSHA 29 CFR 1910.146 treats air below 19.5% as oxygen deficient and above 23.5% as oxygen enriched.' },
+]} />
+
+The performance standards are IEC 60079-29 for flammable gases and EN 45544 for toxic gases.
 
 <figure class="anim">
 <svg width="720" height="320" viewBox="0 0 720 320" fill="none" role="img" aria-label="Three gas detector sensor types side by side: a catalytic bead sensor with a heated detector bead and a compensator bead in a Wheatstone bridge with a voltmeter; an infrared gas cell with an IR lamp, gas entering through a sinter and two detectors, active and reference; and an electrochemical cell with a diffusion membrane, working, reference and counter electrodes in electrolyte and an external current meter">
@@ -106,31 +126,59 @@ Gas detectors guard against three hazards: fire or explosion from flammable gas,
 
 ## Catalytic bead (pellistor) gas detectors
 
-A pellistor has two small ceramic beads, each moulded around a fine platinum wire coil. The detector bead (D) is coated with a precious metal catalyst such as palladium or platinum. The compensator bead (C) is identical but treated so it does not oxidise gas. Current through the coils heats both beads to about 450 to 550 °C. Both beads are wired into a **Wheatstone bridge** inside a flameproof housing, and gas reaches them through a sintered metal flame arrestor.
+A pellistor has two small ceramic beads, each moulded around a fine platinum wire coil.
 
-Flammable gas burns on the catalyst surface without a flame, for methane CH₄ + 2O₂ → CO₂ + 2H₂O. The heat raises the detector bead temperature and the resistance of its platinum coil, which unbalances the bridge. The output voltage is roughly proportional to concentration up to 100% LEL. Ambient temperature, humidity and pressure act on the compensator bead equally and cancel out.
+The detector bead (D) is coated with a precious metal catalyst such as palladium or platinum. The compensator bead (C) is identical but treated so it does not oxidise gas. Current through the coils heats both beads to about 450 to 550 °C.
 
-The Honeywell Gas Book and Chou list three limitations. The sensor needs oxygen to burn the gas, so it under reads in oxygen deficient air. Silicones, lead compounds and some sulfur and halogenated compounds **poison** or inhibit the catalyst, and you will not notice the lost sensitivity without a bump test. Above the LEL a gas rich mixture can give a falling reading, so detectors latch the alarm on a high reading.
+Both beads are wired into a **Wheatstone bridge** inside a flameproof housing, and gas reaches them through a sintered metal flame arrestor.
+
+Flammable gas burns on the catalyst surface without a flame, for methane CH₄ + 2O₂ → CO₂ + 2H₂O. The heat raises the detector bead temperature and the resistance of its platinum coil, which unbalances the bridge.
+
+The output voltage is roughly proportional to concentration up to 100% LEL. Ambient temperature, humidity and pressure act on the compensator bead equally and cancel out.
+
+The Honeywell Gas Book and Chou list three limitations:
+
+- **Oxygen:** the sensor needs oxygen to burn the gas, so it under reads in oxygen deficient air.
+- **Poisoning:** silicones, lead compounds and some sulfur and halogenated compounds **poison** or inhibit the catalyst, and you will not notice the lost sensitivity without a bump test.
+- **Above the LEL:** a gas rich mixture can give a falling reading, so detectors latch the alarm on a high reading.
 
 ## Infrared gas detectors
 
-Many gas molecules absorb infrared light at wavelengths set by their bonds. Hydrocarbons absorb near **3.3 µm** because of the C-H bond, and carbon dioxide near 4.3 µm. An NDIR (non dispersive infrared) detector shines an IR lamp through a gas cell onto two detectors. The active detector has a filter at the gas absorption band, and the reference detector looks at a nearby band where the gas does not absorb. The ratio of the two signals follows gas concentration, and taking a ratio cancels lamp ageing and dirt on the optics. The absorption obeys the **Beer-Lambert law**, as in the [spectrophotometer](/biomedical-engineering/spectrophotometer-working-principle/).
+Many gas molecules absorb infrared light at wavelengths set by their bonds. Hydrocarbons absorb near **3.3 µm** because of the C-H bond, and carbon dioxide near 4.3 µm.
 
-Infrared sensors cannot be poisoned and work in inert atmospheres with no oxygen. A blocked beam shows as a fault, not a false zero. They cannot detect hydrogen, which has no infrared absorption. Open path detectors put the source and receiver up to tens of metres apart and read the gas over the whole beam in LEL·m, for perimeter and process area monitoring.
+An NDIR (non dispersive infrared) detector shines an IR lamp through a gas cell onto two detectors. The active detector has a filter at the gas absorption band, and the reference detector looks at a nearby band where the gas does not absorb.
+
+The ratio of the two signals follows gas concentration, and taking a ratio cancels lamp ageing and dirt on the optics. The absorption obeys the **Beer-Lambert law**, as in the [spectrophotometer](/biomedical-engineering/spectrophotometer-working-principle/).
+
+Infrared sensors cannot be poisoned and work in inert atmospheres with no oxygen. A blocked beam shows as a fault, not a false zero. They cannot detect hydrogen, which has no infrared absorption.
+
+Open path detectors put the source and receiver up to tens of metres apart and read the gas over the whole beam in LEL·m, for perimeter and process area monitoring.
 
 ## Electrochemical gas detectors
 
-An electrochemical sensor is a small fuel cell. Gas diffuses through a capillary or porous membrane into an electrolyte and reacts at the working electrode (WE). For carbon monoxide the reaction is CO + H₂O → CO₂ + 2H⁺ + 2e⁻. At the counter electrode (CE) oxygen takes up the protons and electrons: ½O₂ + 2H⁺ + 2e⁻ → H₂O. A reference electrode (RE) holds the working electrode at a fixed potential, and that potential decides which gases react.
+An electrochemical sensor is a small fuel cell. Gas diffuses through a capillary or porous membrane into an electrolyte and reacts at the working electrode (WE).
 
-Because the barrier limits how fast gas reaches the electrode, the current is **diffusion limited** and directly proportional to concentration. The result is a linear ppm reading for CO, H₂S, Cl₂, NO₂, SO₂ and many other toxic gases at low power, which is why portable monitors use these cells. Oxygen sensors are usually galvanic cells whose lead anode is slowly consumed, so they have a fixed life. Electrochemical cells show **cross sensitivity** to other gases, and the electrolyte can dry out in hot, dry air.
+For carbon monoxide the reaction is CO + H₂O → CO₂ + 2H⁺ + 2e⁻. At the counter electrode (CE) oxygen takes up the protons and electrons: ½O₂ + 2H⁺ + 2e⁻ → H₂O. A reference electrode (RE) holds the working electrode at a fixed potential, and that potential decides which gases react.
+
+Because the barrier limits how fast gas reaches the electrode, the current is **diffusion limited** and directly proportional to concentration.
+
+The result is a linear ppm reading for CO, H₂S, Cl₂, NO₂, SO₂ and many other toxic gases at low power, which is why portable monitors use these cells.
+
+Oxygen sensors are usually galvanic cells whose lead anode is slowly consumed, so they have a fixed life. Electrochemical cells show **cross sensitivity** to other gases, and the electrolyte can dry out in hot, dry air.
 
 ## Photoionisation detectors (PID)
 
-A PID uses an ultraviolet lamp, commonly with a photon energy of 10.6 eV. Any molecule with an ionisation energy below the photon energy is ionised, and two electrodes collect the ions as a current. PIDs detect volatile organic compounds (VOCs) such as benzene, toluene and solvents down to ppb levels. They are not selective: the reading is the total of everything ionised, converted with a response factor for the target gas. Methane, with an ionisation energy of 12.6 eV (NIST), is not detected by a 10.6 eV lamp.
+A PID uses an ultraviolet lamp, commonly with a photon energy of 10.6 eV. Any molecule with an ionisation energy below the photon energy is ionised, and two electrodes collect the ions as a current.
+
+PIDs detect volatile organic compounds (VOCs) such as benzene, toluene and solvents down to ppb levels. They are not selective: the reading is the total of everything ionised, converted with a response factor for the target gas.
+
+Methane, with an ionisation energy of 12.6 eV (NIST), is not detected by a 10.6 eV lamp.
 
 ## Semiconductor and thermal conductivity sensors
 
-A metal oxide semiconductor sensor uses a heated film of a metal oxide such as tin dioxide. Oxygen adsorbed on the surface traps electrons and keeps resistance high. A reducing gas removes that oxygen and the resistance falls. These sensors are cheap and very sensitive but respond to many gases and to humidity, so you find them in domestic alarms more than in safety systems.
+A metal oxide semiconductor sensor uses a heated film of a metal oxide such as tin dioxide. Oxygen adsorbed on the surface traps electrons and keeps resistance high. A reducing gas removes that oxygen and the resistance falls.
+
+These sensors are cheap and very sensitive but respond to many gases and to humidity, so you find them in domestic alarms more than in safety systems.
 
 A thermal conductivity sensor compares heat loss from a heated element in sample gas with one in reference air. It measures high concentrations in % vol, for example hydrogen or helium, and needs no oxygen.
 
@@ -161,9 +209,13 @@ A thermal conductivity sensor compares heat loss from a heated element in sample
 
 Solved for concentration, the infrared relation and the electrochemical current are:
 
+<FormulaCard title="Infrared concentration and electrochemical current" legend={[["C", "gas concentration"], ["I/I0", "signal ratio to zero gas"], ["α", "absorption coefficient"], ["L", "optical path, m"], ["n", "electrons per molecule"], ["F", "96,485 C/mol"], ["A", "electrode area"], ["D", "diffusion coefficient"], ["δ", "diffusion layer thickness"]]}>
+
 $$
 C = \frac{-\ln(I/I_0)}{\alpha L}, \qquad I_\text{lim} = \frac{n F A D C}{\delta}
 $$
+
+</FormulaCard>
 
 <Example>
 <dl>
@@ -178,9 +230,15 @@ $$
 
 ## Installation, calibration and bump testing
 
-IEC 60079-29-2 covers selection and placement. Detectors for gases lighter than air, such as methane and hydrogen, go high, near possible leak points and where gas collects under roofs. Heavier vapours such as propane and petrol vapour need detectors low down. Toxic gas detectors usually sit in the breathing zone. Fixed flammable gas detectors often feed a [safety instrumented system](/safety-engineering/safety-instrumented-system/) that shuts down the plant or starts ventilation, and its [safety integrity level](/safety-engineering/safety-integrity-level/) sets the reliability required.
+IEC 60079-29-2 covers selection and placement.
 
-A bump test exposes the detector to gas to prove it responds and alarms. A calibration sets zero in clean air and span with certified test gas. Catalytic bead sensors need regular bump tests because poisoning gives no fault signal. Gas detection also appears among the [types of fire detectors](/safety-engineering/types-of-fire-detectors/), and underground hazards are covered in [mine gases](/mining-engineering/mine-gases/).
+Detectors for gases lighter than air, such as methane and hydrogen, go high, near possible leak points and where gas collects under roofs. Heavier vapours such as propane and petrol vapour need detectors low down. Toxic gas detectors usually sit in the breathing zone.
+
+Fixed flammable gas detectors often feed a [safety instrumented system](/safety-engineering/safety-instrumented-system/) that shuts down the plant or starts ventilation, and its [safety integrity level](/safety-engineering/safety-integrity-level/) sets the reliability required.
+
+A bump test exposes the detector to gas to prove it responds and alarms. A calibration sets zero in clean air and span with certified test gas. Catalytic bead sensors need regular bump tests because poisoning gives no fault signal.
+
+Gas detection also appears among the [types of fire detectors](/safety-engineering/types-of-fire-detectors/), and underground hazards are covered in [mine gases](/mining-engineering/mine-gases/).
 
 ## Gas detectors interview and viva questions
 

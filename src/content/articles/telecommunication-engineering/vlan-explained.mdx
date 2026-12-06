@@ -2,15 +2,20 @@
 title: "VLAN Explained: Types and Configuration Basics"
 description: "VLAN explained: IEEE 802.1Q tagging, access and trunk ports, native and voice VLANs, inter-VLAN routing and basic switch configuration, with an example."
 pubDate: 2026-11-11
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-11
 discipline: telecommunication-engineering
 subcategory: routing-and-switching
 focusKeyword: "vlan"
 image: { src: /images/featured/vlan-explained.webp, alt: "VLAN Explained: Types and Configuration Basics: featured diagram" }
-featuredInline: true
 format: explanation
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Usable VLAN IDs", "4094"]
+  - ["802.1Q tag", "4 bytes"]
+  - ["Max tagged frame", "1522 bytes"]
 tags: [vlan, ieee-802-1q, trunk, switching, ethernet, networking]
 faq:
   - q: "Can two VLANs communicate with each other?"
@@ -30,15 +35,24 @@ references:
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 import QA from '../../../components/v2/QA.astro';
 
-Without a VLAN, every device connected to a group of switches is in one broadcast domain: a broadcast from any computer reaches all the others. As networks grow, this wastes bandwidth and mixes traffic that should be kept apart, such as office PCs, IP phones, cameras and building controllers. VLANs solve this in software, letting engineers group ports by function rather than by physical location.
+Without a **VLAN**, every device connected to a group of switches is in one broadcast domain: a broadcast from any computer reaches all the others. As your network grows, this wastes bandwidth and mixes traffic that should be kept apart, such as office PCs, IP phones, cameras and building controllers.
+
+VLANs solve this in software, so you can group ports by function rather than by physical location. In this article we will look at the 802.1Q tag, access and trunk ports, the VLAN types and inter-VLAN routing, then work through a basic switch configuration and the tag overhead.
 
 <Featured src="/images/featured/vlan-explained.webp" alt="VLAN Explained: Types and Configuration Basics: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="VLAN" kind="noun, computer networking" lead="Four things to remember">
 
-A **VLAN** (virtual local area network) splits one physical switched network into separate logical networks, each its own broadcast domain. Switches mark frames with an IEEE 802.1Q tag carrying a 12 bit VLAN ID. Access ports carry one untagged VLAN, trunk ports carry many tagged VLANs, and routers connect different VLANs.
+A **VLAN** (virtual local area network) splits one physical switched network into separate logical networks, each its own broadcast domain.
+
+- 802.1Q tag, 12 bit VLAN ID
+- Access ports: one untagged VLAN
+- Trunk ports: many tagged VLANs
+- Routers connect different VLANs
 
 </Key>
 
@@ -46,10 +60,12 @@ A **VLAN** (virtual local area network) splits one physical switched network int
 
 A VLAN is a group of switch ports, and the devices on them, that behave as if they were on their own separate switch. A switch only forwards frames between ports in the same VLAN. Benefits include:
 
-- **Smaller broadcast domains:** broadcasts such as ARP requests stay within one VLAN.
-- **Security and segmentation:** sensitive systems are separated, and traffic between VLANs passes through a router or firewall where it can be filtered.
-- **Flexibility:** a user can move desks and stay in the same VLAN by changing one port setting.
-- **Traffic separation and priority:** voice, video and control traffic can be placed in their own VLANs and given quality of service treatment.
+<Cards items={[
+  { icon: '', title: 'Smaller broadcast domains', text: 'Broadcasts such as ARP requests stay within one VLAN.' },
+  { icon: '', title: 'Security and segmentation', text: 'Sensitive systems are separated, and traffic between VLANs passes through a router or firewall where it can be filtered.' },
+  { icon: '', title: 'Flexibility', text: 'A user can move desks and stay in the same VLAN by changing one port setting.' },
+  { icon: '', title: 'Traffic separation and priority', text: 'Voice, video and control traffic can be placed in their own VLANs and given quality of service treatment.' },
+]} />
 
 Switching and routing roles are compared in [router vs switch](/telecommunication-engineering/router-vs-switch/). VLANs work at the data link layer (Layer 2) of the [OSI model](/telecommunication-engineering/osi-vs-tcp-ip-model/).
 
@@ -95,16 +111,22 @@ Switching and routing roles are compared in [router vs switch](/telecommunicatio
 
 When frames for several VLANs share one link, the receiving switch must know which VLAN each frame belongs to. IEEE 802.1Q inserts a **4 byte tag** after the source MAC address:
 
-- **TPID (16 bits):** the value 0x8100, which identifies the frame as tagged.
-- **PCP (3 bits):** priority code point, a class of service from 0 to 7 used for quality of service.
-- **DEI (1 bit):** drop eligible indicator, marking frames that may be dropped first under congestion.
-- **VID (12 bits):** the VLAN identifier. Values 0 and 4095 are reserved, so VLAN IDs 1 to 4094 are usable.
+<Cards items={[
+  { icon: '', title: 'TPID (16 bits)', text: 'The value 0x8100, which identifies the frame as tagged.' },
+  { icon: '', title: 'PCP (3 bits)', text: 'Priority code point, a class of service from 0 to 7 used for quality of service.' },
+  { icon: '', title: 'DEI (1 bit)', text: 'Drop eligible indicator, marking frames that may be dropped first under congestion.' },
+  { icon: '', title: 'VID (12 bits)', text: 'The VLAN identifier. Values 0 and 4095 are reserved, so VLAN IDs 1 to 4094 are usable.' },
+]} />
 
 The tag raises the maximum Ethernet frame size from 1518 to 1522 bytes. The switch adds the tag when a frame enters a trunk and removes it before delivering the frame to an end device on an access port, so ordinary computers never see it.
+
+<FormulaCard title="Usable VLAN IDs" legend={[['N', 'number of usable VLAN IDs'], ['12', 'bits in the VID field'], ['2', 'reserved values 0 and 4095']]}>
 
 $$
 N_\text{VLAN} = 2^{12} - 2 = 4094
 $$
+
+</FormulaCard>
 
 ## Access, trunk and native VLAN ports
 

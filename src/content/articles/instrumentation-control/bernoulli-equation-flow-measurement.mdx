@@ -3,15 +3,20 @@ title: "Bernoulli Equation in Flow Measurement: Square Root of DP"
 description: "The Bernoulli equation in flow measurement: the DP flow equation for orifice, venturi and pitot meters, square root of DP, extraction and a worked example."
 pubDate: 2026-11-24
 reviewedDate: 2026-11-24
-updatedDate: 2026-11-27
+updatedDate: 2026-12-06
 discipline: instrumentation-control
 subcategory: process-measurement-principles
 focusKeyword: "bernoulli equation in flow measurement"
 image: { src: /images/featured/bernoulli-equation-flow-measurement.webp, alt: "Bernoulli Equation in Flow Measurement: Square Root of DP: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["Orifice C", "about 0.6"]
+  - ["Venturi C", "0.98 to 0.995"]
+  - ["50% DP", "70.7% flow"]
+  - ["Orifice loss at β = 0.6", "about 62% of DP"]
 tags: [bernoulli, dp-flow, orifice-plate, venturi, square-root-extraction]
 faq:
   - q: "Why is flow proportional to the square root of differential pressure?"
@@ -37,16 +42,23 @@ import Tabs from '../../../components/Tabs.astro';
 import More from '../../../components/More.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Cards from '../../../components/v2/Cards.astro';
 
-Differential pressure (DP) meters are still the most widely installed flowmeters in process plants. An orifice plate, a DP transmitter and two impulse lines are cheap, well understood and backed by a full international standard.
+Walk through any process plant and you will see orifice plates with a DP transmitter and two impulse lines: differential pressure meters are still the most widely installed flowmeters. They are cheap, well understood and backed by a full international standard, and they all rest on the **Bernoulli equation in flow measurement**.
 
-All of it rests on one result from fluid mechanics. The general [Bernoulli equation](/mechanical-engineering/bernoulli-equation/) covers derivation and assumptions; this article follows it into the instrument loop, from the pipe to the 4 to 20 mA signal.
+The general [Bernoulli equation](/mechanical-engineering/bernoulli-equation/) article covers derivation and assumptions. Here we will follow it into the instrument loop, from the pipe to the 4 to 20 mA signal, and work out the flow through a real orifice plate.
 
 <Featured src="/images/featured/bernoulli-equation-flow-measurement.webp" alt="Bernoulli Equation in Flow Measurement: Square Root of DP: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Bernoulli equation in flow measurement" kind="noun, instrumentation" lead="Four things to remember">
 
-The **Bernoulli equation in flow measurement** links the pressure drop across a restriction to the rise in fluid velocity: ΔP = ½ρ(v₂² − v₁²). Combined with continuity, it gives Q = C·E·A₂·√(2ΔP/ρ). Flow therefore follows the square root of differential pressure, which is why orifice, venturi and pitot meters need square root extraction.
+The **Bernoulli equation in flow measurement** links the pressure drop across a restriction to the rise in fluid velocity: ΔP = ½ρ(v₂² − v₁²).
+
+- Combine with continuity
+- Q = C·E·A₂·√(2ΔP/ρ)
+- Flow follows square root of DP
+- Orifice, venturi, pitot need extraction
 
 </Key>
 
@@ -72,9 +84,13 @@ $$
 
 Multiplying by the throat area gives the ideal volume flow. A real meter loses some energy to friction, and behind an orifice the jet keeps contracting to a vena contracta smaller than the bore. A **discharge coefficient** C, found by calibration, corrects for both:
 
+<FormulaCard title="DP flow equation" legend={[["Q", "volume flow, m³/s"], ["C", "discharge coefficient"], ["E", "velocity of approach factor"], ["A₂", "throat or bore area, m²"], ["ΔP", "differential pressure, Pa"], ["ρ", "fluid density, kg/m³"], ["β", "d ÷ D"]]}>
+
 $$
 Q = C \, E \, A_2 \sqrt{\frac{2\Delta P}{\rho}}, \qquad E = \frac{1}{\sqrt{1-\beta^4}}
 $$
+
+</FormulaCard>
 
 E is the velocity of approach factor.
 
@@ -136,9 +152,11 @@ This square law is the reason DP meters have limited [turndown ratio](/instrumen
 
 A DP transmitter measures pressure, but operators and controllers need flow. Somewhere in the loop the signal must be square rooted:
 
-- **In the transmitter.** Most smart DP transmitters have a square root output mode, so the 4 to 20 mA signal is already linear in flow.
-- **In the DCS or PLC.** The transmitter sends linear DP and the control system applies the square root in its input block.
-- **In older systems,** a separate square root extractor module or a gauge with a square root scale did the job.
+<Cards items={[
+  { icon: '', title: 'In the transmitter', text: 'Most smart DP transmitters have a square root output mode, so the 4 to 20 mA signal is already linear in flow.' },
+  { icon: '', title: 'In the DCS or PLC', text: 'The transmitter sends linear DP and the control system applies the square root in its input block.' },
+  { icon: '', title: 'In older systems', text: 'A separate square root extractor module or a gauge with a square root scale did the job.' },
+]} />
 
 Only do it in one place. Applying the square root twice, once in the transmitter and again in the DCS, is a common commissioning mistake that makes the flow reading too high at low flow.
 

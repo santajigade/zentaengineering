@@ -2,15 +2,21 @@
 title: "Weibull Analysis Explained for Engineers"
 description: "Weibull analysis explained: shape and scale parameters, failure patterns, probability plots, B10 life and a worked median rank regression example."
 pubDate: 2026-12-02
+updatedDate: 2026-12-06
 reviewedDate: 2026-12-02
 discipline: safety-engineering
 subcategory: reliability-engineering
 focusKeyword: "weibull analysis"
 image: { src: /images/featured/weibull-analysis.webp, alt: "Weibull Analysis Explained for Engineers: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Failed at t = η", "63.2%"]
+  - ["Wear-out", "β above 1"]
+  - ["Median rank", "(i − 0.3) ÷ (n + 0.4)"]
+  - ["Standard", "IEC 61649"]
 tags: [weibull-analysis, reliability, failure-rate, b10-life, life-data-analysis]
 faq:
   - q: "How many failures do I need for Weibull analysis?"
@@ -36,16 +42,23 @@ import More from '../../../components/More.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Weibull analysis turns a handful of failure times into a life prediction. You fit a Weibull distribution to the data, read two parameters off it, and then answer practical questions: how many parts will fail before the next overhaul, when to replace them, and whether a design change helped.
+With only a handful of failure times, **Weibull analysis** gives you a life prediction. You fit a Weibull distribution to the data, read two parameters off it, and answer practical questions: how many parts will fail before the next overhaul, when to replace them, and whether a design change helped.
 
-Abernethy calls it the leading method for fitting life data, because it works with small samples and its parameters tell you what kind of failure you are dealing with. IEC 61649 sets out the same methods in standard form.
+Abernethy calls it the leading method for fitting life data, because it works with small samples and its parameters tell you what kind of failure you are dealing with; IEC 61649 sets out the same methods. In this article we will read beta and eta, build a probability plot step by step and fit six real failures.
 
 <Featured src="/images/featured/weibull-analysis.webp" alt="Weibull Analysis Explained for Engineers: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Weibull analysis" kind="noun, reliability engineering" lead="Four things to remember">
 
-**Weibull analysis** is the fitting of a Weibull distribution to failure times so you can predict reliability. The shape parameter beta shows whether the failure rate is falling (beta below 1), constant (beta equal to 1) or rising with wear (beta above 1), and the scale parameter eta is the life by which 63.2% of units fail.
+**Weibull analysis** is the fitting of a Weibull distribution to failure times so you can predict reliability.
+
+- Beta below 1: falling failure rate
+- Beta equal to 1: constant, random failures
+- Beta above 1: rising rate, wear-out
+- Eta: life by which 63.2% fail
 
 </Key>
 
@@ -55,9 +68,13 @@ Abernethy calls it the leading method for fitting life data, because it works wi
 
 The two parameter Weibull distribution gives the probability F(t) that a unit has failed by time t:
 
+<FormulaCard title="Two parameter Weibull distribution" legend={[["F(t)", "probability of failure by time t"], ["R(t)", "reliability, fraction still working at t"], ["t", "age: hours, cycles, starts or kilometres"], ["η", "scale parameter (characteristic life)"], ["β", "shape parameter"]]}>
+
 $$
 F(t) = 1 - e^{-(t/\eta)^{\beta}} \qquad R(t) = e^{-(t/\eta)^{\beta}}
 $$
+
+</FormulaCard>
 
 R(t) is the reliability, the fraction still working at time t. Time can be hours, cycles, starts or kilometres, whatever drives the failure.
 
@@ -220,10 +237,12 @@ Since β is above 1, the failures are wear driven and age based replacement can 
 
 ## Weibull analysis in practice
 
-- Bearings: rolling bearing life is quoted as a B10 or L10 life, the life 90% of bearings reach. ISO 281 bases its rating life on a Weibull model.
-- Maintenance planning: β decides whether preventive replacement is worth doing, and η and B lives set the interval.
-- Warranty and field data: returns plotted against age show early failures (β below 1) that point to manufacturing problems.
-- Design changes: plotting old and new designs on one Weibull plot shows whether a fix moved η or changed β.
+<Cards items={[
+  { icon: '', title: 'Bearings', text: 'Rolling bearing life is quoted as a B10 or L10 life, the life 90% of bearings reach. ISO 281 bases its rating life on a Weibull model.' },
+  { icon: '', title: 'Maintenance planning', text: 'β decides whether preventive replacement is worth doing, and η and B lives set the interval.' },
+  { icon: '', title: 'Warranty and field data', text: 'Returns plotted against age show early failures (β below 1) that point to manufacturing problems.' },
+  { icon: '', title: 'Design changes', text: 'Plotting old and new designs on one Weibull plot shows whether a fix moved η or changed β.' },
+]} />
 
 Weibull analysis fits naturally with [FMEA](/safety-engineering/fmea-explained/), where it gives occurrence ratings a measured basis, and with [fault tree analysis](/safety-engineering/fault-tree-analysis/), where it supplies the probabilities of basic events. When failures are found to be repeated, the [root cause analysis methods](/safety-engineering/root-cause-analysis-methods/) explain why.
 

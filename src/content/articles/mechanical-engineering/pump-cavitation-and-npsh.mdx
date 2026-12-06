@@ -2,15 +2,16 @@
 title: "Pump Cavitation and NPSH: Causes, Symptoms and Fixes"
 description: "Pump cavitation explained: why bubbles form, NPSHa vs NPSH3, symptoms, causes, a diagnostic table, prevention and a worked NPSH margin example."
 pubDate: 2026-11-24
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-24
 discipline: mechanical-engineering
 subcategory: pumps-compressors-turbines
 focusKeyword: "pump cavitation"
 image: { src: /images/featured/pump-cavitation-and-npsh.webp, alt: "Pump Cavitation and NPSH: Causes, Symptoms and Fixes: featured diagram" }
-featuredInline: true
 format: troubleshooting
 pillar: false
 math: true
+design: v2
 tags: [pump-cavitation, npsh, centrifugal-pump, vapour-pressure, troubleshooting]
 faq:
   - q: "Is NPSH required the point where cavitation starts?"
@@ -30,16 +31,25 @@ references:
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
+import Tabs from '../../../components/Tabs.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
 
-Pump cavitation is one of the most common reasons a centrifugal pump gets noisy, loses head and wears out its impeller early. The cause is nearly always on the suction side: there is not enough pressure at the pump inlet above the vapour pressure of the liquid. Engineers measure that margin as net positive suction head (NPSH). Impellers and pump curves are covered in [centrifugal pump working principle](/mechanical-engineering/centrifugal-pump-working-principle/).
+If you have heard a centrifugal pump that sounds like it is pumping gravel, you have probably heard **pump cavitation**. It is one of the most common reasons a pump gets noisy, loses head and wears out its impeller early. The cause is nearly always on the suction side: not enough pressure at the pump inlet above the vapour pressure of the liquid.
+
+In this article we will measure that margin as net positive suction head (NPSH), go through symptoms, causes and a diagnostic table, and then work out NPSHa for a hot water pump. Impellers and pump curves are covered in [centrifugal pump working principle](/mechanical-engineering/centrifugal-pump-working-principle/).
 
 <Featured src="/images/featured/pump-cavitation-and-npsh.webp" alt="Pump Cavitation and NPSH: Causes, Symptoms and Fixes: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Pump cavitation" kind="noun, fluid machinery" lead="Four things to remember">
 
-Pump cavitation is the formation and violent collapse of vapour bubbles inside a pump when the local liquid pressure falls to its vapour pressure, usually at the impeller eye. It causes noise, vibration, loss of head and pitting. It is avoided by keeping NPSH available above the pump's NPSH3 with a margin.
+**Pump cavitation** is the formation and violent collapse of vapour bubbles inside a pump when the local liquid pressure falls to its vapour pressure, usually at the impeller eye.
+
+- Noise and vibration
+- Loss of head
+- Pitting of the vanes
+- Keep NPSHa above NPSH3 with margin
 
 </Key>
 
@@ -47,9 +57,17 @@ Pump cavitation is the formation and violent collapse of vapour bubbles inside a
 
 ## Why pump cavitation happens
 
-Static lift, friction in the suction pipe, fittings and strainer, and the speed rise into the impeller eye all take pressure away from the liquid on its way into the pump. The lowest pressure in the whole system occurs just inside the impeller, on the low pressure side of the vane inlet edges. If the pressure there falls to the vapour pressure of the liquid at its operating temperature, the liquid boils locally and vapour bubbles form.
+Static lift, friction in the suction pipe, fittings and strainer, and the speed rise into the impeller eye all take pressure away from the liquid on its way into the pump.
 
-The bubbles travel outward with the flow into regions where the vanes have raised the pressure. There they condense almost instantly and implode. Each collapse sends out a pressure pulse and a tiny jet of liquid against the nearby metal. Millions of these collapses make the familiar crackling sound and erode the vane surface. The [Bernoulli equation](/mechanical-engineering/bernoulli-equation/) explains why faster flow at the eye means lower static pressure there.
+The lowest pressure in the whole system occurs just inside the impeller, on the low pressure side of the vane inlet edges.
+
+If the pressure there falls to the vapour pressure of the liquid at its operating temperature, the liquid boils locally and vapour bubbles form.
+
+The bubbles travel outward with the flow into regions where the vanes have raised the pressure. There they condense almost instantly and implode.
+
+Each collapse sends out a pressure pulse and a tiny jet of liquid against the nearby metal. Millions of these collapses make the familiar crackling sound and erode the vane surface.
+
+The [Bernoulli equation](/mechanical-engineering/bernoulli-equation/) explains why faster flow at the eye means lower static pressure there.
 
 <figure class="anim">
 <svg width="640" height="340" viewBox="0 0 640 340" fill="none" role="img" aria-label="Pump cavitation diagram: on the left an open tank below a centrifugal pump with the suction pipe rising to the impeller eye and the suction lift marked; on the right a graph of liquid pressure along the flow path falling through the suction pipe, dipping below the vapour pressure line at the impeller eye where bubbles form, then rising through the vanes where the bubbles collapse">
@@ -98,15 +116,25 @@ The bubbles travel outward with the flow into regions where the vanes have raise
 
 ## NPSH available and NPSH3
 
-NPSH is the total head at the pump suction, measured above the vapour pressure head of the liquid and referred to the impeller datum. NPSH available (NPSHa) is set by the installation: tank pressure, liquid level, suction losses and liquid temperature. NPSH required (NPSHr) is set by the pump design. ISO 9906 and ANSI/HI 9.6.1 define it by test as NPSH3, the NPSH available at which the total head of the first stage has fallen by 3%.
+NPSH is the total head at the pump suction, measured above the vapour pressure head of the liquid and referred to the impeller datum.
+
+NPSH available (NPSHa) is set by the installation: tank pressure, liquid level, suction losses and liquid temperature. NPSH required (NPSHr) is set by the pump design.
+
+ISO 9906 and ANSI/HI 9.6.1 define it by test as NPSH3, the NPSH available at which the total head of the first stage has fallen by 3%.
 
 For a pump drawing from a tank, NPSHa is:
+
+<FormulaCard title="NPSH available from a tank" legend={[['p_s', 'absolute pressure on the liquid surface, Pa'], ['p_v', 'vapour pressure at pumping temperature, Pa'], ['ρ', 'density, kg/m³'], ['z_s', 'liquid surface above impeller centreline, m'], ['h_f', 'suction line friction loss, m']]}>
 
 $$
 NPSH_a = \frac{p_s - p_v}{\rho g} + z_s - h_f
 $$
 
-where p_s is the absolute pressure on the liquid surface, p_v the vapour pressure at the pumping temperature, ρ the density, z_s the height of the liquid surface above the impeller centreline (negative for a suction lift) and h_f the friction loss in the suction line. From a test gauge at the suction flange, NPSHa = (p_1 − p_v) ÷ (ρg) + v_1² ÷ (2g), with p_1 the absolute pressure corrected to the impeller datum.
+</FormulaCard>
+
+where p_s is the absolute pressure on the liquid surface, p_v the vapour pressure at the pumping temperature, ρ the density, z_s the height of the liquid surface above the impeller centreline (negative for a suction lift) and h_f the friction loss in the suction line.
+
+From a test gauge at the suction flange, NPSHa = (p_1 − p_v) ÷ (ρg) + v_1² ÷ (2g), with p_1 the absolute pressure corrected to the impeller datum.
 
 NPSH3 is not a safe operating limit. At NPSH3 the head has already dropped, so cavitation is well developed, and bubbles first appear at a higher NPSH available. HI 9.6.1 expresses the needed margin as the NPSH margin ratio, NPSHa ÷ NPSH3. It recommends larger ratios for pumps with high suction energy, because they suffer more damage when they cavitate.
 
@@ -145,11 +173,21 @@ The key test is to measure suction pressure at the flange, convert it to NPSHa w
 
 ## Preventing pump cavitation
 
-On the suction side, raise the liquid level or lower the pump, shorten the suction line and increase its diameter, and remove unnecessary bends and valves. ANSI/HI 9.6.6 gives layout rules for pump suction piping. These include a straight run before the suction flange and an eccentric reducer fitted flat side up so that vapour and air cannot collect at the top. Keep strainers clean. For hot liquids, cool the liquid or pressurise the suction vessel.
+<Tabs><div data-tab="Suction side">
+
+On the suction side, raise the liquid level or lower the pump, shorten the suction line and increase its diameter, and remove unnecessary bends and valves.
+
+ANSI/HI 9.6.6 gives layout rules for pump suction piping. These include a straight run before the suction flange and an eccentric reducer fitted flat side up so that vapour and air cannot collect at the top. Keep strainers clean. For hot liquids, cool the liquid or pressurise the suction vessel.
+
+</div><div data-tab="Pump side">
+
+On the pump side, choose a pump whose NPSH3 at the operating flow leaves the margin HI 9.6.1 recommends. A lower speed, a larger or double suction impeller, or an inducer lowers NPSH3. A booster pump can raise the suction pressure of the main pump.
+
+Where some cavitation cannot be avoided, impeller materials with better erosion resistance, such as stainless steels in place of cast iron, extend life. Vibration monitoring under [predictive maintenance](/manufacturing-engineering/types-of-maintenance/) catches the problem before seals and bearings fail.
+
+</div></Tabs>
 
 You can work out NPSHa for your own suction line with the free [pump sizing and NPSH calculator](/resources/free-tools/pump-sizing-npsh-calculator/), an Excel workbook that also checks the margin against NPSH3.
-
-On the pump side, choose a pump whose NPSH3 at the operating flow leaves the margin HI 9.6.1 recommends. A lower speed, a larger or double suction impeller, or an inducer lowers NPSH3. A booster pump can raise the suction pressure of the main pump. Where some cavitation cannot be avoided, impeller materials with better erosion resistance, such as stainless steels in place of cast iron, extend life. Vibration monitoring under [predictive maintenance](/manufacturing-engineering/types-of-maintenance/) catches the problem before seals and bearings fail.
 
 ## Key formulas for pump cavitation
 

@@ -3,15 +3,15 @@ title: "Factor of Safety in Machine Design Explained"
 description: "What factor of safety means in machine design, how to calculate it from yield or ultimate strength, typical values and how to choose one, with an example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-30
+updatedDate: 2026-12-06
 discipline: mechanical-engineering
 subcategory: machine-design
 focusKeyword: "factor of safety"
 image: { src: /images/featured/factor-of-safety.webp, alt: "Factor of Safety in Machine Design Explained: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
 math: true
+design: v2
 tags: [factor-of-safety, design-factor, allowable-stress, margin-of-safety, machine-design]
 faq:
   - q: "What is a good factor of safety?"
@@ -33,18 +33,25 @@ import Example from '../../../components/Example.astro';
 import Calculator from '../../../components/Calculator.astro';
 import Steps from '../../../components/Steps.astro';
 import Tabs from '../../../components/Tabs.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
 
-Every machine part is designed with some reserve. Loads are never known exactly, material strength varies from batch to batch, and analysis methods carry simplifications. The factor of safety is the number that covers these uncertainties.
+Every machine part you design needs some reserve, because loads are never known exactly, material strength varies from batch to batch and analysis methods carry simplifications. The **factor of safety** is the number that covers these uncertainties. Choosing it well is one of the most important judgements in machine design: too low risks failure, too high wastes material and weight.
 
-Choosing it well is one of the most important judgements in machine design: too low risks failure, too high wastes material and weight.
+In this article we will define it, see what it covers and look at typical values. Then you will size a steel link for a given factor and follow a step by step way to choose one.
 
 <Featured src="/images/featured/factor-of-safety.webp" alt="Factor of Safety in Machine Design Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Factor of safety" kind="noun, machine design" lead="Four things to remember">
 
-The **factor of safety** (FoS or n) is the ratio of the strength of a part to the stress it actually carries: n = strength / working stress. A value of 2 means the part could take twice its working stress before it fails. Ductile parts usually use yield strength in the ratio; brittle parts use ultimate strength.
+The **factor of safety** (FoS or n) is the ratio of the strength of a part to the stress it actually carries: n = strength / working stress.
+
+- n = 2: twice the working stress
+- Ductile parts: yield strength
+- Brittle parts: ultimate strength
+- Allowable stress = S / n
 
 </Key>
 
@@ -52,9 +59,13 @@ The **factor of safety** (FoS or n) is the ratio of the strength of a part to th
 
 The factor of safety compares a failure quantity with the corresponding working quantity:
 
+<FormulaCard title="Factor of safety" legend={[['n', 'factor of safety'], ['S', 'relevant strength of the material, MPa'], ['σ', 'working stress at the critical point, MPa'], ['F', 'failure and working loads, N']]}>
+
 $$
 n = \frac{S}{\sigma} \qquad \text{or} \qquad n = \frac{F_{\text{failure}}}{F_{\text{working}}}
 $$
+
+</FormulaCard>
 
 S is the relevant strength of the material and σ is the calculated stress at the critical point. The load form is used when stress and load are proportional, as in most linear elastic problems.
 
@@ -102,12 +113,14 @@ The **allowable stress** (also called permissible or design stress) follows dire
 
 A factor of safety is not a fudge factor. It deliberately covers known sources of uncertainty:
 
-- **Load uncertainty:** overloads, shock, starting torque, misuse and dynamic effects that the nominal load does not include.
-- **Material variability:** published strengths are minimum or typical values; actual parts vary with heat treatment, size and supplier.
-- **Manufacturing:** dimensional tolerances, surface finish, residual stresses and weld quality.
-- **Analysis simplifications:** idealised supports, neglected [stress concentrations](/mechanical-engineering/stress-and-strain/), assumed load distribution.
-- **Environment and time:** corrosion, wear, temperature and creep reduce strength during service.
-- **Consequence of failure:** a failure that could injure people or cause large losses justifies a larger margin.
+<Cards items={[
+  { icon: '', title: 'Load uncertainty', text: 'Overloads, shock, starting torque, misuse and dynamic effects that the nominal load does not include.' },
+  { icon: '', title: 'Material variability', text: 'Published strengths are minimum or typical values; actual parts vary with heat treatment, size and supplier.' },
+  { icon: '', title: 'Manufacturing', text: 'Dimensional tolerances, surface finish, residual stresses and weld quality.' },
+  { icon: '', title: 'Analysis simplifications', text: 'Idealised supports, neglected [stress concentrations](/mechanical-engineering/stress-and-strain/), assumed load distribution.' },
+  { icon: '', title: 'Environment and time', text: 'Corrosion, wear, temperature and creep reduce strength during service.' },
+  { icon: '', title: 'Consequence of failure', text: 'A failure that could injure people or cause large losses justifies a larger margin.' },
+]} />
 
 Better information allows a smaller factor. A part whose loads are measured, whose material is certified and whose stresses are checked by test or [finite element analysis](/mechanical-engineering/finite-element-analysis-basics/) can be designed closer to the limit than one based on rough estimates.
 

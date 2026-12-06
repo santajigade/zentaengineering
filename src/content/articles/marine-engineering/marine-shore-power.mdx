@@ -2,15 +2,16 @@
 title: "Marine Shore Power Connection Explained"
 description: "Shore power explained: how ships plug into the port grid at berth, HV and LV connections, frequency converters, earthing, safety loops and load transfer."
 pubDate: 2026-11-20
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-20
 discipline: marine-engineering
 subcategory: ship-electrical-systems
 focusKeyword: "shore power"
 image: { src: /images/featured/marine-shore-power.webp, alt: "Marine Shore Power Connection Explained: featured diagram" }
-featuredInline: true
 format: explanation
 pillar: false
 math: true
+design: v2
 tags: [shore-power, cold-ironing, hvsc, ship-electrical, port-electrification]
 faq:
   - q: "Is shore power the same as cold ironing?"
@@ -33,14 +34,25 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Steps from '../../../components/Steps.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Shore power lets a ship at berth switch off its auxiliary engines and run on electricity from the port. It is also called cold ironing, onshore power supply (OPS) or alternative maritime power (AMP). Without it, a ship in port keeps its generators running to supply lighting, ventilation, pumps, cargo equipment and accommodation, burning fuel and releasing exhaust and noise right next to the city.
+Stand on a quay next to a moored ship and you can usually hear its generators running for lighting, ventilation, pumps, cargo equipment and accommodation. **Shore power** lets that ship switch off its auxiliary engines and run on electricity from the port instead, so it stops burning fuel and releasing exhaust and noise right next to the city.
+
+It is also called cold ironing, onshore power supply (OPS) or alternative maritime power (AMP). In this article we follow the connection from the port grid to the ship's switchboard, look at voltage, frequency and safety, and work out the cable current for a real ship at 6.6 kV and 440 V.
 
 <Featured src="/images/featured/marine-shore-power.webp" alt="Marine Shore Power Connection Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Shore power" kind="noun, marine engineering" lead="The power path and its safety">
 
-**Shore power** is the supply of electricity from the port grid to a ship at berth, so the ship can stop its diesel generators while alongside. Power passes through a shore transformer, often a 50 to 60 Hz frequency converter, flexible cables and plugs to the ship's shore connection switchboard, with earthing and safety interlocks under IEC/IEEE 80005.
+**Shore power** is the supply of electricity from the port grid to a ship at berth, so the ship can stop its diesel generators while alongside.
+
+- Shore transformer
+- Often a 50 to 60 Hz converter
+- Flexible cables and plugs
+- Shore connection switchboard on board
+- Earthing and safety interlocks
 
 </Key>
 
@@ -97,7 +109,9 @@ Burning fuel at berth releases nitrogen oxides, sulphur oxides, particulate matt
 
 ### Shore side
 
-The port takes power from the utility at medium voltage. A **shore transformer** isolates the ship from the public grid and sets the supply voltage. IEC/IEEE 80005-1 requires this transformer neutral to be earthed through a **neutral earthing resistor**, which limits the current of an earth fault. Where the grid frequency differs from the ship's, a **frequency converter** changes it, typically from 50 Hz to 60 Hz. The **shore switchboard** holds the circuit breaker and protection relays for each berth.
+The port takes power from the utility at medium voltage. A **shore transformer** isolates the ship from the public grid and sets the supply voltage. IEC/IEEE 80005-1 requires this transformer neutral to be earthed through a **neutral earthing resistor**, which limits the current of an earth fault.
+
+Where the grid frequency differs from the ship's, a **frequency converter** changes it, typically from 50 Hz to 60 Hz. The **shore switchboard** holds the circuit breaker and protection relays for each berth.
 
 ### Connection between ship and shore
 
@@ -111,16 +125,22 @@ The cables land on the ship's **shore connection switchboard**, which has its ow
 
 Shore power standards come in two families.
 
-- High voltage shore connection (HVSC): IEC/IEEE 80005-1 covers connections at 6.6 kV and 11 kV AC. It suits ships with large demand at berth, such as cruise ships, container ships and ro-ro vessels, because high voltage keeps the cable current manageable.
-- Low voltage shore connection (LVSC): IEC/IEEE 80005-3 covers smaller ships with lower demand, connected at low voltage such as 400 V or 440 V. Small ferries, workboats and inland vessels often use this route.
+<Cards items={[
+  {"icon": "", "title": "High voltage shore connection (HVSC)", "text": "IEC/IEEE 80005-1 covers connections at 6.6 kV and 11 kV AC. It suits ships with large demand at berth, such as cruise ships, container ships and ro-ro vessels, because high voltage keeps the cable current manageable."},
+  {"icon": "", "title": "Low voltage shore connection (LVSC)", "text": "IEC/IEEE 80005-3 covers smaller ships with lower demand, connected at low voltage such as 400 V or 440 V. Small ferries, workboats and inland vessels often use this route."},
+]} />
 
 The current needed for a given apparent power follows the three phase relation:
+
+<FormulaCard title="Three phase line current" legend={[["I", "line current, A"], ["S", "apparent power demand, VA"], ["V_L", "line voltage, V"]]}>
 
 $$
 I = \frac{S}{\sqrt{3}\,V_L}
 $$
 
-where S is the ship's apparent power demand in VA and V_L the line voltage. Raising the voltage from 440 V to 6.6 kV cuts the current by a factor of 15, which is why a large ship can be connected with a handful of cables instead of dozens.
+</FormulaCard>
+
+Here S is the ship's apparent power demand in VA and V_L the line voltage. Raising the voltage from 440 V to 6.6 kV cuts the current by a factor of 15, which is why a large ship can be connected with a handful of cables instead of dozens.
 
 ## Frequency matching
 
@@ -136,11 +156,15 @@ A 4 pole motor has a synchronous speed of 1800 rpm at 60 Hz but only 1500 rpm at
 
 The changeover follows a set order. The safety logic only allows each step once the previous one is complete.
 
+<Steps>
+
 1. The earthing conductor in the cable bonds the ship's hull to the shore earth before power is applied.
 2. The plugs are inserted and locked. Their pilot contacts close the safety loop, which permits the shore breaker to close.
 3. The shore breaker closes and voltage appears at the ship's shore connection switchboard. Phase sequence, voltage and frequency are checked.
 4. Load is transferred. The ship either synchronises its running generators with the shore supply for a short **temporary parallel**, then ramps load onto shore power, or uses a **blackout transfer**, opening the generator breakers before closing the shore breaker.
 5. Once shore power carries the load, the diesel generators are disconnected and stopped.
+
+</Steps>
 
 Disconnection reverses the steps: the generators start and take the load back before the shore breaker opens and the cables are removed.
 
@@ -180,7 +204,11 @@ The safety rules are strict because the cable runs across a quay where people wo
 
 ## Benefits and limitations of shore power
 
-Shore power removes generator exhaust and noise at berth and lets the ship use grid electricity instead. Engine running hours fall, which reduces maintenance. The limits are cost and compatibility: the port needs grid capacity, transformers, converters and cable systems at each berth, and the ship needs a shore connection switchboard and fittings. The environmental gain also depends on how the grid itself generates power. Related reading includes the [ship auxiliary machinery](/marine-engineering/ship-auxiliary-machinery/) that keeps running on shore power and the [power factor](/electrical-engineering/power-factor/) of ship loads.
+Shore power removes generator exhaust and noise at berth and lets the ship use grid electricity instead. Engine running hours fall, which reduces maintenance.
+
+The limits are cost and compatibility: the port needs grid capacity, transformers, converters and cable systems at each berth, and the ship needs a shore connection switchboard and fittings. The environmental gain also depends on how the grid itself generates power.
+
+Related reading includes the [ship auxiliary machinery](/marine-engineering/ship-auxiliary-machinery/) that keeps running on shore power and the [power factor](/electrical-engineering/power-factor/) of ship loads.
 
 ## Shore power interview and viva questions
 

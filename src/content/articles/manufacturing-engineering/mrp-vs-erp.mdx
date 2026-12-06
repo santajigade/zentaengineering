@@ -2,15 +2,16 @@
 title: "MRP vs ERP: Differences Explained"
 description: "MRP vs ERP explained: scope, inputs, outputs, MRP II history, ISA-95 level, when to use each, and a worked MRP netting example for a trolley."
 pubDate: 2026-12-01
+updatedDate: 2026-12-06
 reviewedDate: 2026-12-01
 discipline: manufacturing-engineering
 subcategory: production-planning
 focusKeyword: "mrp vs erp"
 image: { src: /images/featured/mrp-vs-erp.webp, alt: "MRP vs ERP: Differences Explained: featured diagram" }
-featuredInline: true
 format: comparison
 pillar: false
 math: true
+design: v2
 tags: [mrp, erp, mrp-ii, production-planning, isa-95]
 faq:
   - q: "Is MRP part of ERP?"
@@ -35,14 +36,22 @@ import More from '../../../components/More.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-MRP vs ERP comes up early in any production planning course, because the two names keep appearing together. Think of MRP as one planning engine and ERP as the business system that engine now runs inside. ERP grew out of MRP in stages, and that history explains most of the differences.
+You will meet **MRP vs ERP** early in any production planning course, because the two names keep appearing together. Think of MRP as one planning engine and ERP as the business system that engine now runs inside.
+
+ERP grew out of MRP in stages, and that history explains most of the differences. In this article we trace that history, place both in ISA-95, and work through MRP netting for a trolley wheel week by week.
 
 <Featured src="/images/featured/mrp-vs-erp.webp" alt="MRP vs ERP: Differences Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="MRP vs ERP" kind="noun, production planning" lead="Four things to remember">
 
-**MRP vs ERP**: material requirements planning (MRP) is a calculation that uses the master production schedule, bills of materials and inventory records to decide which parts to make or buy, how many and when. Enterprise resource planning (ERP) is a company wide system that integrates MRP with sales, purchasing, finance, HR and inventory in one database.
+**MRP vs ERP** compares material requirements planning, a parts calculation, with enterprise resource planning, a company wide system built around it.
+
+- MRP: which parts, how many, when
+- Inputs: MPS, BOM, inventory records
+- ERP: one shared database
+- Links sales, purchasing, finance, HR
 
 </Key>
 
@@ -125,9 +134,13 @@ Sales orders and forecasts feed the master schedule, the warehouse module keeps 
 
 MRP works period by period, usually in weekly time buckets, over a horizon at least as long as the cumulative lead time of the product. For each item it records gross requirements, scheduled receipts, projected on hand, net requirements, planned order receipts and planned order releases.
 
+<FormulaCard title="MRP net requirement" legend={[["Gross", "gross requirement in period t"], ["Scheduled receipts", "open orders due in period t"], ["Projected on hand", "stock at the end of period t minus 1"], ["Safety stock", "planned buffer stock"]]}>
+
 $$
 \text{Net requirement}_t = \text{Gross}_t - \text{Scheduled receipts}_t - \text{Projected on hand}_{t-1} + \text{Safety stock}
 $$
+
+</FormulaCard>
 
 If the result is zero or negative, you don't need an order. Otherwise MRP releases the planned order one lead time before the period that needs it.
 

@@ -3,15 +3,20 @@ title: "MTBF, MTTR and Availability Explained"
 description: "MTBF, MTTR and availability explained: definitions, formulas, failure rate, MTTF, reliability over time, series and parallel systems and an example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-04
+updatedDate: 2026-12-06
 discipline: safety-engineering
 subcategory: reliability-engineering
 focusKeyword: "mtbf mttr"
 image: { src: /images/featured/mtbf-mttr-availability.webp, alt: "MTBF, MTTR and Availability Explained: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["Availability", "MTBF ÷ (MTBF + MTTR)"]
+  - ["Failure rate", "λ = 1 ÷ MTBF"]
+  - ["Survival at t = MTBF", "about 37%"]
+  - ["FIT", "failures per 10⁹ hours"]
 tags: [reliability, mtbf, mttr, availability, failure-rate]
 faq:
   - q: "Does an MTBF of 100 000 hours mean the device will last 100 000 hours?"
@@ -35,14 +40,23 @@ import Tabs from '../../../components/Tabs.astro';
 import More from '../../../components/More.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Reliability engineering asks how often equipment fails, how long it takes to fix, and how much of the time it is available. These questions affect safety, production output, maintenance planning and spare parts. MTBF, MTTR and availability are the most widely used metrics to answer them.
+Every maintenance report you read will ask three things about a machine: how often it fails, how long it takes to fix, and how much of the time it is available. **MTBF, MTTR** and availability are the most widely used metrics to answer them, and they affect safety, production output, maintenance planning and spare parts.
+
+In this article we will define each metric and its formula, see why MTBF is not product life, combine units in series and parallel, and work out the figures for a real cooling water pump.
 
 <Featured src="/images/featured/mtbf-mttr-availability.webp" alt="MTBF, MTTR and Availability Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="MTBF, MTTR" kind="noun, reliability engineering" lead="Four things to remember">
 
-**MTBF** (mean time between failures) is the average operating time between failures of a repairable item, and **MTTR** (mean time to repair) is the average time to restore it after a failure. Together they set **availability**, A = MTBF ÷ (MTBF + MTTR), the fraction of time the item is able to work.
+**MTBF** (mean time between failures) is the average operating time between failures of a repairable item, and **MTTR** (mean time to repair) is the average time to restore it.
+
+- A = MTBF ÷ (MTBF + MTTR)
+- λ = 1 ÷ MTBF
+- MTBF is not life
+- Only 37% survive to MTBF
 
 </Key>
 
@@ -74,9 +88,13 @@ often expressed in failures per hour, per million hours, or **FIT** (failures pe
 
 **Inherent availability**:
 
+<FormulaCard title="Inherent availability" legend={[["A", "availability, 0 to 1"], ["MTBF", "mean time between failures, h"], ["MTTR", "mean time to repair, h"]]}>
+
 $$
 A = \frac{MTBF}{MTBF + MTTR}
 $$
+
+</FormulaCard>
 
 **Operational availability** also includes logistics delays, preventive maintenance downtime and administrative delays, so it is lower.
 
@@ -194,11 +212,13 @@ It is influenced in design by accessibility, modularity, standard parts, built i
 
 ## Using MTBF and MTTR in practice
 
-- **Benchmarking and trend tracking:** rising MTBF shows maintenance and reliability improvements; rising MTTR may reveal spare parts or skills problems.
-- **Maintenance strategy:** choosing between run to failure, preventive and predictive [types of maintenance](/manufacturing-engineering/types-of-maintenance/).
-- **Spare parts planning:** expected failures per year = operating hours ÷ MTBF.
-- **Design and procurement:** comparing suppliers' reliability data, while checking how it was derived.
-- **Safety analysis:** failure rates feed [FMEA](/safety-engineering/fmea-explained/), fault trees and PFD calculations.
+<Cards items={[
+  { icon: '', title: 'Benchmarking and trend tracking', text: 'Rising MTBF shows maintenance and reliability improvements; rising MTTR may reveal spare parts or skills problems.' },
+  { icon: '', title: 'Maintenance strategy', text: 'Choosing between run to failure, preventive and predictive [types of maintenance](/manufacturing-engineering/types-of-maintenance/).' },
+  { icon: '', title: 'Spare parts planning', text: 'Expected failures per year = operating hours ÷ MTBF.' },
+  { icon: '', title: 'Design and procurement', text: "Comparing suppliers' reliability data, while checking how it was derived." },
+  { icon: '', title: 'Safety analysis', text: 'Failure rates feed [FMEA](/safety-engineering/fmea-explained/), fault trees and PFD calculations.' },
+]} />
 
 ## Mean time between failures for software and systems
 
@@ -216,11 +236,11 @@ The following errors appear often in reliability reports and lead to wrong decis
 
 <div class="v2-dont">
 
-- Treating MTBF as product life.
-- Mixing calendar time and operating time.
-- Counting different failure definitions inconsistently.
-- Using manufacturer MTBF predictions (often based on handbook models such as MIL-HDBK-217 or field data from benign conditions) without considering the actual operating environment.
-- Ignoring wear-out, where the constant failure rate assumption no longer holds.
+- **MTBF as life:** treating MTBF as product life.
+- **Mixed time bases:** mixing calendar time and operating time.
+- **Inconsistent counting:** counting different failure definitions inconsistently.
+- **Blind use of predictions:** using manufacturer MTBF predictions (often based on handbook models such as MIL-HDBK-217 or field data from benign conditions) without considering the actual operating environment.
+- **Ignoring wear-out:** where the constant failure rate assumption no longer holds.
 
 </div>
 

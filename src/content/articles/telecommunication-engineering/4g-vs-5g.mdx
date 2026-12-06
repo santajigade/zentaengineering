@@ -2,15 +2,21 @@
 title: "4G vs 5G: Key Differences Explained"
 description: "4G vs 5G compared: radio waveform, numerology, bandwidth, spectrum, core network, latency and peak rate targets, with a resource block worked example."
 pubDate: 2026-11-18
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-18
 discipline: telecommunication-engineering
 subcategory: cellular-networks
 focusKeyword: "4g vs 5g"
 image: { src: /images/featured/4g-vs-5g.webp, alt: "4G vs 5G: Key Differences Explained: featured diagram" }
-featuredInline: true
 format: comparison
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["LTE max carrier", "20 MHz"]
+  - ["NR max carrier", "100 MHz FR1, 400 MHz FR2"]
+  - ["NR spacing", "15 kHz × 2^μ"]
+  - ["IMT-2020 peak", "20 Gbit/s downlink"]
 tags: [4g, 5g, lte, nr, cellular-networks]
 faq:
   - q: "Is 5G always faster than 4G?"
@@ -32,14 +38,25 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import Stats from '../../../components/v2/Stats.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-The 4G vs 5G question comes up whenever an operator plans a network, a factory considers private wireless, or a student studies cellular systems. Both generations come from 3GPP and both use OFDM, so the difference is not a completely new radio. 5G New Radio (NR) generalises the LTE design, stretches it to much wider bandwidths and higher frequencies, and pairs it with a redesigned core network built for services beyond the smartphone.
+Your phone flips between 4G and 5G icons as you move around, and the **4G vs 5G** question comes up whenever an operator plans a network or a factory considers private wireless. Both generations come from 3GPP and both use OFDM, so the difference is not a completely new radio.
+
+5G New Radio (NR) generalises the LTE design, stretches it to much wider bandwidths and higher frequencies, and pairs it with a redesigned core network built for services beyond the smartphone. In this article we will compare the two side by side, explain each difference, and work out the occupied bandwidth of a real LTE and NR carrier.
 
 <Featured src="/images/featured/4g-vs-5g.webp" alt="4G vs 5G: Key Differences Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="4G vs 5G" kind="comparison, telecommunication" lead="What 5G NR adds">
 
-**4G vs 5G** compares two mobile network generations. 4G LTE uses fixed 15 kHz OFDM subcarriers, carriers up to 20 MHz and the EPC core. 5G NR adds flexible numerology, carriers up to 400 MHz, millimetre wave bands and a cloud based 5G core, targeting 20 Gbit/s peak rates and 1 ms latency.
+**4G vs 5G** compares two mobile network generations: 4G LTE uses fixed 15 kHz OFDM subcarriers, carriers up to 20 MHz and the EPC core.
+
+- Flexible numerology
+- Carriers up to 400 MHz
+- Millimetre wave bands
+- Cloud based 5G core
+- 20 Gbit/s, 1 ms targets
 
 </Key>
 
@@ -61,6 +78,12 @@ The 4G vs 5G question comes up whenever an operator plans a network, a factory c
 | ITU peak data rate requirement | 1 Gbit/s downlink at low mobility | 20 Gbit/s downlink, 10 Gbit/s uplink |
 | ITU user plane latency requirement | 10 ms | 4 ms for eMBB, 1 ms for URLLC |
 | ITU connection density requirement | Not specified | 1 000 000 devices per km² |
+
+<Stats items={[
+  ['IMT-2020 peak rate', '20 Gbit/s', 'downlink, 10 Gbit/s uplink'],
+  ['URLLC latency', '1 ms', 'user plane, 4 ms for eMBB'],
+  ['Connection density', '1 000 000', 'devices per km²'],
+]} />
 
 The ITU figures are minimum requirements that a radio technology must be able to meet in evaluation, not speeds that every user sees in the field.
 
@@ -117,11 +140,19 @@ The ITU figures are minimum requirements that a radio technology must be able to
 
 LTE uses OFDMA in the downlink with a fixed 15 kHz subcarrier spacing, and SC-FDMA in the uplink to lower the peak to average power ratio of the phone transmitter. A 1 ms subframe holds two 0.5 ms slots of seven symbols each with normal cyclic prefix.
 
-NR keeps OFDM but makes the subcarrier spacing scalable as 15 kHz × 2^μ. Each slot always has 14 symbols, so a wider spacing gives shorter symbols and shorter slots. Narrow spacing suits large cells and low bands; wide spacing suits high bands, where phase noise is greater, and short transmissions for low latency. NR also adds mini slots of a few symbols, so urgent data does not need to wait for a full slot. The uplink can use plain CP-OFDM for high throughput, or DFT-s-OFDM, the LTE style option, for coverage limited devices.
+NR keeps OFDM but makes the subcarrier spacing scalable as 15 kHz × 2^μ. Each slot always has 14 symbols, so a wider spacing gives shorter symbols and shorter slots.
+
+Narrow spacing suits large cells and low bands; wide spacing suits high bands, where phase noise is greater, and short transmissions for low latency.
+
+NR also adds mini slots of a few symbols, so urgent data does not need to wait for a full slot. The uplink can use plain CP-OFDM for high throughput, or DFT-s-OFDM, the LTE style option, for coverage limited devices.
 
 ### Bandwidth and spectrum
 
-An LTE carrier is at most 20 MHz, and LTE-Advanced reaches higher rates by aggregating carriers. NR allows up to 100 MHz per carrier in FR1 and up to 400 MHz in FR2. FR2 is millimetre wave spectrum, which offers wide channels but short range and poor penetration through walls, so it relies on **beamforming** with large antenna arrays. Mid band spectrum around 3.5 GHz is the common 5G compromise between coverage and capacity. For how radio bits are mapped onto these carriers, see [modulation techniques](/telecommunication-engineering/modulation-techniques/).
+An LTE carrier is at most 20 MHz, and LTE-Advanced reaches higher rates by aggregating carriers.
+
+NR allows up to 100 MHz per carrier in FR1 and up to 400 MHz in FR2. FR2 is millimetre wave spectrum, which offers wide channels but short range and poor penetration through walls, so it relies on **beamforming** with large antenna arrays.
+
+Mid band spectrum around 3.5 GHz is the common 5G compromise between coverage and capacity. For how radio bits are mapped onto these carriers, see [modulation techniques](/telecommunication-engineering/modulation-techniques/).
 
 ### Channel coding
 
@@ -129,7 +160,11 @@ LTE uses turbo codes for data. NR replaced them with low density parity check (L
 
 ### Core network
 
-The LTE core, the Evolved Packet Core, is built from fixed network elements: MME for mobility and signalling, S-GW and P-GW for user data. The 5G core uses a **service based architecture** in which functions such as AMF, SMF and UPF talk to each other through standard interfaces and can run as cloud software. Separating control from user plane lets operators place the UPF close to users for edge computing and create **network slices** with different performance for different customers. The full structure is covered in [5G network architecture](/telecommunication-engineering/5g-network-architecture/).
+The LTE core, the Evolved Packet Core, is built from fixed network elements: MME for mobility and signalling, S-GW and P-GW for user data.
+
+The 5G core uses a **service based architecture** in which functions such as AMF, SMF and UPF talk to each other through standard interfaces and can run as cloud software.
+
+Separating control from user plane lets operators place the UPF close to users for edge computing and create **network slices** with different performance for different customers. The full structure is covered in [5G network architecture](/telecommunication-engineering/5g-network-architecture/).
 
 ### Deployment: NSA and SA
 
@@ -150,9 +185,13 @@ Early 5G was mostly **non-standalone (NSA)**: NR cells added to an LTE network, 
 
 The relations above are given in TS 38.211:
 
+<FormulaCard title="NR numerology" legend={[["Δf", "subcarrier spacing, kHz"], ["μ", "numerology index, 0 to 4"], ["T_slot", "slot duration, 14 OFDM symbols"]]}>
+
 $$
 \Delta f = 2^{\mu} \times 15\ \text{kHz}, \qquad T_\text{slot} = \frac{1\ \text{ms}}{2^{\mu}}
 $$
+
+</FormulaCard>
 
 <Example>
 <dl>
@@ -167,11 +206,13 @@ $$
 
 ## When to use which
 
-- **Wide area coverage and voice:** LTE remains mature and widely deployed, and VoLTE runs on it. In many places LTE carries the bulk of traffic and is the fallback layer for 5G devices.
-- **High capacity in busy areas:** mid band and millimetre wave NR give far more spectrum per cell, which raises both peak rates and the number of users served.
-- **Fixed wireless access:** NR's wide carriers make home broadband over radio practical.
-- **Industrial and private networks:** standalone 5G with URLLC features, network slicing and local UPF suits mobile robots, remote control and dense sensor networks, where 4G latency and device density limits are harder to work around. For local area alternatives on the factory floor compare [Wi-Fi standards and bands](/telecommunication-engineering/wi-fi-standards-and-bands/).
-- **Low power IoT:** LTE-M and NB-IoT, introduced as part of the LTE family, are carried forward into 5G as the massive IoT technologies, so existing IoT devices stay supported.
+<Cards items={[
+  { icon: '', title: 'Wide area coverage and voice', text: 'LTE remains mature and widely deployed, and VoLTE runs on it. In many places LTE carries the bulk of traffic and is the fallback layer for 5G devices.' },
+  { icon: '', title: 'High capacity in busy areas', text: 'Mid band and millimetre wave NR give far more spectrum per cell, which raises both peak rates and the number of users served.' },
+  { icon: '', title: 'Fixed wireless access', text: "NR's wide carriers make home broadband over radio practical." },
+  { icon: '', title: 'Industrial and private networks', text: 'Standalone 5G with URLLC features, network slicing and local UPF suits mobile robots, remote control and dense sensor networks, where 4G latency and device density limits are harder to work around. For local area alternatives on the factory floor compare [Wi-Fi standards and bands](/telecommunication-engineering/wi-fi-standards-and-bands/).' },
+  { icon: '', title: 'Low power IoT', text: 'LTE-M and NB-IoT, introduced as part of the LTE family, are carried forward into 5G as the massive IoT technologies, so existing IoT devices stay supported.' },
+]} />
 
 In practice the choice is rarely 4G or 5G alone. Operators run both generations on shared sites and backhaul, often fed by fibre (see [single mode vs multimode fiber](/telecommunication-engineering/single-mode-vs-multimode-fiber/)), and devices move between them automatically.
 

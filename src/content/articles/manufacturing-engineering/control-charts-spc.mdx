@@ -3,15 +3,15 @@ title: "Control Charts in Statistical Process Control"
 description: "Control charts in SPC explained: common and special causes, X-bar and R charts, p and c charts, control limits, Western Electric rules and a worked example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-25
+updatedDate: 2026-12-06
 discipline: manufacturing-engineering
 subcategory: spc
 focusKeyword: "control charts"
 image: { src: /images/featured/control-charts-spc.webp, alt: "Control Charts in Statistical Process Control: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
 math: true
+design: v2
 tags: [spc, control-charts, x-bar-r-chart, quality-control, process-variation]
 faq:
   - q: "What is the difference between control limits and specification limits?"
@@ -31,21 +31,33 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Steps from '../../../components/Steps.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Every process varies: no two parts are exactly the same. The question is whether the variation is the normal, predictable noise of a stable process, or a sign that something has changed: a worn tool, a new batch of material, a different operator or a drifting sensor. Control charts, developed by Walter Shewhart at Bell Laboratories in the 1920s, answer that question in real time, so problems are caught before many bad parts are made.
+If you measure a batch of parts, you will see that no two are exactly the same, because every process varies. **Control charts**, developed by Walter Shewhart at Bell Laboratories in the 1920s, tell you in real time whether that variation is the normal noise of a stable process or a sign that something has changed.
+
+That change might be a worn tool, a new batch of material, a different operator or a drifting sensor. In this article we look at the chart types, work out X-bar and R control limits for a real shaft, and learn the rules that flag a problem before many bad parts are made.
 
 <Featured src="/images/featured/control-charts-spc.webp" alt="Control Charts in Statistical Process Control: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Control charts" kind="noun, quality engineering" lead="Four things to remember">
 
-**Control charts** are the main tool of statistical process control (SPC). They plot a process measurement over time against a centre line and upper and lower control limits, usually at ±3 standard deviations. Points inside the limits with no unusual pattern show a stable process; points outside or non-random patterns signal special causes to investigate.
+**Control charts** are the main tool of statistical process control (SPC), plotting a process measurement over time against a centre line and control limits.
+
+- Limits usually at ±3 standard deviations
+- Inside limits: stable process
+- Outside points signal special causes
+- Non-random patterns also signal
 
 </Key>
 
 ## Common causes and special causes
 
-- **Common cause variation** is inherent in the process: many small, random influences such as minor temperature fluctuations, material variation and machine vibration. Reducing it requires changing the process itself, usually a management or engineering decision.
-- **Special (assignable) cause variation** comes from specific events: a broken tool, a wrong setting, a contaminated batch. It should be found and removed by the people running the process.
+<Cards items={[
+  {"icon": "", "title": "Common cause variation", "text": "Inherent in the process: many small, random influences such as minor temperature fluctuations, material variation and machine vibration. Reducing it requires changing the process itself, usually a management or engineering decision."},
+  {"icon": "", "title": "Special (assignable) cause variation", "text": "Comes from specific events: a broken tool, a wrong setting, a contaminated batch. It should be found and removed by the people running the process."},
+]} />
 
 Reacting to common cause noise as if it were a special cause (tampering) actually increases variation, while ignoring special causes lets defects pile up. Control charts help tell the two apart.
 
@@ -88,6 +100,8 @@ Reacting to common cause noise as if it were a special cause (tampering) actuall
 
 With k subgroups of size n, the grand mean X̿ and average range R̄:
 
+<FormulaCard title="X-bar and R chart control limits" legend={[["X̿", "grand mean of the subgroup means"], ["R̄", "average subgroup range"], ["A₂, D₃, D₄", "constants for subgroup size n"]]}>
+
 $$
 UCL_{\bar{X}} = \bar{\bar{X}} + A_2\bar{R} \qquad LCL_{\bar{X}} = \bar{\bar{X}} - A_2\bar{R}
 $$
@@ -95,6 +109,8 @@ $$
 $$
 UCL_R = D_4\bar{R} \qquad LCL_R = D_3\bar{R}
 $$
+
+</FormulaCard>
 
 For n = 5, the constants are A₂ = 0.577, D₃ = 0 and D₄ = 2.114 (from standard SPC tables).
 
@@ -138,6 +154,8 @@ More rules catch smaller shifts sooner but also raise false alarms, so organisat
 
 ## Implementing control charts
 
+<Steps>
+
 1. Choose critical characteristics linked to customer requirements.
 2. Make sure the measurement system is capable (gauge R&R), since measurement error appears as process variation.
 3. Decide subgroup size and frequency to capture variation between, not within, subgroups.
@@ -145,16 +163,22 @@ More rules catch smaller shifts sooner but also raise false alarms, so organisat
 5. Train operators to plot points and follow a **reaction plan** when a signal appears.
 6. Review charts regularly and recalculate limits after deliberate process changes.
 
+</Steps>
+
 ## Choosing the right chart
 
-The choice depends on the data type and how samples are taken. If the characteristic is measured on a continuous scale, such as length, weight or temperature, and parts can be grouped into rational subgroups, use X-bar and R or X-bar and S charts. If only one measurement is available at a time, use an individuals and moving range chart. If parts are simply judged good or bad, use p or np charts, and if defects are counted on each unit, use c or u charts. When small, slow drifts matter, such as tool wear or catalyst ageing, consider EWMA or CUSUM charts.
+The choice depends on the data type and how samples are taken. If the characteristic is measured on a continuous scale, such as length, weight or temperature, and parts can be grouped into rational subgroups, use X-bar and R or X-bar and S charts. If only one measurement is available at a time, use an individuals and moving range chart.
+
+If parts are simply judged good or bad, use p or np charts, and if defects are counted on each unit, use c or u charts. When small, slow drifts matter, such as tool wear or catalyst ageing, consider EWMA or CUSUM charts.
 
 ## Control charts in modern manufacturing
 
 The value of a chart lies in the reaction to it, so every chart needs a named owner and a clear response when a signal appears.
 
 
-Today, SPC software collects data directly from gauges, CMMs and machine sensors, plots charts in real time on shop floor screens and alerts engineers automatically. Control charts are also the core tool of the **Control** phase of [Six Sigma DMAIC](/manufacturing-engineering/six-sigma-dmaic/), and they help eliminate defects, one of the [seven wastes](/manufacturing-engineering/seven-wastes-lean/) of lean manufacturing. The same ideas apply to process plants, where variables such as temperature, pressure and flow from process instruments are monitored with control charts for consistent quality.
+Today, SPC software collects data directly from gauges, CMMs and machine sensors, plots charts in real time on shop floor screens and alerts engineers automatically.
+
+Control charts are also the core tool of the **Control** phase of [Six Sigma DMAIC](/manufacturing-engineering/six-sigma-dmaic/), and they help eliminate defects, one of the [seven wastes](/manufacturing-engineering/seven-wastes-lean/) of lean manufacturing. The same ideas apply to process plants, where variables such as temperature, pressure and flow from process instruments are monitored with control charts for consistent quality.
 
 ## Control charts interview and viva questions
 

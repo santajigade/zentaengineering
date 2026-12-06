@@ -2,15 +2,21 @@
 title: "Cathodic Protection: Sacrificial vs Impressed Current"
 description: "Cathodic protection compared: sacrificial anode and impressed current systems, protection criteria, anode design and a worked anode mass example."
 pubDate: 2026-11-23
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-23
 discipline: materials-engineering
 subcategory: corrosion
 focusKeyword: "cathodic protection"
 image: { src: /images/featured/cathodic-protection.webp, alt: "Cathodic Protection: Sacrificial vs Impressed Current: featured diagram" }
-featuredInline: true
 format: comparison
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Buried steel criterion", "−850 mV CSE"]
+  - ["Seawater criterion", "−0.80 V Ag/AgCl"]
+  - ["Aluminium anode capacity", "2000 Ah/kg"]
+  - ["Zinc anode capacity", "780 Ah/kg"]
 tags: [cathodic-protection, corrosion, sacrificial-anode, impressed-current, pipelines]
 faq:
   - q: "Can cathodic protection replace a coating?"
@@ -32,14 +38,24 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import Stats from '../../../components/v2/Stats.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Cathodic protection is used on buried pipelines, storage tank bottoms, ship hulls, jetties and offshore platforms, almost always together with a coating. Both methods work the same way electrically: protective current leaves an anode, flows through the soil or seawater, and enters the steel surface. They differ in where the driving voltage comes from, how much current they can deliver and how they are maintained.
+The buried pipelines, storage tank bottoms, ship hulls, jetties and offshore platforms you see around ports and plants are almost always coated, and almost always backed up by **cathodic protection**. Both of its methods work the same way electrically: protective current leaves an anode, flows through the soil or seawater, and enters the steel.
+
+In this article we will compare sacrificial anode and impressed current systems: where the driving voltage comes from, how much current each can deliver and how each is maintained. Then we will size the aluminium anodes for an offshore structure.
 
 <Featured src="/images/featured/cathodic-protection.webp" alt="Cathodic Protection: Sacrificial vs Impressed Current: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Cathodic protection" kind="noun, corrosion engineering" lead="Four things to remember">
 
-Cathodic protection stops corrosion of buried or immersed steel by making it the cathode of an electrochemical cell. A sacrificial anode system uses a more active metal such as magnesium, zinc or aluminium that corrodes instead. An impressed current system uses a DC rectifier to drive current from long life anodes to the structure.
+**Cathodic protection** stops corrosion of buried or immersed steel by making it the cathode of an electrochemical cell.
+
+- Sacrificial anodes corrode instead
+- Magnesium, zinc or aluminium anodes
+- Impressed current uses a DC rectifier
+- Long life anodes for impressed current
 
 </Key>
 
@@ -47,9 +63,19 @@ Cathodic protection stops corrosion of buried or immersed steel by making it the
 
 ## How cathodic protection works
 
-Corrosion of steel in water or soil is an electrochemical cell. At anodic sites iron dissolves, Fe → Fe²⁺ + 2e⁻, and at cathodic sites oxygen is reduced. The background is covered in [types of corrosion](/materials-engineering/types-of-corrosion/). If enough current flows onto the whole steel surface from an outside anode, every part of the steel becomes a cathode. The oxidation reaction is suppressed and the metal loss stops; the anode carries the corrosion instead.
+Corrosion of steel in water or soil is an electrochemical cell. At anodic sites iron dissolves, Fe → Fe²⁺ + 2e⁻, and at cathodic sites oxygen is reduced. The background is covered in [types of corrosion](/materials-engineering/types-of-corrosion/).
 
-The steel potential tells you whether enough current is flowing. For buried steel, ISO 15589-1 and AMPP SP0169 use a polarised potential of minus 850 mV or more negative against a copper/copper sulphate (CSE) reference electrode. ISO 15589-1 asks for minus 950 mV CSE where sulphate reducing bacteria are active. An alternative criterion is at least 100 mV of cathodic polarisation measured from the native potential. In seawater, DNV-RP-B401 uses minus 0.80 V against a silver/silver chloride electrode, which is about the same as minus 850 mV CSE.
+If enough current flows onto the whole steel surface from an outside anode, every part of the steel becomes a cathode. The oxidation reaction is suppressed and the metal loss stops; the anode carries the corrosion instead.
+
+The steel potential tells you whether enough current is flowing. For buried steel, ISO 15589-1 and AMPP SP0169 use a polarised potential of minus 850 mV or more negative against a copper/copper sulphate (CSE) reference electrode. ISO 15589-1 asks for minus 950 mV CSE where sulphate reducing bacteria are active.
+
+An alternative criterion is at least 100 mV of cathodic polarisation measured from the native potential. In seawater, DNV-RP-B401 uses minus 0.80 V against a silver/silver chloride electrode, which is about the same as minus 850 mV CSE.
+
+<Stats items={[
+  ["Buried steel", "−850 mV CSE", "polarised, ISO 15589-1 and SP0169"],
+  ["With sulphate reducing bacteria", "−950 mV CSE", "ISO 15589-1"],
+  ["Seawater", "−0.80 V Ag/AgCl", "DNV-RP-B401"],
+]} />
 
 <figure class="anim">
 <svg width="640" height="330" viewBox="0 0 640 330" fill="none" role="img" aria-label="Cathodic protection compared: on the left a sacrificial magnesium anode buried near a steel pipe and joined to it by a cable, on the right a transformer rectifier with its positive terminal to an anode groundbed and its negative terminal to the pipe; in both, conventional protective current flows from the anode through the soil to the pipe and returns through the cable">
@@ -105,15 +131,25 @@ The steel potential tells you whether enough current is flowing. For buried stee
 
 ## Sacrificial anode systems
 
-A sacrificial anode is a metal more active than steel in the galvanic series, bonded to the structure by a cable or welded directly to it. The cell runs on its own: the anode dissolves, and the current it releases protects the steel. Peabody gives open circuit potentials of roughly minus 1.55 to minus 1.75 V CSE for magnesium alloys and about minus 1.1 V CSE for zinc. Magnesium has the highest driving voltage, so it is used in higher resistivity soils. Zinc and aluminium are used in seawater and low resistivity soils. In seawater DNV-RP-B401 takes a closed circuit potential of minus 1.05 V (Ag/AgCl) for aluminium anodes.
+A sacrificial anode is a metal more active than steel in the galvanic series, bonded to the structure by a cable or welded directly to it. The cell runs on its own: the anode dissolves, and the current it releases protects the steel.
 
-Buried anodes sit in a prepared backfill, usually gypsum, bentonite and sodium sulphate for magnesium and zinc, which keeps the anode moist and lowers its resistance to earth. The system needs no power supply and almost never upsets nearby structures. It is limited by the small driving voltage of a few hundred millivolts. Once the soil resistivity rises or the coating degrades, each anode delivers too little current, and more anodes are needed.
+Peabody gives open circuit potentials of roughly minus 1.55 to minus 1.75 V CSE for magnesium alloys and about minus 1.1 V CSE for zinc. Magnesium has the highest driving voltage, so it is used in higher resistivity soils.
+
+Zinc and aluminium are used in seawater and low resistivity soils. In seawater DNV-RP-B401 takes a closed circuit potential of minus 1.05 V (Ag/AgCl) for aluminium anodes.
+
+Buried anodes sit in a prepared backfill, usually gypsum, bentonite and sodium sulphate for magnesium and zinc, which keeps the anode moist and lowers its resistance to earth.
+
+The system needs no power supply and almost never upsets nearby structures. It is limited by the small driving voltage of a few hundred millivolts. Once the soil resistivity rises or the coating degrades, each anode delivers too little current, and more anodes are needed.
 
 ## Impressed current systems
 
-An impressed current system uses a transformer rectifier to convert AC to DC. The positive terminal connects to an anode bed and the negative terminal to the structure. If the leads are reversed, the structure becomes the anode and corrodes quickly, so polarity is confirmed at commissioning. The anodes are made of materials that dissolve very slowly: high silicon cast iron, graphite, or titanium coated with mixed metal oxides or platinum. Anodes can be laid in a shallow horizontal groundbed or a deep vertical well, usually in carbonaceous backfill.
+An impressed current system uses a transformer rectifier to convert AC to DC. The positive terminal connects to an anode bed and the negative terminal to the structure. If the leads are reversed, the structure becomes the anode and corrodes quickly, so polarity is confirmed at commissioning.
 
-Because the voltage is adjustable, one rectifier can protect many kilometres of coated pipeline or a large tank farm. Its drawbacks come from that high output too. Stray current can leave a nearby foreign pipeline and corrode it, so interference testing is part of the design. Driving the potential too negative causes hydrogen evolution, which can disbond coatings and embrittle high strength steels, and ISO 15589-1 sets a negative limit as well as a protection criterion.
+The anodes are made of materials that dissolve very slowly: high silicon cast iron, graphite, or titanium coated with mixed metal oxides or platinum. Anodes can be laid in a shallow horizontal groundbed or a deep vertical well, usually in carbonaceous backfill.
+
+Because the voltage is adjustable, one rectifier can protect many kilometres of coated pipeline or a large tank farm. Its drawbacks come from that high output too.
+
+Stray current can leave a nearby foreign pipeline and corrode it, so interference testing is part of the design. Driving the potential too negative causes hydrogen evolution, which can disbond coatings and embrittle high strength steels, and ISO 15589-1 sets a negative limit as well as a protection criterion.
 
 ## Designing a cathodic protection system
 
@@ -125,11 +161,17 @@ $$
 
 For sacrificial anodes, the net anode mass needed to supply the mean current for the design life is:
 
+<FormulaCard title="Net sacrificial anode mass" legend={[["M", "net anode mass, kg"], ["I_cm", "mean current demand, A"], ["t_f", "design life, years"], ["8760", "hours in a year"], ["u", "utilisation factor"], ["ε", "electrochemical capacity, Ah/kg"]]}>
+
 $$
 M = \frac{I_{cm} \, t_f \, 8760}{u \, \varepsilon}
 $$
 
-where I_cm is the mean current demand in A, t_f the design life in years, 8760 the hours in a year, u the utilisation factor and ε the electrochemical capacity in Ah/kg. DNV-RP-B401 gives 2000 Ah/kg for aluminium anodes and 780 Ah/kg for zinc in seawater, and a utilisation factor of 0.90 for long slender stand-off anodes.
+</FormulaCard>
+
+where I_cm is the mean current demand in A, t_f the design life in years, 8760 the hours in a year, u the utilisation factor and ε the electrochemical capacity in Ah/kg.
+
+DNV-RP-B401 gives 2000 Ah/kg for aluminium anodes and 780 Ah/kg for zinc in seawater, and a utilisation factor of 0.90 for long slender stand-off anodes.
 
 Each anode must also deliver enough current at the end of life. Its output follows [Ohm's law](/electrical-engineering/ohms-law-kirchhoffs-laws/):
 
@@ -166,11 +208,19 @@ with E_c the design protective potential, E_a the anode closed circuit potential
 
 ## When to use which cathodic protection method
 
-Sacrificial anodes suit well coated structures with a modest current demand in low resistivity electrolytes: offshore jackets, ship hulls, short pipeline sections, tank bottoms and isolated fittings. They also suit places without reliable power, or where interference with neighbouring structures has to be avoided. Impressed current suits long pipelines, large or poorly coated structures and high resistivity soils, where the needed current is too large for galvanic anodes. Many ship hulls and some [offshore platforms](/petroleum-engineering/offshore-platform-types/) use impressed current for the same reason. The two are often combined, for example sacrificial anodes at isolating joints on a pipeline protected by impressed current.
+<Cards items={[
+  {"icon": "", "title": "Sacrificial anodes", "text": "Suit well coated structures with a modest current demand in low resistivity electrolytes: offshore jackets, ship hulls, short pipeline sections, tank bottoms and isolated fittings. They also suit places without reliable power, or where interference with neighbouring structures has to be avoided."},
+  {"icon": "", "title": "Impressed current", "text": "Suits long pipelines, large or poorly coated structures and high resistivity soils, where the needed current is too large for galvanic anodes. Many ship hulls and some [offshore platforms](/petroleum-engineering/offshore-platform-types/) use impressed current for the same reason."},
+  {"icon": "", "title": "Both combined", "text": "The two are often combined, for example sacrificial anodes at isolating joints on a pipeline protected by impressed current."},
+]} />
 
 ## Monitoring cathodic protection
 
-Pipelines carry test stations where an engineer measures the pipe potential against a portable reference electrode. Part of the reading is an IR drop through the soil, so on impressed current systems the rectifiers are switched off for an instant and the "instant off" potential is recorded, as described in SP0169. Close interval potential surveys along the route find poorly protected sections. Coating surveys and in-line inspection by [pipeline pigging](/petroleum-engineering/pipeline-pigging/) are used alongside these measurements. Cathodic protection current must also be kept separate from the safety [earthing](/electrical-engineering/electrical-earthing/) of plant, normally with isolating joints and decoupling devices.
+Pipelines carry test stations where an engineer measures the pipe potential against a portable reference electrode. Part of the reading is an IR drop through the soil, so on impressed current systems the rectifiers are switched off for an instant and the "instant off" potential is recorded, as described in SP0169.
+
+Close interval potential surveys along the route find poorly protected sections. Coating surveys and in-line inspection by [pipeline pigging](/petroleum-engineering/pipeline-pigging/) are used alongside these measurements.
+
+Cathodic protection current must also be kept separate from the safety [earthing](/electrical-engineering/electrical-earthing/) of plant, normally with isolating joints and decoupling devices.
 
 ## Cathodic protection interview and viva questions
 

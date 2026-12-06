@@ -2,15 +2,21 @@
 title: "Battery Management System (BMS): Functions and Working"
 description: "Battery management system explained: cell sensing, protection, SoC and SoH estimation, cell balancing, contactors and a worked EV pack example."
 pubDate: 2026-11-26
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-26
 discipline: renewable-energy
 subcategory: ev-charging
 focusKeyword: "battery management system"
 image: { src: /images/featured/what-is-battery-management-system.webp, alt: "Battery Management System (BMS): Functions and Working: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["NMC upper voltage", "about 4.2 V"]
+  - ["LFP upper voltage", "about 3.65 V"]
+  - ["Lower cut off", "2.5 to 3.0 V"]
+  - ["Usual link", "CAN"]
 tags: [battery-management-system, bms, lithium-ion, cell-balancing, state-of-charge]
 faq:
   - q: "Can a lithium-ion pack work without a BMS?"
@@ -33,14 +39,24 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Cards from '../../../components/v2/Cards.astro';
 
-A battery management system sits between the cells and everything that uses them: the motor inverter, the charger and the vehicle controller. Lithium-ion cells give high energy density, but each cell has to stay inside a narrow voltage and temperature window. An EV pack strings around a hundred cells in series, and the BMS watches each one, because the pack voltage alone cannot reveal one weak or overcharged cell.
+Every EV and home battery you have seen hides a small controller that most people never notice. A **battery management system** sits between the cells and everything that uses them: the motor inverter, the charger and the vehicle controller. Lithium-ion cells give high energy density, but each cell has to stay inside a narrow voltage and temperature window.
+
+An EV pack strings around a hundred cells in series, and the pack voltage alone cannot reveal one weak or overcharged cell, so the BMS watches each one. In this article we will go through what it measures, how it estimates SoC and SoH, how it balances cells and closes the contactors, and then work through a real pack example.
 
 <Featured src="/images/featured/what-is-battery-management-system.webp" alt="Battery Management System (BMS): Functions and Working: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Battery management system" kind="noun, renewable energy" lead="Five jobs it does">
 
-A **battery management system** (BMS) is the electronic controller that keeps a lithium-ion pack safe and usable. It measures every cell voltage, the pack current and cell temperatures, estimates state of charge and state of health, balances the cells, sets charge and discharge limits, and opens the contactors when a value goes outside the safe window.
+A **battery management system** (BMS) is the electronic controller that keeps a lithium-ion pack safe and usable.
+
+- Measures cell voltages, current, temperatures
+- Estimates SoC and SoH
+- Balances the cells
+- Sets charge and discharge current limits
+- Opens the contactors outside the safe window
 
 </Key>
 
@@ -104,24 +120,34 @@ A **battery management system** (BMS) is the electronic controller that keeps a 
 
 Andrea and Plett group the work of a BMS like this:
 
-- Sensing: every series cell voltage, the pack current through a shunt or Hall sensor, cell and coolant temperatures from thermistors, and the pack voltage on both sides of the contactors.
-- Protection: overvoltage, undervoltage, overcurrent, over and under temperature, and loss of insulation between the high voltage system and the chassis. The response is first a reduced current limit, and finally opening the contactors.
-- State estimation: state of charge (SoC), state of health (SoH) and the power the pack can deliver or accept right now.
-- Balancing: bringing cells in a series string back to the same SoC.
-- Thermal management: asking the cooling or heating system for more or less flow.
-- Communication and logging: sending limits and states to the vehicle controller and charger, usually over CAN, and storing faults and history.
+<Cards items={[
+  { icon: '', title: 'Sensing', text: 'Every series cell voltage, the pack current through a shunt or Hall sensor, cell and coolant temperatures from thermistors, and the pack voltage on both sides of the contactors.' },
+  { icon: '', title: 'Protection', text: 'Overvoltage, undervoltage, overcurrent, over and under temperature, and loss of insulation between the high voltage system and the chassis. The response is first a reduced current limit, and finally opening the contactors.' },
+  { icon: '', title: 'State estimation', text: 'State of charge (SoC), state of health (SoH) and the power the pack can deliver or accept right now.' },
+  { icon: '', title: 'Balancing', text: 'Bringing cells in a series string back to the same SoC.' },
+  { icon: '', title: 'Thermal management', text: 'Asking the cooling or heating system for more or less flow.' },
+  { icon: '', title: 'Communication and logging', text: 'Sending limits and states to the vehicle controller and charger, usually over CAN, and storing faults and history.' },
+]} />
 
 ## Why lithium-ion cells need a BMS
 
-A lithium-ion cell is only safe and long lived inside its window. The upper charge voltage is typically about 4.2 V for NMC cells and about 3.65 V for LFP cells, and the lower cut off is typically 2.5 to 3.0 V depending on chemistry; the cell datasheet gives the exact values. Overcharge can lead to lithium plating, gas generation and thermal runaway. Overdischarge can dissolve the copper current collector. Charging at low temperature also causes lithium plating, so the BMS cuts or blocks charge current when the cells are cold.
+A lithium-ion cell is only safe and long lived inside its window.
 
-In a series string the same current flows through every cell, but the cells differ slightly in capacity, self discharge and temperature. Over many cycles their SoC drifts apart. The weakest cell reaches the upper limit first on charge and the lower limit first on discharge, so it sets the usable capacity of the whole pack. The comparison of [lithium-ion and lead-acid batteries](/renewable-energy/lithium-ion-vs-lead-acid/) shows why lead-acid strings can get by with float charging and lithium-ion strings cannot.
+The upper charge voltage is typically about 4.2 V for NMC cells and about 3.65 V for LFP cells, and the lower cut off is typically 2.5 to 3.0 V depending on chemistry; the cell datasheet gives the exact values.
+
+Overcharge can lead to lithium plating, gas generation and thermal runaway. Overdischarge can dissolve the copper current collector. Charging at low temperature also causes lithium plating, so the BMS cuts or blocks charge current when the cells are cold.
+
+In a series string the same current flows through every cell, but the cells differ slightly in capacity, self discharge and temperature. Over many cycles their SoC drifts apart.
+
+The weakest cell reaches the upper limit first on charge and the lower limit first on discharge, so it sets the usable capacity of the whole pack. The comparison of [lithium-ion and lead-acid batteries](/renewable-energy/lithium-ion-vs-lead-acid/) shows why lead-acid strings can get by with float charging and lithium-ion strings cannot.
 
 ## BMS architectures
 
-- Centralised: one board with sense wires running to every cell. It is cheap for small packs, but the wiring gets heavy.
-- Distributed or modular: a cell monitoring chip, often called the analog front end (AFE), sits on each module. It measures cell voltages and temperatures and passes them over an isolated daisy chain link to a master controller. Most EV and stationary packs use this layout, including the racks in [battery energy storage systems](/renewable-energy/battery-energy-storage-systems/).
-- Wireless: the module monitors talk to the master by radio, so the daisy chain harness and its connectors are gone.
+<Cards items={[
+  { icon: '', title: 'Centralised', text: 'One board with sense wires running to every cell. It is cheap for small packs, but the wiring gets heavy.' },
+  { icon: '', title: 'Distributed or modular', text: 'A cell monitoring chip, often called the analog front end (AFE), sits on each module. It measures cell voltages and temperatures and passes them over an isolated daisy chain link to a master controller. Most EV and stationary packs use this layout, including the racks in [battery energy storage systems](/renewable-energy/battery-energy-storage-systems/).' },
+  { icon: '', title: 'Wireless', text: 'The module monitors talk to the master by radio, so the daisy chain harness and its connectors are gone.' },
+]} />
 
 Because the BMS can disconnect a high voltage battery, its safety functions are developed under ISO 26262 in road vehicles. Industrial lithium batteries are tested to IEC 62619, and UN ECE R100 covers the electric power train for vehicle approval.
 
@@ -129,9 +155,13 @@ Because the BMS can disconnect a high voltage battery, its safety functions are 
 
 State of charge is the remaining charge as a fraction of the present capacity. The basic method is coulomb counting:
 
+<FormulaCard title="Coulomb counting" legend={[["SoC(t)", "state of charge at time t"], ["Qn", "present cell capacity, Ah"], ["η", "coulombic efficiency"], ["i", "current, A (discharge positive)"]]}>
+
 $$
 SoC(t) = SoC(0) - \frac{1}{Q_n} \int_0^t \eta \, i(\tau)\, d\tau
 $$
+
+</FormulaCard>
 
 with discharge current positive, Qn the present cell capacity in Ah and η the coulombic efficiency. It is simple, but any offset in the current sensor adds up over time, and so does an error in the starting SoC.
 

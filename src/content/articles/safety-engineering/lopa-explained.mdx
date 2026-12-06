@@ -2,15 +2,21 @@
 title: "Layer of Protection Analysis (LOPA) Explained"
 description: "LOPA explained: initiating events, independent protection layers, PFD values, mitigated frequency, tolerable risk and finding the required SIL."
 pubDate: 2026-11-12
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-12
 discipline: safety-engineering
 subcategory: risk-assessment
 focusKeyword: "lopa"
 image: { src: /images/featured/lopa-explained.webp, alt: "Layer of Protection Analysis (LOPA) Explained: featured diagram" }
-featuredInline: true
 format: explanation
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Formalised", "CCPS, 2001"]
+  - ["BPCS or operator IPL", "PFD 0.1"]
+  - ["Relief valve IPL", "PFD 0.01"]
+  - ["Used under", "IEC 61511"]
 tags: [lopa, risk-assessment, independent-protection-layer, sil, process-safety]
 faq:
   - q: "Is LOPA a qualitative or quantitative method?"
@@ -31,14 +37,23 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-**LOPA**, or layer of protection analysis, sits between a qualitative hazard study and a full quantitative risk assessment. A [HAZOP study](/safety-engineering/hazop-study/) finds the scenarios; LOPA puts order of magnitude numbers on them and asks a simple question: are the existing safeguards enough? It was formalised by the Center for Chemical Process Safety (CCPS) in 2001 and is the most common way to set the required [safety integrity level](/safety-engineering/safety-integrity-level/) of a safety instrumented function under IEC 61511.
+After a [HAZOP study](/safety-engineering/hazop-study/) you are left with a long list of scenarios and one question: are the existing safeguards enough? **LOPA**, or layer of protection analysis, answers it by putting order of magnitude numbers on each scenario. It sits between a qualitative hazard study and a full quantitative risk assessment.
+
+LOPA was formalised by the Center for Chemical Process Safety (CCPS) in 2001 and is the most common way to set the required [safety integrity level](/safety-engineering/safety-integrity-level/) of a safety instrumented function under IEC 61511. In this article we will build the LOPA equation, see what makes a layer independent, and find the SIL for a reactor overpressure case.
 
 <Featured src="/images/featured/lopa-explained.webp" alt="Layer of Protection Analysis (LOPA) Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="LOPA" kind="noun, process safety" lead="Four steps per scenario">
 
-**LOPA** (layer of protection analysis) is a semi-quantitative risk assessment method that takes one hazard scenario, estimates how often its initiating event occurs, multiplies that frequency by the probability of failure on demand of each **independent protection layer**, and compares the mitigated frequency with a tolerable target to decide whether more protection, such as a SIF, is needed.
+**LOPA** (layer of protection analysis) is a semi-quantitative risk assessment method that looks at one hazard scenario at a time.
+
+- Estimate initiating event frequency
+- Multiply by each IPL's PFD
+- Compare with tolerable frequency
+- Close any gap, often with a new SIF
 
 </Key>
 
@@ -46,10 +61,12 @@ import QA from '../../../components/v2/QA.astro';
 
 A LOPA study looks at one **cause and consequence pair** at a time. Each pair is a scenario, for example "level control valve fails open, tank overfills, flammable liquid is released". For each scenario the team records:
 
-- **Initiating event (IE):** the failure or error that starts the sequence, with a frequency per year.
-- **Enabling conditions and conditional modifiers:** probabilities such as the fraction of time the unit is in the hazardous mode, or the chance of ignition or of people being present. CCPS 2015 gives guidance on when these may be used.
-- **Independent protection layers (IPLs):** safeguards that can stop the scenario on their own, each with a **probability of failure on demand (PFD)**.
-- **Consequence and tolerable frequency:** the severity of the outcome and the maximum frequency the company will accept for it.
+<Cards items={[
+  { icon: '', title: 'Initiating event (IE)', text: 'The failure or error that starts the sequence, with a frequency per year.' },
+  { icon: '', title: 'Enabling conditions and conditional modifiers', text: 'Probabilities such as the fraction of time the unit is in the hazardous mode, or the chance of ignition or of people being present. CCPS 2015 gives guidance on when these may be used.' },
+  { icon: '', title: 'Independent protection layers (IPLs)', text: 'Safeguards that can stop the scenario on their own, each with a probability of failure on demand (PFD).' },
+  { icon: '', title: 'Consequence and tolerable frequency', text: 'The severity of the outcome and the maximum frequency the company will accept for it.' },
+]} />
 
 The output is the **mitigated event frequency**. If it is above the tolerable frequency, the gap must be closed, often by adding or upgrading a safety instrumented function (SIF).
 
@@ -57,9 +74,13 @@ The output is the **mitigated event frequency**. If it is above the tolerable fr
 
 The mitigated frequency of a consequence for one scenario is the initiating event frequency multiplied by every probability that must line up for the consequence to happen:
 
+<FormulaCard title="Mitigated event frequency" legend={[["fC", "mitigated consequence frequency, per year"], ["fIE", "initiating event frequency, per year"], ["Pj", "enabling conditions and conditional modifiers"], ["PFDi", "probability that IPL i fails on demand"]]}>
+
 $$
 f_C = f_{IE} \times \prod_j P_j \times \prod_i PFD_i
 $$
+
+</FormulaCard>
 
 where f_IE is the initiating event frequency in events per year, P_j are enabling conditions and conditional modifiers, and PFD_i is the probability that IPL i fails when demanded. Each IPL gives a risk reduction factor:
 
@@ -114,15 +135,19 @@ Because LOPA values are rounded to powers of ten, the method is often done by ad
 <figcaption>LOPA event path: the initiating event frequency is reduced by each independent protection layer before reaching the consequence.</figcaption>
 </figure>
 
-The figure shows typical layers in the order they act. The PFD values marked are the generic values given in CCPS 2001; a SIF takes a value from its SIL band. In a real scenario only the layers that actually prevent that consequence are credited. A dike, for example, mitigates the spread of a spill but does not prevent an overpressure.
+The figure shows typical layers in the order they act. The PFD values marked are the generic values given in CCPS 2001; a SIF takes a value from its SIL band.
+
+In a real scenario only the layers that actually prevent that consequence are credited. A dike, for example, mitigates the spread of a spill but does not prevent an overpressure.
 
 ## What makes a layer independent
 
 Not every safeguard is an IPL. CCPS sets out core attributes that a safeguard must meet before it can be credited:
 
-- **Effective:** it can detect the condition and act in time to prevent the consequence, with enough capacity.
-- **Independent:** it does not share components with the initiating event or with other IPLs claimed in the same scenario.
-- **Auditable:** its performance can be checked by testing, inspection and records.
+<Cards items={[
+  { icon: '', title: 'Effective', text: 'It can detect the condition and act in time to prevent the consequence, with enough capacity.' },
+  { icon: '', title: 'Independent', text: 'It does not share components with the initiating event or with other IPLs claimed in the same scenario.' },
+  { icon: '', title: 'Auditable', text: 'Its performance can be checked by testing, inspection and records.' },
+]} />
 
 Items such as training, procedures, maintenance programmes and fire protection that only acts after a release are usually treated as safeguards that support IPLs, not as IPLs themselves.
 
@@ -143,7 +168,9 @@ The values below are the generic order of magnitude figures published in CCPS 20
 
 ## Tolerable risk criteria
 
-LOPA needs a target. Each company sets its own tolerable frequency for each consequence category, often linked to the severity rows of its [risk matrix](/safety-engineering/risk-matrix/). For individual risk, the UK HSE R2P2 framework treats a fatality risk of 1 in 1000 per year as the boundary of intolerable risk for workers and 1 in a million per year as broadly acceptable, with ALARP in between. Scenario targets for severe consequences are therefore set well below the worker limit, because one person is exposed to many scenarios.
+LOPA needs a target. Each company sets its own tolerable frequency for each consequence category, often linked to the severity rows of its [risk matrix](/safety-engineering/risk-matrix/).
+
+For individual risk, the UK HSE R2P2 framework treats a fatality risk of 1 in 1000 per year as the boundary of intolerable risk for workers and 1 in a million per year as broadly acceptable, with ALARP in between. Scenario targets for severe consequences are therefore set well below the worker limit, because one person is exposed to many scenarios.
 
 <Example>
 <dl>
@@ -175,7 +202,9 @@ Many companies would specify the SIF to a PFD target with some margin below 0.02
 
 **Strengths:** quicker than full quantitative analysis, more consistent than a risk matrix alone, gives a clear documented basis for each SIL, and highlights safeguards that do not qualify as independent.
 
-**Limitations:** it depends on the scenario list from the hazard study, uses generic data that may not suit a specific plant, and can hide common cause failures if independence is not checked carefully. It is not suited to complex scenarios with many interacting failures, where fault tree analysis or [FMEA](/safety-engineering/fmea-explained/) gives more insight. Results also depend on IPLs being maintained and tested as assumed, which links LOPA to [reliability and availability](/safety-engineering/mtbf-mttr-availability/) management during operation.
+**Limitations:** it depends on the scenario list from the hazard study, uses generic data that may not suit a specific plant, and can hide common cause failures if independence is not checked carefully.
+
+It is not suited to complex scenarios with many interacting failures, where fault tree analysis or [FMEA](/safety-engineering/fmea-explained/) gives more insight. Results also depend on IPLs being maintained and tested as assumed, which links LOPA to [reliability and availability](/safety-engineering/mtbf-mttr-availability/) management during operation.
 
 ## LOPA interview and viva questions
 

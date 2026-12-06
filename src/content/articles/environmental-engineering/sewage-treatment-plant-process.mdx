@@ -2,15 +2,21 @@
 title: "Sewage Treatment Plant Process Explained"
 description: "How a sewage treatment plant works: screening, grit removal, primary settling, activated sludge, disinfection and sludge handling, with a design example."
 pubDate: 2026-11-12
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-12
 discipline: environmental-engineering
 subcategory: wastewater-treatment
 focusKeyword: "sewage treatment plant"
 image: { src: /images/featured/sewage-treatment-plant-process.webp, alt: "Sewage Treatment Plant Process Explained: featured diagram" }
-featuredInline: true
 format: explanation
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Primary detention", "1.5 to 2.5 h"]
+  - ["Primary TSS removal", "50 to 70%"]
+  - ["Primary BOD removal", "25 to 40%"]
+  - ["US BOD5 limit", "30 mg/L"]
 tags: [wastewater-treatment, sewage-treatment-plant, primary-clarifier, disinfection, sludge-treatment]
 faq:
   - q: "What is the difference between a sewage treatment plant and an effluent treatment plant?"
@@ -30,14 +36,24 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-A sewage treatment plant (STP) takes the used water from toilets, kitchens, bathrooms and laundries, collected by the sewer network, and cleans it in a fixed sequence of physical, biological and sometimes chemical steps. Each unit removes a different kind of pollutant, and each one protects the units downstream. This article walks through the whole train from the inlet screen to the outfall, explains what every stage removes, and works through a primary clarifier sizing example. The biological stage itself is covered in depth in the [activated sludge process](/environmental-engineering/activated-sludge-process/) article, and drinking water plants, which treat much cleaner raw water, are covered in the [water treatment process](/environmental-engineering/water-treatment-process/).
+Every time you flush a toilet, or use water in a kitchen, bathroom or laundry, it travels through the sewer network to a **sewage treatment plant** (STP). There it is cleaned in a fixed sequence of physical, biological and sometimes chemical steps, where each unit removes a different kind of pollutant and protects the units downstream.
+
+In this article we will walk the whole train from the inlet screen to the outfall, see what every stage removes, and size a primary clarifier. The biological stage is covered in depth in the [activated sludge process](/environmental-engineering/activated-sludge-process/) article, and drinking water plants, which treat much cleaner raw water, in the [water treatment process](/environmental-engineering/water-treatment-process/).
 
 <Featured src="/images/featured/sewage-treatment-plant-process.webp" alt="Sewage Treatment Plant Process Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Sewage treatment plant" kind="noun, environmental engineering" lead="Five stages to remember">
 
-A **sewage treatment plant** is a facility that removes solids, organic matter and pathogens from municipal wastewater so it can be safely discharged or reused. Sewage passes through screens and grit chambers, primary clarifiers, a biological stage such as activated sludge with secondary clarifiers, and disinfection, while separated sludge is thickened, digested and dewatered.
+A **sewage treatment plant** is a facility that removes solids, organic matter and pathogens from municipal wastewater so it can be safely discharged or reused.
+
+- Screens and grit chambers
+- Primary clarifiers
+- Biological stage, secondary clarifiers
+- Disinfection before discharge
+- Sludge thickened, digested, dewatered
 
 </Key>
 
@@ -45,12 +61,14 @@ A **sewage treatment plant** is a facility that removes solids, organic matter a
 
 Raw municipal sewage is more than 99% water. The remaining fraction is what the plant has to deal with:
 
-- **Coarse solids:** rags, plastics, sanitary products and debris that would block pumps and pipes.
-- **Grit:** sand, gravel and other heavy inorganic particles that wear pumps and fill tanks.
-- **Suspended solids (TSS):** organic and inorganic particles, part of which settle under gravity.
-- **Biodegradable organic matter:** measured as BOD (biochemical oxygen demand) or COD. If discharged untreated, it consumes dissolved oxygen in rivers and kills fish.
-- **Nutrients:** nitrogen and phosphorus, which cause algal blooms (eutrophication) in lakes and coastal water.
-- **Pathogens:** bacteria, viruses and parasites from human waste.
+<Cards items={[
+  { icon: '', title: 'Coarse solids', text: 'Rags, plastics, sanitary products and debris that would block pumps and pipes.' },
+  { icon: '', title: 'Grit', text: 'Sand, gravel and other heavy inorganic particles that wear pumps and fill tanks.' },
+  { icon: '', title: 'Suspended solids (TSS)', text: 'Organic and inorganic particles, part of which settle under gravity.' },
+  { icon: '', title: 'Biodegradable organic matter', text: 'Measured as BOD (biochemical oxygen demand) or COD. If discharged untreated, it consumes dissolved oxygen in rivers and kills fish.' },
+  { icon: '', title: 'Nutrients', text: 'Nitrogen and phosphorus, which cause algal blooms (eutrophication) in lakes and coastal water.' },
+  { icon: '', title: 'Pathogens', text: 'Bacteria, viruses and parasites from human waste.' },
+]} />
 
 Metcalf & Eddy classify medium strength untreated domestic wastewater as having BOD and TSS concentrations in the low hundreds of mg/L. The plant is designed to bring these down to the limits set by the discharge regulator.
 
@@ -108,29 +126,41 @@ Metcalf & Eddy classify medium strength untreated domestic wastewater as having 
 
 ### 1. Screening
 
-Sewage first passes through **bar screens**. Coarse screens with openings of several millimetres up to about 150 mm catch rags and large objects, and fine screens with openings below about 6 mm catch smaller debris (Metcalf & Eddy). Mechanically raked screens lift the **screenings** onto a conveyor for washing, compaction and disposal. Screening protects every pump and pipe downstream, which is why it always comes first.
+Sewage first passes through **bar screens**. Coarse screens with openings of several millimetres up to about 150 mm catch rags and large objects, and fine screens with openings below about 6 mm catch smaller debris (Metcalf & Eddy).
+
+Mechanically raked screens lift the **screenings** onto a conveyor for washing, compaction and disposal. Screening protects every pump and pipe downstream, which is why it always comes first.
 
 ### 2. Grit removal
 
-In the **grit chamber**, the flow is slowed so that heavy sand and gravel settle while lighter organic solids stay in suspension and continue to the next stage. Horizontal flow channels hold the velocity near 0.3 m/s; aerated and vortex chambers use a spiral flow pattern for the same purpose. Removed grit is washed and sent to landfill. Without this step, grit abrades [centrifugal pumps](/mechanical-engineering/centrifugal-pump-working-principle/) and builds up in digesters.
+In the **grit chamber**, the flow is slowed so that heavy sand and gravel settle while lighter organic solids stay in suspension and continue to the next stage. Horizontal flow channels hold the velocity near 0.3 m/s; aerated and vortex chambers use a spiral flow pattern for the same purpose.
+
+Removed grit is washed and sent to landfill. Without this step, grit abrades [centrifugal pumps](/mechanical-engineering/centrifugal-pump-working-principle/) and builds up in digesters.
 
 ### 3. Primary sedimentation
 
-The **primary clarifier** is a large circular or rectangular tank where the sewage stands quietly for about 1.5 to 2.5 hours. Settleable solids sink to the floor as **primary sludge**, and grease and scum float and are skimmed off. Metcalf & Eddy report that well designed primary tanks remove about 50 to 70% of suspended solids and 25 to 40% of BOD. The main design parameter is the **surface overflow rate**, the flow divided by the tank's plan area.
+The **primary clarifier** is a large circular or rectangular tank where the sewage stands quietly for about 1.5 to 2.5 hours. Settleable solids sink to the floor as **primary sludge**, and grease and scum float and are skimmed off.
+
+Metcalf & Eddy report that well designed primary tanks remove about 50 to 70% of suspended solids and 25 to 40% of BOD. The main design parameter is the **surface overflow rate**, the flow divided by the tank's plan area.
 
 ### 4. Secondary (biological) treatment
 
-The settled sewage still contains dissolved and colloidal organic matter that gravity cannot remove. In the **aeration tank**, a dense population of bacteria, the activated sludge, consumes this organic matter using oxygen supplied by diffusers or surface aerators. The mixed liquor then flows to the **secondary clarifier**, where the biomass settles. Most of it is pumped back to the aeration tank inlet as **return activated sludge (RAS)** to keep the bacterial population high, and the surplus is removed as **waste activated sludge (WAS)**.
+The settled sewage still contains dissolved and colloidal organic matter that gravity cannot remove. In the **aeration tank**, a dense population of bacteria, the activated sludge, consumes this organic matter using oxygen supplied by diffusers or surface aerators.
+
+The mixed liquor then flows to the **secondary clarifier**, where the biomass settles. Most of it is pumped back to the aeration tank inlet as **return activated sludge (RAS)** to keep the bacterial population high, and the surplus is removed as **waste activated sludge (WAS)**.
 
 Activated sludge is the most common choice, but CPHEEO lists other secondary technologies used in Indian STPs, including sequencing batch reactors (SBR), moving bed biofilm reactors (MBBR), trickling filters, upflow anaerobic sludge blanket (UASB) reactors and waste stabilisation ponds.
 
 ### 5. Tertiary treatment and disinfection
 
-Where the receiving water is sensitive or the effluent is reused, the secondary effluent is polished by sand or cloth filtration, nutrient removal or membranes. Before discharge, it is usually **disinfected** with chlorine in a contact tank or with ultraviolet (UV) lamps to reduce pathogens. Chlorinated effluent may need dechlorination to protect aquatic life. The treated water then flows to the **outfall** in a river, lake or sea, or to a reuse network for irrigation, cooling or flushing.
+Where the receiving water is sensitive or the effluent is reused, the secondary effluent is polished by sand or cloth filtration, nutrient removal or membranes. Before discharge, it is usually **disinfected** with chlorine in a contact tank or with ultraviolet (UV) lamps to reduce pathogens.
+
+Chlorinated effluent may need dechlorination to protect aquatic life. The treated water then flows to the **outfall** in a river, lake or sea, or to a reuse network for irrigation, cooling or flushing.
 
 ### 6. Sludge treatment
 
-Primary sludge and WAS are mostly water. They are **thickened** by gravity or flotation, **stabilised** by anaerobic digestion (which produces methane rich biogas) or aerobic digestion, and **dewatered** in centrifuges, belt presses or drying beds. Liquid removed during sludge processing is returned to the head of the plant. Handling sludge is a large share of an STP's operating cost.
+Primary sludge and WAS are mostly water. They are **thickened** by gravity or flotation, **stabilised** by anaerobic digestion (which produces methane rich biogas) or aerobic digestion, and **dewatered** in centrifuges, belt presses or drying beds.
+
+Liquid removed during sludge processing is returned to the head of the plant. Handling sludge is a large share of an STP's operating cost.
 
 ## Sewage treatment plant effluent standards
 
@@ -149,9 +179,13 @@ The EU directive adds nitrogen and phosphorus limits for discharges to sensitive
 
 The surface overflow rate of a clarifier and the hydraulic retention time of any tank are:
 
+<FormulaCard title="Surface overflow rate and retention time" legend={[["SOR", "surface overflow rate, m³/m²·d"], ["Q", "flow, m³/d"], ["A", "tank plan area, m²"], ["t", "hydraulic retention time"], ["V", "tank volume, m³"]]}>
+
 $$
 SOR = \frac{Q}{A} \qquad t = \frac{V}{Q}
 $$
+
+</FormulaCard>
 
 The removal efficiency of a unit or the whole plant for BOD or TSS is:
 
@@ -187,7 +221,23 @@ $$
 
 ## Operating a sewage treatment plant well
 
-Good performance depends on steady operation as much as on design. Operators check the screens and grit system daily, keep primary sludge pumped out before it turns septic, control dissolved oxygen in the aeration tank, adjust the RAS and WAS rates to hold the target sludge age, and watch the sludge blanket in the secondary clarifier. Flow and level measurement at the inlet, accurate [material balances](/chemical-engineering/material-balance/) across the plant, and regular laboratory BOD and TSS tests reveal problems early. Energy use is dominated by aeration, so blower control based on dissolved oxygen is one of the most effective savings measures.
+Good performance depends on steady operation as much as on design.
+
+Operators keep the plant on track with routine checks:
+
+<div class="v2-do">
+
+- **Screens and grit:** check the screens and grit system daily.
+- **Primary sludge:** keep it pumped out before it turns septic.
+- **Dissolved oxygen:** control it in the aeration tank.
+- **RAS and WAS rates:** adjust them to hold the target sludge age.
+- **Sludge blanket:** watch it in the secondary clarifier.
+
+</div>
+
+Flow and level measurement at the inlet, accurate [material balances](/chemical-engineering/material-balance/) across the plant, and regular laboratory BOD and TSS tests reveal problems early.
+
+Energy use is dominated by aeration, so blower control based on dissolved oxygen is one of the most effective savings measures.
 
 ## Sewage treatment plant interview and viva questions
 

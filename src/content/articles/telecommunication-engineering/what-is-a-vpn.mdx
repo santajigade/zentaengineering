@@ -2,15 +2,20 @@
 title: "What Is a VPN? Types, Protocols and How It Works"
 description: "What a VPN is and how it works: tunnelling, encryption, IPsec, TLS and WireGuard, remote access vs site-to-site, with a worked MTU overhead example."
 pubDate: 2026-11-30
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-30
 discipline: telecommunication-engineering
 subcategory: network-security
 focusKeyword: "vpn"
 image: { src: /images/featured/what-is-a-vpn.webp, alt: "What Is a VPN? Types, Protocols and How It Works: featured diagram" }
-featuredInline: true
 format: explanation
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Ethernet MTU", "1500 bytes"]
+  - ["IPsec ESP max inner packet", "1446 B"]
+  - ["WireGuard max inner packet", "1440 B"]
 tags: [vpn, ipsec, wireguard, network-security, tunnelling]
 faq:
   - q: "Does a VPN make me anonymous online?"
@@ -37,17 +42,23 @@ import Steps from '../../../components/Steps.astro';
 import More from '../../../components/More.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 import QA from '../../../components/v2/QA.astro';
 
-A VPN lets a laptop in a hotel reach a file server in the office, or lets two plants share one private address plan over the public internet. Nobody on the networks in between can read or alter the traffic without being detected.
+A **VPN** is what lets your laptop in a hotel reach a file server in the office, or lets two plants share one private address plan over the public internet. Nobody on the networks in between can read or alter the traffic without being detected.
 
-Three protocol families are in use today: IPsec, TLS and WireGuard. All of them add headers, and those headers change the largest packet you can send.
+In this article we will follow a packet through the tunnel and compare the three protocol families in use today: IPsec, TLS and WireGuard. All of them add headers, so you will also work out how those headers shrink the largest packet you can send.
 
 <Featured src="/images/featured/what-is-a-vpn.webp" alt="What Is a VPN? Types, Protocols and How It Works: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="VPN" kind="noun, network security" lead="Four things to remember">
 
-A **VPN** (virtual private network) is an encrypted tunnel across a shared network such as the internet. Each private packet is encrypted, authenticated and wrapped inside a new outer packet, so it travels between a client and a gateway, or between two sites, as if both ends shared one private network.
+A **VPN** (virtual private network) is an encrypted tunnel across a shared network such as the internet, between a client and a gateway or between two sites.
+
+- Packets encrypted and authenticated
+- Wrapped in a new outer packet
+- IPsec, TLS and WireGuard
+- Headers shrink the MTU
 
 </Key>
 
@@ -191,9 +202,13 @@ IPsec and WireGuard protect IP packets, so any application above them is covered
 
 VPN headers make the packet bigger, but the link MTU (1500 bytes on standard Ethernet) stays the same, so the largest inner packet shrinks by the overhead.
 
+<FormulaCard title="ESP tunnel overhead" legend={[['O', 'overhead, bytes'], ['H_IP', 'outer IP header (20 B for IPv4)'], ['8', 'SPI and sequence number, bytes'], ['IV', 'initialisation vector (8 B for AES-GCM)'], ['P', 'padding, bytes'], ['2', 'pad length and next header, bytes'], ['ICV', 'integrity tag (16 B)']]}>
+
 $$
 O_{ESP} = H_{IP} + 8 + IV + P + 2 + ICV
 $$
+
+</FormulaCard>
 
 $$
 L_{max} = MTU - O \qquad MSS = L_{max} - 40 \qquad \eta = \frac{L}{L + O}
@@ -238,9 +253,13 @@ This is the most common VPN fault. Pages that half load and file transfers that 
 
 ## What a VPN does not protect
 
-- The endpoints: malware on the client travels through the tunnel just like normal traffic, so endpoint security still matters.
-- Traffic after the gateway: once decrypted, packets are plain on the LAN or on the far side of a commercial VPN service.
-- Weak authentication: a stolen password on a remote access VPN gives an attacker the same access as the user, so certificates or multi-factor login are the usual protection.
+<div class="v2-dont">
+
+- **The endpoints:** malware on the client travels through the tunnel just like normal traffic, so endpoint security still matters.
+- **Traffic after the gateway:** once decrypted, packets are plain on the LAN or on the far side of a commercial VPN service.
+- **Weak authentication:** a stolen password on a remote access VPN gives an attacker the same access as the user, so certificates or multi-factor login are the usual protection.
+
+</div>
 
 A VPN complements network segmentation such as [VLANs](/telecommunication-engineering/vlan-explained/) and a sound [IP addressing plan](/telecommunication-engineering/ip-addressing-and-subnetting/). The two sites must not use the same private subnet, or routing across the tunnel fails.
 

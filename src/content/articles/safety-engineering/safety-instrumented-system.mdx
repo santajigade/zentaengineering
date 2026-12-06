@@ -2,15 +2,21 @@
 title: "Safety Instrumented System (SIS) Basics"
 description: "Safety instrumented system basics: sensors, logic solver, final elements, voting, IEC 61511 lifecycle, proof testing and a PFDavg worked example."
 pubDate: 2026-11-19
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-19
 discipline: safety-engineering
 subcategory: functional-safety
 focusKeyword: "safety instrumented system"
 image: { src: /images/featured/safety-instrumented-system.webp, alt: "Safety Instrumented System (SIS) Basics: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Standard", "IEC 61511"]
+  - ["Subsystems", "sensor, logic, final element"]
+  - ["PFDavg, 1oo1", "λDU × TI ÷ 2"]
+  - ["Common voting", "1oo2, 2oo3"]
 tags: [functional-safety, sis, iec-61511, sif, pfd, voting]
 faq:
   - q: "Can the basic process control system also act as the SIS?"
@@ -31,14 +37,24 @@ import Example from '../../../components/Example.astro';
 import Calculator from '../../../components/Calculator.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import Steps from '../../../components/Steps.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-A safety instrumented system is the last automatic layer that stops a process before a hazard such as overpressure, overfilling or a runaway reaction becomes an accident. It sits behind the basic process control system (BPCS) and the operator, and in front of mechanical devices such as relief valves. This article explains what an SIS is made of, how it is designed and tested, and how its reliability is calculated.
+When a vessel pressure keeps rising and the control system and operator have not stopped it, something still has to act. A **safety instrumented system** is the last automatic layer that stops a process before a hazard such as overpressure, overfilling or a runaway reaction becomes an accident.
+
+It sits behind the basic process control system (BPCS) and the operator, and in front of mechanical devices such as relief valves. In this article we will look at what an SIS is made of, how it is designed and tested, and how to calculate its reliability.
 
 <Featured src="/images/featured/safety-instrumented-system.webp" alt="Safety Instrumented System (SIS) Basics: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Safety instrumented system" kind="noun, functional safety" lead="Four things to remember">
 
-A **safety instrumented system** (SIS) is an independent automatic protection system that detects a dangerous process condition with sensors, decides in a safety logic solver and drives final elements such as shutdown valves to a safe state. It implements one or more safety instrumented functions, each designed to a required SIL under IEC 61511.
+A **safety instrumented system** (SIS) is an independent automatic protection system that drives a process to a safe state when it detects a dangerous condition.
+
+- Sensors, logic solver, final elements
+- Independent of the BPCS
+- One or more SIFs
+- Each SIF meets a SIL
 
 </Key>
 
@@ -48,9 +64,11 @@ The BPCS keeps the process at its normal operating point. The SIS does nothing d
 
 IEC 61511-1 defines three related terms:
 
-- **Safety instrumented system (SIS):** the complete system of sensors, logic solvers and final elements.
-- **Safety instrumented function (SIF):** one protective action with a stated trip point, response time and safe state, such as "close XV-101 when PT-101 exceeds 18 barg".
-- **Safety integrity level (SIL):** the required reliability of each SIF, explained in detail in [safety integrity level (SIL)](/safety-engineering/safety-integrity-level/).
+<Cards items={[
+  { icon: '', title: 'Safety instrumented system (SIS)', text: 'The complete system of sensors, logic solvers and final elements.' },
+  { icon: '', title: 'Safety instrumented function (SIF)', text: 'One protective action with a stated trip point, response time and safe state, such as close XV-101 when PT-101 exceeds 18 barg.' },
+  { icon: '', title: 'Safety integrity level (SIL)', text: 'The required reliability of each SIF, explained in detail in [safety integrity level (SIL)](/safety-engineering/safety-integrity-level/).' },
+]} />
 
 The need for each SIF and its target SIL usually come from a hazard study such as a [HAZOP](/safety-engineering/hazop-study/) followed by [layer of protection analysis (LOPA)](/safety-engineering/lopa-explained/).
 
@@ -84,11 +102,15 @@ The need for each SIF and its target SIL usually come from a hazard study such a
 
 ### Sensors
 
-Transmitters or switches measure the hazardous variable: pressure, level, temperature, flow, gas concentration or flame. SIS sensors are separate from the BPCS sensors, are selected as suitable for the SIL (by certification to IEC 61508 or by documented prior use), and are often redundant. Good [pressure measurement](https://www.instrumentationblog.in/category/process-instrumentation/pressure-measurement/) practice, such as correct impulse lines and range selection, matters as much as the device rating.
+Transmitters or switches measure the hazardous variable: pressure, level, temperature, flow, gas concentration or flame.
+
+SIS sensors are separate from the BPCS sensors, are selected as suitable for the SIL (by certification to IEC 61508 or by documented prior use), and are often redundant. Good [pressure measurement](https://www.instrumentationblog.in/category/process-instrumentation/pressure-measurement/) practice, such as correct impulse lines and range selection, matters as much as the device rating.
 
 ### Logic solver
 
-The logic solver is usually a safety PLC certified to IEC 61508, with internal diagnostics, redundant processors and a protected application program. Relay and solid state logic are also used for simple systems. It compares inputs with trip points, applies voting, and drives outputs. It must be separate from the control system; the differences between a control system and a safety system are explained in [PLC vs DCS](/automation-robotics/plc-vs-dcs/).
+The logic solver is usually a safety PLC certified to IEC 61508, with internal diagnostics, redundant processors and a protected application program. Relay and solid state logic are also used for simple systems.
+
+It compares inputs with trip points, applies voting, and drives outputs. It must be separate from the control system; the differences between a control system and a safety system are explained in [PLC vs DCS](/automation-robotics/plc-vs-dcs/).
 
 ### Final elements
 
@@ -121,6 +143,8 @@ Redundancy is limited by **common cause failures**, such as plugged impulse line
 
 IEC 61511 manages the SIS through a lifecycle so that errors in specification, which cause many failures, are caught early:
 
+<Steps>
+
 1. Hazard and risk assessment, giving the list of SIFs and their target SILs.
 2. **Safety requirements specification (SRS):** trip points, safe states, response times, voting, bypass rules, proof test intervals and spurious trip targets.
 3. Design and engineering, including SIL verification of each SIF.
@@ -128,15 +152,21 @@ IEC 61511 manages the SIS through a lifecycle so that errors in specification, w
 5. Operation and maintenance, including proof testing, bypass control and management of change.
 6. Modification and decommissioning under the same discipline.
 
+</Steps>
+
 Functional safety assessments and audits at defined stages confirm the work was done as planned.
 
 ## Reliability of a safety instrumented system
 
 A low demand SIF is judged by its **average probability of failure on demand (PFDavg)**. Dangerous undetected failures (rate λDU) stay hidden until a proof test finds them, so the probability grows during each test interval TI. The simplified equations in IEC 61508-6 and ISA-TR84.00.02, ignoring repair time and diagnostics, are:
 
+<FormulaCard title="PFDavg of a 1oo1 device" legend={[["PFDavg", "average probability of failure on demand"], ["λDU", "dangerous undetected failure rate, per year"], ["TI", "proof test interval, years"]]}>
+
 $$
 PFD_{avg,1oo1} = \frac{\lambda_{DU}\,TI}{2}
 $$
+
+</FormulaCard>
 
 $$
 PFD_{avg,1oo2} = \frac{(\lambda_{DU}\,TI)^2}{3} + \frac{\beta\,\lambda_{DU}\,TI}{2}
@@ -180,10 +210,14 @@ The example shows a typical result: the common cause term dominates the redundan
 
 An SIS degrades silently, so operation matters as much as design:
 
+<div class="v2-do">
+
 - **Proof tests** at the interval in the SRS find dangerous undetected failures. A full test moves the valve and checks stroke time; partial stroke testing can find some valve faults between full tests.
 - **Bypasses and overrides** are controlled by permit, time limited, alarmed and logged, with compensating measures during the bypass.
 - **Demand and trip records** are reviewed to compare actual failure rates with design assumptions.
 - **Management of change** applies to trip points, logic and device replacements.
+
+</div>
 
 Failure logic for complex systems can be checked with [fault tree analysis](/safety-engineering/fault-tree-analysis/).
 

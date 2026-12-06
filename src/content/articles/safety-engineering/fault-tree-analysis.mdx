@@ -2,15 +2,20 @@
 title: "Fault Tree Analysis (FTA) Explained: Gates and Cut Sets"
 description: "Fault tree analysis explained: top events, AND and OR gates, symbols, minimal cut sets, probability formulas and a worked pump system example."
 pubDate: 2026-11-16
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-16
 discipline: safety-engineering
 subcategory: fmea
 focusKeyword: "fault tree analysis"
 image: { src: /images/featured/fault-tree-analysis.webp, alt: "Fault Tree Analysis (FTA) Explained: Gates and Cut Sets: featured diagram" }
-featuredInline: true
 format: explanation
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Developed", "1961 to 1962, Bell Labs"]
+  - ["Standard", "IEC 61025"]
+  - ["Handbook", "NUREG-0492"]
 tags: [fault-tree-analysis, fta, reliability, risk-analysis, cut-sets]
 faq:
   - q: "What is the difference between fault tree analysis and FMEA?"
@@ -30,20 +35,31 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import Steps from '../../../components/Steps.astro';
 
-Fault tree analysis is one of the most widely used tools in system safety and reliability engineering. It answers a precise question: what has to go wrong, and in what combination, for this specific accident or failure to happen? The method was developed in 1961 and 1962 at Bell Telephone Laboratories for the US Air Force Minuteman launch control system, then adopted by Boeing, the nuclear industry and NASA. Today it is standardised in IEC 61025 and used in process plants, aircraft, rail signalling, medical devices and functional safety studies.
+Read a safety study for a process plant, an aircraft or a rail signalling system and you will often meet a tree of boxes and gates. That is **fault tree analysis**, a core tool of system safety and reliability engineering. It answers a precise question: what has to go wrong, and in what combination, for this specific accident or failure to happen?
+
+The method was developed in 1961 and 1962 at Bell Telephone Laboratories for the US Air Force Minuteman launch control system, and is now standardised in IEC 61025. In this article we will learn the symbols and gates, build and solve a small tree, find its minimal cut sets and calculate the top event probability for a fire water system.
 
 <Featured src="/images/featured/fault-tree-analysis.webp" alt="Fault Tree Analysis (FTA) Explained: Gates and Cut Sets: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Fault tree analysis" kind="noun, safety engineering" lead="Four things to remember">
 
-**Fault tree analysis** (FTA) is a top-down, deductive method that starts from one undesired system event and breaks it into the combinations of component failures, human errors and external events that can cause it. Events are linked by **AND** and **OR** logic gates, and the tree gives **minimal cut sets** and the top event probability.
+**Fault tree analysis** (FTA) is a top-down, deductive method that starts from one undesired system event and breaks it into the combinations of failures, human errors and external events that can cause it.
+
+- One top event per tree
+- AND and OR gates
+- Minimal cut sets
+- Top event probability
 
 </Key>
 
 ## What fault tree analysis does
 
-FTA is **deductive**: it reasons from an effect back to its causes. The analyst picks one **top event**, such as "loss of cooling to the reactor" or "aircraft fails to lower landing gear", and asks what immediate causes could produce it. Each cause is then broken down again until the analysis reaches **basic events**, which are failures that need no further development, such as a pump failing to start or a valve sticking closed.
+FTA is **deductive**: it reasons from an effect back to its causes.
+
+The analyst picks one **top event**, such as "loss of cooling to the reactor" or "aircraft fails to lower landing gear", and asks what immediate causes could produce it. Each cause is then broken down again until the analysis reaches **basic events**, which are failures that need no further development, such as a pump failing to start or a valve sticking closed.
 
 The result is a logic diagram that shows:
 
@@ -60,19 +76,23 @@ IEC 61025 and the NRC Fault Tree Handbook (NUREG-0492) use a common set of symbo
 
 ### Event symbols
 
-- **Rectangle (intermediate event):** a fault that results from other events through a gate below it. The top event is drawn as a rectangle.
-- **Circle (basic event):** a basic initiating failure with known or estimated probability data.
-- **Diamond (undeveloped event):** an event not developed further, because of lack of information or because it is judged unimportant.
-- **House (external event):** an event that is normally expected to occur or not occur, used as a switch to model different conditions.
-- **Triangle (transfer):** shows that the tree continues on another page.
+<Cards items={[
+  { icon: '', title: 'Rectangle (intermediate event)', text: 'A fault that results from other events through a gate below it. The top event is drawn as a rectangle.' },
+  { icon: '', title: 'Circle (basic event)', text: 'A basic initiating failure with known or estimated probability data.' },
+  { icon: '', title: 'Diamond (undeveloped event)', text: 'An event not developed further, because of lack of information or because it is judged unimportant.' },
+  { icon: '', title: 'House (external event)', text: 'An event that is normally expected to occur or not occur, used as a switch to model different conditions.' },
+  { icon: '', title: 'Triangle (transfer)', text: 'Shows that the tree continues on another page.' },
+]} />
 
 ### Logic gates
 
-- **OR gate:** the output event occurs if **at least one** input event occurs.
-- **AND gate:** the output event occurs only if **all** input events occur. AND gates model redundancy.
-- **Voting gate (k out of n):** the output occurs if at least k of the n inputs occur, for example a 2 out of 3 trip system.
-- **Inhibit gate:** the output occurs when the input occurs and a stated condition is satisfied.
-- **Priority AND gate:** the output occurs only if the inputs occur in a specified order. It is one of the dynamic gates described in the NASA handbook.
+<Cards items={[
+  { icon: '', title: 'OR gate', text: 'The output event occurs if at least one input event occurs.' },
+  { icon: '', title: 'AND gate', text: 'The output event occurs only if all input events occur. AND gates model redundancy.' },
+  { icon: '', title: 'Voting gate (k out of n)', text: 'The output occurs if at least k of the n inputs occur, for example a 2 out of 3 trip system.' },
+  { icon: '', title: 'Inhibit gate', text: 'The output occurs when the input occurs and a stated condition is satisfied.' },
+  { icon: '', title: 'Priority AND gate', text: 'The output occurs only if the inputs occur in a specified order. It is one of the dynamic gates described in the NASA handbook.' },
+]} />
 
 <figure class="anim">
 <svg width="600" height="370" viewBox="0 0 600 370" fill="none" role="img" aria-label="Fault tree for a fire water system: the top event, no water delivered on demand, sits above an OR gate with three inputs: power supply fails, both pumps fail, and control valve fails closed. Both pumps fail is the output of an AND gate with basic events pump A fails and pump B fails. The animation shows the two pump failures, then the AND gate, the OR gate and the top event lighting up in sequence.">
@@ -110,6 +130,8 @@ IEC 61025 and the NRC Fault Tree Handbook (NUREG-0492) use a common set of symbo
 
 The NASA and NRC handbooks describe broadly the same procedure.
 
+<Steps>
+
 1. **Define the system and its boundaries:** drawings, operating modes, interfaces, and what is inside and outside the analysis.
 2. **Define the top event precisely:** one undesired state, with the system condition and time, for example "no water at the sprinkler header within 30 s of demand".
 3. **Develop the tree:** for each event, ask for the immediate, necessary and sufficient causes and connect them with the correct gate. Stop at basic events with available data.
@@ -117,6 +139,8 @@ The NASA and NRC handbooks describe broadly the same procedure.
 5. **Quantify:** assign probabilities or failure rates to basic events and calculate the top event probability.
 6. **Rank importance:** identify which basic events contribute most.
 7. **Act and document:** propose design or maintenance changes and record assumptions.
+
+</Steps>
 
 A useful rule from NUREG-0492 is the "immediate cause" concept: move down the tree in small steps rather than jumping straight to component failures, so that no cause path is missed.
 
@@ -130,7 +154,9 @@ $$
 T = E_1 + E_2 \cdot E_3 + E_4
 $$
 
-So the minimal cut sets are E1, E4 and the pair E2 and E3. E1 and E4 are first order cut sets, meaning single points of failure. The pump pair is a second order cut set, because both pumps must fail. In general, low order cut sets deserve the most attention.
+So the minimal cut sets are E1, E4 and the pair E2 and E3. E1 and E4 are first order cut sets, meaning single points of failure.
+
+The pump pair is a second order cut set, because both pumps must fail. In general, low order cut sets deserve the most attention.
 
 A major caution is **common cause failure**. Two identical pumps in the same room, fed from the same supply and maintained by the same procedure, may fail together. The handbooks recommend modelling common cause failures explicitly, otherwise AND gates can make redundancy look far better than it is.
 
@@ -173,7 +199,9 @@ The approximation holds when λt is small. Failure rate concepts are covered in 
 
 ## Importance measures
 
-Once quantified, the tree shows where improvement pays off. The **Fussell-Vesely importance** of a basic event is the fraction of the top event probability coming from cut sets that contain it, as calculated for the power supply above. **Birnbaum importance** is the change in top event probability per unit change in the basic event probability. Both are described in the NASA handbook and in Rausand's System Reliability Theory.
+Once quantified, the tree shows where improvement pays off. The **Fussell-Vesely importance** of a basic event is the fraction of the top event probability coming from cut sets that contain it, as calculated for the power supply above.
+
+**Birnbaum importance** is the change in top event probability per unit change in the basic event probability. Both are described in the NASA handbook and in Rausand's System Reliability Theory.
 
 ## Key formulas for fault tree analysis
 

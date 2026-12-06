@@ -2,15 +2,16 @@
 title: "HVAC Load Calculation Basics: Heating and Cooling"
 description: "HVAC load calculation basics: conduction, solar, people, lights, infiltration, sensible and latent loads, ASHRAE methods and a worked cooling example."
 pubDate: 2026-11-29
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-29
 discipline: mechanical-engineering
 subcategory: hvac-refrigeration
 focusKeyword: "hvac load calculation"
 image: { src: /images/featured/hvac-load-calculation.webp, alt: "HVAC Load Calculation Basics: Heating and Cooling: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: false
 math: true
+design: v2
 tags: [hvac, cooling-load, heating-load, ashrae, air-conditioning]
 faq:
   - q: "What is the difference between heat gain and cooling load?"
@@ -33,18 +34,25 @@ import Tabs from '../../../components/Tabs.astro';
 import Steps from '../../../components/Steps.astro';
 import More from '../../../components/More.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
 
-An HVAC load calculation is the first number in any air conditioning or heating design. Fans, coils, chillers, boilers and ducts are all sized from it. Too low and the room overheats on design days; too high and the plant short cycles, wastes energy and controls humidity poorly.
+Every fan, coil, chiller, boiler and duct you will see in a building was sized from one number: the **HVAC load calculation**. Get it too low and the room overheats on design days; too high and the plant short cycles, wastes energy and controls humidity poorly.
 
-The method is to list every path by which heat enters or leaves the space, work out each one at design conditions, and add them up. The physics underneath is ordinary [heat transfer by conduction, convection and radiation](/mechanical-engineering/modes-of-heat-transfer/).
+In this article we will list every path by which heat enters or leaves the space, work out each one at design conditions and add them up. The physics underneath is ordinary [heat transfer by conduction, convection and radiation](/mechanical-engineering/modes-of-heat-transfer/), and you will apply it to a real office.
 
 <Featured src="/images/featured/hvac-load-calculation.webp" alt="HVAC Load Calculation Basics: Heating and Cooling: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="HVAC load calculation" kind="noun, building services" lead="Four things to remember">
 
-**HVAC load calculation** estimates the rate at which a heating or cooling system must add or remove heat to hold a space at its design indoor conditions. It totals conduction through walls, roof and glass, solar gain, people, lights, equipment, infiltration and ventilation, split into sensible and latent parts, at design weather.
+**HVAC load calculation** estimates the rate at which a heating or cooling system must add or remove heat to hold a space at its design indoor conditions.
+
+- Envelope conduction and solar gain
+- People, lights, equipment
+- Infiltration and ventilation
+- Sensible and latent parts
 
 </Key>
 
@@ -102,28 +110,38 @@ Every load is either **sensible** (it changes air temperature) or **latent** (it
 
 The external loads come through the building envelope:
 
-- **Conduction through walls and roof**, driven by the outdoor to indoor temperature difference and, in summer, by sun heating the outer surface.
-- **Conduction through glass**, the same mechanism with a much higher U value.
-- **Solar radiation through glass**, usually the largest single summer gain in a glazed room. It depends on orientation, time, glass type and shading.
+<Cards items={[
+  { icon: '', title: 'Conduction through walls and roof', text: 'Driven by the outdoor to indoor temperature difference and, in summer, by sun heating the outer surface.' },
+  { icon: '', title: 'Conduction through glass', text: 'The same mechanism with a much higher U value.' },
+  { icon: '', title: 'Solar radiation through glass', text: 'Usually the largest single summer gain in a glazed room. It depends on orientation, time, glass type and shading.' },
+]} />
 
 The internal loads come from inside the space:
 
-- **People** give off sensible and latent heat. ASHRAE tabulates both against activity; seated, very light office work is about 70 W sensible and 45 W latent per person.
-- **Lights** release their installed power as heat, adjusted by a use factor and a special allowance factor for ballasts.
-- **Equipment** such as computers, motors and cooking appliances adds sensible heat, and some also add moisture.
+<Cards items={[
+  { icon: '', title: 'People', text: 'Give off sensible and latent heat. ASHRAE tabulates both against activity; seated, very light office work is about 70 W sensible and 45 W latent per person.' },
+  { icon: '', title: 'Lights', text: 'Release their installed power as heat, adjusted by a use factor and a special allowance factor for ballasts.' },
+  { icon: '', title: 'Equipment', text: 'Computers, motors and cooking appliances add sensible heat, and some also add moisture.' },
+]} />
 
 Air brought in from outside makes up the rest:
 
-- **Infiltration** leaks in through cracks and openings. It carries both sensible and latent heat.
-- **Ventilation** is outdoor air brought in on purpose for air quality, at rates set by ASHRAE Standard 62.1. It is often a load on the cooling coil rather than on the room.
+<Cards items={[
+  { icon: '', title: 'Infiltration', text: 'Leaks in through cracks and openings. It carries both sensible and latent heat.' },
+  { icon: '', title: 'Ventilation', text: 'Outdoor air brought in on purpose for air quality, at rates set by ASHRAE Standard 62.1. It is often a load on the cooling coil rather than on the room.' },
+]} />
 
 ## Equations used in an HVAC load calculation
 
 Conduction through any envelope element of area A and overall heat transfer coefficient U:
 
+<FormulaCard title="Envelope conduction" legend={[['q', 'heat gain or loss, W'], ['U', 'overall heat transfer coefficient, W/m²K'], ['A', 'area, m²'], ['ΔT', 'temperature difference, K']]}>
+
 $$
 q = U A \, \Delta T
 $$
+
+</FormulaCard>
 
 The U value comes from the thermal resistances of the layers in series, as covered under [Fourier's law of heat conduction](/mechanical-engineering/fouriers-law-of-heat-conduction/).
 

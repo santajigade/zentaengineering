@@ -3,15 +3,20 @@ title: "CNC Machine Working Principle and Main Parts"
 description: "CNC machine working principle: controller, servo drives, ball screws, spindle, feedback, G-code, CAD/CAM workflow, machine types and a cutting speed example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-11-24
+updatedDate: 2026-12-06
 discipline: manufacturing-engineering
 subcategory: cnc
 focusKeyword: "cnc machine"
 image: { src: /images/featured/cnc-machine-working-principle.webp, alt: "CNC Machine Working Principle and Main Parts: featured diagram" }
-featuredInline: true
 format: working-principle
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["Spindle speed", "up to over 30 000 rpm"]
+  - ["Axes standard", "ISO 841"]
+  - ["Example speed", "about 7960 rpm"]
+  - ["Example feed", "about 1590 mm/min"]
 tags: [cnc, machining, g-code, cad-cam, servo-motor]
 faq:
   - q: "What does CNC stand for?"
@@ -30,18 +35,30 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Steps from '../../../components/Steps.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-CNC machines brought the accuracy and repeatability of computers to metal cutting. They produce parts within micrometres, run unattended for hours, and switch between jobs simply by loading a new program. They are the backbone of modern machining, from small job shops to aerospace and automotive production lines.
+Step into any machine shop, from a small job shop to an aerospace or automotive production line, and you will find a **CNC machine** at the heart of it. CNC brought the accuracy and repeatability of computers to metal cutting: these machines produce parts within micrometres, run unattended for hours, and switch jobs simply by loading a new program.
+
+In this article we will follow a part from CAD to inspection, see the main parts and how the closed control loop moves each axis, read some basic G-code, and calculate the spindle speed and feed for an end mill.
 
 <Featured src="/images/featured/cnc-machine-working-principle.webp" alt="CNC Machine Working Principle and Main Parts: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="CNC machine" kind="noun, manufacturing engineering" lead="Four things to remember">
 
-A **CNC machine** (computer numerical control) moves a cutting tool or workpiece automatically along programmed paths. CAM software generates G-code, and the CNC controller sends commands to servo drives and motors that turn ball screws to move the axes. Encoders and linear scales feed back position in a closed loop while the spindle turns the tool or workpiece.
+A **CNC machine** (computer numerical control) moves a cutting tool or workpiece automatically along programmed paths while the spindle turns the tool or workpiece.
+
+- CAM software generates G-code
+- Controller commands servo drives
+- Motors turn ball screws
+- Encoders and scales close the loop
 
 </Key>
 
 ## How a CNC machine works
+
+<Steps>
 
 1. **Design:** the part is modelled in CAD.
 2. **CAM programming:** CAM software calculates tool paths for each operation, considering tools, cutting speeds, feeds and stock, and a **post processor** outputs G-code for the specific machine and controller.
@@ -49,6 +66,8 @@ A **CNC machine** (computer numerical control) moves a cutting tool or workpiece
 4. **Execution:** the controller reads each block, plans motion with acceleration limits and look-ahead, and continuously sends position commands to the axis drives.
 5. **Feedback and correction:** encoders on motors, and often linear scales on axes, report actual positions; the servo loop corrects any difference thousands of times per second.
 6. **Inspection:** parts are checked with gauges, probes or a coordinate measuring machine.
+
+</Steps>
 
 <figure class="anim">
 <svg width="600" height="280" viewBox="0 0 600 280" fill="none" role="img" aria-label="CNC control loop: CAD and CAM produce G-code loaded into the CNC controller; the controller sends commands to a servo drive and servo motor, which turns a ball screw that moves the machine table on linear guides; an encoder on the motor and a linear scale on the table feed position back to the controller; the spindle with cutting tool machines the workpiece on the table">
@@ -78,16 +97,18 @@ A **CNC machine** (computer numerical control) moves a cutting tool or workpiece
 
 ## Main parts of a CNC machine
 
-- **Machine structure (bed, column, saddle):** cast iron, welded steel or polymer concrete, designed for stiffness and vibration damping.
-- **CNC controller:** industrial computer with the HMI, program memory, motion planning (interpolation), PLC for machine logic, and drive interfaces. Common brands include Fanuc, Siemens, Heidenhain, Mitsubishi and Haas.
-- **Axis drives and motors:** AC **servo motors** with encoders give fast, precise motion; linear motors are used in high speed machines. See [servo vs stepper motor](/automation-robotics/servo-vs-stepper-motor/).
-- **Ball screws and linear guides:** convert rotation into smooth, low friction linear motion with minimal backlash.
-- **Spindle:** a precision motorised shaft holding the tool (mill) or workpiece (lathe), with speeds from a few hundred to over 30 000 rpm.
-- **Automatic tool changer (ATC):** a magazine or turret that swaps tools in seconds.
-- **Workholding:** vices, chucks, fixtures, pallets and rotary tables.
-- **Coolant and chip management:** pumps, nozzles, chip conveyors and filtration.
-- **Probing and measurement:** touch probes for setting work offsets and checking parts, tool setters for length and wear.
-- **Enclosure and safety interlocks.**
+<Cards items={[
+  { icon: '', title: 'Machine structure (bed, column, saddle)', text: 'Cast iron, welded steel or polymer concrete, designed for stiffness and vibration damping.' },
+  { icon: '', title: 'CNC controller', text: 'Industrial computer with the HMI, program memory, motion planning (interpolation), PLC for machine logic, and drive interfaces. Common brands include Fanuc, Siemens, Heidenhain, Mitsubishi and Haas.' },
+  { icon: '', title: 'Axis drives and motors', text: 'AC servo motors with encoders give fast, precise motion; linear motors are used in high speed machines. See [servo vs stepper motor](/automation-robotics/servo-vs-stepper-motor/).' },
+  { icon: '', title: 'Ball screws and linear guides', text: 'Convert rotation into smooth, low friction linear motion with minimal backlash.' },
+  { icon: '', title: 'Spindle', text: 'A precision motorised shaft holding the tool (mill) or workpiece (lathe), with speeds from a few hundred to over 30 000 rpm.' },
+  { icon: '', title: 'Automatic tool changer (ATC)', text: 'A magazine or turret that swaps tools in seconds.' },
+  { icon: '', title: 'Workholding', text: 'Vices, chucks, fixtures, pallets and rotary tables.' },
+  { icon: '', title: 'Coolant and chip management', text: 'Pumps, nozzles, chip conveyors and filtration.' },
+  { icon: '', title: 'Probing and measurement', text: 'Touch probes for setting work offsets and checking parts, tool setters for length and wear.' },
+  { icon: '', title: 'Enclosure', text: 'With safety interlocks.' },
+]} />
 
 ## Axes and coordinate system
 
@@ -110,9 +131,13 @@ A short milling program fragment:
 
 Spindle speed comes from the recommended **cutting speed** V_c for the tool and material:
 
+<FormulaCard title="Spindle speed" legend={[["N", "spindle speed, rpm"], ["V_c", "cutting speed, m/min"], ["D", "tool or workpiece diameter, mm"]]}>
+
 $$
 N = \frac{1000\,V_c}{\pi\,D}
 $$
+
+</FormulaCard>
 
 where N is in rpm, V_c in m/min and D the tool (or workpiece) diameter in mm. Feed rate for milling is:
 
@@ -162,7 +187,11 @@ where f_z is feed per tooth and z the number of teeth.
 
 ## Programming methods
 
-Programs can be written by hand for simple parts, created with **conversational programming** at the control, where the operator fills in prompts for pockets, holes and contours, or generated by **CAM** software for complex 3D shapes. Simulation in CAM or on the control checks for collisions and gouges before cutting. **Canned cycles** such as G81 for drilling and G83 for peck drilling shorten programs for repeated operations, and **cutter radius compensation** (G41 and G42) lets programs follow part geometry while the control offsets for tool size.
+Programs can be written by hand for simple parts, created with **conversational programming** at the control, where the operator fills in prompts for pockets, holes and contours, or generated by **CAM** software for complex 3D shapes.
+
+Simulation in CAM or on the control checks for collisions and gouges before cutting.
+
+**Canned cycles** such as G81 for drilling and G83 for peck drilling shorten programs for repeated operations, and **cutter radius compensation** (G41 and G42) lets programs follow part geometry while the control offsets for tool size.
 
 ## Maintenance and accuracy
 

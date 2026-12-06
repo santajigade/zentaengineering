@@ -3,15 +3,19 @@ title: "What Is a Microgrid? Components and Operating Modes"
 description: "What is a microgrid: components, grid-connected and islanded modes, controllers, grid forming inverters, protection, uses and a worked sizing example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-03
+updatedDate: 2026-12-06
 discipline: renewable-energy
 subcategory: microgrids
 focusKeyword: "microgrid"
 image: { src: /images/featured/microgrid-explained.webp, alt: "What Is a Microgrid? Components and Operating Modes: featured diagram" }
-featuredInline: true
 format: fundamentals
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["Islanded example", "1.9 MWh, 300 kW inverter"]
+  - ["Inverter fault current", "about 1.1 to 2 × rated"]
+  - ["Controller standards", "IEEE 2030.7, 2030.8"]
 tags: [microgrid, distributed-energy, islanding, energy-storage, grid-forming]
 faq:
   - q: "What is the difference between a microgrid and backup generators?"
@@ -33,16 +37,24 @@ import Tabs from '../../../components/Tabs.astro';
 import Steps from '../../../components/Steps.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
-Large power systems are reliable, but storms, faults and overloads still cause outages.
+Large power systems are reliable, but storms, faults and overloads still cause the outages you have probably lived through. Hospitals, military bases, data centres, campuses, factories, islands and remote villages increasingly rely on a **microgrid** to keep power on, use more local renewable energy and control costs.
 
-Hospitals, military bases, data centres, campuses, factories, islands and remote villages increasingly rely on microgrids to keep power on, use more local renewable energy and control costs.
+In this article we will define a microgrid, go through its components and its grid-connected and islanded modes, and see how it is controlled and protected. You will also size the battery and inverter that carry a hospital wing through the night.
 
 <Featured src="/images/featured/microgrid-explained.webp" alt="What Is a Microgrid? Components and Operating Modes: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Microgrid" kind="noun, power systems" lead="Four things to remember">
 
-**Microgrids** are local groups of generation, storage and loads that operate as one controllable system. A microgrid normally runs grid-connected and can open its **point of common coupling** to run in **islanded mode** during a grid outage. A **microgrid controller** and **grid forming inverters** keep voltage and frequency stable, improving resilience and cutting energy costs.
+A **microgrid** is a local group of generation, storage and loads that operates as one controllable system.
+
+- Normally runs grid-connected
+- Opens its PCC to island
+- Controller and grid forming inverters
+- Keep voltage and frequency stable
+- Better resilience, lower energy costs
 
 </Key>
 
@@ -81,13 +93,15 @@ It can connect and disconnect from the grid to operate in either grid-connected 
 <figcaption>A typical AC microgrid with its point of common coupling (PCC) to the utility.</figcaption>
 </figure>
 
-- **Distributed generation:** [solar PV systems](/renewable-energy/how-solar-pv-systems-work/), small [wind turbines](/renewable-energy/how-wind-turbines-work/), diesel or gas gensets, combined heat and power (CHP), fuel cells or small hydro.
-- **Energy storage:** usually [battery energy storage systems](/renewable-energy/battery-energy-storage-systems/), sometimes flywheels, thermal storage or hydrogen.
-- **Loads:** split into **critical** loads that must stay on and **non-critical** or flexible loads that can be shed or shifted, such as EV chargers, HVAC and water heaters.
-- **Point of common coupling (PCC):** a switch or breaker, with protection relays, that connects and disconnects the microgrid from the utility.
-- **Power electronics:** inverters for PV and batteries. **Grid forming** inverters create voltage and frequency like a generator; **grid following** inverters inject power into an existing voltage.
-- **Microgrid controller:** software and hardware that monitors all assets, dispatches generation and storage, manages transitions and communicates with the utility.
-- **Protection and metering:** relays, breakers and meters adapted to both modes.
+<Cards items={[
+  { icon: '', title: 'Distributed generation', text: '[Solar PV systems](/renewable-energy/how-solar-pv-systems-work/), small [wind turbines](/renewable-energy/how-wind-turbines-work/), diesel or gas gensets, combined heat and power (CHP), fuel cells or small hydro.' },
+  { icon: '', title: 'Energy storage', text: 'Usually [battery energy storage systems](/renewable-energy/battery-energy-storage-systems/), sometimes flywheels, thermal storage or hydrogen.' },
+  { icon: '', title: 'Loads', text: 'Split into critical loads that must stay on and non-critical or flexible loads that can be shed or shifted, such as EV chargers, HVAC and water heaters.' },
+  { icon: '', title: 'Point of common coupling (PCC)', text: 'A switch or breaker, with protection relays, that connects and disconnects the microgrid from the utility.' },
+  { icon: '', title: 'Power electronics', text: 'Inverters for PV and batteries. Grid forming inverters create voltage and frequency like a generator; grid following inverters inject power into an existing voltage.' },
+  { icon: '', title: 'Microgrid controller', text: 'Software and hardware that monitors all assets, dispatches generation and storage, manages transitions and communicates with the utility.' },
+  { icon: '', title: 'Protection and metering', text: 'Relays, breakers and meters adapted to both modes.' },
+]} />
 
 ## Microgrid operating modes
 
@@ -119,9 +133,13 @@ When the PCC opens, the microgrid must set its own voltage and frequency and mat
 
 For islanded operation, storage must cover critical load when renewables are unavailable:
 
+<FormulaCard title="Islanded battery energy" legend={[['E_battery', 'battery energy, kWh'], ['P_critical', 'critical load, kW'], ['t_autonomy', 'autonomy time, h'], ['DoD', 'usable depth of discharge'], ['η', 'discharge efficiency']]}>
+
 $$
 E_\text{battery} = \frac{P_\text{critical} \times t_\text{autonomy}}{DoD \times \eta}
 $$
+
+</FormulaCard>
 
 <Example>
 <dl>

@@ -2,15 +2,20 @@
 title: "Fuel Cell Working Principle and Types"
 description: "Fuel cell working principle explained: PEM cell reactions, cell voltage, efficiency, hydrogen use, the five main fuel cell types and a stack example."
 pubDate: 2026-11-18
+updatedDate: 2026-12-06
 reviewedDate: 2026-11-18
 discipline: renewable-energy
 subcategory: hydrogen-fuel-cells
 focusKeyword: "fuel cell working principle"
 image: { src: /images/featured/fuel-cell-working-principle.webp, alt: "Fuel Cell Working Principle and Types: featured diagram" }
-featuredInline: true
 format: working-principle
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["Reversible voltage, 25 °C", "about 1.23 V"]
+  - ["Typical PEM cell voltage", "0.6 to 0.7 V"]
+  - ["Theoretical limit (HHV)", "about 83%"]
 tags: [fuel-cell, hydrogen, pem-fuel-cell, sofc, electrochemistry]
 faq:
   - q: "Is a fuel cell the same as a battery?"
@@ -31,14 +36,25 @@ import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Steps from '../../../components/Steps.astro';
 
-The fuel cell working principle is the reverse of electrolysis. Instead of using electricity to split water, a fuel cell combines hydrogen and oxygen to produce electricity, water and heat. Because the chemical energy goes straight to electrical energy without burning the fuel, a fuel cell is not limited by the Carnot efficiency of heat engines. Fuel cells now power buses, forklifts, cars, backup systems for telecom sites and stationary combined heat and power units.
+Fuel cells now power buses, forklifts, cars, backup systems for telecom sites and stationary combined heat and power units. The **fuel cell working principle** is the reverse of electrolysis: instead of using electricity to split water, a fuel cell combines hydrogen and oxygen to produce electricity, water and heat.
+
+Because the chemical energy goes straight to electrical energy without burning the fuel, a fuel cell is not limited by the Carnot efficiency of heat engines. In this article we will follow a PEM cell step by step, find where its voltage is lost, and work out the power, hydrogen use and efficiency of a 60 cell stack.
 
 <Featured src="/images/featured/fuel-cell-working-principle.webp" alt="Fuel Cell Working Principle and Types: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="Fuel cell working principle" kind="noun, renewable energy" lead="Four steps, no combustion">
 
-The **fuel cell working principle** is direct electrochemical conversion: hydrogen is split at the anode into protons and electrons, protons cross an electrolyte, electrons travel through an external circuit as DC current, and both recombine with oxygen at the cathode to form water. No combustion occurs, so efficiency is high and the only product is water and heat.
+The **fuel cell working principle** is direct electrochemical conversion of hydrogen and oxygen into DC electricity.
+
+- Anode splits hydrogen: protons, electrons
+- Protons cross the electrolyte
+- Electrons flow through external circuit
+- Cathode forms water with oxygen
+- Only products: water and heat
 
 </Key>
 
@@ -48,12 +64,16 @@ The **fuel cell working principle** is direct electrochemical conversion: hydrog
 
 Every fuel cell has three core parts: an **anode** (fuel electrode), a **cathode** (air electrode) and an **electrolyte** between them that conducts ions but not electrons. The proton exchange membrane (PEM) fuel cell is the easiest to follow.
 
+<Steps>
+
 1. **Fuel supply:** hydrogen gas flows through channels in the anode side flow field plate and diffuses through a porous gas diffusion layer to a platinum based catalyst.
 2. **Anode reaction:** the catalyst splits each hydrogen molecule into two protons and two electrons.
 3. **Ion transport:** the protons pass through the polymer membrane, which is a proton conductor when kept humid.
 4. **Electron flow:** the membrane blocks electrons, so they leave the anode through the external circuit, doing useful work in a load such as a motor or inverter.
 5. **Cathode reaction:** oxygen from air takes up the arriving protons and electrons and forms water.
 6. **Product removal:** water and heat are carried away by the air stream and the cooling system.
+
+</Steps>
 
 The half reactions in a PEM cell are:
 
@@ -102,26 +122,36 @@ and the overall reaction is H₂ + ½O₂ → H₂O. The anode is the negative t
 
 ## Construction of a fuel cell stack
 
-A single cell is a thin sandwich called the **membrane electrode assembly (MEA)**: the membrane coated on both sides with catalyst layers, covered by gas diffusion layers of carbon paper or cloth. Each MEA sits between two **flow field plates** (often called bipolar plates) machined or stamped with gas channels. The plates also conduct current to the next cell and carry coolant.
+A single cell is a thin sandwich called the **membrane electrode assembly (MEA)**: the membrane coated on both sides with catalyst layers, covered by gas diffusion layers of carbon paper or cloth.
 
-One cell gives well under 1 V, so practical systems connect many cells in series into a **stack**, in the same way PV modules form strings in [solar PV systems](/renewable-energy/how-solar-pv-systems-work/). Around the stack, the **balance of plant** supplies and controls everything else: hydrogen storage and pressure regulation, an air compressor or blower, humidifiers, a cooling loop, sensors, and power electronics such as a DC to DC [boost converter](/electronics-engineering/boost-converter/) or an inverter.
+Each MEA sits between two **flow field plates** (often called bipolar plates) machined or stamped with gas channels. The plates also conduct current to the next cell and carry coolant.
+
+One cell gives well under 1 V, so practical systems connect many cells in series into a **stack**, in the same way PV modules form strings in [solar PV systems](/renewable-energy/how-solar-pv-systems-work/).
+
+Around the stack, the **balance of plant** supplies and controls everything else: hydrogen storage and pressure regulation, an air compressor or blower, humidifiers, a cooling loop, sensors, and power electronics such as a DC to DC [boost converter](/electronics-engineering/boost-converter/) or an inverter.
 
 ## Cell voltage and losses
 
 The maximum electrical work a cell can deliver equals the change in Gibbs free energy of the reaction. For hydrogen and oxygen forming liquid water at 25 °C, Larminie and Dicks give ΔG = −237.2 kJ/mol, so the reversible open circuit voltage is:
 
+<FormulaCard title="Reversible cell voltage" legend={[['E₀', 'reversible open circuit voltage, V'], ['Δg_f', 'Gibbs free energy change, J/mol'], ['F', 'Faraday constant, 96 485 C/mol'], ['2', 'electrons per hydrogen molecule']]}>
+
 $$
 E_0 = \frac{-\Delta \bar{g}_f}{2F} = \frac{237\,200}{2 \times 96\,485} \approx 1.23\ \text{V}
 $$
+
+</FormulaCard>
 
 where F = 96 485 C/mol is the Faraday constant and 2 is the number of electrons per hydrogen molecule.
 
 Under load, the cell voltage falls because of four losses described by Larminie and Dicks:
 
-- **Activation losses:** energy needed to drive the electrode reactions, largest at the slow oxygen reduction on the cathode.
-- **Fuel crossover and internal currents:** small amounts of hydrogen and electrons leaking through the electrolyte.
-- **Ohmic losses:** resistance of the membrane, electrodes, plates and contacts, proportional to current.
-- **Mass transport losses:** at high current, reactants cannot reach the catalyst fast enough and voltage drops steeply.
+<Cards items={[
+  { icon: '', title: 'Activation losses', text: 'Energy needed to drive the electrode reactions, largest at the slow oxygen reduction on the cathode.' },
+  { icon: '', title: 'Fuel crossover and internal currents', text: 'Small amounts of hydrogen and electrons leaking through the electrolyte.' },
+  { icon: '', title: 'Ohmic losses', text: 'Resistance of the membrane, electrodes, plates and contacts, proportional to current.' },
+  { icon: '', title: 'Mass transport losses', text: 'At high current, reactants cannot reach the catalyst fast enough and voltage drops steeply.' },
+]} />
 
 Plotting voltage against current density gives the **polarization curve**. Most PEM stacks are designed to run near 0.6 to 0.7 V per cell as a compromise between efficiency and power density.
 
