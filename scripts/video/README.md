@@ -30,6 +30,8 @@ Rules (from the owner's blue-grid spec, see the project doc "social-video-style-
 - **Motion follows real physics:** correct rotation sense, flow direction and sequence. Classes: `flow` (moving dashes along the path direction, draw the path from source to destination; `style="--p:1s"` sets speed), `spin-cw` / `spin-ccw` (on an inner `<g>`, never on the `.part` group), `pulse`, `finger` (press wave). Arrow markers: `url(#ah)` (colour of the stroke) and `url(#ahw)` (white).
 - **Text:** no em or en dashes anywhere. Steps under about 110 characters, key fact line under about 40 characters. No overlapping labels: keep label text outside busy areas, use the leader line to point in.
 - Title in the "How a ... Works" style.
+- **Readable on a phone (owner rule, 6 Dec 2026):** labels are drawn at 34 px and step text at 50 px (42 px at 1080x1350). Text inside the drawing itself (box names, part tags) must be at least 24 px in the 1000x760 viewBox, bold. Use the whole viewBox: spread the drawing from about x 30 to 970 and y 30 to 730, no large empty margins. In portrait frames the template scales the drawing to fill the space between the title and the step card.
+- **Cover (owner rule, 6 Dec 2026):** `cover.py` shows the real content (title, labelled drawing and step 1 card at 3.6 s), never an "Explained in 22 seconds" card. Step 1 must make sense on its own as the opening frame.
 
 ## Workflow for one or more articles
 ```
