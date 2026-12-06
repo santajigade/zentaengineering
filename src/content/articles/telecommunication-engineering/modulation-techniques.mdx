@@ -3,6 +3,7 @@ title: "Modulation Techniques: AM, FM and Digital Modulation"
 description: "Modulation techniques explained: AM, FM and PM, digital ASK, FSK, PSK and QAM, constellation diagrams, bandwidth, bit rate, Carson's rule and a worked example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
+updatedDate: 2026-12-06
 discipline: telecommunication-engineering
 subcategory: data-transmission
 focusKeyword: "modulation techniques"
@@ -11,6 +12,12 @@ featuredInline: true
 format: fundamentals
 pillar: true
 math: true
+design: v2
+quickFacts:
+  - ["FM broadcast deviation", "75 kHz"]
+  - ["FM channel spacing", "200 kHz"]
+  - ["256-QAM", "8 bits per symbol"]
+  - ["BPSK and QPSK Eb/N0", "about 10.5 dB"]
 tags: [modulation, am, fm, qam, digital-communication]
 faq:
   - q: "Why is modulation needed?"
@@ -29,14 +36,27 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Stats from '../../../components/v2/Stats.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
 
-Modulation is at the heart of every radio, TV, mobile phone, Wi-Fi router, satellite link and modem. It is the technique that lets many signals share the airwaves and travel long distances through noisy channels.
+Every time you tune a radio, join a Wi-Fi network or make a mobile call, you rely on **modulation techniques**. They put your audio or data onto a high frequency carrier, so many signals can share the airwaves and travel long distances through noisy channels.
+
+In this guide we start with why modulation is needed, then look at AM, FM and PM, and at the digital schemes ASK, FSK, PSK and QAM. You will work out bit rates and an FM bandwidth, then see how the Shannon limit and noise decide how far up the QAM ladder a link can go.
 
 <Featured src="/images/featured/modulation-techniques.webp" alt="Modulation Techniques: AM, FM and Digital Modulation: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="modulation techniques" kind="noun, telecommunication" lead="The main families">
 
-**Modulation techniques** place information onto a high frequency **carrier wave** by varying its **amplitude**, **frequency** or **phase**. **Analogue modulation** includes **AM** (amplitude), **FM** (frequency) and **PM** (phase), used for radio broadcasting. **Digital modulation** maps bits to discrete carrier states: **ASK**, **FSK**, **PSK** and **QAM**, which combines amplitude and phase. Higher order schemes such as 256-QAM carry more bits per symbol but need a better signal to noise ratio.
+Methods that place information onto a high frequency carrier wave by varying its amplitude, frequency or phase.
+
+- AM, FM and PM for analogue broadcasting
+- ASK, FSK and PSK for digital bits
+- QAM combines amplitude and phase
+- 256-QAM carries 8 bits per symbol
+- Higher orders need a better signal to noise ratio
 
 </Key>
 
@@ -51,9 +71,13 @@ Modulation is at the heart of every radio, TV, mobile phone, Wi-Fi router, satel
 
 A carrier is a sine wave:
 
+<FormulaCard title="Carrier wave" legend={[['A_c', 'carrier amplitude'], ['f_c', 'carrier frequency, Hz'], ['φ', 'carrier phase'], ['t', 'time, s']]}>
+
 $$
 c(t) = A_c \cos(2\pi f_c t + \phi)
 $$
+
+</FormulaCard>
 
 Modulation varies A_c, f_c or φ according to the message.
 
@@ -61,7 +85,11 @@ Modulation varies A_c, f_c or φ according to the message.
 
 ### Amplitude modulation (AM)
 
-The carrier amplitude follows the message signal. The **modulation index** m is the ratio of message peak to carrier peak and should stay at or below 1 to avoid distortion. A message with maximum frequency f_m produces two sidebands, so AM bandwidth is **2f_m**. AM is simple to demodulate with an envelope detector but wastes power in the carrier and is sensitive to noise. It is used in medium wave and shortwave broadcasting and aviation radio. Variants such as single sideband (SSB) save bandwidth and power.
+The carrier amplitude follows the message signal. The **modulation index** m is the ratio of message peak to carrier peak and should stay at or below 1 to avoid distortion.
+
+A message with maximum frequency f_m produces two sidebands, so AM bandwidth is **2f_m**.
+
+AM is simple to demodulate with an envelope detector but wastes power in the carrier and is sensitive to noise. It is used in medium wave and shortwave broadcasting and aviation radio. Variants such as single sideband (SSB) save bandwidth and power.
 
 ### Frequency modulation (FM)
 
@@ -71,15 +99,24 @@ $$
 B \approx 2(\Delta f + f_m)
 $$
 
-FM broadcast uses Δf = 75 kHz and audio up to 15 kHz, giving about 180 kHz, within the 200 kHz channel spacing. FM resists amplitude noise well and is used for FM radio, two way radio and older TV sound.
+FM broadcast uses Δf = 75 kHz and audio up to 15 kHz, giving about 180 kHz, within the 200 kHz channel spacing.
+
+<Stats items={[
+  ['FM deviation', '75 kHz', 'broadcast'],
+  ['Audio up to', '15 kHz', 'FM broadcast'],
+  ['Channel spacing', '200 kHz', 'about 180 kHz used'],
+]} />
+
+FM resists amplitude noise well and is used for FM radio, two way radio and older TV sound.
 
 ### Phase modulation (PM)
 
 The carrier phase varies with the message. PM and FM are closely related; PM is mainly important as the basis of digital phase shift keying.
 
-<figure>
+<figure class="anim">
 <svg width="600" height="300" viewBox="0 0 600 300" fill="none" role="img" aria-label="Four stacked waveforms: a digital bit stream 1 0 1 1 0; ASK with carrier present for ones and absent for zeros; FSK with higher frequency for ones and lower for zeros; BPSK with carrier phase reversed for zeros">
 <g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545" font-weight="700"><text x="15" y="45">Data</text><text x="15" y="110">ASK</text><text x="15" y="180">FSK</text><text x="15" y="250">BPSK</text></g>
+<g fill="#13a89e" fill-opacity="0.08"><rect class="anim-blink" x="70" y="20" width="100" height="260" /><rect class="anim-blink anim-d1" x="170" y="20" width="100" height="260" /><rect class="anim-blink anim-d2" x="270" y="20" width="100" height="260" /><rect class="anim-blink anim-d3" x="370" y="20" width="100" height="260" /><rect class="anim-blink anim-d4" x="470" y="20" width="100" height="260" /></g>
 <g stroke="#c9d2de" stroke-width="1" stroke-dasharray="3 3"><path d="M70 20V280M170 20V280M270 20V280M370 20V280M470 20V280M570 20V280" /></g>
 <path d="M70 30H170V60H270V30H470V60H570" stroke="#0b2545" stroke-width="2.5" fill="none" />
 <g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#13a89e" text-anchor="middle" font-weight="700"><text x="120" y="22">1</text><text x="220" y="22">0</text><text x="320" y="22">1</text><text x="420" y="22">1</text><text x="520" y="22">0</text></g>
@@ -87,6 +124,11 @@ The carrier phase varies with the message. PM and FM are closely related; PM is 
 <path d="M70 105Q82 85 95 105T120 105T145 105T170 105H270Q282 85 295 105T320 105T345 105T370 105Q382 85 395 105T420 105T445 105T470 105H570" />
 <path d="M70 175Q76 155 82 175T95 175T107 175T120 175T132 175T145 175T157 175T170 175Q195 150 220 175T270 175Q276 155 282 175T295 175T307 175T320 175T332 175T345 175T357 175T370 175Q376 155 382 175T395 175T407 175T420 175T432 175T445 175T457 175T470 175Q495 150 520 175T570 175" />
 <path d="M70 245Q95 220 120 245T170 245Q195 270 220 245T270 245Q295 220 320 245T370 245Q395 220 420 245T470 245Q495 270 520 245T570 245" />
+</g>
+<g stroke="#0b2545" stroke-width="2" stroke-dasharray="6 12" fill="none">
+<path class="anim-flow" d="M70 105Q82 85 95 105T120 105T145 105T170 105H270Q282 85 295 105T320 105T345 105T370 105Q382 85 395 105T420 105T445 105T470 105H570" />
+<path class="anim-flow" d="M70 175Q76 155 82 175T95 175T107 175T120 175T132 175T145 175T157 175T170 175Q195 150 220 175T270 175Q276 155 282 175T295 175T307 175T320 175T332 175T345 175T357 175T370 175Q376 155 382 175T395 175T407 175T420 175T432 175T445 175T457 175T470 175Q495 150 520 175T570 175" />
+<path class="anim-flow" d="M70 245Q95 220 120 245T170 245Q195 270 220 245T270 245Q295 220 320 245T370 245Q395 220 420 245T470 245Q495 270 520 245T570 245" />
 </g>
 </svg>
 <figcaption>Digital modulation of the bit pattern 1 0 1 1 0 by amplitude, frequency and phase.</figcaption>
@@ -96,10 +138,25 @@ The carrier phase varies with the message. PM and FM are closely related; PM is 
 
 Digital schemes transmit **symbols**, each representing one or more bits. With M possible symbols, each carries log₂M bits.
 
-- **ASK (amplitude shift keying):** bits change the amplitude; on off keying (OOK) is the simplest form, used in optical fibre links and simple remote controls. Sensitive to noise.
-- **FSK (frequency shift keying):** bits select between frequencies. Robust and simple; used in HART on 4 to 20 mA loops, Bluetooth (as GFSK) and many low power radios.
-- **PSK (phase shift keying):** bits select the carrier phase. **BPSK** uses 2 phases (1 bit per symbol); **QPSK** uses 4 phases (2 bits). Very robust, used in satellite links and GPS.
-- **QAM (quadrature amplitude modulation):** combines amplitude and phase on two carriers 90° apart. 16-QAM carries 4 bits per symbol, 64-QAM 6, 256-QAM 8, 1024-QAM 10 and 4096-QAM 12. Used in [Wi-Fi](/telecommunication-engineering/wi-fi-standards-and-bands/), cable modems, DSL and [5G](/telecommunication-engineering/5g-network-architecture/).
+<Tabs><div data-tab="ASK">
+
+**ASK (amplitude shift keying):** bits change the amplitude. On off keying (OOK) is the simplest form, used in optical fibre links and simple remote controls. Sensitive to noise.
+
+</div><div data-tab="FSK">
+
+**FSK (frequency shift keying):** bits select between frequencies. Robust and simple; used in HART on 4 to 20 mA loops, Bluetooth (as GFSK) and many low power radios.
+
+</div><div data-tab="PSK">
+
+**PSK (phase shift keying):** bits select the carrier phase. **BPSK** uses 2 phases (1 bit per symbol); **QPSK** uses 4 phases (2 bits). Very robust, used in satellite links and GPS.
+
+</div><div data-tab="QAM">
+
+**QAM (quadrature amplitude modulation):** combines amplitude and phase on two carriers 90° apart. 16-QAM carries 4 bits per symbol, 64-QAM 6, 256-QAM 8, 1024-QAM 10 and 4096-QAM 12.
+
+QAM is used in [Wi-Fi](/telecommunication-engineering/wi-fi-standards-and-bands/), cable modems, DSL and [5G](/telecommunication-engineering/5g-network-architecture/).
+
+</div></Tabs>
 
 A **constellation diagram** plots each symbol as a point by its in-phase (I) and quadrature (Q) components. More points packed into the same space are closer together, so noise more easily pushes one into its neighbour, causing errors.
 
@@ -116,16 +173,19 @@ Modern systems use **adaptive modulation**: they switch between QPSK, 16-QAM, 64
 | 256-QAM | 8 | Low | Wi-Fi 5, 5G, DOCSIS |
 | 1024-QAM | 10 | Very low | Wi-Fi 6, DOCSIS 3.1 |
 
-<Example>
-<dl>
-<dt>Given</dt><dd>A link transmits 2 million symbols per second (2 Mbaud). Compare QPSK and 64-QAM. Separately, an FM transmitter has deviation 5 kHz and maximum audio frequency 3 kHz.</dd>
-<dt>Find</dt><dd>The bit rate for each digital scheme, and the FM bandwidth.</dd>
-<dt>Assumptions</dt><dd>No coding overhead; Carson's rule for FM.</dd>
-<dt>Solution</dt><dd>QPSK: log₂4 = 2 bits per symbol; 2 × 2 = 4 Mbit/s<br />64-QAM: log₂64 = 6 bits per symbol; 2 × 6 = 12 Mbit/s<br />FM: B = 2(5 + 3) = 16 kHz</dd>
-<dt>Answer</dt><dd><strong>QPSK gives 4 Mbit/s and 64-QAM gives 12 Mbit/s in the same bandwidth; the FM signal needs about 16 kHz</strong></dd>
-<dt>Limitations</dt><dd>64-QAM needs a much higher signal to noise ratio than QPSK; error correction coding reduces the useful bit rate.</dd>
-</dl>
-</Example>
+<WorkedExample
+  title="Bit rate and FM bandwidth"
+  given="A link transmits 2 million symbols per second (2 Mbaud). Compare QPSK and 64-QAM. Separately, an FM transmitter has deviation 5 kHz and maximum audio frequency 3 kHz."
+  find="The bit rate for each digital scheme, and the FM bandwidth."
+  assumptions="No coding overhead; Carson's rule for FM."
+  steps={[
+    'QPSK: log₂4 = 2 bits per symbol; 2 × 2 = 4 Mbit/s',
+    '64-QAM: log₂64 = 6 bits per symbol; 2 × 6 = 12 Mbit/s',
+    'FM: B = 2(5 + 3) = 16 kHz',
+  ]}
+  answer="QPSK gives 4 Mbit/s and 64-QAM gives 12 Mbit/s in the same bandwidth; the FM signal needs about 16 kHz"
+  limitations="64-QAM needs a much higher signal to noise ratio than QPSK; error correction coding reduces the useful bit rate."
+/>
 
 ## The Shannon limit
 
@@ -139,8 +199,58 @@ Modern modulation and coding come within a fraction of a decibel of this limit. 
 
 ## Modulation techniques and noise
 
-The quality of a digital link is measured by the **bit error rate** (BER), the fraction of bits received wrongly. BER depends on the energy per bit compared with the noise density, written Eb/N0. For a BER of one error in a million bits, BPSK and QPSK need about 10.5 dB, while 16-QAM needs roughly 14.5 dB and 64-QAM around 19 dB. Each step up in order therefore demands a stronger or cleaner signal. Forward error correction codes such as LDPC and turbo codes add redundant bits that let the receiver correct many errors, trading some throughput for a large gain in robustness.
+The quality of a digital link is measured by the **bit error rate** (BER), the fraction of bits received wrongly. BER depends on the energy per bit compared with the noise density, written Eb/N0.
+
+For a BER of one error in a million bits, the schemes need roughly:
+
+<Stats items={[
+  ['BPSK and QPSK', 'about 10.5 dB', 'Eb/N0'],
+  ['16-QAM', 'about 14.5 dB', 'Eb/N0'],
+  ['64-QAM', 'about 19 dB', 'Eb/N0'],
+]} />
+
+Each step up in order therefore demands a stronger or cleaner signal.
+
+Forward error correction codes such as LDPC and turbo codes add redundant bits that let the receiver correct many errors, trading some throughput for a large gain in robustness.
 
 ## Choosing a technique
 
-Choose robust, low order schemes (BPSK, QPSK, FSK) for long range, low power or noisy links such as satellites, IoT sensors and industrial HART signals. Use high order QAM with OFDM where the signal is strong and spectrum is scarce, such as Wi-Fi, cellular data and cable networks. Modulation operates at the physical layer of the [OSI model](/telecommunication-engineering/osi-vs-tcp-ip-model/), beneath every protocol above it.
+Choose robust, low order schemes (BPSK, QPSK, FSK) for long range, low power or noisy links such as satellites, IoT sensors and industrial HART signals.
+
+Use high order QAM with OFDM where the signal is strong and spectrum is scarce, such as Wi-Fi, cellular data and cable networks. Modulation operates at the physical layer of the [OSI model](/telecommunication-engineering/osi-vs-tcp-ip-model/), beneath every protocol above it.
+
+## Key formulas for modulation techniques
+
+<div class="v2-ftable">
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Carrier wave | c(t) = A<sub>c</sub> cos(2π f<sub>c</sub> t + φ) | A<sub>c</sub> = amplitude, f<sub>c</sub> = carrier frequency in Hz, φ = phase, t in s |
+| AM bandwidth | B = 2f<sub>m</sub> | f<sub>m</sub> = maximum message frequency in Hz |
+| FM bandwidth (Carson's rule) | B ≈ 2(Δf + f<sub>m</sub>) | Δf = peak frequency deviation in Hz |
+| Bits per symbol | log<sub>2</sub>M | M = number of symbols |
+| Bit rate | Symbol rate × log<sub>2</sub>M | symbol rate in baud, bit rate in bit/s |
+| Shannon capacity | C = B log<sub>2</sub>(1 + S/N) | C in bit/s, B = bandwidth in Hz, S/N = signal to noise ratio (linear) |
+
+</div>
+
+## Modulation techniques interview and viva questions
+
+<QA items={[
+  { "q": "Why is modulation needed?", "a": "An efficient antenna is around a quarter wavelength long, and a 3 kHz audio signal has a wavelength of 100 km while a 100 MHz carrier has 3 m. Separate carriers also let many stations share the spectrum." },
+  { "q": "What is the modulation index in AM, and what is its limit?", "a": "It is the ratio of message peak to carrier peak. It should stay at or below 1 to avoid distortion." },
+  { "q": "Estimate the bandwidth of an FM broadcast signal using Carson's rule.", "a": "With Δf = 75 kHz and audio up to 15 kHz, B = 2(75 + 15) = 180 kHz, which fits within the 200 kHz channel spacing." },
+  { "q": "Why does 64-QAM need a better signal than QPSK?", "a": "64-QAM carries 6 bits per symbol against 2 for QPSK, so its constellation points sit closer together and noise more easily pushes one into its neighbour. For one error in a million bits it needs around 19 dB Eb/N0 against about 10.5 dB." },
+  { "q": "What does OFDM do?", "a": "It splits data across many closely spaced subcarriers, each modulated with QAM, to cope with multipath reflections." },
+]} />
+
+## Related reading
+
+<div class="v2-related">
+
+- [Wi-Fi Standards and Bands Explained: Wi-Fi 4 to 7](/telecommunication-engineering/wi-fi-standards-and-bands/)
+- [5G Network Architecture Explained](/telecommunication-engineering/5g-network-architecture/)
+- [OSI vs TCP/IP Model: Layers Compared and Explained](/telecommunication-engineering/osi-vs-tcp-ip-model/)
+- [Single-Mode vs Multimode Fiber: Key Differences](/telecommunication-engineering/single-mode-vs-multimode-fiber/)
+
+</div>

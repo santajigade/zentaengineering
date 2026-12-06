@@ -3,6 +3,7 @@ title: "IP Addressing and Subnetting Explained"
 description: "IP addressing and subnetting explained: IPv4 format, CIDR prefixes, subnet masks, private ranges, host counts, IPv6 basics and a worked /26 subnet example."
 pubDate: 2026-11-08
 reviewedDate: 2026-11-08
+updatedDate: 2026-12-06
 discipline: telecommunication-engineering
 subcategory: network-fundamentals
 focusKeyword: "IP addressing and subnetting"
@@ -11,6 +12,13 @@ featuredInline: true
 format: fundamentals
 pillar: false
 math: true
+design: v2
+quickFacts:
+  - ["IPv4 address", "32 bits"]
+  - ["IPv6 address", "128 bits"]
+  - ["/26 subnet", "64 addresses, 62 hosts"]
+  - ["IPv6 LAN subnet", "/64"]
+  - ["Private ranges", "RFC 1918"]
 tags: [ip-address, subnetting, cidr, ipv4, ipv6, networking]
 faq:
   - q: "Why are two addresses subtracted when counting usable hosts?"
@@ -28,16 +36,29 @@ references:
   - text: "J. F. Kurose and K. W. Ross, Computer Networking: A Top-Down Approach, 8th ed., Pearson, 2021"
 ---
 import Key from '../../../components/Key.astro';
-import Example from '../../../components/Example.astro';
+import Steps from '../../../components/Steps.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import Stats from '../../../components/v2/Stats.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
 
-Every device that talks over the Internet Protocol needs an address, and every router needs a way to decide where to send each packet. IP addressing and subnetting solve both problems. Subnetting divides one block of addresses into smaller networks, which keeps broadcast traffic local, separates departments or machines for security, and lets routers forward traffic using short summary routes instead of individual host addresses. It is a core skill for network, telecom and industrial automation engineers alike.
+Every device that talks over the Internet Protocol needs an address, such as the 192.168.10.77 of a PC on an office LAN, and every router needs a way to decide where to send each packet. **IP addressing and subnetting** solve both problems, and they are a core skill for network, telecom and industrial automation engineers alike.
+
+Subnetting divides one block of addresses into smaller networks. That keeps broadcast traffic local, separates departments or machines for security, and lets routers forward on short summary routes instead of individual host addresses. We will read an address in binary, turn masks into CIDR prefixes and split 192.168.10.0/24 into four /26 subnets by hand.
 
 <Featured src="/images/featured/ip-addressing-and-subnetting.webp" alt="IP Addressing and Subnetting Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="IP addressing and subnetting" kind="noun, networking" lead="Key points">
 
-**IP addressing and subnetting** is how devices on a network get unique addresses and how those addresses are grouped. An IPv4 address is 32 bits, written as four decimal numbers such as 192.168.10.77. A prefix length such as /26, or the equivalent subnet mask 255.255.255.192, splits the address into a network part and a host part. A subnet with h host bits contains 2 to the power h addresses, of which 2 to the power h minus 2 can be given to hosts.
+How devices on a network get unique addresses, and how those addresses are grouped into subnets.
+
+- IPv4 address: 32 bits, four octets
+- Prefix /26 = mask 255.255.255.192
+- Splits the address into network and host parts
+- h host bits give 2 to the power h addresses
+- Usable hosts: 2 to the power h minus 2
 
 </Key>
 
@@ -55,17 +76,27 @@ Each address has two parts:
 
 IP sits at the network layer, layer 3, of the models compared in [OSI vs TCP/IP](/telecommunication-engineering/osi-vs-tcp-ip-model/). Switches forward frames inside a subnet using MAC addresses, while routers forward packets between subnets using IP addresses, as explained in [router vs switch](/telecommunication-engineering/router-vs-switch/).
 
+<Stats items={[
+  ['IPv4 address', '32 bits', 'about 4.3 billion addresses'],
+  ['IPv6 address', '128 bits', 'normal LAN subnet /64'],
+  ['A /26 subnet', '64 addresses', '62 usable hosts'],
+]} />
+
 ## Subnet masks and CIDR prefixes
 
 A **subnet mask** is a 32 bit value with 1s in the network bit positions and 0s in the host positions. A device finds its network address by a bitwise AND of its address and the mask.
 
-**Classless Inter-Domain Routing (CIDR)**, described in RFC 4632, writes the mask as a prefix length: the number of leading 1 bits. So 255.255.255.0 is /24 and 255.255.255.192 is /26. CIDR replaced the original classful scheme, in which the first bits of an address fixed the network size (class A /8, class B /16, class C /24). Classful sizes wasted addresses, and CIDR allows any prefix length.
+**Classless Inter-Domain Routing (CIDR)**, described in RFC 4632, writes the mask as a prefix length: the number of leading 1 bits. So 255.255.255.0 is /24 and 255.255.255.192 is /26.
 
-For a prefix length n, the number of host bits is 32 minus n, and:
+CIDR replaced the original classful scheme, in which the first bits of an address fixed the network size (class A /8, class B /16, class C /24). Classful sizes wasted addresses, and CIDR allows any prefix length. For a prefix length n, the number of host bits is 32 minus n.
+
+<FormulaCard title="Addresses and usable hosts per subnet" legend={[['n', 'prefix length, bits'], ['32 − n', 'host bits'], ['− 2', 'network and broadcast addresses']]}>
 
 $$
 \text{Addresses per subnet} = 2^{32-n} \qquad \text{Usable hosts} = 2^{32-n} - 2
 $$
+
+</FormulaCard>
 
 | Prefix | Subnet mask | Addresses | Usable hosts |
 | --- | --- | --- | --- |
@@ -78,16 +109,16 @@ $$
 
 The two addresses removed are the **network address** (all host bits 0) and the **broadcast address** (all host bits 1). RFC 3021 makes an exception for /31 subnets on point to point links, where both addresses are used.
 
-<figure>
-<svg width="600" height="260" viewBox="0 0 600 260" fill="none" role="img" aria-label="The address 192.168.10.77 with prefix /26 shown as four binary octets. The first 26 bits form the network portion and the last 6 bits the host portion. Below, the 192.168.10.0/24 block is divided into four /26 subnets starting at .0, .64, .128 and .192, with the .64 subnet highlighted because it contains .77.">
+<figure class="anim">
+<svg width="600" height="260" viewBox="0 0 600 260" fill="none" role="img" aria-label="IP addressing and subnetting example: the address 192.168.10.77 with prefix /26 shown as four binary octets. The first 26 bits form the network portion and the last 6 bits the host portion. Below, the 192.168.10.0/24 block is divided into four /26 subnets starting at .0, .64, .128 and .192, with the .64 subnet highlighted because it contains .77.">
 <rect x="30" y="70" width="130" height="50" rx="4" fill="#e6f6f4" stroke="#13a89e" stroke-width="2" />
 <rect x="170" y="70" width="130" height="50" rx="4" fill="#e6f6f4" stroke="#13a89e" stroke-width="2" />
 <rect x="310" y="70" width="130" height="50" rx="4" fill="#e6f6f4" stroke="#13a89e" stroke-width="2" />
 <rect x="450" y="70" width="34" height="50" fill="#e6f6f4" stroke="#13a89e" stroke-width="2" />
-<rect x="484" y="70" width="96" height="50" fill="#fff7e0" stroke="#f5b800" stroke-width="2" />
+<rect class="anim-blink" x="484" y="70" width="96" height="50" fill="#fff7e0" stroke="#f5b800" stroke-width="2" />
 <g stroke="#0b2545" stroke-width="2"><path d="M30 52H482M30 46V58M482 46V58" /><path d="M486 52H580M486 46V58M580 46V58" stroke="#b07d00" /></g>
 <rect x="30" y="196" width="134" height="44" rx="4" fill="#eef1f6" stroke="#0b2545" stroke-width="1.5" />
-<rect x="168" y="196" width="134" height="44" rx="4" fill="#e6f6f4" stroke="#13a89e" stroke-width="2.5" />
+<rect class="anim-blink anim-d2" x="168" y="196" width="134" height="44" rx="4" fill="#e6f6f4" stroke="#13a89e" stroke-width="2.5" />
 <rect x="306" y="196" width="134" height="44" rx="4" fill="#eef1f6" stroke="#0b2545" stroke-width="1.5" />
 <rect x="444" y="196" width="136" height="44" rx="4" fill="#eef1f6" stroke="#0b2545" stroke-width="1.5" />
 <g font-family="Courier New, monospace" font-size="15" font-weight="bold" fill="#0b2545" text-anchor="middle">
@@ -118,15 +149,21 @@ The two addresses removed are the **network address** (all host bits 0) and the 
 
 RFC 1918 reserves three ranges for private networks. They can be reused inside any organisation and are not routed on the public internet:
 
-- **10.0.0.0/8** (10.0.0.0 to 10.255.255.255)
-- **172.16.0.0/12** (172.16.0.0 to 172.31.255.255)
-- **192.168.0.0/16** (192.168.0.0 to 192.168.255.255)
+<Cards items={[
+  { icon: 'none', title: '10.0.0.0/8', text: '10.0.0.0 to 10.255.255.255' },
+  { icon: 'none', title: '172.16.0.0/12', text: '172.16.0.0 to 172.31.255.255' },
+  { icon: 'none', title: '192.168.0.0/16', text: '192.168.0.0 to 192.168.255.255' },
+]} />
 
-Devices with private addresses reach the internet through network address translation (NAT) on a router or [firewall](/telecommunication-engineering/firewalls-explained/), which maps them to a public address. Other special blocks include 127.0.0.0/8 for loopback (127.0.0.1 is the local host) and 169.254.0.0/16 for link local addresses that a host assigns itself when no DHCP server answers.
+Devices with private addresses reach the internet through network address translation (NAT) on a router or [firewall](/telecommunication-engineering/firewalls-explained/), which maps them to a public address.
+
+Other special blocks include 127.0.0.0/8 for loopback (127.0.0.1 is the local host) and 169.254.0.0/16 for link local addresses that a host assigns itself when no DHCP server answers.
 
 ## How IP addressing and subnetting work step by step
 
 To find the subnet details for any address and prefix:
+
+<Steps>
 
 1. **Find the host bits:** 32 minus the prefix length.
 2. **Find the block size:** 2 to the power of the host bits, counted in the octet where the prefix ends. For /26 the block size is 64 in the fourth octet.
@@ -134,18 +171,40 @@ To find the subnet details for any address and prefix:
 4. **Find the broadcast address:** network address plus block size minus 1.
 5. **Find the usable range:** from network plus 1 to broadcast minus 1.
 
-When dividing a block into equal subnets, borrow enough host bits to make the number of subnets needed. Borrowing b bits creates 2 to the power b subnets. **Variable length subnet masking (VLSM)** goes further and gives each subnet only the size it needs, for example /30 or /31 for router links and /24 for a user LAN.
+</Steps>
 
-<Example>
-<dl>
-<dt>Given</dt><dd>An office has the block 192.168.10.0/24 and needs 4 equal subnets, each with at least 50 hosts. A PC in one subnet has the address 192.168.10.77.</dd>
-<dt>Find</dt><dd>The prefix and mask, the usable hosts per subnet, and the network, broadcast and usable range of the PC's subnet.</dd>
-<dt>Assumptions</dt><dd>Equal sized subnets; network and broadcast addresses not assignable.</dd>
-<dt>Solution</dt><dd>Subnets needed = 4 = 2², so borrow 2 bits: prefix = 24 + 2 = /26, mask 255.255.255.192.<br />Host bits = 32 − 26 = 6; addresses = 2⁶ = 64; usable hosts = 64 − 2 = 62, which is at least 50.<br />Block size 64 in the fourth octet: subnets start at .0, .64, .128 and .192.<br />77 lies between 64 and 127, so network = 192.168.10.64 and broadcast = 64 + 64 − 1 = 192.168.10.127.</dd>
-<dt>Answer</dt><dd><strong>/26 (255.255.255.192), 62 hosts per subnet. The PC is on 192.168.10.64/26, broadcast 192.168.10.127, usable hosts .65 to .126</strong></dd>
-<dt>Limitations</dt><dd>Equal subnets waste addresses when needs differ; VLSM is better for mixed sizes. Leave room for growth and for gateway, printer and server addresses.</dd>
-</dl>
-</Example>
+When dividing a block into equal subnets, borrow enough host bits to make the number of subnets needed. Borrowing b bits creates 2 to the power b subnets.
+
+**Variable length subnet masking (VLSM)** goes further and gives each subnet only the size it needs, for example /30 or /31 for router links and /24 for a user LAN.
+
+<WorkedExample
+  title="Four equal subnets from a /24"
+  given="An office has the block 192.168.10.0/24 and needs 4 equal subnets, each with at least 50 hosts. A PC in one subnet has the address 192.168.10.77."
+  find="The prefix and mask, the usable hosts per subnet, and the network, broadcast and usable range of the PC's subnet"
+  assumptions="Equal sized subnets; network and broadcast addresses not assignable"
+  steps={[
+    'Subnets needed = 4 = 2², so borrow 2 bits: prefix = 24 + 2 = /26, mask 255.255.255.192',
+    'Host bits = 32 − 26 = 6; addresses = 2⁶ = 64; usable hosts = 64 − 2 = 62, which is at least 50',
+    'Block size 64 in the fourth octet: subnets start at .0, .64, .128 and .192',
+    '77 lies between 64 and 127, so network = 192.168.10.64 and broadcast = 64 + 64 − 1 = 192.168.10.127',
+  ]}
+  answer="/26 (255.255.255.192), 62 hosts per subnet. The PC is on 192.168.10.64/26, broadcast 192.168.10.127, usable hosts .65 to .126"
+  limitations="Equal subnets waste addresses when needs differ; VLSM is better for mixed sizes. Leave room for growth and for gateway, printer and server addresses."
+/>
+
+## Key formulas for IP addressing and subnetting
+
+<div class="v2-ftable">
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Host bits | h = 32 − n | n = prefix length in bits |
+| Addresses per subnet | 2<sup>32 − n</sup> | equals the block size when the prefix ends in that octet |
+| Usable hosts | 2<sup>32 − n</sup> − 2 | network and broadcast removed; /31 point to point links use both |
+| Subnets from borrowed bits | 2<sup>b</sup> | b = host bits borrowed |
+| Broadcast address | network + block size − 1 | in the octet where the prefix ends |
+
+</div>
 
 ## IPv6 addressing basics
 
@@ -157,11 +216,32 @@ In IPv6 a normal LAN subnet is a **/64**: the first 64 bits are the network pref
 
 <div class="v2-dont">
 
-- Assigning the network or broadcast address to a device.
-- Using a mask on a host that does not match the router interface, so the host cannot reach its gateway.
-- Overlapping subnets in different sites that must later be connected by VPN.
-- Forgetting to plan address space for future growth, management networks and point to point links.
+- **Network or broadcast address on a device:** assigning either of them to a host.
+- **Mismatched mask:** a mask on a host that does not match the router interface, so the host cannot reach its gateway.
+- **Overlapping subnets:** overlaps between different sites that must later be connected by VPN.
+- **No room to grow:** forgetting to plan address space for future growth, management networks and point to point links.
 
 </div>
 
 Correct addressing is the foundation for everything above it, from [how HTTP works](/computer-science/how-http-works/) on a web server to industrial Ethernet networks in a plant.
+
+## IP addressing and subnetting interview and viva questions
+
+<QA items={[
+  { "q": "Why are two addresses subtracted when counting usable hosts?", "a": "The address with all host bits 0 is the network address and the address with all host bits 1 is the broadcast address, so neither is given to a device. RFC 3021 allows /31 subnets on point to point links, where both are used." },
+  { "q": "What is the difference between a subnet mask and a CIDR prefix?", "a": "They carry the same information. 255.255.255.192 writes the network bits as a dotted decimal mask, and /26 writes the count of leading 1 bits." },
+  { "q": "How many usable hosts does a /27 subnet have?", "a": "Host bits = 32 − 27 = 5, so there are 2⁵ = 32 addresses and 30 usable hosts." },
+  { "q": "Which subnet contains 192.168.10.77/26?", "a": "The block size is 64, so 77 falls in 192.168.10.64/26, with broadcast 192.168.10.127 and usable hosts .65 to .126." },
+  { "q": "What size is a normal IPv6 LAN subnet?", "a": "A /64: the first 64 bits are the network prefix and the last 64 bits are the interface identifier. IPv6 has no broadcast address and uses multicast instead." },
+]} />
+
+## Related reading
+
+<div class="v2-related">
+
+- [OSI vs TCP/IP Model: Layers Compared and Explained](/telecommunication-engineering/osi-vs-tcp-ip-model/)
+- [Router vs Switch: Differences and Roles in a Network](/telecommunication-engineering/router-vs-switch/)
+- [Firewalls Explained: Types and How They Work](/telecommunication-engineering/firewalls-explained/)
+- [VLAN Explained: Types and Configuration Basics](/telecommunication-engineering/vlan-explained/)
+
+</div>

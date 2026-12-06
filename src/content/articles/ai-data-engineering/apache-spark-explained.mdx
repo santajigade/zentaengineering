@@ -1,0 +1,304 @@
+---
+title: "Apache Spark Explained for Beginners"
+description: "Apache Spark explained for beginners: driver, executors, RDDs and DataFrames, how jobs split into stages and tasks, with a worked partition example."
+pubDate: 2026-12-06
+reviewedDate: 2026-12-06
+discipline: ai-data-engineering
+subcategory: big-data
+focusKeyword: "apache spark"
+image: { src: /images/featured/apache-spark-explained.webp, alt: "Apache Spark Explained for Beginners: featured diagram" }
+format: explanation
+pillar: false
+math: true
+design: v2
+quickFacts:
+  - ["Default file partition", "128 MB"]
+  - ["Default shuffle partitions", "200"]
+  - ["Main APIs", "RDD, DataFrame, SQL"]
+  - ["Worked example", "80 tasks, 4 waves"]
+tags: [apache-spark, big-data, pyspark, distributed-computing, data-engineering]
+faq:
+  - q: "Is Apache Spark a database?"
+    a: "No. Spark is a processing engine. It reads data from storage such as HDFS, Amazon S3, files or databases, processes it across a cluster and writes the results back out. It does not keep your data permanently the way a database does."
+  - q: "How is Spark different from Hadoop MapReduce?"
+    a: "MapReduce writes intermediate results to disk between steps. Spark plans a whole job as a graph of stages and can keep working data in memory between them. The original RDD paper reported Spark running iterative applications up to 20 times faster than Hadoop. Spark can still run on a Hadoop YARN cluster and read HDFS."
+  - q: "Do I need to learn Scala to use Spark?"
+    a: "No. Spark has APIs for Scala, Java and Python (PySpark), plus Spark SQL. DataFrame code and SQL queries are both planned by the same Catalyst optimizer, so Python DataFrame code usually runs about as fast as the same logic written in Scala."
+references:
+  - text: "M. Zaharia et al., Resilient Distributed Datasets: A Fault-Tolerant Abstraction for In-Memory Cluster Computing, USENIX NSDI, 2012"
+  - text: "M. Armbrust et al., Spark SQL: Relational Data Processing in Spark, ACM SIGMOD, 2015"
+  - text: "B. Chambers and M. Zaharia, Spark: The Definitive Guide, O'Reilly, 2018"
+  - text: "J. S. Damji, B. Wenig, T. Das and D. Lee, Learning Spark, 2nd ed., O'Reilly, 2020"
+  - text: "Apache Spark official documentation (Cluster Mode Overview, RDD Programming Guide, Spark SQL Performance Tuning, Configuration), spark.apache.org"
+---
+import Key from '../../../components/Key.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Steps from '../../../components/Steps.astro';
+import More from '../../../components/More.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import Stats from '../../../components/v2/Stats.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Say you have a log file too big to open in Excel, or a sensor table with billions of rows. One laptop would take hours to scan it. **Apache Spark** solves this by splitting the data into small pieces and handing them to many computers at once, then putting the answers back together for you.
+
+In this guide we will follow one Spark job from your code to the cluster. You will meet the driver, the cluster manager and the executors, see how a job breaks into stages and tasks, and then count the tasks and waves for a real 10 GB file yourself.
+
+<Featured src="/images/featured/apache-spark-explained.webp" alt="Apache Spark Explained for Beginners: featured diagram" />
+
+<Key title="Short answer" term="apache spark" kind="noun, data engineering" lead="Five ideas to remember">
+
+Apache Spark is an open source engine that processes large datasets in parallel across a cluster, keeping working data in memory where it can.
+
+- A driver plans the work
+- Executors run tasks
+- One task per partition
+- Shuffles split jobs into stages
+- RDD, DataFrame and SQL APIs
+
+</Key>
+
+
+<ArticleVideo slug="apache-spark-explained" title="How Apache Spark works" uploadDate="2026-12-06" />
+
+## What Apache Spark is
+
+Spark is a distributed processing engine. It does not store your data; it reads from storage such as HDFS, Amazon S3, local files or databases, works on the data across many machines and writes results back.
+
+It started as research at UC Berkeley. The 2012 RDD paper by Zaharia and colleagues showed the key idea: keep datasets in memory across steps and rebuild any lost piece from its recorded history. The paper reported speed-ups of up to 20 times over Hadoop for iterative applications such as machine learning.
+
+One engine covers several jobs. Spark SQL handles tables and queries, Structured Streaming handles live data, MLlib provides machine learning and GraphX handles graphs. You can write Spark code in Scala, Java, Python or SQL.
+
+<Stats items={[
+  ['Default file partition', '128 MB', 'spark.sql.files.maxPartitionBytes'],
+  ['Default shuffle partitions', '200', 'spark.sql.shuffle.partitions'],
+  ['Iterative speed-up', 'up to 20x', 'over Hadoop, RDD paper 2012'],
+]} />
+
+## How Apache Spark runs a job on a cluster
+
+Every Spark application has the same three parts, as the official cluster mode overview describes.
+
+- **Driver:** the process that runs your main program. It holds the SparkContext (or SparkSession), turns your code into a plan and schedules tasks.
+- **Cluster manager:** the service that hands out machines. Spark works with its own standalone manager, Hadoop YARN and Kubernetes.
+- **Executors:** worker processes launched on the cluster nodes. Each one runs tasks in its cores and can cache data in memory for later steps.
+
+<figure class="anim">
+<svg width="660" height="400" viewBox="0 0 660 400" fill="none" role="img" aria-label="Apache Spark cluster architecture: the driver program asks the cluster manager for resources, the cluster manager launches two executors on worker nodes, the driver sends tasks to the executors, each executor runs four tasks in parallel on its cores and reads its partitions from storage such as HDFS or S3, and status and results flow back to the driver">
+<rect x="20" y="110" width="150" height="190" rx="8" fill="#eef1f6" stroke="#0b2545" stroke-width="2" />
+<rect x="245" y="20" width="150" height="60" rx="8" fill="#fff7e0" stroke="#0b2545" stroke-width="2" />
+<rect x="430" y="100" width="170" height="95" rx="8" fill="#e6f6f4" stroke="#0b2545" stroke-width="2" />
+<rect x="430" y="215" width="170" height="95" rx="8" fill="#e6f6f4" stroke="#0b2545" stroke-width="2" />
+<rect x="430" y="335" width="170" height="50" rx="8" fill="#eef1f6" stroke="#0b2545" stroke-width="2" />
+<g fill="#13a89e" stroke="#0b2545" stroke-width="1">
+<rect class="anim-blink anim-d1" x="442" y="130" width="32" height="30" rx="3" />
+<rect class="anim-blink anim-d2" x="480" y="130" width="32" height="30" rx="3" />
+<rect class="anim-blink anim-d3" x="518" y="130" width="32" height="30" rx="3" />
+<rect class="anim-blink anim-d4" x="556" y="130" width="32" height="30" rx="3" />
+<rect class="anim-blink anim-d1" x="442" y="245" width="32" height="30" rx="3" />
+<rect class="anim-blink anim-d2" x="480" y="245" width="32" height="30" rx="3" />
+<rect class="anim-blink anim-d3" x="518" y="245" width="32" height="30" rx="3" />
+<rect class="anim-blink anim-d4" x="556" y="245" width="32" height="30" rx="3" />
+</g>
+<g stroke="#13a89e" stroke-width="2" fill="none">
+<path d="M95 110V50H239" />
+<path d="M395 50H515V94" />
+<path d="M515 50H640V262H606" />
+<path d="M170 140H424" />
+<path d="M170 255H424" />
+<path d="M515 335V316" />
+</g>
+<g stroke="#7b8794" stroke-width="2" fill="none" stroke-dasharray="4 4">
+<path d="M430 170H176" />
+<path d="M430 285H176" />
+</g>
+<g fill="#13a89e">
+<path d="M239 45l8 5-8 5z" /><path d="M510 94l5 8 5-8z" /><path d="M606 257l-8 5 8 5z" />
+<path d="M424 135l8 5-8 5z" /><path d="M424 250l8 5-8 5z" /><path d="M510 316l5-8 5 8z" />
+</g>
+<g fill="#7b8794"><path d="M176 165l-8 5 8 5z" /><path d="M176 280l-8 5 8 5z" /></g>
+<g stroke="#fff" stroke-width="2" stroke-dasharray="6 12" fill="none">
+<path class="anim-flow" d="M95 110V50H239" />
+<path class="anim-flow anim-d1" d="M395 50H515V94" />
+<path class="anim-flow anim-d1" d="M515 50H640V262H606" />
+<path class="anim-flow anim-d2" d="M170 140H424" />
+<path class="anim-flow anim-d2" d="M170 255H424" />
+<path class="anim-flow anim-d3" d="M515 335V316" />
+<path class="anim-flow anim-d4" d="M430 170H176" />
+<path class="anim-flow anim-d4" d="M430 285H176" />
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545" text-anchor="middle">
+<text x="95" y="140" font-weight="700">Driver</text>
+<text x="95" y="165">SparkContext</text>
+<text x="95" y="190">Builds the DAG</text>
+<text x="95" y="212">of stages</text>
+<text x="95" y="236">Schedules tasks</text>
+<text x="320" y="45" font-weight="700">Cluster manager</text>
+<text x="320" y="66" font-size="12">YARN, Kubernetes</text>
+<text x="515" y="120" font-weight="700">Executor 1</text>
+<text x="515" y="235" font-weight="700">Executor 2</text>
+<text x="515" y="185" font-size="12">Cache in memory</text>
+<text x="515" y="300" font-size="12">Cache in memory</text>
+<text x="515" y="356" font-weight="700">Storage: HDFS, S3</text>
+<text x="515" y="374" font-size="12">file read as partitions</text>
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">
+<text x="458" y="149">T1</text><text x="496" y="149">T2</text><text x="534" y="149">T3</text><text x="572" y="149">T4</text>
+<text x="458" y="264">T5</text><text x="496" y="264">T6</text><text x="534" y="264">T7</text><text x="572" y="264">T8</text>
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545">
+<text x="105" y="70">1. Request resources</text>
+<text x="405" y="40">2. Launch executors</text>
+<text x="300" y="132" text-anchor="middle">3. Send tasks</text>
+<text x="300" y="188" text-anchor="middle">4. Status and results</text>
+</g>
+</svg>
+<figcaption>How Apache Spark runs a job: the driver gets executors from the cluster manager, sends them tasks, each core runs one task on one partition, and results return to the driver.</figcaption>
+</figure>
+
+## Jobs, stages and tasks
+
+Spark code has two kinds of operations. Transformations such as filter, select or groupBy only describe a new dataset; they are lazy and run nothing. An action such as count, collect or write asks for a result, and that is what starts a job.
+
+<Steps>
+
+1. **Action.** You call an action, for example writing a result table. The driver creates one job for it.
+2. **DAG of stages.** The driver walks back through your transformations and builds a directed acyclic graph. It cuts the graph into stages wherever data must be shuffled between machines.
+3. **Tasks.** Each stage becomes a set of tasks, one task for each partition of the data in that stage.
+4. **Scheduling.** The task scheduler sends tasks to free executor cores. With the default setting of one core per task, an executor with 4 cores runs 4 tasks at the same time.
+5. **Shuffle and next stage.** When a stage ends, its output is written out and regrouped by key, then the next stage starts reading it.
+
+</Steps>
+
+A **narrow** transformation, such as filter, needs only the data already in one partition, so many of them fit inside one stage. A **wide** transformation, such as groupBy or a join, needs rows with the same key from every partition. That move across the network is the shuffle, and it is the most costly part of most jobs.
+
+## RDD, DataFrame and Spark SQL
+
+Spark gives you three ways to describe the same work. All of them end up as tasks on executors.
+
+<Tabs><div data-tab="RDD">
+
+The Resilient Distributed Dataset is the original low level API from the 2012 paper. An RDD is a read-only collection of objects split into partitions across the cluster.
+
+It is fault tolerant through lineage: Spark remembers the steps that built each partition, so a lost partition is recomputed instead of copied. RDDs give full control but no automatic optimisation.
+
+</div><div data-tab="DataFrame">
+
+A DataFrame is a table of rows with named, typed columns, much like a table in pandas or a database. You call methods such as select, filter and groupBy.
+
+Because Spark knows the schema, the Catalyst optimizer can rewrite your plan, for example by pushing filters down to the data source. This is the API most people use today.
+
+</div><div data-tab="Spark SQL">
+
+Spark SQL lets you register a DataFrame as a view and query it with ordinary SQL. The query goes through the same Catalyst optimizer as DataFrame code.
+
+So a SQL query and the matching DataFrame code produce the same physical plan. Pick whichever your team reads more easily.
+
+</div></Tabs>
+
+<More title="Why partitions matter so much">
+
+A partition is the unit of parallel work. Too few partitions leave cores idle; too many create lots of tiny tasks whose scheduling overhead adds up.
+
+When Spark reads files such as Parquet, JSON or ORC, the setting spark.sql.files.maxPartitionBytes caps each partition at 128 MB by default. After a shuffle, spark.sql.shuffle.partitions sets the number of partitions, 200 by default, unless adaptive query execution merges small ones.
+
+</More>
+
+## Key formulas for Apache Spark parallelism
+
+Three simple relations tell you how much parallel work a stage has and how many rounds it takes.
+
+<FormulaCard title="Task waves in a stage" legend={[['W', 'number of waves'], ['N', 'tasks in the stage (one per partition)'], ['E', 'number of executors'], ['C', 'cores per executor']]}>
+
+$$
+W = \left\lceil \frac{N}{E \times C} \right\rceil
+$$
+
+</FormulaCard>
+
+<div class="v2-ftable">
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Partitions when reading a file | N = ceil(S ÷ P) | S = file size in MB, P = maximum partition size in MB (128 MB default) |
+| Parallel task slots | Slots = E × C | E = executors, C = cores per executor (one core per task by default) |
+| Waves in a stage | W = ceil(N ÷ Slots) | N = tasks in the stage, W = rounds of tasks |
+
+</div>
+
+## Worked example: counting tasks and waves
+
+<WorkedExample
+  title="Tasks and waves for a 10 GB file"
+  given="A 10 GB Parquet file (10,240 MB), a cluster of 5 executors with 4 cores each, and a job that filters the rows, then groups them by key and writes the totals"
+  find="The number of tasks and waves in each stage"
+  assumptions="Default settings: 128 MB maximum file partition, 200 shuffle partitions, 1 core per task. Adaptive query execution (on by default since Spark 3.2) is turned off, so the shuffle keeps exactly 200 partitions."
+  steps={[
+    'Stage 1 reads and filters. N = 10,240 ÷ 128 = 80 partitions, so 80 tasks',
+    'Task slots = 5 executors × 4 cores = 20 tasks at a time',
+    'Stage 1 waves = 80 ÷ 20 = 4 waves',
+    'groupBy needs a shuffle, so Stage 2 starts with 200 partitions, so 200 tasks',
+    'Stage 2 waves = 200 ÷ 20 = 10 waves. Total tasks = 80 + 200 = 280',
+  ]}
+  answer="Stage 1: 80 tasks in 4 waves. Stage 2: 200 tasks in 10 waves. 280 tasks in total."
+  limitations="Spark can choose smaller read partitions when the data is small compared with the total cores, and adaptive query execution usually merges small shuffle partitions. Check the real task counts on the Stages tab of the Spark UI."
+/>
+
+If the totals after grouping are small, each of the 200 shuffle tasks may do very little work. Adaptive query execution handles this case by merging small shuffle partitions after it sees their real sizes.
+
+## Caching and fault tolerance
+
+Spark recomputes a dataset each time an action needs it. If several actions reuse the same filtered data, call cache or persist on it, and the executors keep its partitions in memory after the first action computes them. For an RDD, cache uses the MEMORY_ONLY storage level.
+
+Failures are handled at the task level. If a task fails, the driver runs it again, by default up to 4 failures of the same task (spark.task.maxFailures) before the job is stopped.
+
+If an executor is lost along with its cached partitions, lineage covers the gap. Spark reruns only the steps needed to rebuild the missing partitions, not the whole job.
+
+## Where Apache Spark is used
+
+<div class="v2-tiles">
+
+- Batch ETL into data lakes and warehouses
+- Large SQL analytics on lakehouse tables
+- Feature preparation for machine learning
+- Near real-time streams with Structured Streaming
+- Log and sensor data processing
+- Graph analysis with GraphX
+
+</div>
+
+Spark is often the transform engine inside an [ETL or ELT pipeline](/ai-data-engineering/etl-vs-elt/) and the compute layer on top of a [data lake](/ai-data-engineering/data-warehouse-vs-data-lake/).
+
+## Common beginner mistakes
+
+<div class="v2-dont">
+
+- **Calling collect on a big dataset:** it pulls every row back into the driver's memory, which can crash the driver.
+- **Expecting transformations to run at once:** nothing runs until an action, so timing a filter on its own shows almost nothing.
+- **Ignoring the shuffle:** extra groupBy or join steps add shuffles, and each one moves data across the network.
+- **Leaving partition counts unchecked:** the Spark UI shows tasks per stage, and it is the fastest way to spot too few or too many partitions.
+
+</div>
+
+## Apache Spark interview and viva questions
+
+<QA items={[
+  { q: 'What does the driver do in Apache Spark?', a: 'It runs your main program, builds the DAG of stages from your code and schedules tasks on the executors.' },
+  { q: 'What is the difference between a transformation and an action?', a: 'A transformation such as filter only describes a new dataset and is lazy. An action such as count or write asks for a result and starts a job.' },
+  { q: 'What creates a new stage in a Spark job?', a: 'A shuffle. Wide transformations such as groupBy or join need data from every partition, so Spark ends the stage there and starts a new one.' },
+  { q: 'How does an RDD recover from a lost partition?', a: 'Through lineage. Spark records the steps that built each partition and recomputes the lost one instead of keeping copies.' },
+  { q: 'How many tasks can 5 executors with 4 cores each run at once?', a: '20, because each core runs one task at a time by default. An 80 task stage therefore takes 4 waves.' },
+]} />
+
+## Related reading
+
+<div class="v2-related">
+
+- [The Five Vs of Big Data and Common Platforms](/ai-data-engineering/big-data-five-vs/)
+- [ETL vs ELT: Data Pipeline Approaches Compared](/ai-data-engineering/etl-vs-elt/)
+- [Data Warehouse vs Data Lake Compared](/ai-data-engineering/data-warehouse-vs-data-lake/)
+- [The Data Science Workflow from Data to Decision](/ai-data-engineering/data-science-workflow/)
+
+</div>

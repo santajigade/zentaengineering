@@ -1,0 +1,278 @@
+---
+title: "Sensors and Actuators in Mechatronics: Types and Examples"
+description: "Sensors and actuators explained: how they close the loop in mechatronics, main types, sensor terms, 4 to 20 mA scaling and actuator selection."
+pubDate: 2026-12-06
+reviewedDate: 2026-12-06
+discipline: automation-robotics
+subcategory: mechatronics
+focusKeyword: "sensors and actuators"
+image: { src: /images/featured/sensors-and-actuators.webp, alt: "Sensors and Actuators in Mechatronics: Types and Examples: featured diagram" }
+format: fundamentals
+pillar: false
+math: true
+design: v2
+quickFacts:
+  - ["Analog signal", "4 to 20 mA"]
+  - ["Example reading", "12.8 mA = 82.5 °C"]
+  - ["Hybrid stepper", "1.8° per step"]
+  - ["Proximity standard", "IEC 60947-5-2"]
+tags: [sensors, actuators, mechatronics, transducers, 4-20-ma, proximity-sensors]
+faq:
+  - q: "Is a transducer the same as a sensor?"
+    a: "A transducer is any device that converts energy from one form to another. A sensor is the transducer element that responds to the measured quantity. Many actuators, such as motors and solenoids, are also transducers, because they turn electrical energy into motion."
+  - q: "Why do analog sensors use 4 to 20 mA and not 0 to 20 mA?"
+    a: "The 4 mA live zero means a healthy sensor never sends 0 mA. A reading near zero therefore shows a broken wire or a failed transmitter, and the 4 mA can also power a two-wire transmitter. A current signal is also not affected by the voltage drop along long cables."
+  - q: "Is a relay or a solenoid valve an actuator?"
+    a: "A solenoid is an actuator because it turns current into a linear stroke. A solenoid valve uses that stroke to switch compressed air or oil to a cylinder, so it is part of the actuation chain. A relay is a switching device that passes power to the actuator."
+references:
+  - text: "W. Bolton, Mechatronics: Electronic Control Systems in Mechanical and Electrical Engineering, 7th ed., Pearson, 2019"
+  - text: "D. G. Alciatore and M. B. Histand, Introduction to Mechatronics and Measurement Systems, 5th ed., McGraw-Hill, 2019"
+  - text: "J. Fraden, Handbook of Modern Sensors: Physics, Designs, and Applications, 5th ed., Springer, 2016"
+  - text: "IEC 60947-5-2:2019 Low-voltage switchgear and controlgear, Part 5-2: Control circuit devices and switching elements, Proximity switches"
+  - text: "IEC 60381-1:1982 Analogue signals for process control systems, Part 1: Direct current signals"
+  - text: "IEC 60751:2022 Industrial platinum resistance thermometers and platinum temperature sensors"
+---
+import Key from '../../../components/Key.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Steps from '../../../components/Steps.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import Stats from '../../../components/v2/Stats.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Think of a cooling fan that speeds up when a cabinet gets hot, or a robot gripper that stops when a part is detected. In both cases **sensors and actuators** do the real work at the edge of the machine. The sensor turns a physical quantity into an electrical signal, and the actuator turns an electrical command back into motion or force.
+
+We will follow one closed loop from sensor to actuator, then go through the sensor and actuator types you meet in mechatronics. You will also learn the datasheet terms, scale a real 4 to 20 mA signal into degrees Celsius and see how to choose each part for a job.
+
+<Featured src="/images/featured/sensors-and-actuators.webp" alt="Sensors and actuators in a closed loop: a temperature sensor feeds a controller that drives a fan motor actuator" />
+
+<Key title="Short answer" term="sensors and actuators" kind="noun, mechatronics" lead="What each one does in the loop">
+
+Sensors and actuators are the input and output devices of a mechatronic system: a sensor converts a physical quantity into an electrical signal, and an actuator converts a controller command into motion or force.
+
+- Sensor measures the process
+- Controller compares and decides
+- Actuator acts on the process
+- Loop repeats continuously
+
+</Key>
+
+
+<ArticleVideo slug="sensors-and-actuators" title="How sensors and actuators work" uploadDate="2026-12-06" />
+
+## How sensors and actuators work in a closed loop
+
+The [elements of a mechatronic system](/automation-robotics/mechatronic-system-elements/) form a loop. Below, a temperature sensor watches the air in an enclosure and a fan motor cools it.
+
+<figure class="anim">
+<svg width="600" height="250" viewBox="0 0 600 250" fill="none" role="img" aria-label="Sensors and actuators in a closed loop: the controller compares the set point with the temperature measurement, sends a command to a PWM driver, the driver powers a fan motor actuator whose airflow cools the enclosure air, and a temperature sensor sends a 4 to 20 mA signal back to the controller">
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545" text-anchor="middle">
+<text x="36" y="62">Set</text><text x="36" y="78">point</text>
+<rect x="110" y="36" width="120" height="60" rx="8" fill="#0b2545" /><text x="170" y="62" fill="#ffffff">Controller</text><text x="170" y="80" fill="#9fd9d4" font-size="11">PLC or MCU</text>
+<rect x="290" y="36" width="90" height="60" rx="8" fill="#fff7e0" stroke="#f5b800" stroke-width="2" /><text x="335" y="62">Driver</text><text x="335" y="80" font-size="11">PWM power</text>
+<circle cx="460" cy="66" r="40" fill="#fde2e2" stroke="#b42318" stroke-width="2" />
+<text x="550" y="62">Actuator</text><text x="550" y="78" font-size="11">fan motor</text>
+<rect x="400" y="172" width="150" height="56" rx="8" fill="#eef1f6" stroke="#0b2545" stroke-width="2" /><text x="475" y="196">Process</text><text x="475" y="214" font-size="11">enclosure air</text>
+<rect x="200" y="172" width="120" height="56" rx="8" fill="#e6f6f4" stroke="#13a89e" stroke-width="2" /><text x="260" y="196">Sensor</text><text x="260" y="214" font-size="11">RTD transmitter</text>
+<g font-size="11" fill="#0e7f78"><text x="259" y="28">command</text><text x="494" y="142" text-anchor="start">airflow</text><text x="361" y="190">temperature</text><text x="160" y="150" text-anchor="end">4 to 20 mA</text></g>
+</g>
+<g class="anim-spin" fill="#b42318"><ellipse cx="460" cy="47" rx="7" ry="15" /><ellipse cx="460" cy="85" rx="7" ry="15" /><ellipse cx="441" cy="66" rx="15" ry="7" /><ellipse cx="479" cy="66" rx="15" ry="7" /></g>
+<circle cx="460" cy="66" r="6" fill="#0b2545" />
+<g stroke="#0b2545" stroke-width="2" fill="none">
+<path d="M64 66H108M100 60L110 66L100 72" /><path d="M230 66H288M280 60L290 66L280 72" /><path d="M380 66H418M410 60L420 66L410 72" />
+<path d="M475 106V170M469 162L475 172L481 162" />
+<path d="M400 200H322M330 194L320 200L330 206" />
+<path d="M200 200H170V98M164 106L170 96L176 106" stroke="#13a89e" />
+</g>
+<g stroke="#fff" stroke-width="1.5" fill="none"><path class="anim-flow-slow" d="M64 66H100M230 66H280M380 66H410" /><path class="anim-flow-slow" d="M475 106V162" /><path class="anim-flow-slow" d="M400 200H330" /><path class="anim-flow-slow" d="M200 200H170V106" /></g>
+</svg>
+<figcaption>A closed loop: the sensor measures the process, the controller decides, and the actuator acts on the process.</figcaption>
+</figure>
+
+<Steps>
+
+1. **Sense.** The RTD changes resistance with temperature, and its transmitter sends a 4 to 20 mA current to the controller.
+2. **Compare.** The controller converts the current into degrees Celsius and compares it with the set point, often with a [PID controller](/automation-robotics/pid-controller/).
+3. **Command.** The controller sends a low power command to the driver, which supplies the motor current.
+4. **Act.** The fan motor turns electrical energy into airflow, the enclosure cools, and the sensor reports the new temperature.
+
+</Steps>
+
+The controller links the two, so the machine corrects itself when the load or the surroundings change.
+
+## Types of sensors in mechatronics
+
+Bolton groups sensors by what they measure. For each group below you get the physical principle and the signal the controller receives.
+
+<Tabs><div data-tab="Position">
+
+A **potentiometer** is a resistive voltage divider. The wiper voltage is proportional to the position of the slider, so the output is an analog voltage.
+
+An **LVDT** (linear variable differential transformer) has one primary and two secondary coils around a moving core. The AC output grows with core displacement, and its phase shows the direction.
+
+An **incremental encoder** gives two pulse trains, A and B, in quadrature. Counting the pulses gives position, and which channel leads gives direction. An **absolute encoder** gives a unique code for every position, so it knows where it is at power up.
+
+</div><div data-tab="Proximity">
+
+Proximity switches give an on or off signal when a target is near, and IEC 60947-5-2 covers them.
+
+- **Inductive:** a coil makes a high frequency field. Eddy currents in a metal target damp the oscillator and the output switches. Detects metals only.
+- **Capacitive:** the target changes the capacitance of the sensing face. Detects metals and non-metals such as plastic, wood and liquids.
+- **Photoelectric:** a light beam is broken or reflected. Through-beam, retroreflective and diffuse types exist.
+- **Ultrasonic:** measures the echo time of a sound pulse, so it also gives distance.
+
+</div><div data-tab="Force and pressure">
+
+A **strain gauge** is a fine foil grid bonded to a part. When the part strains, the grid resistance changes: ΔR/R = G × ε, where G, the gauge factor, is about 2 for metal foil gauges.
+
+A **load cell** is a metal element carrying strain gauges in a Wheatstone bridge. Pressure sensors use a diaphragm with strain gauges, a capacitive gap or a piezoresistive silicon chip.
+
+</div><div data-tab="Temperature">
+
+A **thermocouple** is two different metals joined at a junction. It produces a small voltage that depends on the temperature difference between the hot and cold junctions (the Seebeck effect).
+
+An **RTD** is a platinum resistor. A Pt100 has 100 Ω at 0 °C (IEC 60751), and its resistance rises almost linearly with temperature. A **thermistor** is a semiconductor resistor with a much larger but nonlinear change in resistance.
+
+</div></Tabs>
+
+## Sensor performance terms
+
+Sensor datasheets use a common set of terms, and you need them to compare two sensors fairly.
+
+| Term | Meaning |
+| --- | --- |
+| Range and span | Range is the lowest to highest input the sensor can measure; span is the difference between those limits |
+| Accuracy and error | Error is the difference between the measured and true value; accuracy states the largest expected error, often as a percentage of full scale |
+| Sensitivity | Change in output per unit change of input, for example mA per °C |
+| Resolution | Smallest change of input that gives a detectable change of output |
+| Hysteresis | Different outputs for the same input, depending on whether the input is rising or falling |
+| Nonlinearity | How far the real output curve departs from a straight line |
+| Repeatability | How closely the output agrees when the same input is applied several times |
+| Response time | Time the output takes to reach a stated percentage of its final value after a step change |
+
+## Sensor output signals
+
+Most industrial sensors give the controller one of three kinds of signal.
+
+- **Analog current:** 4 to 20 mA (IEC 60381-1). The 4 mA live zero lets the controller spot a broken wire, and current is not affected by voltage drop along the cable.
+- **Analog voltage:** for example 0 to 10 V or 1 to 5 V. Simple, but cable resistance and noise affect it more.
+- **Digital:** on or off switching outputs, pulse trains from encoders, or a fieldbus message. A three-wire DC proximity switch is either **PNP** (it switches the load to the positive supply) or **NPN** (it switches the load to 0 V).
+
+The analog input card of a PLC must match the signal type, which is one of the points in [PLC hardware selection](/automation-robotics/plc-hardware-selection/).
+
+## Worked example: scaling a 4 to 20 mA sensor signal
+
+The controller reads a current and must turn it into engineering units. The scaling is a straight line between the two ends of the range.
+
+<FormulaCard title="Linear 4 to 20 mA scaling" legend={[['PV', 'measured value in engineering units'], ['I', 'loop current, mA'], ['LRV', 'lower range value, at 4 mA'], ['URV', 'upper range value, at 20 mA']]}>
+
+$$
+PV = LRV + \frac{I - 4}{16}\,(URV - LRV)
+$$
+
+</FormulaCard>
+
+<WorkedExample
+  title="Temperature from a 4 to 20 mA transmitter"
+  given="RTD temperature transmitter ranged 0 to 150 °C, output 4 to 20 mA. The controller reads 12.8 mA through a 250 Ω input resistor."
+  find="The temperature, the voltage at the input resistor and the sensitivity of the transmitter"
+  assumptions="Linear transmitter output; no calibration error; the 250 Ω resistor is exact"
+  steps={[
+    'Fraction of span = (12.8 − 4) / 16 = 8.8 / 16 = 0.55',
+    'Temperature = 0 + 0.55 × (150 − 0) = 82.5 °C',
+    'Input voltage = 12.8 mA × 250 Ω = 3.2 V (the range 4 to 20 mA becomes 1 to 5 V)',
+    'Sensitivity = 16 mA / 150 °C = 0.107 mA per °C',
+  ]}
+  answer="82.5 °C, read as 3.2 V at the input; sensitivity 0.107 mA per °C"
+  limitations="Real transmitters add calibration error and drift, and the RTD itself is only nearly linear. A reading below 4 mA means a fault, not a temperature below the range."
+/>
+
+## Types of actuators in mechatronics
+
+Bolton divides actuation systems into electrical, pneumatic, hydraulic and mechanical types. A driver, relay or valve always sits between the controller output and the actuator.
+
+<Tabs><div data-tab="Electrical">
+
+- **Solenoid:** a coil pulls an iron plunger, giving a short on or off linear stroke for locks, valves and diverters.
+- **DC motor:** speed rises with armature voltage, and torque rises with current. Speed is usually set with PWM.
+- **Stepper motor:** moves a fixed angle per pulse; a common hybrid stepper has 1.8° per step, or 200 steps per revolution.
+- **Servo motor:** a motor with a feedback sensor and drive, used for fast and accurate positioning. See [servo vs stepper motor](/automation-robotics/servo-vs-stepper-motor/).
+
+</div><div data-tab="Pneumatic">
+
+Compressed air drives cylinders and grippers through solenoid operated directional control valves. Single acting cylinders return by spring; double acting cylinders use air both ways.
+
+Pneumatics are fast, clean and low cost. Air is compressible, so stopping a cylinder accurately in mid stroke is hard, and most pneumatic axes simply move end to end.
+
+</div><div data-tab="Hydraulic">
+
+Oil from a pump, at a much higher pressure than shop air, drives cylinders and hydraulic motors. Oil is almost incompressible, so hydraulics give very large forces with stiff, controllable motion.
+
+The price is a pump unit, the risk of leaks and more maintenance.
+
+</div><div data-tab="Piezo and others">
+
+A **piezoelectric actuator** changes length slightly when a voltage is applied. The movement is only micrometres, but it is very fast and precise, so it suits optics and fine positioning.
+
+Mechanical elements such as lead screws, gears, cams and belts are not actuators by themselves. They convert the actuator motion into the motion the load needs.
+
+</div></Tabs>
+
+Two simple formulas size most actuators at first pass. A cylinder force is pressure times piston area, so a 50 mm bore cylinder at 6 bar (600 kPa) pushes about 600,000 × π × 0.025² ≈ 1178 N before friction losses. A 1.8° stepper on a lead screw with a 5 mm lead moves 5 / 200 = 0.025 mm per full step.
+
+<Stats items={[
+  ['4 to 20 mA', '12.8 mA', '= 82.5 °C on a 0 to 150 °C range'],
+  ['Cylinder force', '1178 N', '50 mm bore at 6 bar'],
+  ['Stepper on 5 mm lead', '0.025 mm', 'per 1.8° step'],
+]} />
+
+## Choosing sensors and actuators for a job
+
+Pick both ends of the loop together, because a fast actuator is wasted on a slow sensor.
+
+<div class="v2-do">
+
+- **Sensor first by quantity and range:** what must be measured, its range, and the accuracy and resolution the task needs.
+- **Check speed:** sensor response time and actuator speed must suit how fast the process changes.
+- **Match the environment:** temperature, dust, water, vibration and electrical noise.
+- **Match the interface:** 4 to 20 mA, voltage, PNP or NPN, or fieldbus, to suit the controller inputs and outputs.
+- **Size the actuator for force or torque and stroke,** with margin for friction and acceleration, then pick the driver or valve to suit it.
+
+</div>
+
+## Key formulas for sensors and actuators
+
+<div class="v2-ftable">
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| 4 to 20 mA scaling | PV = LRV + (I − 4) ÷ 16 × (URV − LRV) | I in mA; LRV and URV = range limits in engineering units |
+| Sensitivity | S = Δoutput ÷ Δinput | for example mA per °C |
+| Strain gauge | ΔR/R = G × ε | G = gauge factor (about 2 for metal foil), ε = strain |
+| Cylinder force | F = p × A | p in Pa, A = π d² ÷ 4 in m², F in N |
+| Stepper linear resolution | Δx = lead ÷ steps per revolution | lead in mm; 360° ÷ 1.8° = 200 steps per revolution |
+
+</div>
+
+## Sensors and actuators interview and viva questions
+
+<QA items={[
+  {"q": "What is the difference between a sensor and an actuator?", "a": "A sensor converts a physical quantity such as temperature or position into an electrical signal for the controller. An actuator converts a controller command into motion or force that acts on the process."},
+  {"q": "Why can a capacitive proximity sensor detect plastic but an inductive one cannot?", "a": "An inductive sensor relies on eddy currents in a metal target, while a capacitive sensor responds to any material that changes the capacitance of its sensing face."},
+  {"q": "What current corresponds to 82.5 °C on a 0 to 150 °C, 4 to 20 mA transmitter?", "a": "12.8 mA, because 82.5 is 55 percent of the span and 4 plus 0.55 times 16 mA gives 12.8 mA."},
+  {"q": "Why are pneumatic cylinders hard to stop in mid stroke?", "a": "Air is compressible, so the piston position shifts with load. Most pneumatic axes therefore move end to end, and hydraulics or electric drives are used for controlled positioning."},
+  {"q": "What is the difference between an incremental and an absolute encoder?", "a": "An incremental encoder gives pulses that must be counted from a reference, while an absolute encoder gives a unique code for every position, so it knows its position at power up."},
+]} />
+
+## Related reading
+
+<div class="v2-related">
+
+- [What Is Mechatronics? Elements of a Mechatronic System](/automation-robotics/mechatronic-system-elements/)
+- [Servo Motor vs Stepper Motor: Differences Explained](/automation-robotics/servo-vs-stepper-motor/)
+- [PID Controller Explained with Tuning Methods](/automation-robotics/pid-controller/)
+- [PLC Hardware Selection: CPU, I/O Modules and Power Supply](/automation-robotics/plc-hardware-selection/)
+
+</div>

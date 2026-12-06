@@ -1,0 +1,302 @@
+---
+title: "Design Patterns Explained with Examples"
+description: "Design patterns explained: the 23 Gang of Four patterns in creational, structural and behavioral groups, with a worked Observer example in Python."
+pubDate: 2026-12-06
+reviewedDate: 2026-12-06
+discipline: computer-science
+subcategory: software-design
+focusKeyword: "design patterns"
+image: { src: /images/featured/design-patterns.webp, alt: "Design Patterns Explained with Examples: featured diagram" }
+format: explanation
+pillar: false
+design: v2
+quickFacts:
+  - ["Source book", "Gamma et al., 1994"]
+  - ["Patterns in the book", "23"]
+  - ["Groups", "Creational, structural, behavioral"]
+  - ["Worked example", "Observer"]
+tags: [design-patterns, gang-of-four, observer-pattern, strategy-pattern, software-design, object-oriented-design]
+faq:
+  - q: "How many design patterns are there?"
+    a: "The Gang of Four book from 1994 catalogues 23 patterns: 5 creational, 7 structural and 11 behavioral. Later books add many more, such as the enterprise application patterns described by Martin Fowler, so there is no fixed total."
+  - q: "Are design patterns still relevant in modern languages?"
+    a: "Yes, but some are now built into the language. Python and Java both have an iterator protocol in the standard library, and in Python a function can often play the role of a Strategy object. The ideas stay useful even when the code gets shorter."
+  - q: "Should a beginner learn design patterns before SOLID?"
+    a: "Learn them together. The SOLID principles explain why code should depend on abstractions and stay open for extension, and many patterns, such as Strategy, Observer and Adapter, are concrete ways to do exactly that."
+references:
+  - text: "E. Gamma, R. Helm, R. Johnson and J. Vlissides, Design Patterns: Elements of Reusable Object-Oriented Software, Addison-Wesley, 1994"
+  - text: "E. Freeman and E. Robson, Head First Design Patterns, 2nd ed., O'Reilly Media, 2020"
+  - text: "M. Fowler, Refactoring: Improving the Design of Existing Code, 2nd ed., Addison-Wesley, 2018"
+  - text: "M. Fowler, Patterns of Enterprise Application Architecture, Addison-Wesley, 2002"
+  - text: "C. Alexander, S. Ishikawa and M. Silverstein, A Pattern Language, Oxford University Press, 1977"
+  - text: "Python Software Foundation, Python 3 Documentation: Glossary (iterator, decorator) and Built-in Types (iterator types), docs.python.org"
+  - text: "Oracle, Java SE 17 API Specification: java.util.Iterator and java.util.Observer"
+---
+import Key from '../../../components/Key.astro';
+import Steps from '../../../components/Steps.astro';
+import Tabs from '../../../components/Tabs.astro';
+import More from '../../../components/More.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import Stats from '../../../components/v2/Stats.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+If you have written a few hundred lines of object-oriented code, you have probably solved the same problem twice: one object has to tell several others that something changed, or a long if-else chain picks between algorithms. **Design patterns** give those recurring problems a name and a proven shape, so you can recognise the problem quickly and talk about the fix in one word.
+
+We will start with where the idea came from and the 23 classic patterns in their three groups. Then you will refactor a small temperature sensor in Python with the Observer pattern, count exactly what changes, and finish with the mistakes to avoid and the questions examiners like to ask.
+
+<Featured src="/images/featured/design-patterns.webp" alt="Design Patterns Explained with Examples: featured diagram" />
+
+<Key title="Short answer" term="design patterns" kind="noun, software engineering" lead="A pattern has four parts">
+
+Design patterns are named, reusable solutions to problems that keep coming up in software design, described so you can adapt them to your own code.
+
+- Name
+- Problem it solves
+- Solution (classes and how they collaborate)
+- Consequences and trade-offs
+- 23 classic patterns in 3 groups
+
+</Key>
+
+
+<ArticleVideo slug="design-patterns" title="How design patterns work" uploadDate="2026-12-06" />
+
+## Where design patterns come from
+
+The word comes from architecture. In A Pattern Language (1977), Christopher Alexander and his co-authors described patterns as a problem that occurs over and over again, plus the core of a solution you can reuse a million times without doing it the same way twice.
+
+In 1994, Erich Gamma, Richard Helm, Ralph Johnson and John Vlissides applied that idea to object-oriented software. Their book, Design Patterns: Elements of Reusable Object-Oriented Software, is why the four authors are known as the Gang of Four (GoF). It catalogues 23 patterns and is still the reference most courses use.
+
+<Stats items={[
+  ['Patterns in the GoF book', '23', 'published 1994'],
+  ['Groups by purpose', '3', 'creational, structural, behavioral'],
+  ['Essential elements', '4', 'name, problem, solution, consequences'],
+]} />
+
+## The four elements of a pattern
+
+The GoF book says every pattern has four essential elements. Knowing them helps you read any pattern description, not only the classic 23.
+
+<Cards items={[
+  { icon: 'none', title: 'Name', text: 'A word or two that becomes shared vocabulary, so a team can say "use an Adapter here" instead of explaining the whole design.' },
+  { icon: 'none', title: 'Problem', text: 'When to apply the pattern: the design problem and its context, sometimes with conditions that must hold first.' },
+  { icon: 'none', title: 'Solution', text: 'The classes or objects involved, their responsibilities and how they collaborate. It is a template, not finished code.' },
+  { icon: 'none', title: 'Consequences', text: 'The results and trade-offs, such as flexibility gained against extra classes or runtime cost.' },
+]} />
+
+The book also states two principles that run through almost every pattern: program to an interface, not an implementation, and favour object composition over class inheritance. These are the same ideas behind the [SOLID principles](/computer-science/solid-principles/), especially dependency inversion and open closed.
+
+## The three groups of design patterns
+
+The GoF book sorts its patterns by purpose. Creational patterns deal with how objects are created, structural patterns with how classes and objects are combined, and behavioral patterns with how objects interact and share responsibility.
+
+<Tabs><div data-tab="Creational (5)">
+
+| Pattern | What it does |
+| --- | --- |
+| Abstract Factory | Creates families of related objects without naming their concrete classes |
+| Builder | Separates the construction of a complex object from its representation |
+| Factory Method | Lets subclasses decide which class to instantiate |
+| Prototype | Creates new objects by copying an existing instance |
+| Singleton | Ensures a class has only one instance, with a global point of access |
+
+</div><div data-tab="Structural (7)">
+
+| Pattern | What it does |
+| --- | --- |
+| Adapter | Converts one interface into another that clients expect |
+| Bridge | Decouples an abstraction from its implementation so both can vary |
+| Composite | Builds tree structures and treats single objects and groups the same way |
+| Decorator | Attaches extra responsibilities to an object at runtime |
+| Facade | Gives one simple interface to a complex subsystem |
+| Flyweight | Shares objects to support large numbers of small ones efficiently |
+| Proxy | Provides a placeholder that controls access to another object |
+
+</div><div data-tab="Behavioral (11)">
+
+| Pattern | What it does |
+| --- | --- |
+| Chain of Responsibility | Passes a request along a chain until one handler deals with it |
+| Command | Wraps a request in an object, so it can be queued, logged or undone |
+| Interpreter | Represents a simple grammar and evaluates sentences in it |
+| Iterator | Walks through a collection without exposing how it is stored |
+| Mediator | Puts the interaction between many objects into one object |
+| Memento | Saves and restores an object's state without breaking encapsulation |
+| Observer | Notifies all dependents automatically when one object changes |
+| State | Changes an object's behaviour when its internal state changes |
+| Strategy | Makes a family of algorithms interchangeable |
+| Template Method | Fixes the steps of an algorithm and lets subclasses fill some in |
+| Visitor | Adds a new operation over a structure without changing its classes |
+
+</div></Tabs>
+
+## How the Observer pattern works
+
+Observer is a good first pattern because you meet it everywhere: GUI events, spreadsheet cells and the model and view in Smalltalk MVC, which the GoF book uses as its opening example. Its intent is to define a one-to-many dependency, so that when one object changes state, all its dependents are notified and updated automatically.
+
+The object being watched is the **subject**. Each **observer** registers with it through `attach()` and implements a single `update()` method. The subject keeps a list and calls `update()` on every entry when its state changes, without knowing what each observer does.
+
+<figure class="anim">
+<svg width="640" height="300" viewBox="0 0 640 300" fill="none" role="img" aria-label="Observer design pattern: a TemperatureSensor subject holding a list of observers sends update calls to three observers, a Display, a Logger and a HighTempAlarm, each time its reading changes">
+<rect x="30" y="95" width="190" height="110" rx="10" fill="#0b2545" />
+<circle class="anim-pulse" cx="52" cy="148" r="7" fill="#f5b800" />
+<g font-family="Open Sans Variable, Arial, sans-serif" text-anchor="middle" fill="#ffffff">
+<text x="118" y="125" font-size="15" font-weight="700">TemperatureSensor</text>
+<text x="125" y="148" font-size="12" fill="#f5b800">Subject</text>
+<text x="125" y="172" font-size="12">attach(), detach()</text>
+<text x="125" y="190" font-size="12">list of observers</text>
+</g>
+<g stroke="#0e7f78" stroke-width="3">
+<path d="M220 130 L410 55" /><path d="M220 150 H410" /><path d="M220 170 L410 245" />
+</g>
+<g stroke="#ffffff" stroke-width="1.5">
+<path class="anim-flow" d="M220 130 L410 55" /><path class="anim-flow" d="M220 150 H410" /><path class="anim-flow" d="M220 170 L410 245" />
+</g>
+<g fill="#0e7f78"><path d="M410 55 L398 54 L403 65 Z" /><path d="M410 150 L399 144 V156 Z" /><path d="M410 245 L403 235 L398 246 Z" /></g>
+<g fill="#e6f4f3" stroke="#0e7f78" stroke-width="1.5">
+<rect x="412" y="25" width="200" height="60" rx="10" /><rect x="412" y="120" width="200" height="60" rx="10" /><rect x="412" y="215" width="200" height="60" rx="10" />
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" text-anchor="middle" fill="#0b2545">
+<text x="512" y="51" font-size="14" font-weight="700">Display</text>
+<text x="512" y="71" font-size="12">update(): show reading</text>
+<text x="512" y="146" font-size="14" font-weight="700">Logger</text>
+<text x="512" y="166" font-size="12">update(): store reading</text>
+<text x="512" y="241" font-size="14" font-weight="700">HighTempAlarm</text>
+<text x="512" y="261" font-size="12">update(): alarm if over limit</text>
+<text x="300" y="72" font-size="12">update(sensor)</text>
+<text x="125" y="240" font-size="12">Reading changes, so the</text>
+<text x="125" y="256" font-size="12">subject notifies every observer</text>
+</g>
+</svg>
+<figcaption>Observer pattern: when the sensor reading changes, the subject calls update() on each attached observer; it never needs to know their concrete classes.</figcaption>
+</figure>
+
+<More title="Push or pull: what the subject sends">
+
+The GoF book describes two ways to pass data. In the push model the subject sends detailed information about the change with every call. In the pull model it sends very little, often just itself, and each observer asks for what it needs. The example below uses the pull model: `update(self)` hands over the sensor and each observer reads `sensor.celsius`.
+
+</More>
+
+## Worked example: refactoring with the Observer pattern
+
+Here is a temperature sensor that talks to three other objects directly. Every new listener means editing the sensor class.
+
+```python
+class TemperatureSensor:
+    def __init__(self, display, logger, alarm):
+        self.display, self.logger, self.alarm = display, logger, alarm
+
+    def set_reading(self, celsius):
+        self.celsius = celsius
+        self.display.show(celsius)
+        self.logger.write(celsius)
+        if celsius > 80:
+            self.alarm.ring(celsius)
+```
+
+After the refactoring, the sensor only knows that its observers have an `update()` method.
+
+```python
+class TemperatureSensor:                 # the subject
+    def __init__(self):
+        self._observers = []
+
+    def attach(self, observer):
+        self._observers.append(observer)
+
+    def detach(self, observer):
+        self._observers.remove(observer)
+
+    def set_reading(self, celsius):
+        self.celsius = celsius
+        for observer in self._observers:
+            observer.update(self)       # pull model: pass the subject
+
+class HighTempAlarm:                     # one concrete observer
+    def __init__(self, limit):
+        self.limit = limit
+
+    def update(self, sensor):
+        if sensor.celsius > self.limit:
+            print(f"ALARM: {sensor.celsius} C is over {self.limit} C")
+```
+
+<WorkedExample
+  title="Counting notifications before and after adding an observer"
+  given="Refactored TemperatureSensor with three observers attached (Display, Logger, HighTempAlarm with limit 80 °C); readings 72, 85 and 78 °C"
+  find="Number of update() calls, number of alarms, and the change needed to add an SMS alert"
+  assumptions="Single thread; observers are notified in the order they were attached; each set_reading() call notifies every observer once"
+  steps={[
+    'Calls per reading = number of observers = 3, so 3 readings × 3 observers = 9 update() calls',
+    'Alarm check against the 80 °C limit: 72 no, 85 yes, 78 no, so 1 alarm',
+    'Add SmsAlert as a new class with update(), then sensor.attach(SmsAlert()): 3 readings × 4 observers = 12 calls',
+    'Lines changed inside TemperatureSensor: 0',
+  ]}
+  answer="9 update() calls and 1 alarm; adding SMS gives 12 calls with no change to the sensor class"
+  limitations="Updates run one after another in the sensor's thread, so a slow observer delays the rest. Observers must detach when no longer needed, or the list keeps them alive."
+/>
+
+Running the code in Python confirms it: the display prints all three readings, the alarm fires once at 85 °C, and the counter reaches 9, then 12 with the fourth observer.
+
+## How to apply a design pattern
+
+Once you have chosen a pattern, the GoF book gives a short procedure for using it.
+
+<Steps>
+
+1. **Read the pattern once for an overview,** paying attention to when it applies and its consequences.
+2. **Study the structure and participants,** so you know which classes exist and how they collaborate.
+3. **Look at the sample code** to see one concrete implementation.
+4. **Choose names that make sense in your code,** such as TemperatureSensor instead of Subject.
+5. **Define the classes and interfaces,** then change the existing code that the pattern affects.
+6. **Implement the operations,** using the pattern's collaborations as a guide.
+
+</Steps>
+
+Martin Fowler's book Refactoring describes the same moves at a smaller scale. For example, Replace Conditional with Polymorphism turns a long if-else chain on a type field into separate classes, which is often how a Strategy or State pattern appears in real code.
+
+## Design patterns in modern languages
+
+Some patterns are now part of the language. Python's iterator protocol (`__iter__` and `__next__`) and Java's `java.util.Iterator` interface are the Iterator pattern built in. In Python, functions are objects, so a Strategy can often be a plain function passed as an argument.
+
+Watch the names, though. Python's `@decorator` syntax wraps a function, while the GoF Decorator wraps an object behind the same interface to add responsibilities. Java's own `java.util.Observer` interface has been deprecated since Java 9.
+
+<div class="v2-do">
+
+- **Start from the problem:** pick a pattern because the code has the problem it solves, not to use the pattern.
+- **Separate what varies:** Head First Design Patterns gives this as its first design principle, and it is the core of Strategy and Observer.
+- **Use the pattern name in code and reviews,** so other developers recognise the structure.
+
+</div>
+
+<div class="v2-dont">
+
+- **Pattern for its own sake:** adding factories and interfaces for variations that never arrive.
+- **Naive Singleton in threaded code:** Head First Design Patterns shows that two threads can each create an instance unless creation is synchronised.
+- **Forgotten observers:** never detaching observers, which wastes memory and causes unexpected updates.
+
+</div>
+
+## Design patterns interview and viva questions
+
+<QA items={[
+  {"q": "What is a design pattern?", "a": "A named, reusable solution to a recurring design problem, described by its name, the problem, the solution and its consequences. It is a template you adapt, not finished code."},
+  {"q": "What are the three groups of GoF design patterns?", "a": "Creational (5 patterns, how objects are created), structural (7, how classes and objects are composed) and behavioral (11, how objects interact and share responsibility)."},
+  {"q": "What is the intent of the Observer pattern?", "a": "To define a one-to-many dependency so that when one object changes state, all its dependents are notified and updated automatically."},
+  {"q": "What is the difference between Strategy and State?", "a": "Strategy lets the client choose between interchangeable algorithms. State changes the object's behaviour by itself when its internal state changes."},
+  {"q": "Which two principles does the GoF book stress?", "a": "Program to an interface, not an implementation, and favour object composition over class inheritance."},
+]} />
+
+## Related reading
+
+<div class="v2-related">
+
+- [SOLID Principles of Software Design Explained](/computer-science/solid-principles/)
+- [REST API Basics](/computer-science/rest-api-basics/)
+- [Types of Software Testing](/computer-science/types-of-software-testing/)
+- [Frontend vs Backend Development](/computer-science/frontend-vs-backend/)
+
+</div>

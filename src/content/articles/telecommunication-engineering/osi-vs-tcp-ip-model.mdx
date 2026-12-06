@@ -3,6 +3,7 @@ title: "OSI vs TCP/IP Model: Layers Compared and Explained"
 description: "OSI vs TCP/IP model explained: the seven OSI layers, the four TCP/IP layers, how they map, protocols, encapsulation and a troubleshooting example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
+updatedDate: 2026-12-06
 discipline: telecommunication-engineering
 subcategory: network-fundamentals
 focusKeyword: "osi vs tcp/ip model"
@@ -11,6 +12,12 @@ featuredInline: true
 format: comparison
 pillar: true
 math: false
+design: v2
+quickFacts:
+  - ["OSI layers", "7"]
+  - ["TCP/IP layers", "4 (5 in some texts)"]
+  - ["OSI published", "1984, ISO/IEC 7498"]
+  - ["Modbus TCP port", "502"]
 tags: [osi-model, tcp-ip, networking, protocols, encapsulation]
 faq:
   - q: "Which model is used in real networks, OSI or TCP/IP?"
@@ -29,14 +36,25 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
+import Steps from '../../../components/Steps.astro';
+import Stats from '../../../components/v2/Stats.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
 
-Network communication is complex: electrical signals, addresses, error checks, retransmissions and application formats all have to work together. Layered models split this work so that each layer handles one job and relies on the layer below. That separation is why a web browser does not care whether the data travels over fibre, copper or Wi-Fi.
+When a web page loads in your browser, electrical signals, addresses, error checks, retransmissions and application formats all have to work together. The **OSI vs TCP/IP model** comparison is how engineers split that work into layers, each handling one job and relying on the layer below. That is why your browser does not care whether the data travels over fibre, copper or Wi-Fi.
+
+We will go through the seven OSI layers and the four TCP/IP layers, map one onto the other, and follow a message as each layer wraps it in a header. Then you will use the layers to track down a real fault between an HMI and a PLC.
 
 <Featured src="/images/featured/osi-vs-tcp-ip-model.webp" alt="OSI vs TCP/IP Model: Layers Compared and Explained: featured diagram" />
 
-<Key title="Short answer">
+<Key title="Short answer" term="OSI vs TCP/IP model" kind="noun, networking" lead="How the two compare">
 
-In **OSI vs TCP/IP model** comparisons, both describe how data moves through a network in layers. The **OSI model** has **seven layers**: physical, data link, network, transport, session, presentation and application. The **TCP/IP model** has **four layers**: link (network access), internet, transport and application. OSI is a reference model used for teaching and troubleshooting; TCP/IP is the protocol suite the internet and most industrial Ethernet networks actually run on.
+Two layered models of how data moves through a network: the seven layer OSI reference model and the four layer TCP/IP protocol suite.
+
+- OSI: physical up to application
+- TCP/IP: link, internet, transport, application
+- OSI is used for teaching and troubleshooting
+- TCP/IP runs the internet and most industrial Ethernet
 
 </Key>
 
@@ -46,6 +64,8 @@ In **OSI vs TCP/IP model** comparisons, both describe how data moves through a n
 
 The Open Systems Interconnection model was published by ISO in 1984 (ISO/IEC 7498). From bottom to top:
 
+<Steps>
+
 1. **Physical:** transmits raw bits as electrical, optical or radio signals. Cables, connectors, voltage levels, [fibre optics](/telecommunication-engineering/single-mode-vs-multimode-fiber/), hubs and repeaters.
 2. **Data link:** frames bits into frames, adds MAC addresses and an error check (CRC), and controls access to the medium. Ethernet, Wi-Fi MAC, PPP and switches.
 3. **Network:** logical addressing and routing between networks. IP, ICMP and routers.
@@ -53,6 +73,8 @@ The Open Systems Interconnection model was published by ISO in 1984 (ISO/IEC 749
 5. **Session:** opens, manages and closes sessions between applications.
 6. **Presentation:** data formats, encoding, compression and encryption, such as TLS and character encoding.
 7. **Application:** the protocols applications use directly: HTTP, DNS, SMTP, FTP, Modbus TCP and OPC UA.
+
+</Steps>
 
 A common memory aid from layer 1 upwards is "Please Do Not Throw Sausage Pizza Away".
 
@@ -67,7 +89,13 @@ The TCP/IP model grew out of ARPANET research in the 1970s and is defined in IET
 
 Some textbooks show a five layer hybrid that keeps physical and data link separate, which is convenient for teaching.
 
-<figure>
+<Stats items={[
+  ['OSI model', '7 layers', 'ISO, 1984'],
+  ['TCP/IP model', '4 layers', '5 in some texts'],
+  ['Modbus TCP', 'port 502', 'application layer'],
+]} />
+
+<figure class="anim">
 <svg width="600" height="330" viewBox="0 0 600 330" fill="none" role="img" aria-label="Side by side mapping: OSI layers 7 application, 6 presentation and 5 session map to the TCP/IP application layer; OSI layer 4 transport maps to transport; OSI layer 3 network maps to internet; OSI layers 2 data link and 1 physical map to link layer. Example protocols are listed on the right">
 <g font-family="Open Sans Variable, Arial, sans-serif" font-size="14" font-weight="700" fill="#0b2545" text-anchor="middle"><text x="110" y="24">OSI model</text><text x="300" y="24">TCP/IP model</text><text x="490" y="24">Example protocols</text></g>
 <g stroke="#0b2545" stroke-width="1.5">
@@ -75,6 +103,14 @@ Some textbooks show a five layer hybrid that keeps physical and data link separa
 <rect x="30" y="148" width="160" height="36" fill="#fff7e0" /><rect x="30" y="184" width="160" height="36" fill="#eef1f6" /><rect x="30" y="220" width="160" height="36" fill="#ffe9e7" /><rect x="30" y="256" width="160" height="36" fill="#ffe9e7" />
 <rect x="220" y="40" width="160" height="108" fill="#e6f6f4" /><rect x="220" y="148" width="160" height="36" fill="#fff7e0" /><rect x="220" y="184" width="160" height="36" fill="#eef1f6" /><rect x="220" y="220" width="160" height="72" fill="#ffe9e7" />
 </g>
+<g fill="none" stroke="#13a89e" stroke-width="2.5">
+<g class="anim-blink"><rect x="31" y="41" width="158" height="106" /><rect x="221" y="41" width="158" height="106" /></g>
+<g class="anim-blink anim-d1"><rect x="31" y="149" width="158" height="34" /><rect x="221" y="149" width="158" height="34" /></g>
+<g class="anim-blink anim-d2"><rect x="31" y="185" width="158" height="34" /><rect x="221" y="185" width="158" height="34" /></g>
+<g class="anim-blink anim-d3"><rect x="31" y="221" width="158" height="70" /><rect x="221" y="221" width="158" height="70" /></g>
+</g>
+<path d="M205 44V288" stroke="#e6f6f4" stroke-width="3" />
+<path class="anim-flow" stroke-dasharray="6 12" d="M205 44V288" stroke="#13a89e" stroke-width="3" />
 <g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545" text-anchor="middle">
 <text x="110" y="63">7 Application</text><text x="110" y="99">6 Presentation</text><text x="110" y="135">5 Session</text><text x="110" y="171">4 Transport</text><text x="110" y="207">3 Network</text><text x="110" y="243">2 Data link</text><text x="110" y="279">1 Physical</text>
 <text x="300" y="99">Application</text><text x="300" y="171">Transport</text><text x="300" y="207">Internet</text><text x="300" y="261">Link</text>
@@ -92,13 +128,19 @@ Some textbooks show a five layer hybrid that keeps physical and data link separa
 
 When an application sends data, each layer adds its own header in front of the data it receives from above. This is **encapsulation**:
 
-- The application produces a message, such as an HTTP request.
-- The transport layer adds a TCP header with source and destination ports, forming a **segment**.
-- The network layer adds an IP header with source and destination IP addresses, forming a **packet**.
-- The data link layer adds an Ethernet header with MAC addresses and a trailer with a CRC, forming a **frame**.
-- The physical layer sends the frame as bits.
+<Steps>
 
-The receiver reverses the process, each layer stripping its header and passing the payload up. Routers along the way only open the frame up to layer 3 to read the IP address; switches only look at layer 2. How these devices differ is covered in [router vs switch](/telecommunication-engineering/router-vs-switch/).
+1. The application produces a message, such as an HTTP request.
+2. The transport layer adds a TCP header with source and destination ports, forming a **segment**.
+3. The network layer adds an IP header with source and destination IP addresses, forming a **packet**.
+4. The data link layer adds an Ethernet header with MAC addresses and a trailer with a CRC, forming a **frame**.
+5. The physical layer sends the frame as bits.
+
+</Steps>
+
+The receiver reverses the process, each layer stripping its header and passing the payload up.
+
+Routers along the way only open the frame up to layer 3 to read the IP address; switches only look at layer 2. How these devices differ is covered in [router vs switch](/telecommunication-engineering/router-vs-switch/).
 
 ## OSI vs TCP/IP model: comparison
 
@@ -112,16 +154,21 @@ The receiver reverses the process, each layer stripping its header and passing t
 | Use today | Teaching, troubleshooting vocabulary | Internet and most real networks |
 | Transport | Connection oriented and connectionless defined | TCP (reliable) and UDP (connectionless) |
 
-<Example>
-<dl>
-<dt>Given</dt><dd>An HMI cannot read data from a PLC over Modbus TCP. The link light on the PLC port is on. A ping from the HMI to the PLC IP address succeeds, but the Modbus connection times out.</dd>
-<dt>Find</dt><dd>Which layers are working and where to look next.</dd>
-<dt>Assumptions</dt><dd>Both devices are on the same subnet.</dd>
-<dt>Solution</dt><dd>Link light on: layer 1 is working<br />Ping succeeds: layers 2 and 3 work, because ARP resolved the MAC address and ICMP reached the PLC over IP<br />Modbus times out: the problem is at layer 4 or above. Check that TCP port 502 is open (not blocked by a [firewall](/telecommunication-engineering/firewalls-explained/)), that the PLC's Modbus server is enabled, and that the unit ID and register addresses are correct</dd>
-<dt>Answer</dt><dd><strong>Physical, data link and network layers are fine; troubleshoot transport (port 502) and the application settings</strong></dd>
-<dt>Limitations</dt><dd>Some devices block ping while still serving Modbus, so a failed ping does not always mean a layer 3 fault.</dd>
-</dl>
-</Example>
+<WorkedExample
+  title="Layer by layer troubleshooting of Modbus TCP"
+  given="An HMI cannot read data from a PLC over Modbus TCP. The link light on the PLC port is on. A ping from the HMI to the PLC IP address succeeds, but the Modbus connection times out."
+  find="Which layers are working and where to look next."
+  assumptions="Both devices are on the same subnet."
+  steps={[
+    'Link light on: layer 1 is working',
+    'Ping succeeds: layers 2 and 3 work, because ARP resolved the MAC address and ICMP reached the PLC over IP',
+    'Modbus times out: the problem is at layer 4 or above. Check that TCP port 502 is open (not blocked by a firewall), that the PLC’s Modbus server is enabled, and that the unit ID and register addresses are correct',
+  ]}
+  answer="Physical, data link and network layers are fine; troubleshoot transport (port 502) and the application settings"
+  limitations="Some devices block ping while still serving Modbus, so a failed ping does not always mean a layer 3 fault."
+/>
+
+How a firewall filters ports is covered in [Firewalls Explained](/telecommunication-engineering/firewalls-explained/).
 
 ## Why layered models matter
 
@@ -132,6 +179,31 @@ The receiver reverses the process, each layer stripping its header and passing t
 
 ## Industrial networks and the layers
 
-Industrial protocols fit the same structure. Modbus TCP, EtherNet/IP and OPC UA sit at the application layer on top of TCP or UDP and IP. PROFINET real time traffic skips IP and runs directly over Ethernet for speed. Serial fieldbuses such as Modbus RTU over RS-485 use only the physical, data link and application layers, as explained in [Modbus RTU vs TCP](/automation-robotics/modbus-rtu-vs-tcp/). Layer 3 addresses, subnet masks and prefixes, which routers use to forward packets between networks, are covered in [IP addressing and subnetting](/telecommunication-engineering/ip-addressing-and-subnetting/).
+Industrial protocols fit the same structure. Modbus TCP, EtherNet/IP and OPC UA sit at the application layer on top of TCP or UDP and IP. PROFINET real time traffic skips IP and runs directly over Ethernet for speed.
+
+Serial fieldbuses such as Modbus RTU over RS-485 use only the physical, data link and application layers, as explained in [Modbus RTU vs TCP](/automation-robotics/modbus-rtu-vs-tcp/).
+
+Layer 3 addresses, subnet masks and prefixes, which routers use to forward packets between networks, are covered in [IP addressing and subnetting](/telecommunication-engineering/ip-addressing-and-subnetting/).
 
 Understanding both models makes it easier to design, secure and troubleshoot any network, from an office LAN to a plant control system or a web service using [HTTP](/computer-science/how-http-works/).
+
+## OSI vs TCP/IP model interview and viva questions
+
+<QA items={[
+  { "q": "How many layers do the OSI and TCP/IP models have?", "a": "OSI has seven layers. TCP/IP has four (link, internet, transport and application), and some textbooks show a five layer hybrid that keeps physical and data link separate." },
+  { "q": "At which layers do a switch and a router work?", "a": "A traditional switch works at layer 2 and forwards frames by MAC address. A router works at layer 3 and forwards packets by IP address." },
+  { "q": "What is encapsulation?", "a": "Each layer adds its own header to the data from the layer above: TCP makes a segment, IP makes a packet and Ethernet makes a frame with a CRC trailer. The receiver strips the headers in reverse order." },
+  { "q": "Which OSI layers does the TCP/IP application layer cover?", "a": "It combines the OSI session, presentation and application layers. Applications handle their own formatting and sessions, for example HTTP over TLS." },
+  { "q": "A ping to a PLC succeeds but Modbus TCP times out. Where is the fault?", "a": "Layers 1 to 3 are working, so the problem is at layer 4 or above. Check that TCP port 502 is open, that the Modbus server is enabled and that the unit ID and register addresses are correct." },
+]} />
+
+## Related reading
+
+<div class="v2-related">
+
+- [Router vs Switch: Differences and Roles in a Network](/telecommunication-engineering/router-vs-switch/)
+- [IP Addressing and Subnetting Explained](/telecommunication-engineering/ip-addressing-and-subnetting/)
+- [Modbus RTU vs Modbus TCP Explained](/automation-robotics/modbus-rtu-vs-tcp/)
+- [How HTTP Works: Requests, Responses and Status Codes](/computer-science/how-http-works/)
+
+</div>
