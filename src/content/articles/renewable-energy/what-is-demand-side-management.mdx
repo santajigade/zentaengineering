@@ -1,0 +1,273 @@
+---
+title: "What Is Demand Side Management? Load Shifting Explained"
+description: "Demand side management explained: the six load shape objectives, load shifting, demand response programs, load factor and a worked peak shaving example."
+pubDate: 2026-12-07
+reviewedDate: 2026-12-07
+discipline: renewable-energy
+subcategory: energy-management
+focusKeyword: "demand side management"
+image: { src: /images/featured/what-is-demand-side-management.webp, alt: "What Is Demand Side Management? Load Shifting Explained: featured diagram" }
+format: explanation
+pillar: false
+math: true
+design: v2
+quickFacts:
+  - ["Load shape objectives", "6 (Gellings)"]
+  - ["Example peak cut", "1000 to 700 kW"]
+  - ["Example load factor", "0.63 to 0.89"]
+  - ["DR protocol", "OpenADR, IEC 62746-10-1"]
+tags: [demand-side-management, load-shifting, demand-response, load-factor, peak-shaving, energy-management]
+faq:
+  - q: "What is the difference between demand side management and demand response?"
+    a: "Demand side management is the broad set of utility and customer actions that change the load shape, including long term energy efficiency. Demand response is the part of it that changes consumption for short periods in reply to prices or incentive signals, such as cutting load during a peak event."
+  - q: "Does load shifting save energy?"
+    a: "Not by itself. Load shifting moves the same energy from peak hours to off-peak hours, so the daily kWh stays about the same. The savings come from a lower peak demand charge and from cheaper off-peak energy rates, and in some processes storage losses can even add a little energy."
+  - q: "What is a good load factor?"
+    a: "Load factor is the average load divided by the peak load, so it can never exceed 1. The closer it is to 1, the flatter the load curve and the better the use of installed generation, network and contract capacity. Raising it is one of the main aims of demand side management."
+references:
+  - text: "C. W. Gellings, The concept of demand-side management for electric utilities, Proceedings of the IEEE, vol. 73, no. 10, 1985, pp. 1468 to 1470"
+  - text: "C. W. Gellings, The Smart Grid: Enabling Energy Efficiency and Demand Response, Fairmont Press, 2009"
+  - text: "U.S. Department of Energy, Benefits of Demand Response in Electricity Markets and Recommendations for Achieving Them, Report to Congress, February 2006"
+  - text: "ISO 50001:2018 Energy management systems, Requirements with guidance for use"
+  - text: "IEC 62746-10-1:2018 Systems interface between customer energy management system and the power management system, Part 10-1: Open automated demand response"
+  - text: "Ministry of Power, Government of India, Electricity (Rights of Consumers) Amendment Rules, 2023 (time of day tariff)"
+---
+import Key from '../../../components/Key.astro';
+import Calculator from '../../../components/Calculator.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Steps from '../../../components/Steps.astro';
+import More from '../../../components/More.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import Stats from '../../../components/v2/Stats.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Look at a factory electricity bill and you will usually find two big lines: the energy used in kWh and a charge for the highest demand in kW or kVA. **Demand side management** is about the second line as much as the first. It changes when and how customers use power so that the grid, and the bill, see a smaller peak.
+
+We will go through the six load shape objectives that define the field, then load shifting and demand response programs. Then you will work out how moving one block of load from the evening to the night changes peak demand, load factor and cost for a real looking daily profile.
+
+<Featured src="/images/featured/what-is-demand-side-management.webp" alt="What Is Demand Side Management? Load Shifting Explained: featured diagram" />
+
+<Key title="Short answer" term="demand side management" kind="noun, energy management" lead="The main tools">
+
+Planned actions by a utility or customer that change how much electricity is used and when, to reshape the load curve.
+
+- Peak clipping
+- Valley filling
+- Load shifting to off-peak hours
+- Energy efficiency (strategic conservation)
+- Demand response to prices or signals
+
+</Key>
+
+
+<ArticleVideo slug="what-is-demand-side-management" title="How demand side management works" uploadDate="2026-12-07" />
+
+## What is demand side management?
+
+Clark Gellings of the Electric Power Research Institute described demand side management in 1985 as utility activities planned to influence customer use of electricity so that the utility's load shape changes in a desired way. The key word is load shape: the curve of demand against time over a day or a year.
+
+Supply side planning asks how much generation and network capacity to build for the peak. Demand side management asks the opposite question. Can the peak itself be made smaller, or the valleys filled, so that existing plant does more useful work?
+
+The customer can drive it too. Under an energy management system such as ISO 50001:2018, a plant measures its own demand, finds the controllable loads and plans when to run them.
+
+## The six load shape objectives of demand side management
+
+Gellings grouped the possible changes into six load shape objectives, and a DSM program aims at one or more of them.
+
+<Cards items={[
+  { icon: 'none', title: 'Peak clipping', text: 'Reduce load during peak hours, for example by direct load control of air conditioners or water heaters.' },
+  { icon: 'none', title: 'Valley filling', text: 'Build load in off-peak periods, such as night time electric vehicle charging or thermal storage.' },
+  { icon: 'none', title: 'Load shifting', text: 'Move load from peak to off-peak hours, as with ice storage cooling or night shifts for flexible processes.' },
+  { icon: 'none', title: 'Strategic conservation', text: 'Cut energy use across the whole curve through efficient motors, lighting and buildings.' },
+  { icon: 'none', title: 'Strategic load growth', text: 'Add load on purpose, for example by electrifying a process, to use spare capacity.' },
+  { icon: 'none', title: 'Flexible load shape', text: 'Agree contracts where some customer load can be curtailed or interrupted when the grid needs it.' },
+]} />
+
+<figure class="anim">
+<svg width="680" height="330" viewBox="0 0 680 330" fill="none" role="img" aria-label="Demand side management load curve for one day: the original evening peak of 1000 kW between 18:00 and 22:00 is cut to 700 kW by shifting 300 kW for 4 hours into the night valley between 00:00 and 06:00, which rises from 300 kW to 500 kW">
+<path d="M60 40V270H610" stroke="#0b2545" stroke-width="1.5" />
+<g stroke="#d9e2ec" stroke-width="1"><path d="M60 170H600M60 70H600" /></g>
+<path d="M60 270V170H195V130H555V190H600V270Z" fill="#cfeeea" />
+<path d="M60 170H195V130H555V190H600" stroke="#13a89e" stroke-width="3" />
+<rect x="465" y="70" width="90" height="60" fill="#fde2e2" stroke="#c0392b" stroke-width="2" stroke-dasharray="6 4" class="anim-blink" />
+<rect x="60" y="170" width="135" height="40" fill="#f5b800" class="anim-blink anim-d2" />
+<path d="M60 210H195" stroke="#0b2545" stroke-width="1.5" stroke-dasharray="4 4" />
+<path d="M510 66C420 16 220 16 128 160" stroke="#c0392b" stroke-width="4" />
+<path class="anim-flow" d="M510 66C420 16 220 16 128 160" stroke="#ffffff" stroke-width="1.5" />
+<path d="M118 146L128 164L138 148" stroke="#c0392b" stroke-width="4" />
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545">
+<text x="52" y="274" text-anchor="end">0</text>
+<text x="52" y="174" text-anchor="end">500</text>
+<text x="52" y="74" text-anchor="end">1000</text>
+<text x="20" y="160" text-anchor="middle" transform="rotate(-90 20 160)">Demand, kW</text>
+<text x="60" y="288" text-anchor="middle">0</text>
+<text x="195" y="288" text-anchor="middle">6</text>
+<text x="330" y="288" text-anchor="middle">12</text>
+<text x="465" y="288" text-anchor="middle">18</text>
+<text x="600" y="288" text-anchor="middle">24</text>
+<text x="330" y="306" text-anchor="middle">Hour of day</text>
+<text x="128" y="195" text-anchor="middle" font-weight="700">Valley filled</text>
+<text x="128" y="232" text-anchor="middle">old night load 300 kW</text>
+<text x="510" y="104" text-anchor="middle" font-weight="700" fill="#c0392b">Peak cut</text>
+<text x="565" y="70">Old peak</text>
+<text x="565" y="84">1000 kW</text>
+<text x="565" y="126">New peak</text>
+<text x="565" y="140">700 kW</text>
+<text x="340" y="100" text-anchor="middle" font-weight="700">300 kW for 4 h shifted to night</text>
+<text x="330" y="165" text-anchor="middle">Day load 700 kW</text>
+</g>
+</svg>
+<figcaption>Load shifting on a daily load curve: the 300 kW evening block (red) moves to the night valley (yellow), so the peak falls from 1000 kW to 700 kW while daily energy stays the same.</figcaption>
+</figure>
+
+## How load shifting works
+
+Load shifting keeps the daily energy about the same and changes only its timing.
+
+<Steps>
+
+1. **Measure the load profile.** Log demand in 15 or 30 minute intervals for typical days and find when the peak occurs.
+2. **List the flexible loads.** Look for loads with storage or slack: pumping into tanks, batch processes, chillers with thermal storage, battery and EV charging.
+3. **Check the tariff.** Compare peak and off-peak energy rates and the demand charge to see what each kW and kWh moved is worth.
+4. **Reschedule or store.** Run the flexible loads in off-peak hours, or store energy (ice, hot water, batteries) off-peak and use it at the peak.
+5. **Verify.** Compare the new profile, peak demand and bill with the baseline.
+
+</Steps>
+
+Thermal storage is the classic example. A chiller makes ice at night, and the ice meets the cooling load in the afternoon, so the chiller's electrical demand moves out of the peak. A [battery energy storage system](/renewable-energy/battery-energy-storage-systems/) does the same job with electricity directly.
+
+## Demand response programs
+
+Demand response is the short term part of demand side management. The U.S. Department of Energy's 2006 report to Congress splits it into two families.
+
+<Tabs><div data-tab="Price based">
+
+The customer sees a price that changes with time and chooses to respond.
+
+- **Time of use (ToU) or time of day (ToD):** fixed higher rates in peak blocks and lower rates off-peak.
+- **Critical peak pricing:** a much higher rate on a limited number of declared event days.
+- **Real time pricing:** the rate follows the wholesale market, often hourly.
+
+</div><div data-tab="Incentive based">
+
+The customer is paid, or gets a lower rate, for agreeing to cut load when asked.
+
+- **Direct load control:** the utility switches equipment such as air conditioners or water heaters off or down remotely.
+- **Interruptible or curtailable service:** a lower tariff in exchange for cutting load during system events.
+- **Demand bidding and buyback:** the customer offers load reductions at a price.
+- **Emergency demand response:** payments for cutting load during reliability events.
+
+</div></Tabs>
+
+Automated programs need a standard signal. OpenADR, published as IEC 62746-10-1:2018, lets a utility or aggregator send event and price signals that a building or plant energy management system acts on without manual steps.
+
+<More title="Time of day tariffs in India">
+
+India's Electricity (Rights of Consumers) Amendment Rules, 2023 made time of day tariffs the norm. They apply to commercial and industrial consumers with a maximum demand of 10 kW and above from 1 April 2024, and to most other consumers, except agricultural ones, from 1 April 2025.
+
+For commercial and industrial consumers the peak hour tariff is at least 1.20 times the normal tariff, and the solar hours tariff is at least 20 percent lower.
+
+</More>
+
+## Load factor and the cost of the peak
+
+Load factor measures how flat the curve is. It is the average load divided by the peak load over the same period, so a value near 1 means the plant uses its connected capacity evenly.
+
+<FormulaCard title="Load factor" legend={[['LF', 'load factor, no unit'], ['P_avg', 'average load, kW'], ['P_max', 'peak load, kW'], ['E', 'energy in the period, kWh'], ['T', 'period length, h']]}>
+
+$$
+LF = \frac{P_{avg}}{P_{max}} = \frac{E}{P_{max}\,T}
+$$
+
+</FormulaCard>
+
+Shifting load lowers the peak without changing the energy, so the load factor rises. A utility sees the same effect on its whole system: fewer peaking plants and less network capacity sitting idle most of the year. Network losses also fall, because they grow with the square of current, so a flatter curve loses less for the same energy (see [transmission line losses](/electrical-engineering/transmission-line-losses/)).
+
+<Stats items={[
+  ['Peak before', '1000 kW', 'evening, 4 h'],
+  ['Peak after', '700 kW', '300 kW shifted'],
+  ['Load factor', '0.63 to 0.89', 'same 15,000 kWh'],
+]} />
+
+## Worked example: shifting an evening peak
+
+A plant has a simple daily profile: 300 kW from 00:00 to 06:00, 700 kW from 06:00 to 18:00, 1000 kW from 18:00 to 22:00 and 400 kW from 22:00 to 24:00. A 300 kW batch process in the evening can run from 00:00 to 06:00 instead.
+
+<WorkedExample
+  title="Peak demand, load factor and savings from load shifting"
+  given="Profile above. The 300 kW batch load runs 4 h in the evening (1200 kWh). Illustrative tariff: normal energy rate 8.00 per kWh, peak rate (18:00 to 22:00) 1.20 times normal = 9.60 per kWh, night at the normal rate, demand charge 400 per kW per month"
+  find="Daily energy, peak demand and load factor before and after, and the energy and demand charge savings"
+  assumptions="The batch process needs the same 1200 kWh at night, spread over 6 h. No storage or efficiency losses. Rates are illustrative, in rupees"
+  steps={[
+    'Energy before = 300 × 6 + 700 × 12 + 1000 × 4 + 400 × 2 = 1800 + 8400 + 4000 + 800 = 15,000 kWh',
+    'Average load = 15,000 ÷ 24 = 625 kW. LF before = 625 ÷ 1000 = 0.625',
+    'Night load after = 300 + 1200 ÷ 6 = 500 kW. Evening load after = 1000 − 300 = 700 kW',
+    'Energy after = 500 × 6 + 700 × 12 + 700 × 4 + 400 × 2 = 15,000 kWh, so the new peak is 700 kW',
+    'LF after = 625 ÷ 700 = 0.893',
+    'Energy cost saving = 1200 kWh × (9.60 − 8.00) = 1920 per day',
+    'Demand charge saving = 300 kW × 400 = 120,000 per month',
+  ]}
+  answer="Peak falls from 1000 kW to 700 kW (30 percent), load factor rises from 0.625 to 0.893, saving about 1920 per day on energy and 120,000 per month on demand charges"
+  limitations="Real profiles change from day to day and the demand charge is set by the single highest interval in the month, so one missed shift can cancel the month's demand saving. Night work may add labour cost, and storage based shifting adds losses."
+/>
+
+Here most of the saving comes from the lower peak: 120,000 a month in demand charges against about 1920 a day on energy.
+
+<Calculator path="electrical/load-factor" title="Load Factor Calculator" />
+
+## Key formulas for demand side management
+
+<div class="v2-ftable">
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Daily energy | E = Σ P<sub>i</sub> t<sub>i</sub> | P<sub>i</sub> = load in block i, kW; t<sub>i</sub> = block duration, h; E in kWh |
+| Average load | P<sub>avg</sub> = E ÷ T | T = period, h (24 h for a day) |
+| Load factor | LF = P<sub>avg</sub> ÷ P<sub>max</sub> | P<sub>max</sub> = peak load, kW; LF has no unit, at most 1 |
+| Shifted load in new period | ΔP = E<sub>shift</sub> ÷ t<sub>new</sub> | E<sub>shift</sub> in kWh, t<sub>new</sub> in h |
+| Energy cost saving | S<sub>E</sub> = E<sub>shift</sub> (r<sub>peak</sub> − r<sub>off</sub>) | r = energy rate per kWh |
+| Demand charge saving | S<sub>D</sub> = ΔP<sub>max</sub> × d | d = demand charge per kW per month |
+
+</div>
+
+## Technologies that make DSM work
+
+Demand side management depends on measuring load and controlling it at the right moment. These tools appear in most programs:
+
+<div class="v2-tiles">
+
+- Interval and smart meters
+- Building and plant energy management systems
+- Ice and chilled water thermal storage
+- Battery storage
+- Smart EV charging
+- Variable speed drives on pumps and fans
+
+</div>
+
+Before any program, an [energy audit](/renewable-energy/energy-audit-steps/) finds where the energy and the peak actually come from. Cooling plant is often the biggest controllable block, and its size comes from the [HVAC load calculation](/mechanical-engineering/hvac-load-calculation/). Smart charging lets [EV chargers](/renewable-energy/ev-charging-levels-and-connectors/) fill the night valley instead of adding to the evening peak, and a [microgrid](/renewable-energy/microgrid-explained/) controller can run the same logic across local generation, storage and loads.
+
+## Demand side management interview and viva questions
+
+<QA items={[
+  { q: 'What is demand side management?', a: 'Planned activities by a utility or customer that influence how much electricity customers use and when, so that the load shape changes in a desired way. Gellings described it this way in 1985.' },
+  { q: 'Name the six load shape objectives of DSM.', a: 'Peak clipping, valley filling, load shifting, strategic conservation, strategic load growth and flexible load shape.' },
+  { q: 'How does load shifting differ from peak clipping?', a: 'Peak clipping removes load at the peak. Load shifting moves the same load to off-peak hours, so daily energy stays about the same while the peak falls.' },
+  { q: 'Why does load shifting raise the load factor?', a: 'Load factor is average load divided by peak load. Shifting keeps the energy, and so the average, the same while lowering the peak, so the ratio rises.' },
+  { q: 'What is the difference between price based and incentive based demand response?', a: 'In price based programs such as time of use or real time pricing the customer responds to a changing rate. In incentive based programs such as direct load control the customer is paid or gets a lower tariff for cutting load on request.' },
+]} />
+
+## Related reading
+
+<div class="v2-related">
+
+- [Power Factor Explained: Causes, Effects and Correction](/electrical-engineering/power-factor/)
+- [Battery Energy Storage Systems Explained](/renewable-energy/battery-energy-storage-systems/)
+- [Energy Audit: Types and Steps](/renewable-energy/energy-audit-steps/)
+- [Generation, Transmission and Distribution of Electricity](/electrical-engineering/generation-transmission-distribution/)
+
+</div>

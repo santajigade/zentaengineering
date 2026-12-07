@@ -1,0 +1,312 @@
+---
+title: "Multiplexing Techniques: FDM, TDM and WDM Explained"
+description: "Multiplexing techniques explained: how FDM, TDM and WDM share one link, with T1 and E1 frames, the DWDM grid, key formulas and a worked T1 example."
+pubDate: 2026-12-07
+reviewedDate: 2026-12-07
+discipline: telecommunication-engineering
+subcategory: data-transmission
+focusKeyword: "multiplexing techniques"
+image: { src: /images/featured/multiplexing-techniques.webp, alt: "Multiplexing Techniques: FDM, TDM and WDM Explained: featured diagram" }
+format: fundamentals
+pillar: false
+math: true
+design: v2
+quickFacts:
+  - ["Voice channel (PCM)", "64 kb/s"]
+  - ["T1 line rate", "1.544 Mb/s"]
+  - ["E1 line rate", "2.048 Mb/s"]
+  - ["CWDM spacing", "20 nm"]
+tags: [multiplexing, fdm, tdm, wdm, dwdm, t1-e1, data-transmission]
+faq:
+  - q: "What is the difference between multiplexing and modulation?"
+    a: "Modulation places one signal onto a carrier by varying its amplitude, frequency or phase. Multiplexing combines several signals so they share one link. FDM uses modulation to move each channel to its own carrier frequency, so the two often work together."
+  - q: "Is WDM the same as FDM?"
+    a: "In principle, yes. WDM is frequency division multiplexing at optical frequencies: each channel rides on its own wavelength of light in the same fibre. It is described by wavelength because that is how optical sources and filters are specified."
+  - q: "Why does a T1 frame have 193 bits and not 192?"
+    a: "The 24 channels carry 8 bits each, which gives 192 bits. One extra framing bit is added to every frame so the receiver can find the start of the frame and keep its time slots in step with the transmitter."
+references:
+  - text: "B. A. Forouzan, Data Communications and Networking, 5th ed., McGraw-Hill"
+  - text: "S. Haykin and M. Moher, Communication Systems, 5th ed., Wiley"
+  - text: "ITU-T G.711 (11/88), Pulse code modulation (PCM) of voice frequencies"
+  - text: "ITU-T G.704 (10/98), Synchronous frame structures used at 1544, 6312, 2048, 8448 and 44 736 kbit/s hierarchical levels"
+  - text: "ITU-T G.694.1 (10/2020), Spectral grids for WDM applications: DWDM frequency grid"
+  - text: "ITU-T G.694.2 (12/2003), Spectral grids for WDM applications: CWDM wavelength grid"
+  - text: "G. Keiser, Optical Fiber Communications, 5th ed., McGraw-Hill"
+---
+import Key from '../../../components/Key.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Steps from '../../../components/Steps.astro';
+import More from '../../../components/More.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import Stats from '../../../components/v2/Stats.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+One optical fibre can carry thousands of phone calls, and one radio band carries dozens of stations, yet each listener hears only their own. That works because of **multiplexing techniques**: methods that let many signals share one link without mixing into noise.
+
+We'll go through the three classic methods: frequency division (FDM), time division (TDM) and wavelength division (WDM). You will see how a T1 frame is built bit by bit, work out its line rate yourself, and learn how the ITU grids space the colours of light in a DWDM fibre.
+
+<Featured src="/images/featured/multiplexing-techniques.webp" alt="Multiplexing Techniques: FDM, TDM and WDM Explained: featured diagram" />
+
+<Key title="Short answer" term="multiplexing techniques" kind="noun, telecommunication" lead="The three classic methods">
+
+Methods that combine several signals so they share one transmission link, then separate them again at the far end.
+
+- FDM gives each channel its own frequency band
+- TDM gives each channel its own time slot
+- WDM gives each channel its own wavelength of light
+- A multiplexer combines, a demultiplexer separates
+
+</Key>
+
+
+<ArticleVideo slug="multiplexing-techniques" title="How time division multiplexing works" uploadDate="2026-12-07" />
+
+## Why we need multiplexing techniques
+
+A link, whether a copper pair, a coaxial cable, a radio band or a fibre, usually has far more capacity than one user needs. Laying a separate link for every call or data stream would waste most of that capacity and cost a fortune.
+
+**Multiplexing techniques** let users share it instead. A multiplexer (MUX) at the sending end combines the inputs into one composite signal. A demultiplexer (DEMUX) at the receiving end splits it back into the original channels.
+
+The channels must stay separable. They can be kept apart in frequency, in time or in wavelength, which gives the three methods below.
+
+<Stats items={[
+  ['One PCM voice channel', '64 kb/s', '8000 samples/s x 8 bits'],
+  ['T1 (24 channels)', '1.544 Mb/s', 'North America, Japan'],
+  ['E1 (32 time slots)', '2.048 Mb/s', 'Europe, India, most of the world'],
+]} />
+
+## Frequency division multiplexing (FDM)
+
+FDM is an analogue technique. Each input signal modulates its own carrier, so it is shifted to its own band of frequencies. The bands are placed side by side and sent together over the shared link.
+
+Unused strips called **guard bands** sit between neighbouring channels. They stop the edge of one channel spilling into the next, and they give the receiver's band pass filters room to separate the channels cleanly.
+
+At the receiver, each channel is picked out by a band pass filter and demodulated back to its original frequency range. Radio and analogue TV broadcasting are FDM: every station has its own carrier frequency in the same air.
+
+The old analogue telephone network used FDM too. A voice channel was allotted 4 kHz, covering the 300 to 3400 Hz speech band plus guard space. Twelve such channels were stacked into a basic group occupying 60 to 108 kHz.
+
+## Time division multiplexing (TDM)
+
+TDM is a digital technique. Instead of a slice of the spectrum, each channel gets the whole link for a short, repeating **time slot**. One round of slots, one per channel, is called a frame.
+
+<figure class="anim">
+<svg width="640" height="290" viewBox="0 0 640 290" fill="none" role="img" aria-label="Multiplexing techniques, time division multiplexing: three input channels A, B and C connect to contacts on a rotating commutator in the multiplexer, which sends one sample from each channel in turn along a single shared link as a frame of time slots; a second commutator in the demultiplexer turns in step and delivers each slot to the matching output channel">
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" font-weight="700" fill="#0b2545">
+<text x="55" y="38" text-anchor="middle">Inputs</text>
+<text x="585" y="38" text-anchor="middle">Outputs</text>
+<text x="190" y="206" text-anchor="middle">MUX</text>
+<text x="450" y="206" text-anchor="middle">DEMUX</text>
+</g>
+<g stroke="#0b2545" stroke-width="1.5" fill="#e6f6f4">
+<rect x="20" y="53" width="70" height="34" rx="4" />
+<rect x="20" y="123" width="70" height="34" rx="4" />
+<rect x="20" y="193" width="70" height="34" rx="4" />
+<rect x="550" y="53" width="70" height="34" rx="4" />
+<rect x="550" y="123" width="70" height="34" rx="4" />
+<rect x="550" y="193" width="70" height="34" rx="4" />
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545" text-anchor="middle">
+<text x="55" y="74">Channel A</text>
+<text x="55" y="144">Channel B</text>
+<text x="55" y="214">Channel C</text>
+<text x="585" y="74">Channel A</text>
+<text x="585" y="144">Channel B</text>
+<text x="585" y="214">Channel C</text>
+</g>
+<g stroke="#0b2545" stroke-width="1.5" fill="none">
+<path d="M90 70H130L161.7 111.7M90 140H150M90 210H130L161.7 168.3" />
+<path d="M478.3 111.7L510 70H550M490 140H550M478.3 168.3L510 210H550" />
+<circle cx="190" cy="140" r="40" stroke-dasharray="3 3" />
+<circle cx="450" cy="140" r="40" stroke-dasharray="3 3" />
+</g>
+<path d="M190 140H450" stroke="#13a89e" stroke-width="6" />
+<path class="anim-flow" d="M230 140H410" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 12" />
+<g fill="#0b2545">
+<circle cx="161.7" cy="111.7" r="4" /><circle cx="150" cy="140" r="4" /><circle cx="161.7" cy="168.3" r="4" />
+<circle cx="478.3" cy="111.7" r="4" /><circle cx="490" cy="140" r="4" /><circle cx="478.3" cy="168.3" r="4" />
+</g>
+<g class="anim-spin-rev">
+<circle cx="190" cy="140" r="40" fill="none" stroke="none" />
+<path d="M190 140H156" stroke="#e07a1f" stroke-width="4" stroke-linecap="round" />
+</g>
+<g class="anim-spin">
+<circle cx="450" cy="140" r="40" fill="none" stroke="none" />
+<path d="M450 140H484" stroke="#e07a1f" stroke-width="4" stroke-linecap="round" />
+</g>
+<circle cx="190" cy="140" r="5" fill="#0b2545" />
+<circle cx="450" cy="140" r="5" fill="#0b2545" />
+<g stroke="#0b2545" stroke-width="1.2" fill="#ffffff">
+<rect x="251" y="96" width="23" height="22" /><rect x="274" y="96" width="23" height="22" /><rect x="297" y="96" width="23" height="22" fill="#fff1d6" />
+<rect x="320" y="96" width="23" height="22" /><rect x="343" y="96" width="23" height="22" /><rect x="366" y="96" width="23" height="22" fill="#fff1d6" />
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" font-weight="700" fill="#0b2545" text-anchor="middle">
+<text x="262.5" y="111">C</text><text x="285.5" y="111">B</text><text x="308.5" y="111">A</text>
+<text x="331.5" y="111">C</text><text x="354.5" y="111">B</text><text x="377.5" y="111">A</text>
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545" text-anchor="middle">
+<text x="320" y="86">Frames of time slots, A sent first</text>
+<text x="320" y="166">Shared link</text>
+<text x="320" y="262">Both commutators turn in step, so each slot reaches its own output</text>
+</g>
+</svg>
+<figcaption>Time division multiplexing: the MUX commutator takes one sample from A, B and C in turn, and the DEMUX commutator, turning in step, hands each time slot to the matching output.</figcaption>
+</figure>
+
+The rotating commutator is the classic way to picture TDM. Real equipment switches electronically, on the same idea.
+
+<Steps>
+
+1. Each voice channel is sampled 8000 times a second, as the [sampling theorem](/electronics-engineering/sampling-theorem/) requires for a 4 kHz band.
+2. Each sample is coded as an 8 bit PCM word (ITU-T G.711), so one channel needs 8000 x 8 = 64 kb/s.
+3. The MUX takes one word from each channel in turn and places it in that channel's slot of the frame.
+4. Framing bits or a framing slot are added so the receiver can find where each frame starts.
+5. The DEMUX, locked to the frame timing, sends the contents of each slot to its own output.
+
+</Steps>
+
+Because a channel is sampled 8000 times a second, a frame repeats every 125 µs. A faster line simply means more slots fit into that 125 µs.
+
+The two common digital carriers are defined in ITU-T G.704. **T1** carries 24 channels, giving 24 x 8 = 192 bits plus 1 framing bit, so 193 bits per frame. **E1** carries 32 time slots of 8 bits; slot 0 carries framing and slot 16 is normally used for signalling, leaving 30 for traffic.
+
+<More title="Synchronous and statistical TDM">
+
+In synchronous TDM, every input owns its slot in every frame, even when it has nothing to send. That is simple and gives a fixed delay, but idle channels waste capacity.
+
+Statistical TDM gives slots only to inputs that have data waiting. Each slot must then carry an address so the receiver knows which output it belongs to. It uses the link better for bursty data traffic.
+
+</More>
+
+## Wavelength division multiplexing (WDM)
+
+WDM is the optical version of FDM. Several lasers, each at a different wavelength, send their signals into one fibre. An optical multiplexer combines them and an optical demultiplexer separates them again.
+
+The combining and splitting can be done with prisms or diffraction gratings in principle. Practical systems use devices such as thin film filters and arrayed waveguide gratings.
+
+The ITU sets standard grids so equipment from different makers can work together:
+
+- **CWDM** (ITU-T G.694.2) uses 18 wavelengths from 1271 nm to 1611 nm, spaced 20 nm apart. The wide spacing allows cheaper, uncooled lasers.
+- **DWDM** (ITU-T G.694.1) uses a frequency grid anchored at 193.1 THz, with channel spacings of 12.5, 25, 50 or 100 GHz. The narrow spacing packs far more channels into the low loss band near 1550 nm.
+
+Each wavelength can itself carry a TDM stream, so the methods stack. To go deeper on the fibre itself, see [single mode vs multimode fibre](/telecommunication-engineering/single-mode-vs-multimode-fiber/).
+
+## Where you meet each method
+
+<Tabs><div data-tab="FDM">
+
+- AM and FM radio broadcasting
+- Analogue TV broadcasting
+- Old analogue telephone trunk lines (12 channel groups)
+- Cable TV channels on one coaxial cable
+
+</div><div data-tab="TDM">
+
+- T1 and E1 digital telephone lines
+- Digital telephone exchanges
+- Higher order digital hierarchies built from E1 or T1 streams
+- Many serial buses that share one wire among several data sources
+
+</div><div data-tab="WDM">
+
+- Long haul and undersea fibre links (DWDM)
+- Metro and access networks (CWDM)
+- Adding capacity to an existing fibre without laying new cable
+
+</div></Tabs>
+
+<More title="OFDM: a modern relative of FDM">
+
+Orthogonal frequency division multiplexing splits one fast data stream into many slow streams, each on its own subcarrier. The subcarriers are spaced so they are mathematically orthogonal, which lets their spectra overlap without interfering, so no guard bands are needed between them.
+
+OFDM is used in Wi-Fi, 4G LTE and 5G NR. Each subcarrier is itself modulated, often with QAM, as covered in [modulation techniques](/telecommunication-engineering/modulation-techniques/).
+
+</More>
+
+## Comparing FDM, TDM and WDM
+
+| Feature | FDM | TDM | WDM |
+| --- | --- | --- | --- |
+| Channel separated by | Frequency band | Time slot | Wavelength of light |
+| Signal type | Mainly analogue | Digital | Optical (each channel often digital) |
+| Separator in between | Guard band | Framing and timing | Wavelength spacing on the ITU grid |
+| Medium | Radio, coaxial, copper | Copper, radio, fibre | Optical fibre |
+| Main need | Good band pass filters | Accurate synchronisation | Stable lasers and optical filters |
+
+## Key formulas for multiplexing techniques
+
+<FormulaCard title="Synchronous TDM line rate" legend={[['R', 'line rate, bit/s'], ['N', 'number of channels'], ['n', 'bits per sample'], ['f_s', 'sampling rate, samples/s'], ['F', 'framing bits per frame']]}>
+
+$$
+R = (N\,n + F)\,f_s
+$$
+
+</FormulaCard>
+
+<div class="v2-ftable">
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| FDM total bandwidth | B = N B<sub>c</sub> + (N − 1) B<sub>g</sub> | N channels, B<sub>c</sub> = channel bandwidth in Hz, B<sub>g</sub> = guard band in Hz |
+| PCM channel rate | R<sub>c</sub> = n f<sub>s</sub> | n = bits per sample, f<sub>s</sub> = samples per second |
+| TDM line rate | R = (N n + F) f<sub>s</sub> | F = framing bits per frame, R in bit/s |
+| Frame duration | T<sub>f</sub> = 1 ÷ f<sub>s</sub> | T<sub>f</sub> in s (125 µs at 8000 samples/s) |
+| WDM spacing in wavelength | Δλ ≈ λ<sup>2</sup> Δf ÷ c | λ in m, Δf in Hz, c = 3 x 10<sup>8</sup> m/s |
+
+</div>
+
+The last formula converts a frequency spacing into wavelength. At 1550 nm, the 100 GHz DWDM spacing works out to about 0.8 nm.
+
+## Worked example: building a T1 frame
+
+<WorkedExample
+  title="T1 line rate and slot timing"
+  given="24 voice channels, each sampled at 8000 samples/s with 8 bit PCM; 1 framing bit per frame. For comparison, an FDM system allots each analogue channel 4 kHz including guard space."
+  find="Bits per frame, line rate, frame time, bit time and time slot length; and the FDM bandwidth for the same 24 channels"
+  assumptions="Synchronous TDM with no idle slots removed; FDM channels packed edge to edge in 4 kHz allocations"
+  steps={[
+    'Bits per frame = N n + F = 24 x 8 + 1 = 193 bits',
+    'Line rate R = 193 x 8000 = 1 544 000 bit/s = 1.544 Mb/s',
+    'Frame time = 1 / 8000 = 125 µs',
+    'Bit time = 1 / 1 544 000 = 647.7 ns, so one 8 bit slot lasts 8 x 647.7 ns = 5.18 µs',
+    'Framing overhead = 1 x 8000 = 8 kb/s on top of the 24 x 64 = 1536 kb/s of voice',
+    'FDM bandwidth = 24 x 4 kHz = 96 kHz',
+  ]}
+  answer="193 bits per frame, 1.544 Mb/s, 125 µs frames, 5.18 µs per time slot; FDM would need 96 kHz"
+  limitations="T1 also uses robbed bit signalling and line coding, which this simple count ignores. The TDM and FDM figures are not directly comparable: the digital line needs more bandwidth than 96 kHz, but it regenerates cleanly over distance."
+/>
+
+The 1.544 Mb/s matches the T1 rate in ITU-T G.704, which is a good check that the frame count is right. Do the same sum for E1: 32 x 8 x 8000 gives 2.048 Mb/s.
+
+## Common mistakes with multiplexing techniques
+
+<div class="v2-dont">
+
+- **Forgetting framing bits:** 24 x 64 kb/s is 1.536 Mb/s, not the T1 line rate of 1.544 Mb/s.
+- **Leaving out guard bands:** an FDM plan with channels packed edge to edge is hard to filter.
+- **Mixing up multiplexing and multiple access:** multiplexing shares one link at one site; multiple access (FDMA, TDMA) shares a medium among separate users.
+- **Treating WDM as new physics:** it is FDM at optical frequencies, specified by wavelength.
+
+</div>
+
+## Multiplexing techniques interview and viva questions
+
+<QA items={[
+  { q: 'What are the three classic multiplexing techniques?', a: 'Frequency division (FDM), time division (TDM) and wavelength division (WDM). They keep channels apart in frequency, in time and in wavelength of light.' },
+  { q: 'What is a guard band in FDM?', a: 'An unused strip of spectrum between neighbouring channels. It stops adjacent channels overlapping and gives the receiver filters room to separate them.' },
+  { q: 'Why is the TDM frame time for voice 125 µs?', a: 'Each voice channel is sampled 8000 times a second, so one sample from every channel must be sent every 1/8000 s, which is 125 µs.' },
+  { q: 'How many traffic channels does an E1 carry?', a: 'E1 has 32 time slots at 2.048 Mb/s. Slot 0 carries framing and slot 16 is normally used for signalling, leaving 30 for traffic.' },
+  { q: 'What is the difference between CWDM and DWDM?', a: 'CWDM uses 18 wavelengths spaced 20 nm apart (ITU-T G.694.2). DWDM uses a much tighter frequency grid of 12.5 to 100 GHz around 193.1 THz (ITU-T G.694.1), so it carries many more channels.' },
+]} />
+
+## Related reading
+
+<div class="v2-related">
+
+- [Modulation Techniques: AM, FM and Digital Modulation](/telecommunication-engineering/modulation-techniques/)
+- [Sampling Theorem and Aliasing Explained](/electronics-engineering/sampling-theorem/)
+- [Single-Mode vs Multimode Fiber: Key Differences](/telecommunication-engineering/single-mode-vs-multimode-fiber/)
+- [OSI vs TCP/IP Model: Layers Compared and Explained](/telecommunication-engineering/osi-vs-tcp-ip-model/)
+
+</div>
