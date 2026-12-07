@@ -60,7 +60,7 @@ references:
 ```
 
 ## Body structure
-Not every article has the same sections. Start from the outline for its format, then delete or reorder.
+No repeated structure (owner rule, 7 Dec 2026, Google flagged articles with a repeated structure): every section after the video and before the FAQ is new for that article, with headings written for the topic and its own order. The outlines below are only a list of content to consider, never a fixed order or fixed headings. Template headings ("Key formulas for X", "Worked example: ...", "Common mistakes with X", "X interview and viva questions", "Applications of X", "Advantages and limitations of X", "Related reading") are flagged by `check-article.py`.
 
 | Format | Starting outline |
 | --- | --- |
@@ -98,8 +98,8 @@ Every article page now shows the v2 look (navy title banner, numbered teal secti
 - Front matter: `design: v2` (never `layout:`, MDX reserves it) and optional `quickFacts` (2 to 5 `["label", "value"]` pairs for the sidebar card, values from the article).
 - Intro: 2 short paragraphs before the featured image, written as an engineer talking to a student ("you", "we"), starting from something the reader has seen, then what they will do in the article. Focus keyword in the first paragraph. Facts only from the article.
 - Then `<Featured src="/images/featured/<slug>.webp" alt="..." />`, then the Short answer: `<Key title="Short answer" term="<focus keyword>" kind="noun, <field>" lead="...">` holding the one-sentence definition and a markdown list of up to 5 short points (40 to 60 words in total).
-- Blocks (import from `../../../components/v2/`): `LayerStack` (layers or parts, open by default), `Stats` (up to 3 key numbers), `Cards` (icon cards; icons trace, pad, via, plane, relief, or none), `FormulaCard` (main equation in $$ with a symbol legend), `WorkedExample` (Given, Find, Assumptions, steps, answer, limitations), `QA` (interview and viva questions, open by default). `Steps` shows as a timeline.
-- Wrappers around a markdown list or table (blank lines inside): `<div class="v2-do">` good practice, `<div class="v2-dont">` common mistakes ("**Name:** text"), `<div class="v2-chips">`, `<div class="v2-tiles">` applications, `<div class="v2-related">` related reading, `<div class="v2-ftable">` key formulas table. Compare cards: `<div class="v2-compare not-prose">` with `v2-card` children.
+- Blocks (import from `../../../components/v2/`): `LayerStack` (layers or parts, open by default), `Stats` (up to 3 key numbers), `Cards` (icon cards; icons trace, pad, via, plane, relief, or none), `FormulaCard` (main equation in $$ with a symbol legend), `WorkedExample` (Given, Find, Assumptions, steps, answer, limitations), `QA` (interview and viva style questions, open by default; under a topic-specific heading). `Steps` shows as a timeline.
+- Wrappers around a markdown list or table (blank lines inside): `<div class="v2-do">` good practice, `<div class="v2-dont">` common mistakes ("**Name:** text"), `<div class="v2-chips">`, `<div class="v2-tiles">` applications, `<div class="v2-related">` links to related articles, `<div class="v2-ftable">` formula table (all under topic-specific headings). Compare cards: `<div class="v2-compare not-prose">` with `v2-card` children.
 - No `style="..."` strings and no raw `<a>` tags inside component props in MDX; Cards text takes `[text](url)` links.
 
 ## Components (MDX)

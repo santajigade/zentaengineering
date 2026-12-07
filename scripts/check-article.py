@@ -19,12 +19,13 @@ for f in sys.argv[1:]:
     paras = [x for x in re.split(r'\n\s*\n', b) if x.strip() and not re.match(r'\s*([-*|#>]|\d+\.)', x)]
     longp = sum(1 for x in paras if len(x.split()) > 70)
     blocks = len(re.findall(r'<(Tabs|Steps|More|LayerStack|Cards|Stats|WorkedExample|QA|FormulaCard)\b', body))
+    # owner rule 7 Dec 2026: no repeated template section headings between the video and the FAQ
+    tmpl = re.findall(r'^## *((?:Key formulas for|Common mistakes with|Worked example:|Related reading|Applications of|Advantages and (?:disadvantages|limitations) of).*|.*\binterview and viva questions\b.*)$', body, re.M | re.I)
     missing = [n for n, ok in [
         (f'{longp} paragraph(s) over 70 words', longp == 0),
         ('2 interactive blocks (Tabs/Steps/More or v2 blocks)', blocks >= 2),
         ('Short answer 40-60 words', 40 <= sa_words <= 60),
-        ('interview/viva H2', bool(re.search(r'^## .*(interview|viva)', body, re.M | re.I))),
-        ('Key formulas H2', not math or bool(re.search(r'^## .*formula', body, re.M | re.I))),
+        *[(f'template heading "{h.strip()}" (write a heading for this topic)', False) for h in tmpl],
         ('v2 format (design: v2, <Featured>)', bool(re.search(r'^design:\s*v2', fm, re.M)) and '<Featured' in body),
     ] if not ok]
     print(f"{f.split('/')[-1]}: {words} words, dashes={dashes}, bad calculators={bad}, missing={missing}")
