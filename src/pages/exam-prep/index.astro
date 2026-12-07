@@ -3,18 +3,15 @@ import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { SITE, MAIN_NAV } from '../../data/site';
 import { EXAM_PREP_PAGES } from '../../data/section-pages';
-const items = MAIN_NAV.find((i) => i.href === '/exam-prep/')!.children!;
+const groups = MAIN_NAV.find((i) => i.href === '/exam-prep/')!.children!.map((c) => ({ ...c, id: c.href.split('#')[1], pages: EXAM_PREP_PAGES.filter((p) => p.group === c.href.split('#')[1]) })).filter((g) => g.pages.length > 0);
 ---
-<Base title={`Engineering Exam Prep: GATE, ESE, PSU, Diploma | ${SITE.name}`} description="Worked solutions, practice sets and mock tests for GATE, ESE, PSU and diploma engineering exams. The first sets are being prepared." noindex={true}>
+<Base title={`Engineering Exam Prep: GATE, ESE, PSU, Diploma | ${SITE.name}`} description="Worked solutions, practice sets and mock tests for GATE, ESE, PSU and diploma engineering exams." noindex={EXAM_PREP_PAGES.length < 5}>
   <div class="page-head"><div class="wrap">
     <Breadcrumbs items={[['Exam Prep']]} />
     <h1>Engineering Exam Prep</h1>
     <p class="lead">Fully worked solutions, topic-wise practice and timed mock tests for GATE, ESE, PSU and diploma exams. Official papers are linked from their publishers; the solutions are written by our engineers.</p>
   </div></div>
-  {EXAM_PREP_PAGES.length > 0 && <div class="wrap section"><h2 style="margin-top:0">Practice sets</h2><div class="grid" style="--min:280px">
-    {EXAM_PREP_PAGES.map((p) => <a class="card sub-card" href={p.href}><span class="sub-tx"><b style="color:var(--ze-navy)">{p.title}</b><span class="muted" style="font-size:14px">{p.sub}</span></span></a>)}
-  </div></div>}
-  <div class="wrap section"><div class="grid" style="--min:280px">
-    {items.map((c) => <div class="card sub-card sub-soon" id={c.href.split('#')[1]}><span class="sub-tx"><b style="color:var(--ze-navy)">{c.label}</b><span class="muted" style="font-size:14px">{c.sub} · coming soon</span></span></div>)}
-  </div></div>
+  {groups.map((g) => <div class="wrap section" id={g.id}><h2 style="margin-top:0">{g.label}</h2><p class="muted">{g.sub}</p><div class="grid" style="--min:280px">
+    {g.pages.map((p) => <a class="card sub-card" href={p.href}><span class="sub-tx"><b style="color:var(--ze-navy)">{p.title}</b><span class="muted" style="font-size:14px">{p.sub}</span></span></a>)}
+  </div></div>)}
 </Base>

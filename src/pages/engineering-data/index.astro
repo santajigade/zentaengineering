@@ -3,18 +3,15 @@ import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { SITE, MAIN_NAV } from '../../data/site';
 import { DATA_PAGES } from '../../data/section-pages';
-const items = MAIN_NAV.find((i) => i.href === '/engineering-data/')!.children!;
+const groups = MAIN_NAV.find((i) => i.href === '/engineering-data/')!.children!.map((c) => ({ ...c, id: c.href.split('#')[1], pages: DATA_PAGES.filter((p) => p.group === c.href.split('#')[1]) })).filter((g) => g.pages.length > 0);
 ---
-<Base title={`Engineering Data Tables: Materials, Electrical, Mechanical | ${SITE.name}`} description="Searchable engineering data tables for materials, cables, motors, pipes, bolts, units, symbols and standards. The first tables are being prepared." noindex={true}>
+<Base title={`Engineering Data Tables: Materials, Electrical, Mechanical | ${SITE.name}`} description="Searchable engineering data tables for materials, cables, motors, pipes, bolts, units, symbols and standards." noindex={DATA_PAGES.length < 5}>
   <div class="page-head"><div class="wrap">
     <Breadcrumbs items={[['Engineering Data']]} />
     <h1>Engineering Data</h1>
     <p class="lead">Searchable, filterable reference tables with units you can switch, notes on how to use each value and the source it comes from.</p>
   </div></div>
-  {DATA_PAGES.length > 0 && <div class="wrap section"><h2 style="margin-top:0">Data tables</h2><div class="grid" style="--min:280px">
-    {DATA_PAGES.map((p) => <a class="card sub-card" href={p.href}><span class="sub-tx"><b style="color:var(--ze-navy)">{p.title}</b><span class="muted" style="font-size:14px">{p.sub}</span></span></a>)}
-  </div></div>}
-  <div class="wrap section"><div class="grid" style="--min:280px">
-    {items.map((c) => <div class="card sub-card sub-soon" id={c.href.split('#')[1]}><span class="sub-tx"><b style="color:var(--ze-navy)">{c.label}</b><span class="muted" style="font-size:14px">{c.sub} · coming soon</span></span></div>)}
-  </div></div>
+  {groups.map((g) => <div class="wrap section" id={g.id}><h2 style="margin-top:0">{g.label}</h2><p class="muted">{g.sub}</p><div class="grid" style="--min:280px">
+    {g.pages.map((p) => <a class="card sub-card" href={p.href}><span class="sub-tx"><b style="color:var(--ze-navy)">{p.title}</b><span class="muted" style="font-size:14px">{p.sub}</span></span></a>)}
+  </div></div>)}
 </Base>

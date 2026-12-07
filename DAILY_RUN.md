@@ -1,5 +1,22 @@
 # Daily publishing run
 
+# FILL PHASE (owner decision, 7 Dec 2026: AdSense rejected the site for unfinished "coming soon" sections)
+While any MAIN_NAV child in `src/data/site.ts` has `soon: true`, or the Toolkits and Ebooks entry is not back in the menu, the daily run does NOT publish queue articles, does NOT do step 2b, and does NOT use the normal section rotation. Instead it publishes 3 fill pages a day, each a deep, original page for one hidden menu entry (at most 2 in the same hub per day), in this order, skipping entries that already have a page:
+1. Exam Prep, ESE and PSU (`ese-psu`): a fully worked solutions set like `gate-thermodynamics-practice-solutions`.
+2. Engineering Data, Electrical (`electrical`): for example copper cable current ratings or MCB/motor tables, with search, filters, unit switching and the source of every value.
+3. Toolkits and Ebooks: the first engineering toolkit (Excel workbook plus a PDF guide, built like the Resources free tools). Create `src/pages/toolkits/index.astro` listing real items only, and add back `{ label: 'Toolkits and Ebooks', href: '/toolkits/', sub: 'Engineering toolkits and ebooks' }` to the Projects and Tools menu.
+4. Exam Prep, Diploma and ITI (`diploma-iti`): a worked subject question bank.
+5. Engineering Data, Mechanical (`mechanical`): for example pipe schedules or metric bolt data.
+6. Engineering Data, Units and Constants (`units`): an interactive converter page with CODATA constants.
+7. Exam Prep, Mock Tests (`mock-tests`): ONE interactive timed test tool with score, questions original and checked.
+8. Engineering Data, Symbols (`symbols`): electrical or P&ID symbols drawn as accurate SVGs.
+9. Engineering Data, Standards (`standards`): a quick reference of IS, IEC and ASME standard numbers and titles (no copied text).
+10. Toolkits and Ebooks: the first ebook (PDF), if not already done.
+11. Exam Prep, Exam Calendar (`calendar`): only dates and patterns taken from the official exam bodies' sites read in this run, each with its source link and checked date; skip it if the official dates are not published.
+After every entry has a page, keep filling until Exam Prep and Engineering Data each hold 5 good pages (that removes their noindex), then end the fill phase: say so in the report and go back to the normal run below (3 articles plus 2 section items).
+How to publish a fill page: Exam Prep and Engineering Data pages are static `.astro` pages in `src/pages/exam-prep/` or `src/pages/engineering-data/` (copy the existing one) with `author: 'santaji-gadepatil'`; add each to `src/data/section-pages.ts` with `group` set to its menu anchor (the hub groups pages under their menu entry), then remove `soon: true` from that MAIN_NAV child. Same quality rules as section items: facts only from sources read in this run, no dashes, humanize-writing, an original diagram, worked example or tool on every page, look at desktop and phone screenshots, never a thin page (skip rather than publish one). Append one line per page to `fill-log.txt` (create it if missing) as `<hub> <menu entry> <date> <slug>`; do not touch `section-rotation.txt` during the fill phase. Never add a menu entry, card or text that says "coming soon".
+
+
 Each day, write and publish the next 3 articles (plus 2 section items, see below) (owner changed to 3 on 2026-11-30 for AdSense quality; fewer, deeper articles) from `content-queue.txt`. Read `AUTHORING.md` first; every rule there applies. Copy the structure of an existing article in the same discipline (front matter, imports, Key, Example, SVG figure, FAQ, references).
 
 ## 1. Pick topics
@@ -82,7 +99,7 @@ Quality over count: skip the item rather than publish a thin one. Section pages 
 - Engineering Data (`src/pages/engineering-data/`): one rich page per table family (for example "Copper cable current ratings"), with search, filters, unit switching, how-to-use notes, a worked example and the source of every value. Never one auto-generated page per item.
 
 ## Scaled content guardrails (owner decision, 30 Nov 2026)
-- Never more than 3 articles plus 2 section items per day. Exam Prep and Engineering Data at most 2 to 3 pages a week each.
+- Never more than 3 articles plus 2 section items per day. Exam Prep and Engineering Data at most 2 to 3 pages a week each (during the fill phase up to 2 a day per hub, because no queue articles are published then).
 - Every page needs at least one thing no other page has (original diagram, worked example, tool, data table or field note). No shared template paragraphs between pages.
-- Hub pages stay noindex until they hold about 5 good pages; menu items show "coming soon" until then. When a hub reaches 5 pages, remove its noindex and the "soon" flags in MAIN_NAV.
+- Hub pages stay noindex until they hold about 5 good pages (Exam Prep and Engineering Data do this automatically). Never show "coming soon" anywhere (owner decision 7 Dec 2026, AdSense): a menu entry with `soon: true` is hidden, and an entry comes back only when it has a real page.
 - Monthly: pages with 0 impressions after 60 days are improved, merged or noindexed.

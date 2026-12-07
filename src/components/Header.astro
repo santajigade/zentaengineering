@@ -1,13 +1,15 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { MAIN_NAV, SITE } from '../data/site';
+import { MAIN_NAV, SITE, type NavChild } from '../data/site';
 import { FAMILIES, byFamily, DISCIPLINES } from '../data/disciplines';
 import { liveArticles, popularTopics } from '../lib/content';
 const popular = await popularTopics();
 const arts = await liveArticles();
 const n = (slug: string) => arts.filter((a) => a.data.discipline === slug).length;
 const label = (name: string, slug: string) => (n(slug) > 0 ? `${name} (${n(slug)})` : name);
+// Owner decision 7 Dec 2026 (AdSense): never show unfinished menu entries; a child appears once soon is removed.
+const live = (i: { children?: NavChild[] }) => (i.children ?? []).filter((c) => !c.soon);
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 const seg = path.split('/')[1] ?? '';
@@ -24,11 +26,11 @@ const inCategories = seg === 'engineering-categories' || DISCIPLINES.some((d) =>
             <button type="button" aria-expanded="false" aria-controls="mega" id="mega-btn"
               style={inCategories ? 'color:var(--ze-teal-700)' : undefined}>{item.label}<Icon name="chevron" size={14} stroke={2.2} /></button>
           </div>
-        ) : item.children ? (
+        ) : live(item).length > 0 ? (
           <div class="dd">
             <a href={item.href} class:list={[{ 'is-new': item.isNew }]} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}<Icon name="chevron" size={14} stroke={2.2} /></a>
             <div class="dd-panel"><span class="dd-title">{item.label}</span><div class="dd-grid">
-              {item.children.map((c) => <a href={c.href}><b>{c.label}</b><span>{c.soon ? `${c.sub} · coming soon` : c.sub}</span></a>)}
+              {live(item).map((c) => <a href={c.href}><b>{c.label}</b><span>{c.sub}</span></a>)}
             </div></div>
           </div>
         ) : (
@@ -72,8 +74,8 @@ const inCategories = seg === 'engineering-categories' || DISCIPLINES.some((d) =>
       ))}
       <a href="/engineering-categories/">All categories</a>
     </details>
-    {MAIN_NAV.filter((i) => !i.mega).map((i) => i.children ? (
-      <details><summary>{i.label}</summary>{i.children.map((c) => <a href={c.href}>{c.label}{c.soon ? ' (coming soon)' : ''}</a>)}</details>
+    {MAIN_NAV.filter((i) => !i.mega).map((i) => live(i).length > 0 ? (
+      <details><summary>{i.label}</summary>{live(i).map((c) => <a href={c.href}>{c.label}</a>)}</details>
     ) : <a href={i.href}>{i.label}</a>)}
     <a href="/about/">About Us</a>
   </div>
