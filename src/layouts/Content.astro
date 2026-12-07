@@ -49,9 +49,12 @@ const schema = {
     : { '@type': 'Organization', name: SITE.name, url: SITE.url },
   publisher: { '@id': `${SITE.url}/#org` },
 };
+const faqSchema = data.faq?.length
+  ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: data.faq.map((f: { q: string; a: string }) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }
+  : null;
 ---
 <Base title={((t) => (`${t} | ${SITE.name}`.length <= 65 ? `${t} | ${SITE.name}` : t))(data.seoTitle ?? data.title)} description={data.description} ogType="article"
-  image={data.image?.src.replace(/\.webp$/, '.jpg')} jsonld={[schema]} math={data.math}>
+  image={data.image?.src.replace(/\.webp$/, '.jpg')} jsonld={faqSchema ? [schema, faqSchema] : [schema]} math={data.math}>
   {v2 ? (
     <section class="v2-hero" data-pagefind-ignore><div class="wrap">
       <Breadcrumbs items={crumbs} />

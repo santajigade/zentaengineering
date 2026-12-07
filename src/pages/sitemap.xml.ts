@@ -7,7 +7,8 @@ import { EXAM_PREP_PAGES, DATA_PAGES } from '../data/section-pages';
 import { liveArticles, liveLessons, liveInterview, liveProjects, liveResources, articleUrl, lessonUrl, interviewUrl, projectUrl, resourceUrl, counts, disciplineIndexable, subcategoryIndexable } from '../lib/content';
 
 export async function GET() {
-  const urls: [string, Date?][] = [['/'], ['/engineering-categories/'], ['/about/'], ['/editorial-policy/']];
+  const now = new Date();
+  const urls: [string, Date?][] = [['/', now], ['/engineering-categories/', now], ['/about/', now], ['/editorial-policy/', new Date('2026-11-06')]];
   const articles = await liveArticles(), lessons = await liveLessons(), sets = await liveInterview(), projects = await liveProjects(), res = await liveResources();
   const { byDiscipline, bySub } = await counts();
   for (const d of DISCIPLINES) {

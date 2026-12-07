@@ -24,7 +24,10 @@ const org = {
   logo: `${SITE.url}/icon-512.png`, email: SITE.email,
   sameAs: Object.values(SITE.social).filter(Boolean),
 };
-const site = { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${SITE.url}/#website`, name: SITE.name, url: SITE.url, publisher: { '@id': `${SITE.url}/#org` } };
+const site = {
+  '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${SITE.url}/#website`, name: SITE.name, url: SITE.url, publisher: { '@id': `${SITE.url}/#org` },
+  potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: `${SITE.url}/search/?q={search_term_string}` }, 'query-input': 'required name=search_term_string' },
+};
 const schemas = Astro.url.pathname === '/' ? [org, site, ...jsonld] : [org, ...jsonld];
 ---
 <!doctype html>
