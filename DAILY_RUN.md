@@ -1,7 +1,7 @@
 # Daily publishing run
 
 # FILL PHASE (owner decision, 7 Dec 2026: AdSense rejected the site for unfinished "coming soon" sections)
-While any MAIN_NAV child in `src/data/site.ts` has `soon: true`, or the Toolkits and Ebooks entry is not back in the menu, the daily run does NOT publish queue articles, does NOT do step 2b, and does NOT use the normal section rotation. Instead it publishes 3 fill pages a day, each a deep, original page for one hidden menu entry (at most 2 in the same hub per day), in this order, skipping entries that already have a page:
+While any MAIN_NAV child in `src/data/site.ts` has `soon: true`, or the Toolkits and Ebooks entry is not back in the menu, the daily run does NOT publish queue articles, does NOT do step 2b, and does NOT use the normal section rotation. Instead it publishes 5 fill pages a day (owner raised this from 3 to 5 on 8 Dec 2026, useful and helpful pages for students), each a deep, original page for one hidden menu entry (at most 3 in the same hub per day), in this order, skipping entries that already have a page:
 1. Exam Prep, ESE and PSU (`ese-psu`): a fully worked solutions set like `gate-thermodynamics-practice-solutions`.
 2. Engineering Data, Electrical (`electrical`): for example copper cable current ratings or MCB/motor tables, with search, filters, unit switching and the source of every value.
 3. Toolkits and Ebooks: the first engineering toolkit (Excel workbook plus a PDF guide, built like the Resources free tools). Create `src/pages/toolkits/index.astro` listing real items only, and add back `{ label: 'Toolkits and Ebooks', href: '/toolkits/', sub: 'Engineering toolkits and ebooks' }` to the Projects and Tools menu.
@@ -99,7 +99,7 @@ Quality over count: skip the item rather than publish a thin one. Section pages 
 - Engineering Data (`src/pages/engineering-data/`): one rich page per table family (for example "Copper cable current ratings"), with search, filters, unit switching, how-to-use notes, a worked example and the source of every value. Never one auto-generated page per item.
 
 ## Scaled content guardrails (owner decision, 30 Nov 2026)
-- Never more than 3 articles plus 2 section items per day. Exam Prep and Engineering Data at most 2 to 3 pages a week each (during the fill phase up to 2 a day per hub, because no queue articles are published then).
+- Never more than 3 articles plus 2 section items per day. Exam Prep and Engineering Data at most 2 to 3 pages a week each (during the fill phase up to 3 a day per hub and 5 a day in total, because no queue articles are published then).
 - Every page needs at least one thing no other page has (original diagram, worked example, tool, data table or field note). No shared template paragraphs between pages.
 - Hub pages stay noindex until they hold about 5 good pages (Exam Prep and Engineering Data do this automatically). Never show "coming soon" anywhere (owner decision 7 Dec 2026, AdSense): a menu entry with `soon: true` is hidden, and an entry comes back only when it has a real page.
 - Monthly: pages with 0 impressions after 60 days are improved, merged or noindexed.
