@@ -3,7 +3,7 @@ import diagrams from '../../public/images/diagrams/manifest.json';
 import { SITE, AUTHORS, authorFor } from '../data/site';
 import { DISCIPLINES } from '../data/disciplines';
 import { SERIES } from '../data/series';
-import { EXAM_PREP_PAGES, DATA_PAGES } from '../data/section-pages';
+import { EXAM_PREP_PAGES, DATA_PAGES, TOOLKIT_PAGES } from '../data/section-pages';
 import { liveArticles, liveLessons, liveInterview, liveProjects, liveResources, articleUrl, lessonUrl, interviewUrl, projectUrl, resourceUrl, counts, disciplineIndexable, subcategoryIndexable } from '../lib/content';
 
 export async function GET() {
@@ -27,7 +27,7 @@ export async function GET() {
   projects.forEach((p) => urls.push([projectUrl(p), last(p)]));
   if (res.length) urls.push(['/resources/']);
   res.forEach((r) => urls.push([resourceUrl(r), last(r)]));
-  [...EXAM_PREP_PAGES, ...DATA_PAGES].forEach((p) => urls.push([p.href, new Date(p.date)]));
+  [...EXAM_PREP_PAGES, ...DATA_PAGES, ...TOOLKIT_PAGES].forEach((p) => urls.push([p.href, new Date(p.date)]));
   Object.values(AUTHORS).filter((a) => articles.some((x) => authorFor(x.data).slug === a.slug)).forEach((a) => urls.push([`/author/${a.slug}/`]));
   const body = SITE.launched
     ? urls.map(([u, d]) => `<url><loc>${SITE.url}${u}</loc>${d ? `<lastmod>${d.toISOString().slice(0, 10)}</lastmod>` : ''}${((diagrams as any)[u] ?? []).map((x: { src: string }) => `<image:image><image:loc>${SITE.url}${x.src}</image:loc></image:image>`).join('')}</url>`).join('')

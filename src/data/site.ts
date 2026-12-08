@@ -138,7 +138,7 @@ export const MAIN_NAV: NavItem[] = [
   { label: 'Tutorials and Guides', href: '/tutorials/' },
   { label: 'Exam Prep', href: '/exam-prep/', isNew: true, children: [
     { label: 'GATE', href: '/exam-prep/#gate', sub: 'ME, EE, EC, CE, CH, IN solutions' },
-    { label: 'ESE and PSU', href: '/exam-prep/#ese-psu', sub: 'Syllabus, practice sets', soon: true },
+    { label: 'ESE and PSU', href: '/exam-prep/#ese-psu', sub: 'Worked practice sets' },
     { label: 'Diploma and ITI', href: '/exam-prep/#diploma-iti', sub: 'Subject question banks', soon: true },
     { label: 'Mock Tests', href: '/exam-prep/#mock-tests', sub: 'Timed tests with score', soon: true },
     { label: 'Exam Calendar', href: '/exam-prep/#calendar', sub: 'Dates, patterns, cut-offs', soon: true },
@@ -146,7 +146,7 @@ export const MAIN_NAV: NavItem[] = [
   { label: 'Interview Questions', href: '/interview-questions/' },
   { label: 'Engineering Data', href: '/engineering-data/', isNew: true, children: [
     { label: 'Materials', href: '/engineering-data/#materials', sub: 'Metals, plastics, fluids, steam' },
-    { label: 'Electrical', href: '/engineering-data/#electrical', sub: 'Cables, motors, MCB tables', soon: true },
+    { label: 'Electrical', href: '/engineering-data/#electrical', sub: 'Cable current ratings' },
     { label: 'Mechanical', href: '/engineering-data/#mechanical', sub: 'Pipes, bolts, bearings, gears', soon: true },
     { label: 'Units and Constants', href: '/engineering-data/#units', sub: 'Conversions, physical constants', soon: true },
     { label: 'Symbols', href: '/engineering-data/#symbols', sub: 'Electrical, P&ID, welding, GD&T', soon: true },
@@ -155,6 +155,7 @@ export const MAIN_NAV: NavItem[] = [
   { label: 'Projects and Tools', href: '/projects/', children: [
     { label: 'Engineering Projects', href: '/projects/', sub: 'Build guides with components list' },
     { label: 'Free Engineering Tools', href: '/free-tools/', sub: 'Excel calculators' },
+    { label: 'Toolkits and Ebooks', href: '/toolkits/', sub: 'Engineering toolkits and ebooks' },
     { label: 'Resources', href: '/resources/', sub: 'Notes and reference guides' },
   ] },
 ];
