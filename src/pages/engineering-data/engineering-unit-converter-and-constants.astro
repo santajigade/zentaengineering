@@ -1,0 +1,413 @@
+---
+import Content from '../../layouts/Content.astro';
+import units from '../../data/engineering-data/unit-factors-nist.json';
+import consts from '../../data/engineering-data/codata-2022-constants.json';
+
+// Conversion factors: NIST SP 811 (2008) Appendix B.9, checked in Python. Where a unit is exact by definition
+// (inch = 0.0254 m, pound = 0.45359237 kg, g_n = 9.80665 m/s², calorie_IT = 4.1868 J, US gallon = 231 in³), the factor is
+// carried to full precision from that definition and agrees with the 7 digit NIST SP 811 value to better than 6 parts in 10^7.
+// Constants: CODATA 2022 recommended values as published by NIST (exact ones marked).
+const data = {
+  title: 'Engineering Unit Converter and CODATA 2022 Physical Constants',
+  description: 'Convert pressure, flow, energy, power, viscosity, torque and 8 more engineering quantities, with NIST factors and CODATA 2022 constants.',
+  pubDate: new Date('2026-12-09'),
+  reviewedDate: new Date('2026-12-09'),
+  discipline: 'mechanical-engineering',
+  author: 'santaji-gadepatil',
+  faq: [
+    { q: 'Is 1 torr the same as 1 mmHg?', a: 'Almost, but not exactly. The torr is 1/760 of a standard atmosphere, 133.322 368 Pa. The conventional millimetre of mercury is 133.3224 Pa in NIST SP 811. They differ by about 1.4 parts in 10 million, which matters only in precise vacuum or calibration work.' },
+    { q: 'Why does the Btu on this page give 1055.056 J and not 1054.35 J?', a: 'There are several Btus. This converter uses the International Table Btu, 1055.056 J in NIST SP 811, which is the one used in steam tables and HVAC ratings. The thermochemical Btu is 1054.350 J. Check which one a datasheet means before you convert.' },
+    { q: 'Why are some constants exact and others shown with an uncertainty?', a: 'Since the 2019 revision of the SI, seven constants such as the Planck constant and the Boltzmann constant have fixed numerical values that define the units. Constants derived only from those are exact too. Measured quantities such as the electron mass or the gravitational constant G still carry an uncertainty.' },
+  ],
+  references: [
+    { text: 'P. J. Mohr, D. B. Newell, B. N. Taylor and E. Tiesinga, CODATA recommended values of the fundamental physical constants: 2022, Reviews of Modern Physics 97, 025002 (2025)', url: 'https://physics.nist.gov/cuu/pdf/RevModPhys.97.025002.pdf' },
+    { text: 'NIST, The NIST Reference on Constants, Units and Uncertainty: Fundamental Physical Constants (CODATA 2022 values, complete listing)', url: 'https://physics.nist.gov/cuu/Constants/Table/allascii.txt' },
+    { text: 'A. Thompson and B. N. Taylor, Guide for the Use of the International System of Units (SI), NIST Special Publication 811, 2008 edition, Appendix B.9 Factors for units listed by kind of quantity', url: 'https://physics.nist.gov/cuu/pdf/sp811.pdf' },
+    { text: 'NIST, NIST Guide to the SI, Footnotes to Appendix B (conventional mercury and water columns, Btu and calorie definitions)', url: 'https://www.nist.gov/pml/special-publication-811/nist-guide-si-footnotes' },
+    { text: 'BIPM, The International System of Units (SI Brochure), 9th edition, 2019 (defining constants of the SI)' },
+  ],
+};
+const headings = [
+  { depth: 2, slug: 'converter', text: 'Convert a value between engineering units' },
+  { depth: 2, slug: 'constants', text: 'CODATA 2022 constants for engineering work' },
+  { depth: 2, slug: 'pump-example', text: 'Turning a 250 gpm pump datasheet into SI' },
+  { depth: 2, slug: 'defining', text: 'Seven fixed numbers behind every SI unit' },
+  { depth: 2, slug: 'exact', text: 'Which factors are exact and which are rounded' },
+  { depth: 2, slug: 'temperature', text: 'Temperature needs an offset as well as a factor' },
+  { depth: 2, slug: 'sources', text: 'How the numbers on this page were checked' },
+];
+const U = units as Record<string, { label: string; si: string; units: { id: string; n: string; f?: number; x?: number }[] }>;
+const C = consts as { g: string; n: string; s: string; v: string; u: string; unit: string; t: boolean }[];
+const groups = [...new Set(C.map((c) => c.g))];
+const sci = (v: string) => v.replace(/^-/, '−').replace(/ e(-?\d+)$/, (_m: string, p: string) => ` × 10<sup>${p.replace('-', '−')}</sup>`);
+const count = Object.values(U).reduce((a, c) => a + c.units.length, 0);
+---
+<Content data={data} type="Engineering Data" headings={headings} crumbs={[['Engineering Data', '/engineering-data/'], ['Unit converter and constants']]} chips={[{ label: 'Units and constants', cls: 'chip-navy', href: '/engineering-data/#units' }]}>
+  <div class="key key-sa"><b class="key-t" style="color:var(--ze-navy)">Short answer</b>
+    <p>To convert an engineering unit, multiply by its factor to the SI unit, then divide by the factor of the unit you want. For example, 1 psi is 6894.757 Pa, so 100 kPa is 14.5038 psi. Temperature is the exception: °C and °F need an offset as well as a factor.</p>
+  </div>
+
+  <p>The converter below covers {count} units across 14 quantities that come up in mechanical, electrical and process work. Each factor matches NIST Special Publication 811. The constants table holds 39 CODATA 2022 values, and every one has a copy button so you can paste it straight into a spreadsheet or a script.</p>
+
+  <h2 id="converter">Convert a value between engineering units</h2>
+  <div class="uc-box" id="uc-box">
+    <div class="uc-find">
+      <label for="uc-q">Find a unit</label>
+      <input id="uc-q" type="search" placeholder="for example psi, cSt, TR, gpm" autocomplete="off" />
+      <div id="uc-hits" class="uc-hits" hidden></div>
+    </div>
+    <div class="uc-grid">
+      <label>Quantity
+        <select id="uc-cat">{Object.entries(U).map(([k, c]) => <option value={k} selected={k === 'pressure'}>{c.label}</option>)}</select>
+      </label>
+      <label>Value
+        <input id="uc-v" type="number" step="any" value="100" inputmode="decimal" />
+      </label>
+      <label>From
+        <select id="uc-from"></select>
+      </label>
+      <button type="button" id="uc-swap" class="uc-swap" aria-label="Swap the from and to units">⇄ Swap</button>
+      <label>To
+        <select id="uc-to"></select>
+      </label>
+      <label>Significant figures
+        <select id="uc-sf"><option>4</option><option selected>6</option><option>8</option><option>10</option></select>
+      </label>
+    </div>
+    <div id="uc-out" class="uc-out" aria-live="polite"></div>
+  </div>
+  <p class="muted" style="font-size:14px">The table lists the same value in every unit of the chosen quantity. Factors marked "exact" follow from a definition with no rounding, such as 1 in = 0.0254 m.</p>
+  <div class="table-wrap uc-allwrap">
+    <table class="uc-all">
+      <thead><tr><th>Unit</th><th>Value</th><th>1 unit in SI</th></tr></thead>
+      <tbody id="uc-all"></tbody>
+    </table>
+  </div>
+
+  <h2 id="constants">CODATA 2022 constants for engineering work</h2>
+  <p>These are the 2022 recommended values from the CODATA Task Group on Fundamental Constants, as listed by NIST. Search by name or symbol, or narrow the list by group. The copy button puts the plain number on your clipboard, for example 6.62607015e-34.</p>
+  <div class="uc-cfilter">
+    <input id="kc-q" type="search" placeholder="Search, for example Boltzmann, sigma, electron" aria-label="Search constants" />
+    <div class="uc-pills" role="group" aria-label="Constant group">
+      <button type="button" class="uc-pill is-on" data-g="">All</button>
+      {groups.map((g) => <button type="button" class="uc-pill" data-g={g}>{g}</button>)}
+    </div>
+  </div>
+  <div class="table-wrap kc-wrap">
+    <table class="kc-table">
+      <thead><tr><th>Quantity</th><th>Symbol</th><th>Value</th><th>Uncertainty</th><th>Unit</th></tr></thead>
+      <tbody id="kc-body">
+        {C.map((c, i) => (
+          <tr data-g={c.g} data-k={`${c.n} ${c.s.replace(/<[^>]+>/g, '')}`.toLowerCase()}>
+            <td>{c.n}</td>
+            <td set:html={c.s} />
+            <td class="kc-vc"><span class="kc-v" set:html={sci(c.v)} /> <button type="button" class="kc-copy" data-i={i} aria-label={`Copy the value of the ${c.n}`}>Copy</button></td>
+            <td class="kc-v">{c.u === 'exact' ? <span class="kc-exact">exact{c.t ? ', truncated' : ''}</span> : <span set:html={sci(c.u)} />}</td>
+            <td>{c.unit || 'none'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted" style="font-size:14px"><span id="kc-count">Showing all 39 constants.</span> "Exact, truncated" means the value is fixed by the SI definitions but has more digits than shown, such as R = N<sub>A</sub>k = 8.314 462 618... J mol⁻¹ K⁻¹.</p>
+
+  <h2 id="pump-example">Turning a 250 gpm pump datasheet into SI</h2>
+  <p>US pump datasheets give flow in gallons per minute and head in feet. Here is one converted step by step, ending in a power figure you can check two different ways.</p>
+  <div class="uc-ex">
+    <div class="uc-ex-h">Worked example</div>
+    <dl>
+      <dt>Given</dt><dd>A pump rated 250 US gpm at a total head of 150 ft of water.</dd>
+      <dt>Find</dt><dd>Flow in m³/h, head in metres, the matching pressure rise in kPa, psi and bar, and the hydraulic power in kW and hp.</dd>
+      <dt>Assumptions</dt><dd>Water density taken as 1000 kg/m³ and g<sub>n</sub> = 9.806 65 m/s². With these, 1 ft of water gives 0.3048 × 1000 × 9.806 65 = 2989.067 Pa, which is the NIST factor for the conventional foot of water.</dd>
+      <dt>Solution</dt><dd>
+        <ol>
+          <li>Flow: 1 gpm = 6.309 020 × 10⁻⁵ m³/s, so Q = 250 × 6.309 020 × 10⁻⁵ = 0.015 773 m³/s = 56.78 m³/h (15.77 L/s).</li>
+          <li>Head: 1 ft = 0.3048 m exactly, so H = 150 × 0.3048 = 45.72 m.</li>
+          <li>Pressure rise: 1 ftH₂O = 2989.067 Pa, so Δp = 150 × 2989.067 = 448 360 Pa = 448.36 kPa = 4.4836 bar. In psi: 448 360 / 6894.757 = 65.03 psi.</li>
+          <li>Hydraulic power: P = ρ g Q H = 1000 × 9.806 65 × 0.015 773 × 45.72 = 7071.8 W.</li>
+          <li>Second route: P = Δp × Q = 448 360 × 0.015 773 = 7071.8 W. The two agree, so the unit chain is consistent.</li>
+          <li>In horsepower: 7071.8 / 745.6999 = 9.48 hp.</li>
+        </ol>
+      </dd>
+      <dt>Answer</dt><dd>56.78 m³/h at 45.72 m head, a pressure rise of 448.36 kPa (65.03 psi, 4.48 bar), and a hydraulic power of 7.07 kW (9.48 hp).</dd>
+      <dt>Limitations</dt><dd>This is the power delivered to the water. The shaft power is larger by the pump efficiency. For a fluid that is not water, use its own density in step 4.</dd>
+    </dl>
+  </div>
+  <p>Set the converter to Volume flow rate, enter 250 and pick US gallon per minute to see the first line appear across every flow unit. The <a href="/mechanical-engineering/centrifugal-pump-working-principle/">centrifugal pump working principle</a> explains where head comes from, <a href="/mechanical-engineering/pump-cavitation-and-npsh/">pump cavitation and NPSH</a> uses the same head and pressure units on the suction side, and the free <a href="/resources/free-tools/pump-sizing-npsh-calculator/">pump sizing and NPSH Excel calculator</a> runs the full check.</p>
+
+  <h2 id="defining">Seven fixed numbers behind every SI unit</h2>
+  <p>Since the 2019 revision, the SI has rested on seven constants with fixed values. Each base unit follows from one of them, sometimes with help from units defined before it. That is why the first seven rows of the constants table have no uncertainty.</p>
+  <figure class="anim">
+    <svg viewBox="0 0 440 372" role="img" aria-label="Diagram linking the seven defining constants of the SI to the base units they fix: caesium hyperfine frequency 9 192 631 770 Hz fixes the second, speed of light 299 792 458 m/s fixes the metre, Planck constant 6.626 070 15 times 10 to the minus 34 J s fixes the kilogram, elementary charge 1.602 176 634 times 10 to the minus 19 C fixes the ampere, Boltzmann constant 1.380 649 times 10 to the minus 23 J/K fixes the kelvin, Avogadro constant 6.022 140 76 times 10 to the 23 per mol fixes the mole, and luminous efficacy 683 lm/W fixes the candela" xmlns="http://www.w3.org/2000/svg">
+      <rect width="440" height="372" fill="#fff" />
+      <text x="8" y="24" font-family="Open Sans Variable, Arial, sans-serif" font-size="12" font-weight="700" fill="#334155">Exact defining constant, then the base unit it fixes</text>
+      <rect x="8" y="44" width="262" height="36" rx="7" fill="#e6f4f3" stroke="#2a9d8f" stroke-width="1.5" />
+      <text x="18" y="67" font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545"><tspan font-weight="700">Δν<tspan font-size="9" dy="3">Cs</tspan></tspan><tspan dy="-3"> = 9 192 631 770 Hz</tspan></text>
+      <path d="M270 62 H316" stroke="#0b2545" stroke-width="2.5" fill="none" />
+      <path d="M270 62 H312" stroke="#9fd8d1" stroke-width="2.5" fill="none" stroke-dasharray="5 6" class="anim-flow" />
+      <path d="M314 56 L326 62 L314 68 Z" fill="#0b2545" />
+      <rect x="328" y="44" width="104" height="36" rx="18" fill="#0b2545" />
+      <text x="380" y="67" text-anchor="middle" font-family="Open Sans Variable, Arial, sans-serif" font-size="13" font-weight="700" fill="#fff">second, s</text>
+      <rect x="8" y="90" width="262" height="36" rx="7" fill="#e6f4f3" stroke="#2a9d8f" stroke-width="1.5" />
+      <text x="18" y="113" font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545"><tspan font-weight="700">c</tspan> = 299 792 458 m/s</text>
+      <path d="M270 108 H316" stroke="#0b2545" stroke-width="2.5" fill="none" />
+      <path d="M270 108 H312" stroke="#9fd8d1" stroke-width="2.5" fill="none" stroke-dasharray="5 6" class="anim-flow" />
+      <path d="M314 102 L326 108 L314 114 Z" fill="#0b2545" />
+      <rect x="328" y="90" width="104" height="36" rx="18" fill="#0b2545" />
+      <text x="380" y="113" text-anchor="middle" font-family="Open Sans Variable, Arial, sans-serif" font-size="13" font-weight="700" fill="#fff">metre, m</text>
+      <rect x="8" y="136" width="262" height="36" rx="7" fill="#e6f4f3" stroke="#2a9d8f" stroke-width="1.5" />
+      <text x="18" y="159" font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545"><tspan font-weight="700">h</tspan> = 6.626 070 15 × 10<tspan font-size="9" dy="-5">−34</tspan><tspan dy="5"> J s</tspan></text>
+      <path d="M270 154 H316" stroke="#0b2545" stroke-width="2.5" fill="none" />
+      <path d="M270 154 H312" stroke="#9fd8d1" stroke-width="2.5" fill="none" stroke-dasharray="5 6" class="anim-flow" />
+      <path d="M314 148 L326 154 L314 160 Z" fill="#0b2545" />
+      <rect x="328" y="136" width="104" height="36" rx="18" fill="#0b2545" />
+      <text x="380" y="159" text-anchor="middle" font-family="Open Sans Variable, Arial, sans-serif" font-size="13" font-weight="700" fill="#fff">kilogram, kg</text>
+      <rect x="8" y="182" width="262" height="36" rx="7" fill="#e6f4f3" stroke="#2a9d8f" stroke-width="1.5" />
+      <text x="18" y="205" font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545"><tspan font-weight="700">e</tspan> = 1.602 176 634 × 10<tspan font-size="9" dy="-5">−19</tspan><tspan dy="5"> C</tspan></text>
+      <path d="M270 200 H316" stroke="#0b2545" stroke-width="2.5" fill="none" />
+      <path d="M270 200 H312" stroke="#9fd8d1" stroke-width="2.5" fill="none" stroke-dasharray="5 6" class="anim-flow" />
+      <path d="M314 194 L326 200 L314 206 Z" fill="#0b2545" />
+      <rect x="328" y="182" width="104" height="36" rx="18" fill="#0b2545" />
+      <text x="380" y="205" text-anchor="middle" font-family="Open Sans Variable, Arial, sans-serif" font-size="13" font-weight="700" fill="#fff">ampere, A</text>
+      <rect x="8" y="228" width="262" height="36" rx="7" fill="#e6f4f3" stroke="#2a9d8f" stroke-width="1.5" />
+      <text x="18" y="251" font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545"><tspan font-weight="700">k</tspan> = 1.380 649 × 10<tspan font-size="9" dy="-5">−23</tspan><tspan dy="5"> J/K</tspan></text>
+      <path d="M270 246 H316" stroke="#0b2545" stroke-width="2.5" fill="none" />
+      <path d="M270 246 H312" stroke="#9fd8d1" stroke-width="2.5" fill="none" stroke-dasharray="5 6" class="anim-flow" />
+      <path d="M314 240 L326 246 L314 252 Z" fill="#0b2545" />
+      <rect x="328" y="228" width="104" height="36" rx="18" fill="#0b2545" />
+      <text x="380" y="251" text-anchor="middle" font-family="Open Sans Variable, Arial, sans-serif" font-size="13" font-weight="700" fill="#fff">kelvin, K</text>
+      <rect x="8" y="274" width="262" height="36" rx="7" fill="#e6f4f3" stroke="#2a9d8f" stroke-width="1.5" />
+      <text x="18" y="297" font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545"><tspan font-weight="700">N<tspan font-size="9" dy="3">A</tspan></tspan><tspan dy="-3"> = 6.022 140 76 × 10</tspan><tspan font-size="9" dy="-5">23</tspan><tspan dy="5"> mol</tspan><tspan font-size="9" dy="-5">−1</tspan></text>
+      <path d="M270 292 H316" stroke="#0b2545" stroke-width="2.5" fill="none" />
+      <path d="M270 292 H312" stroke="#9fd8d1" stroke-width="2.5" fill="none" stroke-dasharray="5 6" class="anim-flow" />
+      <path d="M314 286 L326 292 L314 298 Z" fill="#0b2545" />
+      <rect x="328" y="274" width="104" height="36" rx="18" fill="#0b2545" />
+      <text x="380" y="297" text-anchor="middle" font-family="Open Sans Variable, Arial, sans-serif" font-size="13" font-weight="700" fill="#fff">mole, mol</text>
+      <rect x="8" y="320" width="262" height="36" rx="7" fill="#e6f4f3" stroke="#2a9d8f" stroke-width="1.5" />
+      <text x="18" y="343" font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545"><tspan font-weight="700">K<tspan font-size="9" dy="3">cd</tspan></tspan><tspan dy="-3"> = 683 lm/W</tspan></text>
+      <path d="M270 338 H316" stroke="#0b2545" stroke-width="2.5" fill="none" />
+      <path d="M270 338 H312" stroke="#9fd8d1" stroke-width="2.5" fill="none" stroke-dasharray="5 6" class="anim-flow" />
+      <path d="M314 332 L326 338 L314 344 Z" fill="#0b2545" />
+      <rect x="328" y="320" width="104" height="36" rx="18" fill="#0b2545" />
+      <text x="380" y="343" text-anchor="middle" font-family="Open Sans Variable, Arial, sans-serif" font-size="13" font-weight="700" fill="#fff">candela, cd</text>
+    </svg>
+    <figcaption>Each defining constant fixes one base unit. Through the units of the constants, the metre and the ampere also use the second, the kilogram uses the second and metre, and the kelvin and candela use the kilogram, metre and second.</figcaption>
+  </figure>
+  <p>You can test the link yourself with two rows of the table. Multiply N<sub>A</sub> by k: 6.022 140 76 × 10²³ × 1.380 649 × 10⁻²³ = 8.314 462 618 J mol⁻¹ K⁻¹. That is the molar gas constant R, and it is exact for the same reason. R is the constant you meet in ideal gas problems alongside the <a href="/mechanical-engineering/laws-of-thermodynamics/">laws of thermodynamics</a>.</p>
+
+  <h2 id="exact">Which factors are exact and which are rounded</h2>
+  <p>Most US customary units sit on a few exact definitions. Once you know them, you can rebuild nearly every factor in the converter by hand, and you know how many digits you can trust.</p>
+  <div class="table-wrap"><table class="uc-def">
+    <thead><tr><th>Anchor</th><th>Exact value</th><th>Factors that follow from it</th></tr></thead>
+    <tbody>
+      <tr><td>International inch</td><td>1 in = 0.0254 m</td><td>foot, yard, mile, in², ft³, US gallon (231 in³ = 3.785 411 784 L)</td></tr>
+      <tr><td>Avoirdupois pound</td><td>1 lb = 0.453 592 37 kg</td><td>ounce, short and long ton, lb/ft³</td></tr>
+      <tr><td>Standard gravity</td><td>g<sub>n</sub> = 9.806 65 m/s²</td><td>kgf, lbf (4.448 222 N), psi (6894.757 Pa), kgf·m, conventional water columns</td></tr>
+      <tr><td>Imperial gallon</td><td>1 UK gal = 4.546 09 L</td><td>UK gallon per minute</td></tr>
+      <tr><td>IT calorie</td><td>1 cal<sub>IT</sub> = 4.1868 J</td><td>Btu<sub>IT</sub> (1055.056 J), kcal, Btu/h, ton of refrigeration (3516.853 W)</td></tr>
+      <tr><td>Horsepower</td><td>1 hp = 550 ft·lbf/s</td><td>745.6999 W (metric PS is 75 kgf·m/s = 735.4988 W)</td></tr>
+    </tbody>
+  </table></div>
+  <details class="zmore"><summary>Two factors that are not exact</summary><div class="zmore-b">
+    <p>The conventional millimetre and inch of mercury are listed in NIST SP 811 as 133.3224 Pa and 3386.389 Pa. They are based on an agreed mercury density, and the guide gives them to seven figures only. The converter uses those NIST figures as they stand. Every other factor here is exact, or follows exactly from the anchors above.</p>
+  </div></details>
+  <p>Viscosity units look awkward, but the two you meet most are simple. A centipoise is exactly 1 mPa·s and a centistokes is exactly 1 mm²/s, so water data in cP and cSt drops straight into the <a href="/mechanical-engineering/reynolds-number/">Reynolds number</a> without any odd factors. For stress, 1 MPa is 1 N/mm², which is how <a href="/mechanical-engineering/stress-and-strain/">stress and strain</a> problems are usually set.</p>
+
+  <h2 id="temperature">Temperature needs an offset as well as a factor</h2>
+  <p>A temperature reading is a point on a scale, so you cannot just multiply it. Convert through kelvin: T(K) = t(°C) + 273.15, T(K) = (t(°F) + 459.67) × 5/9, and T(K) = T(°R) × 5/9. A temperature difference is different again. A rise of 1 °C equals a rise of 1 K, and a rise of 1 °F equals 5/9 K.</p>
+  <figure class="anim">
+    <svg viewBox="0 0 440 390" role="img" aria-label="Four temperature scales drawn to the same scale: absolute zero is 0 K, minus 273.15 degrees Celsius, minus 459.67 degrees Fahrenheit and 0 degrees Rankine; minus 40 degrees is the same on the Celsius and Fahrenheit scales at 233.15 K; 0 degrees Celsius is 273.15 K, 32 degrees Fahrenheit and 491.67 degrees Rankine; 100 degrees Celsius is 373.15 K, 212 degrees Fahrenheit and 671.67 degrees Rankine" xmlns="http://www.w3.org/2000/svg">
+      <rect width="440" height="390" fill="#fff" />
+      <g font-family="Open Sans Variable, Arial, sans-serif" font-size="15" font-weight="700" fill="#0b2545" text-anchor="middle"><text x="60" y="58">K</text><text x="160" y="58">°C</text><text x="260" y="58">°F</text><text x="360" y="58">°R</text></g>
+      <g stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 4"><line x1="20" y1="345.0" x2="430" y2="345.0" /><line x1="20" y1="181.8" x2="430" y2="181.8" /><line x1="20" y1="153.8" x2="430" y2="153.8" /><line x1="20" y1="83.8" x2="430" y2="83.8" /></g>
+      <g stroke="#0b2545" stroke-width="3"><line x1="60" y1="68" x2="60" y2="349.0" /><line x1="160" y1="68" x2="160" y2="349.0" /><line x1="260" y1="68" x2="260" y2="349.0" /><line x1="360" y1="68" x2="360" y2="349.0" /></g>
+      <g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" font-weight="600" fill="#0b2545"><text x="68" y="339.0">0</text><text x="68" y="175.8">233.15</text><text x="68" y="147.8">273.15</text><text x="68" y="77.8">373.15</text><text x="168" y="339.0">−273.15</text><text x="168" y="175.8">−40</text><text x="168" y="147.8">0</text><text x="168" y="77.8">100</text><text x="268" y="339.0">−459.67</text><text x="268" y="175.8">−40</text><text x="268" y="147.8">32</text><text x="268" y="77.8">212</text><text x="368" y="339.0">0</text><text x="368" y="175.8">419.67</text><text x="368" y="147.8">491.67</text><text x="368" y="77.8">671.67</text></g>
+      <g fill="#e0a458" stroke="#0b2545" stroke-width="1.5"><circle cx="60" cy="345.0" r="5" /><circle cx="60" cy="153.8" r="5" /><circle cx="60" cy="83.8" r="5" /><circle cx="160" cy="345.0" r="5" /><circle cx="160" cy="153.8" r="5" /><circle cx="160" cy="83.8" r="5" /><circle cx="260" cy="345.0" r="5" /><circle cx="260" cy="153.8" r="5" /><circle cx="260" cy="83.8" r="5" /><circle cx="360" cy="345.0" r="5" /><circle cx="360" cy="153.8" r="5" /><circle cx="360" cy="83.8" r="5" /></g>
+      <g class="anim-pulse"><circle cx="160" cy="181.8" r="6" fill="#c2410c" stroke="#0b2545" stroke-width="1.5" /><circle cx="260" cy="181.8" r="6" fill="#c2410c" stroke="#0b2545" stroke-width="1.5" /></g>
+      <text x="220" y="376" font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#334155" text-anchor="middle">Heights in proportion to kelvin; red dots: °C and °F meet at −40</text>
+    </svg>
+    <figcaption>The four scales side by side, from absolute zero (bottom line) through 0 °C to 100 °C (top line). Kelvin and Rankine start at absolute zero; Celsius and Fahrenheit meet at −40.</figcaption>
+  </figure>
+  <p>The meeting point at −40 is a handy check. Put −40 °C into the converter and it returns −40 °F. Steam work happens mostly in °C and kelvin, and the <a href="/engineering-data/saturated-steam-table/">saturated steam table</a> switches between both.</p>
+
+  <h2 id="sources">How the numbers on this page were checked</h2>
+  <p>Every conversion factor was computed in Python from its exact definition. The 81 factors that NIST SP 811 lists in Appendix B.9 were then compared with the guide's seven figure values, and all agreed to better than 6 parts in 10 million, which is the rounding of the NIST table. The rest are SI multiples such as kPa and mm², or simple combinations of checked factors, such as kcal/h or m³/h.</p>
+  <p>The constants are copied digit for digit from the NIST CODATA 2022 listing, including the standard uncertainty in the same units as the value. Results in the converter are rounded only at display time, to the significant figures you choose.</p>
+  <ul>
+    <li>Not covered: the US survey foot and units based on it, gauge versus absolute pressure (add the local atmospheric pressure yourself), and mass flow.</li>
+    <li>Energy per unit mass, heat transfer coefficients and thermal conductivity have their own NIST factors and are not in this tool.</li>
+  </ul>
+
+  <script type="application/json" id="uc-data" set:html={JSON.stringify(U)}></script>
+  <script type="application/json" id="kc-data" set:html={JSON.stringify(C.map((c) => c.v))}></script>
+</Content>
+
+<style is:global>
+  .uc-box { border: 1px solid var(--ze-line); border-radius: var(--ze-radius); padding: 16px; background: #fff; }
+  .uc-find { position: relative; margin-bottom: 14px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; }
+  .uc-find input, .uc-grid input, .uc-grid select, .uc-cfilter input { font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid var(--ze-line); border-radius: 8px; background: #fff; min-width: 0; max-width: 100%; width: 100%; box-sizing: border-box; }
+  .uc-hits { position: absolute; top: 100%; left: 0; right: 0; z-index: 5; background: #fff; border: 1px solid var(--ze-line); border-radius: 8px; box-shadow: 0 6px 18px rgba(11, 37, 69, 0.12); max-height: 260px; overflow: auto; }
+  .uc-hits[hidden] { display: none; }
+  .uc-hit { display: block; width: 100%; text-align: left; font: inherit; font-size: 14px; font-weight: 400; padding: 8px 12px; border: 0; border-bottom: 1px solid #eef2f7; background: #fff; cursor: pointer; color: var(--ze-navy); }
+  .uc-hit:hover, .uc-hit:focus { background: #e6f4f3; }
+  .uc-hit small { color: #64748b; margin-left: 6px; }
+  .uc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; }
+  .uc-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; min-width: 0; }
+  .uc-swap { font: inherit; font-size: 14px; font-weight: 700; padding: 9px 12px; border: 1px solid var(--ze-navy); border-radius: 8px; background: #fff; color: var(--ze-navy); cursor: pointer; }
+  .uc-swap:hover { background: var(--ze-navy); color: #fff; }
+  @media (min-width: 760px) { .uc-grid { grid-template-columns: 1.2fr 1fr 1.4fr auto 1.4fr 0.8fr; } }
+  .uc-out { margin-top: 14px; border-top: 1px solid var(--ze-line); padding-top: 12px; font-size: 16px; overflow-wrap: anywhere; }
+  .uc-out .uc-big { font-size: 22px; font-weight: 800; color: var(--ze-navy); }
+  .uc-out .uc-sm { font-size: 14px; color: #475569; margin: 6px 0 0; }
+  .uc-allwrap { max-height: 440px; overflow: auto; }
+  .uc-all { font-size: 14px; font-variant-numeric: tabular-nums; }
+  .uc-all td:nth-child(2), .uc-all td:nth-child(3) { text-align: right; white-space: nowrap; }
+  .uc-all thead th { position: sticky; top: 0; background: var(--ze-teal-100, #e6f4f3); z-index: 1; }
+  .uc-all tr.uc-on td { background: #fef3c7; font-weight: 700; }
+  .uc-x { display: inline-block; font-size: 11px; font-weight: 700; color: #15803d; border: 1px solid #86efac; border-radius: 999px; padding: 0 6px; margin-left: 6px; vertical-align: 1px; }
+  .uc-cfilter { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 10px; }
+  .uc-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .uc-pill { font: inherit; font-size: 14px; font-weight: 600; padding: 6px 12px; border: 1px solid var(--ze-line); border-radius: 999px; background: #fff; cursor: pointer; color: var(--ze-navy); }
+  .uc-pill.is-on { background: var(--ze-navy); color: #fff; border-color: var(--ze-navy); }
+  .kc-wrap { max-height: 560px; overflow: auto; }
+  .kc-table { font-size: 14px; }
+  .kc-table thead th { position: sticky; top: 0; background: var(--ze-teal-100, #e6f4f3); z-index: 1; }
+  .kc-table td { vertical-align: middle; }
+  .kc-table td:first-child { min-width: 150px; }
+  .kc-vc { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 200px; }
+  .kc-v { font-variant-numeric: tabular-nums; white-space: nowrap; font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 13px; }
+  .kc-exact { color: #15803d; font-weight: 700; }
+  .kc-copy { font: inherit; font-size: 13px; font-weight: 600; padding: 4px 10px; border: 1px solid var(--ze-line); border-radius: 6px; background: #fff; cursor: pointer; color: var(--ze-navy); }
+  .kc-copy.is-done { background: #15803d; color: #fff; border-color: #15803d; }
+  .kc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .kc-table tr[hidden] { display: none; }
+  @media (max-width: 640px) {
+    .kc-wrap { max-height: 640px; }
+    .kc-table, .kc-table tbody { display: block; }
+    .kc-table thead { display: none; }
+    .kc-table tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 12px; border-bottom: 1px solid var(--ze-line); }
+    .kc-table td { display: block; padding: 0 !important; border: 0 !important; }
+    .kc-table td:first-child { min-width: 0; font-weight: 700; color: var(--ze-navy); }
+    .kc-table td:nth-child(3) { grid-column: 1 / -1; }
+    .kc-table td:nth-child(4)::before { content: 'Uncertainty: '; color: #64748b; font-family: inherit; }
+    .kc-table td:nth-child(5)::before { content: 'Unit: '; color: #64748b; }
+    .kc-vc { min-width: 0; }
+  }
+  .uc-ex { border: 1px solid var(--ze-line); border-left: 5px solid var(--ze-teal, #2a9d8f); border-radius: var(--ze-radius); padding: 14px 16px; background: #fbfdfd; margin: 12px 0; }
+  .uc-ex-h { font-weight: 800; color: var(--ze-navy); margin-bottom: 6px; }
+  .uc-ex dt { font-weight: 700; color: var(--ze-navy); margin-top: 8px; }
+  .uc-ex dd { margin: 2px 0 0; }
+  .uc-ex ol { margin: 4px 0 0; padding-left: 1.3em; }
+  .uc-def { font-size: 15px; }
+</style>
+
+<script>
+  type Unit = { id: string; n: string; f?: number; x?: number };
+  type Cat = { label: string; si: string; units: Unit[] };
+  const U: Record<string, Cat> = JSON.parse(document.getElementById('uc-data')!.textContent!);
+  const KV: string[] = JSON.parse(document.getElementById('kc-data')!.textContent!);
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const cat = $<HTMLSelectElement>('uc-cat'), val = $<HTMLInputElement>('uc-v'), from = $<HTMLSelectElement>('uc-from'), to = $<HTMLSelectElement>('uc-to'), sf = $<HTMLSelectElement>('uc-sf');
+  const SUP: Record<string, string> = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+  const fmt = (x: number, p = +sf.value) => {
+    if (!isFinite(x)) return 'n/a';
+    if (x === 0) return '0';
+    const a = Math.abs(x);
+    if (a >= 1e-4 && a < 1e9) {
+      const s = String(Number(x.toPrecision(p)));
+      const [i, d] = s.split('.');
+      return i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + (d ? '.' + d : '');
+    }
+    const [m, e] = x.toExponential(p - 1).split('e');
+    return `${String(Number(m))} × 10${e.replace('+', '').split('').map((c) => SUP[c]).join('')}`;
+  };
+  // temperature through kelvin
+  const toK: Record<string, (v: number) => number> = { K: (v) => v, C: (v) => v + 273.15, F: (v) => ((v + 459.67) * 5) / 9, R: (v) => (v * 5) / 9 };
+  const fromK: Record<string, (k: number) => number> = { K: (k) => k, C: (k) => k - 273.15, F: (k) => (k * 9) / 5 - 459.67, R: (k) => (k * 9) / 5 };
+  const conv = (c: string, v: number, a: string, b: string) => {
+    if (c === 'temperature') return fromK[b](toK[a](v));
+    const ua = U[c].units.find((u) => u.id === a)!, ub = U[c].units.find((u) => u.id === b)!;
+    return (v * ua.f!) / ub.f!;
+  };
+  const DEF_TO: Record<string, string> = { pressure: 'psi', temperature: 'F', length: 'in', area: 'ft2', volume: 'galUS', mass: 'lb', force: 'lbf', energy: 'Btu', power: 'hp', flow: 'm3h', dynvisc: 'cP', kinvisc: 'cSt', torque: 'lbfft', density: 'lbft3' };
+  const DEF_FROM: Record<string, string> = { pressure: 'kPa', temperature: 'C', flow: 'gpm' };
+  const fill = (keepFrom?: string, keepTo?: string) => {
+    const c = U[cat.value];
+    const opts = c.units.map((u) => `<option value="${u.id}">${u.n}</option>`).join('');
+    from.innerHTML = opts; to.innerHTML = opts;
+    from.value = keepFrom ?? DEF_FROM[cat.value] ?? c.units[0].id;
+    to.value = keepTo ?? DEF_TO[cat.value] ?? c.units[1].id;
+  };
+  const calc = () => {
+    const c = cat.value, v = parseFloat(val.value), out = $('uc-out');
+    const uf = U[c].units.find((u) => u.id === from.value)!, ut = U[c].units.find((u) => u.id === to.value)!;
+    if (!isFinite(v)) { out.textContent = 'Enter a number to convert.'; $('uc-all').innerHTML = ''; return; }
+    if (c === 'temperature' && toK[from.value](v) < -1e-9) { out.innerHTML = '<p class="uc-sm" style="color:#b91c1c;font-weight:700">That is below absolute zero (0 K). Enter a higher temperature.</p>'; $('uc-all').innerHTML = ''; return; }
+    const r = conv(c, v, from.value, to.value);
+    const how = c === 'temperature'
+      ? 'Converted through kelvin: K = °C + 273.15 = (°F + 459.67) × 5/9 = °R × 5/9.'
+      : `1 ${uf.n} = ${fmt(uf.f!, 10)} ${U[c].si}; 1 ${ut.n} = ${fmt(ut.f!, 10)} ${U[c].si}.`;
+    out.innerHTML = `<p style="margin:0">${fmt(v, 12)} ${uf.n} =</p><p style="margin:2px 0 0"><span class="uc-big" id="uc-res">${fmt(r)}</span> ${ut.n}</p><p class="uc-sm">${how}</p>`;
+    $('uc-all').innerHTML = U[c].units.map((u) => {
+      const x = conv(c, v, from.value, u.id);
+      const si = c === 'temperature' ? (u.id === 'K' ? '' : u.id === 'R' ? '× 5/9' : u.id === 'C' ? '+ 273.15' : 'see formula') : `${fmt(u.f!, 10)} ${U[c].si}${u.x ? '<span class="uc-x">exact</span>' : ''}`;
+      return `<tr${u.id === to.value ? ' class="uc-on"' : ''}><td>${u.n}</td><td>${fmt(x)}</td><td>${si}</td></tr>`;
+    }).join('');
+  };
+  cat.addEventListener('change', () => { fill(); calc(); });
+  [from, to, sf].forEach((e) => e.addEventListener('change', calc));
+  val.addEventListener('input', calc);
+  $('uc-swap').addEventListener('click', () => { const a = from.value; from.value = to.value; to.value = a; calc(); });
+  // unit search across all quantities
+  const q = $<HTMLInputElement>('uc-q'), hits = $('uc-hits');
+  const idx = Object.entries(U).flatMap(([k, c]) => c.units.map((u) => ({ k, c: c.label, u })));
+  q.addEventListener('input', () => {
+    const s = q.value.trim().toLowerCase();
+    if (!s) { hits.hidden = true; hits.innerHTML = ''; return; }
+    const m = idx.filter((x) => x.u.n.toLowerCase().includes(s) || x.u.id.toLowerCase() === s || x.c.toLowerCase().includes(s)).slice(0, 12);
+    hits.innerHTML = m.length ? m.map((x) => `<button type="button" class="uc-hit" data-k="${x.k}" data-u="${x.u.id}">${x.u.n}<small>${x.c}</small></button>`).join('') : '<div class="uc-hit">No unit matches. Try another spelling.</div>';
+    hits.hidden = false;
+  });
+  hits.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.uc-hit[data-k]');
+    if (!b) return;
+    cat.value = b.dataset.k!;
+    const first = U[cat.value].units[0].id;
+    fill(b.dataset.u!, b.dataset.u === first ? U[cat.value].units[1].id : first);
+    q.value = ''; hits.hidden = true; calc();
+  });
+  document.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('.uc-find')) hits.hidden = true; });
+  fill(); calc();
+
+  // constants: search, group filter, copy
+  const kq = $<HTMLInputElement>('kc-q');
+  let grp = '';
+  const rows = [...document.querySelectorAll<HTMLTableRowElement>('#kc-body tr')];
+  const filt = () => {
+    const s = kq.value.trim().toLowerCase();
+    let n = 0;
+    rows.forEach((r) => { const show = (!grp || r.dataset.g === grp) && (!s || r.dataset.k!.includes(s)); r.hidden = !show; if (show) n++; });
+    $('kc-count').textContent = n === rows.length ? 'Showing all 39 constants.' : n ? `Showing ${n} of 39 constants.` : 'No constant matches that search.';
+  };
+  kq.addEventListener('input', filt);
+  document.querySelectorAll<HTMLButtonElement>('.uc-pill').forEach((b) => b.addEventListener('click', () => {
+    grp = b.dataset.g!;
+    document.querySelectorAll('.uc-pill').forEach((x) => x.classList.toggle('is-on', x === b));
+    filt();
+  }));
+  const plain = (v: string) => v.replace(/\.\.\./g, '').replace(/ e/, 'e').replace(/ /g, '');
+  const copyText = async (t: string) => {
+    try { await navigator.clipboard.writeText(t); return true; } catch {
+      const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch { ok = false; }
+      ta.remove(); return ok;
+    }
+  };
+  document.querySelectorAll<HTMLButtonElement>('.kc-copy').forEach((b) => b.addEventListener('click', async () => {
+    const t = plain(KV[+b.dataset.i!]);
+    const ok = await copyText(t);
+    b.textContent = ok ? 'Copied' : t; b.classList.toggle('is-done', ok); b.dataset.copied = t;
+    setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('is-done'); }, 1600);
+  }));
+</script>

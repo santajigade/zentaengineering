@@ -5,11 +5,15 @@ export interface SectionPage { href: string; title: string; sub: string; date: s
 export const EXAM_PREP_PAGES: SectionPage[] = [
   { href: '/exam-prep/gate-thermodynamics-practice-solutions/', title: 'GATE ME Thermodynamics Practice Problems with Solutions', sub: '9 original problems, fully worked, with shortcuts and traps', date: '2026-12-04', group: 'gate' },
   { href: '/exam-prep/ese-electrical-machines-practice-solutions/', title: 'ESE Electrical Machines Practice Problems with Solutions', sub: '8 original problems on transformers, induction, DC and synchronous machines', date: '2026-12-08', group: 'ese-psu' },
+  { href: '/exam-prep/diploma-strength-of-materials-question-bank/', title: 'Diploma Strength of Materials Question Bank with Worked Answers', sub: '16 original questions with worked answers, from stress and strain to torsion and thin cylinders', date: '2026-12-09', group: 'diploma-iti' },
+  { href: '/exam-prep/gate-mechanical-mock-test/', title: 'GATE Mechanical Engineering Mock Test: 20 Questions, Timed', sub: '45 minute timed test, 11 MCQ and 9 NAT, negative marking, subject scores and worked solutions', date: '2026-12-09', group: 'mock-tests' },
 ];
 
 export const DATA_PAGES: SectionPage[] = [
   { href: '/engineering-data/saturated-steam-table/', title: 'Saturated Steam Table (IAPWS-IF97)', sub: 'Searchable, 0.01 to 373 °C, unit switching and lookup', date: '2026-12-04', group: 'materials' },
   { href: '/engineering-data/copper-cable-current-rating-table/', title: 'Copper Cable Current Rating Table (IEC 60364-5-52)', sub: '1.5 to 300 mm², PVC and XLPE, live derating and size finder', date: '2026-12-08', group: 'electrical' },
+  { href: '/engineering-data/metric-bolt-size-chart/', title: 'Metric Bolt Size Chart: Proof Load, Tensile Load and Torque', sub: 'M3 to M36 coarse, classes 4.6 to 12.9, unit switching, preload and torque tool, bolt finder', date: '2026-12-09', group: 'mechanical' },
+  { href: '/engineering-data/engineering-unit-converter-and-constants/', title: 'Engineering Unit Converter and CODATA 2022 Constants', sub: '129 units in 14 quantities with NIST factors, 39 constants with copy', date: '2026-12-09', group: 'units' },
 ];
 
 // Toolkits and Ebooks (owner plan 7 Dec 2026): real items only, listed on /toolkits/ and in the sitemap.

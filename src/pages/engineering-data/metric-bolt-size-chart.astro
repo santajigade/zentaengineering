@@ -1,0 +1,287 @@
+---
+import Content from '../../layouts/Content.astro';
+import rows from '../../data/engineering-data/metric-bolts-iso898.json';
+
+// Coarse thread metric bolts M3 to M36: pitch, tensile stress area As and ISO 898-1 proof (Fp) and minimum ultimate (Fm) loads in N
+// as tabulated by Engineering ToolBox; M33 10.9 proof from Optimas (576000 N = 694 x 830). Read 9 Dec 2026.
+const data = {
+  title: 'Metric Bolt Size Chart: Proof Load, Tensile Load and Torque',
+  description: 'ISO metric coarse bolts M3 to M36: pitch, stress area, proof and ultimate loads for classes 4.6 to 12.9, with a preload and torque tool.',
+  pubDate: new Date('2026-12-09'),
+  reviewedDate: new Date('2026-12-09'),
+  discipline: 'mechanical-engineering',
+  author: 'santaji-gadepatil',
+  faq: [
+    { q: 'What is the difference between proof load and minimum ultimate tensile load?', a: 'Proof load is the force a bolt must carry without taking a measurable permanent stretch. Minimum ultimate tensile load is the force at which it may break. Proof load is always lower, so clamp loads and design loads are set from proof load, not from the breaking load.' },
+    { q: 'Why is the preload set at 75 % of proof load?', a: 'The Fastenal torque and tension tables use 75 % of the minimum proof load as the clamp load. It keeps the bolt well inside its elastic range while still squeezing the joint hard. Your own joint may call for a different figure, which is why the tool lets you change it.' },
+    { q: 'Can I use these torque values for stainless steel or plated bolts?', a: 'No. The values here are for carbon and alloy steel property classes 4.6 to 12.9. Stainless bolts use different property classes, and coatings change the nut factor K. Use the fastener maker\'s data for the exact bolt, finish and lubricant you have.' },
+  ],
+  references: [
+    { text: 'ISO 898-1:2013, Mechanical properties of fasteners made of carbon steel and alloy steel, Part 1: Bolts, screws and studs with specified property classes, Coarse thread and fine pitch thread' },
+    { text: 'ISO 262:1998, ISO general purpose metric screw threads, Selected sizes for screws, bolts and nuts' },
+    { text: 'Engineering ToolBox, Metric Bolts: Minimum Ultimate Tensile and Proof Loads (ISO 898-1)', url: 'https://www.engineeringtoolbox.com/metric-bolts-minimum-ultimate-tensile-proof-loads-d_2026.html' },
+    { text: 'Optimas, ISO Metric Thread Proof Loads', url: 'https://optimas.com/technical-resources/iso-metric-thread-proof-loads/' },
+    { text: 'Fastenal Engineering, Mechanical Properties of Metric Fasteners', url: 'https://crafter.fastenal.com/static-assets/pdfs/Mechanical_Properties_of_Metric_Fasteners.pdf' },
+    { text: 'Fastenal Engineering, Torque Tension Relationship for Metric Fasteners, Property Class 4.6, 8.8, 10.9, 12.9', url: 'https://crafter.fastenal.com/static-assets/pdfs/technical-resources/Torque-Tension-Relationship-for-Metric-Fasteners-Property-Class-4.6-8.8-10.9-12.9.pdf' },
+  ],
+};
+const headings = [
+  { depth: 2, slug: 'chart', text: 'Coarse thread bolts M3 to M36' },
+  { depth: 2, slug: 'grades', text: 'What 4.6, 8.8, 10.9 and 12.9 promise' },
+  { depth: 2, slug: 'joint', text: 'How a tightened bolt carries load' },
+  { depth: 2, slug: 'torque', text: 'Preload and tightening torque for one bolt' },
+  { depth: 2, slug: 'm12', text: 'Tightening a dry M12 class 8.8 bolt' },
+  { depth: 2, slug: 'finder', text: 'Smallest bolt for a direct pull' },
+  { depth: 2, slug: 'source-notes', text: 'Source notes and three cells to watch' },
+];
+type Row = Record<string, number | string>;
+const R = rows as Row[];
+const CLASSES = ['4.6', '5.8', '8.8', '10.9', '12.9'];
+---
+<Content data={data} type="Engineering Data" headings={headings} crumbs={[['Engineering Data', '/engineering-data/'], ['Metric bolt size chart']]} chips={[{ label: 'Mechanical data', cls: 'chip-navy', href: '/engineering-data/#mechanical' }]}>
+  <div class="key key-sa"><b class="key-t" style="color:var(--ze-navy)">Short answer</b>
+    <p>A metric bolt's strength is set by its property class and its tensile stress area A<sub>s</sub>. Multiply A<sub>s</sub> by the class's proof stress to get the proof load, the most it can carry without permanent stretch. A typical clamp load is 75 % of proof load, and the torque to reach it is roughly T = K × d × F.</p>
+  </div>
+
+  <p>Use the chart to look up any coarse thread size from M3 to M36, then size the preload and torque for one bolt, or find the smallest bolt for a straight pull. The loads are ISO 898-1 values for carbon and alloy steel bolts, and each section says which source it comes from.</p>
+
+  <h2 id="chart">Coarse thread bolts M3 to M36</h2>
+  <p>Pick one class to see its proof and minimum ultimate loads side by side, or pick all classes to compare proof loads across grades. Switch the force and area units if you work in kN or lbf.</p>
+  <div class="mb-bar">
+    <label>Size <input id="mb-q" type="search" placeholder="for example M12" /></label>
+    <label>Property class
+      <select id="mb-cls"><option value="all">All classes (proof load)</option>{CLASSES.map((c) => <option value={c} selected={c === '8.8'}>{c}</option>)}</select>
+    </label>
+    <label>Force <select id="mb-fu"><option value="N">N</option><option value="kN" selected>kN</option><option value="lbf">lbf</option></select></label>
+    <label>Area <select id="mb-au"><option value="mm2">mm²</option><option value="in2">in²</option></select></label>
+  </div>
+  <p class="muted mb-cap" id="mb-cap">Class 8.8, loads in kN</p>
+  <div class="table-wrap mb-wrap">
+    <table class="mb-table">
+      <thead id="mb-head"><tr><th>Size</th><th>Pitch, mm</th><th>A<sub>s</sub>, mm²</th><th>Proof load</th><th>Min ultimate</th></tr></thead>
+      <tbody id="mb-body">
+        {R.map((r) => <tr><th scope="row">{r.s}</th><td>{Number(r.P).toFixed(2)}</td><td>{Number(r.As) < 100 && Number.isInteger(Number(r.As)) ? Number(r.As).toFixed(1) : String(r.As)}</td><td>{(Number(r['p8.8']) / 1000).toFixed(1)}</td><td>{(Number(r['m8.8']) / 1000).toFixed(1)}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted mb-note">Coarse pitch threads only. Loads from Engineering ToolBox's ISO 898-1 table, except M33 class 10.9 proof load (see the source notes). 1 lbf = 4.448 222 N and 1 in² = 645.16 mm².</p>
+
+  <h2 id="grades">What 4.6, 8.8, 10.9 and 12.9 promise</h2>
+  <p>Each tabulated load is a stress multiplied by A<sub>s</sub>. The stresses below are from Fastenal's summary of ISO 898-1. We divided every load in the chart by its A<sub>s</sub> and got back these stresses to within 1 %, with one exception noted further down.</p>
+  <div class="mb-grades">
+    <div><b>4.6</b><span>Proof stress 225 MPa</span><span>Min tensile 400 MPa</span><em>Proof is 56 % of tensile</em></div>
+    <div><b>8.8, up to M16</b><span>Proof stress 580 MPa</span><span>Min tensile 800 MPa</span><em>Proof is 73 % of tensile</em></div>
+    <div><b>8.8, M18 and up</b><span>Proof stress 600 MPa</span><span>Min tensile 830 MPa</span><em>Higher minimums from M18 up</em></div>
+    <div><b>10.9</b><span>Proof stress 830 MPa</span><span>Min tensile 1040 MPa</span><em>Proof is 80 % of tensile</em></div>
+    <div><b>12.9</b><span>Proof stress 970 MPa</span><span>Min tensile 1220 MPa</span><em>Proof is 80 % of tensile</em></div>
+  </div>
+  <p>Class 5.8 is not in the Fastenal summary we used. Its loads in the chart work out to about 380 MPa proof and 520 MPa ultimate on A<sub>s</sub>. The stress area itself is not the shank area: every A<sub>s</sub> in the chart matches (π/4)(d − 0.9382P)² to within 1 %, where d is the nominal diameter and P the pitch.</p>
+
+  <h2 id="joint">How a tightened bolt carries load</h2>
+  <p>Tightening the nut stretches the bolt like a stiff spring and squeezes the plates together. The bolt's tension and the clamp force on the plates are the same force F, the preload. The threads cut into the bolt, so the loads are worked out on the smaller stress area A<sub>s</sub>, not on the area of the full diameter.</p>
+  <figure class="anim mb-fig">
+    <svg viewBox="0 0 760 300" role="img" aria-label="Left: section through a bolted joint, with the bolt head and nut squeezing two plates; the plates carry clamp load F and the bolt carries the same tension F. Right: simplified 60 degree thread profile of an M12 coarse thread drawn to scale, showing the major diameter d of 12 mm, the pitch P of 1.75 mm and the stress area diameter d minus 0.9382 P of 10.36 mm" xmlns="http://www.w3.org/2000/svg">
+      <rect width="760" height="300" fill="#fff" />
+      <!-- plates -->
+      <rect x="110" y="96" width="260" height="56" fill="#cbd5e1" stroke="#0b2545" stroke-width="2" />
+      <rect x="110" y="152" width="260" height="56" fill="#e2e8f0" stroke="#0b2545" stroke-width="2" />
+      <!-- bolt shank (through hole) -->
+      <rect x="222" y="70" width="36" height="198" fill="#94a3b8" stroke="#0b2545" stroke-width="2" />
+      <g stroke="#0b2545" stroke-width="1.2"><line x1="222" y1="196" x2="258" y2="200" /><line x1="222" y1="204" x2="258" y2="208" /><line x1="222" y1="212" x2="258" y2="216" /><line x1="222" y1="236" x2="258" y2="240" /><line x1="222" y1="244" x2="258" y2="248" /><line x1="222" y1="252" x2="258" y2="256" /><line x1="222" y1="260" x2="258" y2="264" /></g>
+      <!-- head and nut -->
+      <rect x="196" y="66" width="88" height="30" rx="3" fill="#475569" stroke="#0b2545" stroke-width="2" />
+      <rect x="196" y="208" width="88" height="26" rx="3" fill="#475569" stroke="#0b2545" stroke-width="2" />
+      <!-- clamp arrows on plates -->
+      <g class="anim-pulse" fill="#c2410c" stroke="#c2410c" stroke-width="3">
+        <line x1="160" y1="60" x2="160" y2="88" /><path d="M152 80 L160 94 L168 80 Z" stroke="none" />
+        <line x1="320" y1="60" x2="320" y2="88" /><path d="M312 80 L320 94 L328 80 Z" stroke="none" />
+        <line x1="160" y1="244" x2="160" y2="216" /><path d="M152 224 L160 210 L168 224 Z" stroke="none" />
+        <line x1="320" y1="244" x2="320" y2="216" /><path d="M312 224 L320 210 L328 224 Z" stroke="none" />
+      </g>
+      <g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545">
+        <text x="110" y="40">Clamp load F squeezes the plates</text>
+        <text x="110" y="292">Bolt stretched with tension F</text>
+        <text x="300" y="130" fill="#334155">Plate 1</text>
+        <text x="300" y="186" fill="#334155">Plate 2</text>
+      </g>
+      <!-- thread profile, M12 to scale (20 px per mm) -->
+      <polygon points="440,250 440,130 457.5,160.3 475,130 492.5,160.3 510,130 527.5,160.3 545,130 562.5,160.3 580,130 597.5,160.3 615,130 632.5,160.3 650,130 667.5,160.3 685,130 702.5,160.3 720,130 720,250" fill="#cbd5e1" stroke="#0b2545" stroke-width="2" stroke-linejoin="round" />
+      <line x1="430" y1="250" x2="730" y2="250" stroke="#0b2545" stroke-width="1.2" stroke-dasharray="10 4 2 4" />
+      <line x1="440" y1="146.4" x2="720" y2="146.4" stroke="#c2410c" stroke-width="2" stroke-dasharray="6 4" />
+      <!-- pitch dimension -->
+      <g stroke="#0b2545" stroke-width="1.2" fill="none"><line x1="475" y1="124" x2="475" y2="100" /><line x1="510" y1="124" x2="510" y2="100" /><line x1="475" y1="106" x2="510" y2="106" /><path d="M481 102 L475 106 L481 110 M504 102 L510 106 L504 110" /></g>
+      <!-- radius dimension -->
+      <g stroke="#0b2545" stroke-width="1.2" fill="none"><line x1="736" y1="130" x2="736" y2="250" /><line x1="722" y1="130" x2="742" y2="130" /><path d="M732 138 L736 130 L740 138 M732 242 L736 250 L740 242" /></g>
+      <g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545">
+        <text x="472" y="92">P = 1.75 mm</text>
+        <text x="712" y="196" text-anchor="end">d/2 = 6 mm</text>
+        <text x="452" y="212" fill="#c2410c">Stress area diameter</text>
+        <text x="452" y="229" fill="#c2410c">d − 0.9382P = 10.36 mm</text>
+        <text x="440" y="274" fill="#334155">Bolt axis</text>
+        <text x="440" y="40">M12 coarse thread, to scale</text>
+        <text x="440" y="58" font-size="12" fill="#334155">60° form, simplified</text>
+      </g>
+    </svg>
+    <figcaption>Left: the preload F stretches the bolt and squeezes the plates with the same force. Right: half of an M12 × 1.75 thread drawn to scale; the dashed line marks the diameter whose area is the tensile stress area A<sub>s</sub> = 84.3 mm².</figcaption>
+  </figure>
+
+  <h2 id="torque">Preload and tightening torque for one bolt</h2>
+  <p>Fastenal's torque tables use T = K × D × F, with D the nominal diameter, F the clamp load and K the nut factor. They take F as 75 % of the minimum proof load and give K = 0.15 for lubricated and 0.20 for dry threads (0.13 for their Ecoguard finish, 0.12 to 0.16 for zinc wax top-lock nuts).</p>
+  <div class="mb-tool">
+    <div class="mb-bar">
+      <label>Bolt size <select id="tq-s">{R.map((r) => <option value={String(r.s)} selected={r.s === 'M12'}>{r.s}</option>)}</select></label>
+      <label>Property class <select id="tq-c">{CLASSES.map((c) => <option value={c} selected={c === '8.8'}>{c}</option>)}</select></label>
+    </div>
+    <div class="mb-bar">
+      <label>Nut factor K
+        <select id="tq-k"><option value="0.20" selected>0.20, dry threads</option><option value="0.15">0.15, lubricated</option><option value="custom">Custom value</option></select>
+      </label>
+      <label id="tq-kc-l" hidden>Custom K <input id="tq-kc" type="number" step="0.01" min="0.05" max="0.4" value="0.18" inputmode="decimal" /></label>
+      <label>Preload, % of proof load <input id="tq-p" type="number" step="1" min="1" max="100" value="75" inputmode="decimal" /></label>
+    </div>
+    <div id="tq-out" class="mb-out" aria-live="polite"></div>
+  </div>
+
+  <h2 id="m12">Tightening a dry M12 class 8.8 bolt</h2>
+  <div class="example"><div class="label">Worked example</div>
+    <dl>
+      <dt>Given</dt><dd>An M12 × 1.75 class 8.8 bolt, dry threads (K = 0.20), preloaded to 75 % of proof load.</dd>
+      <dt>Find</dt><dd>The clamp load and the tightening torque.</dd>
+      <dt>Assumptions</dt><dd>Plain steel bolt and nut, no lubricant. The nut factor sums up thread and bearing face friction.</dd>
+      <dt>Solution</dt><dd>Proof load from the chart: 48 900 N.<br />
+        Clamp load: F = 0.75 × 48 900 = 36 675 N.<br />
+        Torque: T = K × D × F = 0.20 × 0.012 m × 36 675 N = 88.0 N·m.</dd>
+      <dt>Answer</dt><dd>F = 36.7 kN, T = 88.0 N·m (about 64.9 lbf·ft).</dd>
+      <dt>Limitations</dt><dd>Fastenal lists 36 671 N and 88.0 N·m for this bolt. Their clamp load is 0.75 × 84.3 × 580 = 36 670.5 N, taken from the unrounded proof load, while the chart rounds the proof load to 48 900 N. The torque agrees to 0.1 N·m. Real friction varies, so the same torque can give a noticeably different preload.</dd>
+    </dl>
+  </div>
+  <p>The torque tool above opens with these inputs. Switch K to 0.15 and the torque drops to 66.0 N·m for the same clamp load, which is the figure Fastenal gives for a lubricated M12 class 8.8.</p>
+
+  <h2 id="finder">Smallest bolt for a direct pull</h2>
+  <p>For a bolt that simply carries an axial pull, a quick first size check is to keep the load times a factor of safety below the proof load. Enter the load, the factor and the class, and the finder returns the smallest coarse size that passes.</p>
+  <div class="mb-tool">
+    <div class="mb-bar">
+      <label>Axial load per bolt, kN <input id="fd-f" type="number" step="any" min="0.01" value="20" inputmode="decimal" /></label>
+      <label>Factor of safety <input id="fd-n" type="number" step="0.1" min="1" value="2" inputmode="decimal" /></label>
+      <label>Property class <select id="fd-c">{CLASSES.map((c) => <option value={c} selected={c === '8.8'}>{c}</option>)}</select></label>
+    </div>
+    <div id="fd-out" class="mb-out" aria-live="polite"></div>
+  </div>
+  <p>With the default inputs, 20 kN × 2 = 40 kN. An M10 class 8.8 bolt proves to 33.7 kN, which is not enough. M12 proves to 48.9 kN and passes. This check leaves out fatigue, shear, prying and the way preload shares an external load with the joint, so it is a starting size only. The <a href="/mechanical-engineering/factor-of-safety/">factor of safety</a> article explains how to choose n, and <a href="/mechanical-engineering/stress-and-strain/">stress and strain</a> covers why the bolt must stay elastic.</p>
+
+  <h2 id="source-notes">Source notes and three cells to watch</h2>
+  <div class="mb-notes">
+    <details class="zmore" open><summary>M33 class 10.9 proof load</summary><div class="zmore-b">
+      <p>Engineering ToolBox prints 570 000 N. Optimas prints 576 000 N, which equals 694 mm² × 830 MPa. The chart uses 576 000 N, and Fastenal's 10.9 clamp load for M33 (432 015 N) is 75 % of 576 020 N, which agrees.</p>
+    </div></details>
+    <details class="zmore"><summary>M20 class 10.9 minimum ultimate load</summary><div class="zmore-b">
+      <p>The chart shows 250 000 N as printed by Engineering ToolBox. That is 1020 MPa on 245 mm², a little below the 1040 MPa minimum tensile strength of class 10.9 (245 × 1040 = 254 800 N). Treat this one cell with care and check your supplier's certificate.</p>
+    </div></details>
+    <details class="zmore"><summary>Class 8.8 at M12, M14 and M16</summary><div class="zmore-b">
+      <p>The Engineering ToolBox table carries a footnote on these three 8.8 cells. Its footnote figures (70 000, 95 500 and 130 000 N) match the class 10.9 proof column, not class 8.8. The chart keeps the 8.8 proof loads of 48 900, 66 700 and 91 000 N, which equal A<sub>s</sub> × 580 MPa.</p>
+    </div></details>
+  </div>
+  <p>Every load in the chart was checked against A<sub>s</sub> × stress, and every column was checked to rise with size. For other tables in this section, see the <a href="/engineering-data/">Engineering Data hub</a>.</p>
+
+  <script type="application/json" id="mb-data" set:html={JSON.stringify(rows)}></script>
+</Content>
+
+<style is:global>
+  .mb-bar { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0; }
+  .mb-bar label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; flex: 1 1 170px; min-width: 0; }
+  .mb-bar label[hidden] { display: none; }
+  .mb-bar input, .mb-bar select { font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid var(--ze-line); border-radius: 8px; background: #fff; min-width: 0; max-width: 100%; }
+  .mb-cap, .mb-note { font-size: 14px; }
+  .mb-wrap { max-height: 640px; overflow: auto; }
+  .mb-table { font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .mb-table thead th { position: sticky; top: 0; background: var(--ze-teal-100, #e6f4f3); z-index: 1; }
+  .mb-table td, .mb-table th { text-align: right; padding: 6px 10px; }
+  .mb-table th[scope="row"] { text-align: left; }
+  .mb-table td.mb-hl, .mb-table tr.mb-hl th { background: #fef3c7; font-weight: 700; }
+  .mb-fig { overflow-x: auto; }
+  @media (max-width: 640px) { .mb-fig svg { min-width: 620px; } }
+  .mb-grades { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 12px 0; }
+  .mb-grades div { border: 1px solid var(--ze-line); border-radius: 10px; padding: 10px 12px; background: #fff; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+  .mb-grades b { font-size: 18px; color: var(--ze-navy); }
+  .mb-grades em { color: #475569; font-size: 13px; margin-top: 4px; }
+  .mb-tool { border: 1px solid var(--ze-line); border-left: 4px solid var(--ze-navy); border-radius: 8px; padding: 12px 16px; background: #f8fafc; }
+  .mb-out { border-top: 1px solid var(--ze-line); padding-top: 10px; font-size: 15px; }
+  .mb-out p { margin: 4px 0; }
+  .mb-out .mb-big { font-size: 22px; font-weight: 800; color: var(--ze-navy); }
+  .mb-out .mb-ok { color: #15803d; font-weight: 700; }
+  .mb-out .mb-bad { color: #b91c1c; font-weight: 700; }
+  .mb-out .mb-cmp { color: #475569; font-size: 14px; }
+</style>
+
+<script>
+  type Row = Record<string, number | string>;
+  const R: Row[] = JSON.parse(document.getElementById('mb-data')!.textContent!);
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const CL = ['4.6', '5.8', '8.8', '10.9', '12.9'];
+  const LBF = 4.4482216152605, IN2 = 645.16, NM_LBFFT = 1.3558179483314;
+  // Fastenal torque table, coarse threads, clamp load N, torque N·m lubricated (K 0.15) and dry (K 0.20)
+  const FAST: Record<string, Record<string, [number, number, number]>> = {
+    '8.8': { M5: [6177, 4.6, 6.2], M6: [8744, 7.9, 10.5], M8: [15921, 19.1, 25.5], M10: [25230, 37.8, 50.5], M12: [36671, 66.0, 88.0], M14: [50025, 105, 140], M16: [68295, 164, 219], M18: [86400, 233, 311], M20: [110250, 331, 441], M22: [136350, 450, 600], M24: [158850, 572, 762], M27: [206550, 837, 1115], M30: [252450, 1136, 1515], M33: [312300, 1546, 2061], M36: [367650, 1985, 2647] },
+    '10.9': { M5: [8840, 6.6, 8.8], M6: [12512, 11.3, 15.0], M8: [22784, 27.3, 36.5], M10: [36105, 54.2, 72.2], M12: [52477, 94.5, 126], M14: [71588, 150, 200], M16: [97733, 235, 313], M18: [119520, 323, 430], M20: [152513, 458, 610], M22: [188618, 622, 830], M24: [219743, 791, 1055], M27: [285728, 1157, 1543], M30: [349223, 1572, 2095], M33: [432015, 2138, 2851], M36: [508583, 2746, 3662] },
+  };
+  const num = (v: number | string) => Number(v);
+  const grp = (x: number, dp: number) => x.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+
+  // chart
+  const q = $<HTMLInputElement>('mb-q'), cls = $<HTMLSelectElement>('mb-cls'), fu = $<HTMLSelectElement>('mb-fu'), au = $<HTMLSelectElement>('mb-au');
+  const fF = (n: number) => fu.value === 'kN' ? grp(n / 1000, 1) : fu.value === 'lbf' ? grp(n / LBF, 0) : grp(n, 0);
+  const fA = (a: number) => au.value === 'in2' ? (a / IN2).toFixed(4) : a < 100 && Number.isInteger(a) ? a.toFixed(1) : String(a);
+  const chart = () => {
+    const s = q.value.trim().toUpperCase().replace(/^M?/, 'M');
+    const list = R.filter((r) => q.value.trim() === '' || String(r.s).startsWith(s));
+    const aLab = au.value === 'in2' ? 'in²' : 'mm²';
+    if (cls.value === 'all') {
+      $('mb-head').innerHTML = `<tr><th>Size</th><th>Pitch, mm</th><th>A<sub>s</sub>, ${aLab}</th>${CL.map((c) => `<th>${c}</th>`).join('')}</tr>`;
+      $('mb-body').innerHTML = list.map((r) => `<tr><th scope="row">${r.s}</th><td>${num(r.P).toFixed(2)}</td><td>${fA(num(r.As))}</td>${CL.map((c) => `<td>${fF(num(r['p' + c]))}</td>`).join('')}</tr>`).join('') || '<tr><td colspan="8" style="text-align:left">No size matches. Try M3 to M36.</td></tr>';
+      $('mb-cap').textContent = `Proof load for every class, in ${fu.value}`;
+    } else {
+      const c = cls.value;
+      $('mb-head').innerHTML = `<tr><th>Size</th><th>Pitch, mm</th><th>A<sub>s</sub>, ${aLab}</th><th>Proof load</th><th>Min ultimate</th></tr>`;
+      $('mb-body').innerHTML = list.map((r) => `<tr><th scope="row">${r.s}</th><td>${num(r.P).toFixed(2)}</td><td>${fA(num(r.As))}</td><td>${fF(num(r['p' + c]))}</td><td>${fF(num(r['m' + c]))}</td></tr>`).join('') || '<tr><td colspan="5" style="text-align:left">No size matches. Try M3 to M36.</td></tr>';
+      $('mb-cap').textContent = `Class ${c}, loads in ${fu.value}`;
+    }
+  };
+  q.addEventListener('input', chart);
+  [cls, fu, au].forEach((e) => e.addEventListener('change', chart));
+
+  // torque tool
+  const ts = $<HTMLSelectElement>('tq-s'), tc = $<HTMLSelectElement>('tq-c'), tk = $<HTMLSelectElement>('tq-k'), tkc = $<HTMLInputElement>('tq-kc'), tp = $<HTMLInputElement>('tq-p');
+  const torque = () => {
+    $('tq-kc-l').hidden = tk.value !== 'custom';
+    const r = R.find((x) => x.s === ts.value)!, c = tc.value;
+    const K = tk.value === 'custom' ? parseFloat(tkc.value) : parseFloat(tk.value), pct = parseFloat(tp.value);
+    const out = $('tq-out');
+    if (!(K > 0) || !(pct > 0) || pct > 100) { out.innerHTML = '<p class="mb-bad">Enter a nut factor above 0 and a preload between 1 and 100 % of proof load.</p>'; return; }
+    const Fp = num(r['p' + c]), F = (pct / 100) * Fp, d = num(r.d) / 1000, T = K * d * F;
+    let cmp = '';
+    const ft = FAST[c]?.[String(r.s)];
+    if (ft && pct === 75 && (tk.value === '0.15' || tk.value === '0.20')) cmp = `<p class="mb-cmp">Fastenal table for ${r.s} class ${c}: clamp ${grp(ft[0], 0)} N, torque ${((v: number) => (v < 100 ? v.toFixed(1) : String(v)))(tk.value === '0.15' ? ft[1] : ft[2])} N·m (${tk.value === '0.15' ? 'lubricated' : 'dry'}).</p>`;
+    out.innerHTML = `<p>Proof load ${grp(Fp, 0)} N. Preload F = ${pct} % × ${grp(Fp, 0)} = ${grp(F, 0)} N (${grp(F / 1000, 1)} kN)</p>
+      <p>Torque T = ${tk.value === 'custom' ? K : tk.value} × ${d.toFixed(3)} m × ${grp(F, 0)} N = <span class="mb-big">${T.toFixed(1)} N·m</span></p>
+      <p>That is ${(T / NM_LBFFT).toFixed(1)} lbf·ft.</p>${cmp}`;
+  };
+  [ts, tc, tk].forEach((e) => e.addEventListener('change', torque));
+  [tkc, tp].forEach((e) => e.addEventListener('input', torque));
+
+  // finder
+  const ff = $<HTMLInputElement>('fd-f'), fn = $<HTMLInputElement>('fd-n'), fc = $<HTMLSelectElement>('fd-c');
+  const finder = () => {
+    const F = parseFloat(ff.value) * 1000, n = parseFloat(fn.value), c = fc.value, out = $('fd-out');
+    if (!(F > 0) || !(n >= 1)) { out.innerHTML = '<p class="mb-bad">Enter a load above 0 and a factor of safety of at least 1.</p>'; return; }
+    const need = F * n, r = R.find((x) => num(x['p' + c]) >= need);
+    if (!r) { out.innerHTML = `<p class="mb-bad">No coarse bolt up to M36 in class ${c} proves to ${grp(need / 1000, 1)} kN.</p><p>Use a higher class, more bolts or a larger size than this chart covers.</p>`; return; }
+    const i = R.indexOf(r), prev = i > 0 ? R[i - 1] : null;
+    out.innerHTML = `<p>Load × factor of safety = ${grp(F / 1000, 2)} kN × ${n} = ${grp(need / 1000, 1)} kN, the proof load needed</p>
+      <p>Smallest size: <span class="mb-big">${r.s}</span> class ${c}, proof load ${grp(num(r['p' + c]) / 1000, 1)} kN <span class="mb-ok">passes</span></p>
+      ${prev ? `<p class="mb-cmp">${prev.s} proves to ${grp(num(prev['p' + c]) / 1000, 1)} kN, which is too small.</p>` : ''}`;
+  };
+  [ff, fn].forEach((e) => e.addEventListener('input', finder));
+  fc.addEventListener('change', finder);
+
+  chart(); torque(); finder();
+</script>

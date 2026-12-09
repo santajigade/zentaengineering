@@ -1,0 +1,345 @@
+---
+import Content from '../../layouts/Content.astro';
+
+const data = {
+  title: 'GATE Mechanical Engineering Mock Test: 20 Questions, Timed',
+  description: 'A free timed GATE ME mock test with 20 original MCQ and NAT questions, negative marking, a question palette, subject scores and worked solutions.',
+  pubDate: new Date('2026-12-09'),
+  reviewedDate: new Date('2026-12-09'),
+  discipline: 'mechanical-engineering',
+  author: 'santaji-gadepatil',
+  faq: [
+    { q: 'Are these questions from past GATE papers?', a: 'No. All 20 questions were written for this page, and every answer was worked out again in a Python script before publishing. Past papers and answer keys are published by the GATE organising institute on its official website.' },
+    { q: 'Why do I lose marks for a wrong MCQ but not for a wrong NAT answer?', a: 'In an MCQ you can pick one of four options at random, so a penalty stops blind guessing from paying off on average. A numerical answer has to be calculated and typed in, so a guess almost never lands inside the accepted range, and no penalty is applied.' },
+    { q: 'Can I pause the timer?', a: 'No. The real exam does not stop, so this test does not either. You can press Reset to clear everything and start again from the first question with the full 45 minutes.' },
+  ],
+  references: [
+    { text: 'GATE 2027, organising institute IIT Madras, Question paper pattern (question types, marks and negative marking), read 9 Dec 2026', url: 'https://gate2027.iitm.ac.in/question_paper_pattern' },
+    { text: 'Y. A. Cengel and M. A. Boles, Thermodynamics: An Engineering Approach, 8th ed., McGraw-Hill, 2015' },
+    { text: 'F. M. White, Fluid Mechanics, 7th ed., McGraw-Hill, 2011' },
+    { text: 'J. M. Gere and B. J. Goodno, Mechanics of Materials, 8th ed., Cengage Learning, 2013' },
+    { text: 'S. S. Rattan, Theory of Machines, 4th ed., McGraw-Hill Education (India), 2014' },
+    { text: 'F. P. Incropera, D. P. DeWitt, T. L. Bergman and A. S. Lavine, Fundamentals of Heat and Mass Transfer, 7th ed., Wiley, 2011' },
+    { text: 'E. Kreyszig, Advanced Engineering Mathematics, 10th ed., Wiley, 2011' },
+  ],
+};
+const headings = [
+  { depth: 2, slug: 'before-start', text: 'Before you press Start' },
+  { depth: 2, slug: 'test', text: 'The 45 minute test' },
+  { depth: 2, slug: 'scoring', text: 'How each answer is scored' },
+  { depth: 2, slug: 'coverage', text: 'What the 20 questions cover' },
+  { depth: 2, slug: 'after', text: 'Turning your result into a study plan' },
+];
+
+// Every answer below was checked in a Python script (scipy and numpy) before publishing.
+// type: mcq (ans = option index) or nat (lo, hi accepted range, inclusive). m = marks.
+const WALL = `<svg viewBox="0 0 420 200" role="img" aria-label="Composite wall for question 17: layer A 0.1 m thick with k 0.5 W/m K and layer B 0.05 m thick with k 0.05 W/m K, inner face at 100 degrees C, outer face at 20 degrees C, heat flowing from left to right" xmlns="http://www.w3.org/2000/svg" class="gm-fig"><rect width="420" height="200" fill="#fff"/><rect x="110" y="30" width="120" height="120" fill="#e0a458" stroke="#0b2545" stroke-width="2"/><rect x="230" y="30" width="80" height="120" fill="#cfe8e5" stroke="#0b2545" stroke-width="2"/><g font-family="Open Sans Variable, Arial, sans-serif" font-size="15" fill="#0b2545" text-anchor="middle"><text x="170" y="80" font-weight="700">A</text><text x="170" y="98">k = 0.5</text><text x="270" y="80" font-weight="700">B</text><text x="270" y="98">k = 0.05</text><text x="170" y="172">0.1 m</text><text x="270" y="172">0.05 m</text><text x="60" y="84">100 °C</text><text x="365" y="84">20 °C</text><text x="210" y="196" font-size="13" fill="#334155">k in W/m·K</text></g><path d="M30 120 H96 M88 114 L96 120 L88 126" fill="none" stroke="#c2410c" stroke-width="2.5"/><path d="M322 120 H408 M400 114 L408 120 L400 126" fill="none" stroke="#c2410c" stroke-width="2.5"/><g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#c2410c" text-anchor="middle"><text x="62" y="140">q in</text><text x="365" y="140">q out</text></g></svg>`;
+
+const Q = [
+  { s: 'Mathematics', type: 'mcq', m: 1, q: 'The eigenvalues of the matrix [[4, 1], [2, 3]] (rows written in square brackets) are', o: ['2 and 5', '1 and 6', '−2 and −5', '3 and 4'], ans: 0,
+    sol: 'Characteristic equation: (4 − λ)(3 − λ) − 2 = λ² − 7λ + 10 = 0, so λ = 2 and 5. Check: the sum 7 equals the trace (4 + 3) and the product 10 equals the determinant (12 − 2).' },
+  { s: 'Mathematics', type: 'nat', m: 1, q: 'The value of the integral of x e<sup>x</sup> from x = 0 to x = 1 is ______ (round off to two decimal places).', lo: 0.99, hi: 1.01, key: '1.00',
+    sol: 'By parts: ∫x e<sup>x</sup> dx = x e<sup>x</sup> − e<sup>x</sup>. Between 0 and 1: (e − e) − (0 − 1) = 1.' },
+  { s: 'Mathematics', type: 'nat', m: 2, q: 'Using Simpson\'s 1/3 rule with 4 equal intervals, the integral of 1/(1 + x²) from x = 0 to x = 1 is ______ (round off to four decimal places).', lo: 0.785, hi: 0.7858, key: '0.7854',
+    sol: 'h = 0.25. f values: 1, 0.941176, 0.8, 0.64, 0.5. Sum = f<sub>0</sub> + 4(f<sub>1</sub> + f<sub>3</sub>) + 2f<sub>2</sub> + f<sub>4</sub> = 1 + 4(1.581176) + 1.6 + 0.5 = 9.424706. Integral = (0.25/3) × 9.424706 = 0.78539. The exact value is π/4 = 0.78540. Trap: the trapezoidal rule gives 0.7828, which falls outside the range.' },
+  { s: 'Thermodynamics', type: 'mcq', m: 1, q: 'A reversible heat engine works between reservoirs at 600 K and 300 K. Its thermal efficiency is', o: ['25 %', '50 %', '67 %', '100 %'], ans: 1,
+    sol: 'η = 1 − T<sub>L</sub>/T<sub>H</sub> = 1 − 300/600 = 0.5, that is 50 %. Temperatures must be absolute (kelvin) for this formula.' },
+  { s: 'Thermodynamics', type: 'nat', m: 2, q: 'Air at 300 K is compressed reversibly and adiabatically through a volume compression ratio of 8. Treat air as an ideal gas with γ = 1.4. The final temperature is ______ K (round off to the nearest integer).', lo: 688, hi: 690, key: '689',
+    sol: 'For an isentropic process T<sub>2</sub>/T<sub>1</sub> = r<sup>γ − 1</sup> = 8<sup>0.4</sup> = 2.297. T<sub>2</sub> = 300 × 2.297 = 689.2 K. Trap: 300 × 8<sup>0.4/1.4</sup> = 543 K uses the pressure ratio form of the relation, but 8 here is a volume ratio.' },
+  { s: 'Thermodynamics', type: 'mcq', m: 2, q: 'Steam flows steadily through a turbine at 5 kg/s. The specific enthalpy is 3200 kJ/kg at inlet and 2600 kJ/kg at exit, and the casing loses 50 kW of heat. Neglecting kinetic and potential energy changes, the power output is', o: ['2900 kW', '2950 kW', '3000 kW', '3050 kW'], ans: 1,
+    sol: 'Steady flow energy equation: W = ṁ(h<sub>1</sub> − h<sub>2</sub>) − Q<sub>loss</sub> = 5 × 600 − 50 = 2950 kW. Trap: adding the heat loss gives 3050 kW.' },
+  { s: 'Fluid mechanics', type: 'mcq', m: 1, q: 'Water (kinematic viscosity 1 × 10<sup>−6</sup> m²/s) flows at a mean velocity of 2 m/s in a pipe of 50 mm diameter. The Reynolds number and flow regime are', o: ['1 × 10<sup>4</sup>, turbulent', '1 × 10<sup>5</sup>, laminar', '1 × 10<sup>5</sup>, turbulent', '2000, laminar'], ans: 2,
+    sol: 'Re = VD/ν = 2 × 0.05/(1 × 10<sup>−6</sup>) = 1 × 10<sup>5</sup>. This is far above the usual pipe transition value of about 2300, so the flow is turbulent.' },
+  { s: 'Fluid mechanics', type: 'nat', m: 2, q: 'Oil of density 900 kg/m³ and dynamic viscosity 0.1 Pa·s flows at a mean velocity of 0.5 m/s through a horizontal pipe of 20 mm diameter. The pressure drop over 10 m of pipe is ______ kPa (round off to one decimal place).', lo: 39.5, hi: 40.5, key: '40.0',
+    sol: 'First check the regime: Re = ρVD/μ = 900 × 0.5 × 0.02/0.1 = 90, so the flow is laminar. Hagen Poiseuille: Δp = 32μLV/D² = 32 × 0.1 × 10 × 0.5/0.02² = 40 000 Pa = 40.0 kPa.' },
+  { s: 'Fluid mechanics', type: 'nat', m: 1, q: 'Take ρ = 1000 kg/m³ for water and g = 9.81 m/s². The gauge pressure at a depth of 5 m in still water is ______ kPa (round off to two decimal places).', lo: 48.9, hi: 49.2, key: '49.05',
+    sol: 'p = ρgh = 1000 × 9.81 × 5 = 49 050 Pa = 49.05 kPa gauge. Add atmospheric pressure only if the absolute value is asked for.' },
+  { s: 'Strength of materials', type: 'mcq', m: 1, q: 'A simply supported beam of span L carries a point load P at mid-span. The maximum bending moment is', o: ['PL/2', 'PL/4', 'PL/8', 'PL'], ans: 1,
+    sol: 'Each support takes P/2. At mid-span M = (P/2)(L/2) = PL/4. Trap: PL/8 is the answer when the same total load P is spread uniformly over the span.' },
+  { s: 'Strength of materials', type: 'nat', m: 2, q: 'A steel rod 2 m long and 20 mm in diameter carries an axial tensile load of 50 kN. Take E = 200 GPa. The elongation is ______ mm (round off to two decimal places).', lo: 1.58, hi: 1.6, key: '1.59',
+    sol: 'Area A = π × 10² = 314.16 mm². Stress σ = 50 000/314.16 = 159.15 MPa. Elongation δ = σL/E = 159.15 × 2000/200 000 = 1.59 mm.' },
+  { s: 'Strength of materials', type: 'mcq', m: 2, q: 'At a point in a plane stressed body σ<sub>x</sub> = 80 MPa, σ<sub>y</sub> = 20 MPa (both tensile) and τ<sub>xy</sub> = 40 MPa. The major principal stress is', o: ['50 MPa', '80 MPa', '90 MPa', '100 MPa'], ans: 3,
+    sol: 'Centre of Mohr\'s circle C = (80 + 20)/2 = 50 MPa. Radius R = √(30² + 40²) = 50 MPa. σ<sub>1</sub> = C + R = 100 MPa and σ<sub>2</sub> = C − R = 0. Trap: 50 MPa is the maximum in-plane shear stress, not a principal stress.' },
+  { s: 'Theory of machines', type: 'mcq', m: 1, q: 'A planar mechanism has 6 links and 7 revolute (turning) pairs, and no higher pairs. Its degree of freedom by the Gruebler equation is', o: ['−1', '0', '1', '2'], ans: 2,
+    sol: 'F = 3(n − 1) − 2j − h = 3(6 − 1) − 2 × 7 − 0 = 15 − 14 = 1. One input drives the whole mechanism, as in a Watt or Stephenson six-bar chain.' },
+  { s: 'Theory of machines', type: 'nat', m: 1, q: 'A mass of 5 kg hangs on a spring of stiffness 2000 N/m. Neglecting damping, the natural frequency is ______ Hz (round off to two decimal places).', lo: 3.15, hi: 3.21, key: '3.18',
+    sol: 'ω<sub>n</sub> = √(k/m) = √(2000/5) = 20 rad/s. f<sub>n</sub> = ω<sub>n</sub>/2π = 3.18 Hz. Trap: 20 is in rad/s, not Hz.' },
+  { s: 'Theory of machines', type: 'mcq', m: 2, q: 'In a simple gear train, a 20 tooth driver at 1200 rpm meshes with a 40 tooth idler, which meshes with a 60 tooth driven gear. The speed and sense of the driven gear are', o: ['400 rpm, same sense as the driver', '400 rpm, opposite sense', '800 rpm, opposite sense', '3600 rpm, same sense'], ans: 0,
+    sol: 'An idler does not change the ratio: N<sub>3</sub> = 1200 × 20/60 = 400 rpm. Each external mesh reverses the sense, and there are two meshes, so the driven gear turns the same way as the driver.' },
+  { s: 'Heat transfer', type: 'mcq', m: 1, q: 'A plane wall 0.2 m thick has a thermal conductivity of 0.8 W/m·K. Its faces are held at temperatures 50 K apart. The steady heat flux is', o: ['8 W/m²', '50 W/m²', '200 W/m²', '320 W/m²'], ans: 2,
+    sol: 'Fourier\'s law: q = kΔT/L = 0.8 × 50/0.2 = 200 W/m².' },
+  { s: 'Heat transfer', type: 'nat', m: 2, q: 'The composite wall in the figure has its inner face at 100 °C and its outer face at 20 °C. The steady heat flux through it is ______ W/m² (round off to one decimal place).', fig: true, lo: 66, hi: 67.3, key: '66.7',
+    sol: 'Resistances per unit area: R<sub>A</sub> = 0.1/0.5 = 0.2 and R<sub>B</sub> = 0.05/0.05 = 1.0 m²·K/W, in series. q = (100 − 20)/1.2 = 66.7 W/m². Check: the interface is at 100 − 66.7 × 0.2 = 86.7 °C, so most of the drop is across the thin insulating layer B.' },
+  { s: 'Heat transfer', type: 'mcq', m: 2, q: 'In a counterflow heat exchanger the hot fluid cools from 150 °C to 90 °C and the cold fluid warms from 30 °C to 70 °C. The log mean temperature difference is closest to', o: ['55.8 °C', '60.0 °C', '69.5 °C', '70.0 °C'], ans: 2,
+    sol: 'Counterflow end differences: ΔT<sub>1</sub> = 150 − 70 = 80 °C and ΔT<sub>2</sub> = 90 − 30 = 60 °C. LMTD = (80 − 60)/ln(80/60) = 69.5 °C. Traps: 70.0 °C is the arithmetic mean, and 55.8 °C is the parallel flow value with the same end temperatures.' },
+  { s: 'Manufacturing', type: 'nat', m: 2, q: 'A tool obeys Taylor\'s equation VT<sup>n</sup> = C with n = 0.5. At 100 m/min it lasts 16 min. Its life at 80 m/min is ______ min (round off to one decimal place).', lo: 24.9, hi: 25.1, key: '25.0',
+    sol: 'C = 100 × 16<sup>0.5</sup> = 400. At V = 80: T = (400/80)<sup>1/0.5</sup> = 5² = 25.0 min. A 20 % cut in speed raises tool life by more than half.' },
+  { s: 'Manufacturing', type: 'mcq', m: 1, q: 'In orthogonal cutting the uncut chip thickness is 0.5 mm and the measured chip thickness is 1.25 mm. The chip thickness ratio is', o: ['0.25', '0.40', '0.75', '2.50'], ans: 1,
+    sol: 'r = t<sub>uncut</sub>/t<sub>chip</sub> = 0.5/1.25 = 0.40. It is always below 1 because the chip is thicker than the layer it was cut from. Trap: 2.50 is the inverse.' },
+].map((x) => (x.fig ? { ...x, fig: WALL } : x));
+const SUBJ = [...new Set(Q.map((x) => x.s))];
+---
+<Content data={data} type="Exam Prep" headings={headings} crumbs={[['Exam Prep', '/exam-prep/'], ['GATE ME mock test']]} chips={[{ label: 'Mock Tests', cls: 'chip-navy', href: '/exam-prep/#mock-tests' }]}>
+  <div class="key key-sa"><b class="key-t" style="color:var(--ze-navy)">About this test</b>
+    <p>A 45 minute GATE Mechanical Engineering mock test with 20 original questions worth 30 marks: 10 one-mark and 10 two-mark questions across seven core subjects. Wrong MCQ answers cost marks, numerical answers do not. Your score, a subject breakdown and a full worked solution for every question appear as soon as you submit.</p>
+  </div>
+
+  <h2 id="before-start">Before you press Start</h2>
+  <p>Sit with a pen, rough paper and a basic calculator, and give it the full 45 minutes in one go. The point is to practise choosing what to attempt while the clock runs.</p>
+  <ul>
+    <li>Each multiple choice question (MCQ) has four options and only one is correct. Each numerical answer type (NAT) question needs a number typed into the box.</li>
+    <li>Use the numbered palette to jump between questions. A question you <b>mark for review</b> still counts if you have answered it.</li>
+    <li>The timer cannot be paused. When it reaches zero, the test submits itself. <b>Reset</b> clears every answer and starts again.</li>
+    <li>Every property value you need is given in the question, so no steam tables are required.</li>
+  </ul>
+
+  <h2 id="test">The 45 minute test</h2>
+  <div class="gm-app" id="gm-app" data-pagefind-ignore>
+    <div class="gm-intro" id="gm-intro">
+      <div class="gm-facts"><div><b>20</b><span>questions</span></div><div><b>30</b><span>marks</span></div><div><b>45</b><span>minutes</span></div></div>
+      <button type="button" class="gm-btn gm-go" id="gm-start">Start the test</button>
+    </div>
+    <div class="gm-run" id="gm-run" hidden>
+      <div class="gm-bar">
+        <span class="gm-timer" id="gm-timer" aria-live="off">45:00</span>
+        <span class="gm-count" id="gm-count">0 of 20 answered</span>
+        <button type="button" class="gm-btn gm-ghost" id="gm-reset">Reset</button>
+        <button type="button" class="gm-btn gm-go" id="gm-submit">Submit</button>
+      </div>
+      <div class="gm-pal" id="gm-pal" aria-label="Question palette"></div>
+      <div class="gm-legend"><span><i class="gm-p-ans"></i>Answered</span><span><i class="gm-p-seen"></i>Not answered</span><span><i class="gm-p-rev"></i>Marked for review</span><span><i></i>Not visited</span></div>
+      <div class="gm-q" id="gm-q"></div>
+      <div class="gm-nav">
+        <button type="button" class="gm-btn gm-ghost" id="gm-prev">Previous</button>
+        <button type="button" class="gm-btn gm-ghost" id="gm-clear">Clear answer</button>
+        <button type="button" class="gm-btn gm-ghost" id="gm-mark">Mark for review</button>
+        <button type="button" class="gm-btn gm-go" id="gm-next">Save and next</button>
+      </div>
+    </div>
+    <div class="gm-res" id="gm-res" hidden></div>
+  </div>
+
+  <h2 id="scoring">How each answer is scored</h2>
+  <p>The test follows the GATE 2027 marking pattern published by IIT Madras, the organising institute: a wrong 1 mark MCQ loses 1/3 mark, a wrong 2 mark MCQ loses 2/3 mark, and a wrong NAT answer loses nothing. Unanswered questions score zero. The real ME paper runs 3 hours for 100 marks: 15 for General Aptitude, 13 for engineering mathematics and 72 for the subject. See the <a href="https://gate2027.iitm.ac.in/question_paper_pattern" rel="noopener" target="_blank">GATE 2027 question paper pattern</a> (checked 9 Dec 2026).</p>
+  <figure class="gm-sfig">
+    <svg viewBox="0 0 420 300" role="img" aria-label="Scoring flow for this mock test: an MCQ answered correctly earns its full 1 or 2 marks, a wrong MCQ loses one third of 1 mark or two thirds of 2 marks; a NAT answer inside the accepted range earns full marks, outside the range or blank it earns zero" xmlns="http://www.w3.org/2000/svg">
+      <rect width="420" height="300" fill="#fff" />
+      <g font-family="Open Sans Variable, Arial, sans-serif" font-size="15" text-anchor="middle">
+        <rect x="6" y="52" width="76" height="40" rx="8" fill="#0b2545" /><text x="44" y="77" fill="#fff" font-weight="700">MCQ</text>
+        <rect x="6" y="206" width="76" height="40" rx="8" fill="#0b2545" /><text x="44" y="231" fill="#fff" font-weight="700">NAT</text>
+        <g fill="none" stroke="#64748b" stroke-width="2"><path d="M82 72 H100 V24 H112" /><path d="M100 72 H112" /><path d="M100 72 V120 H112" /><path d="M82 226 H100 V178 H112" /><path d="M100 226 H112" /><path d="M100 226 V274 H112" /></g>
+        <g fill="#0b2545" text-anchor="start">
+          <text x="118" y="29">Correct</text><text x="118" y="77">Wrong</text><text x="118" y="125">Blank</text>
+          <text x="118" y="183">In range</text><text x="118" y="231">Out of range</text><text x="118" y="279">Blank</text>
+        </g>
+        <g font-weight="700">
+          <rect x="250" y="8" width="164" height="32" rx="6" fill="#dcfce7" /><text x="332" y="29" fill="#166534">+1 or +2</text>
+          <rect x="250" y="56" width="164" height="32" rx="6" fill="#fee2e2" /><text x="332" y="77" fill="#991b1b">−1/3 or −2/3</text>
+          <rect x="250" y="104" width="164" height="32" rx="6" fill="#f1f5f9" /><text x="332" y="125" fill="#334155">0</text>
+          <rect x="250" y="162" width="164" height="32" rx="6" fill="#dcfce7" /><text x="332" y="183" fill="#166534">+1 or +2</text>
+          <rect x="250" y="210" width="164" height="32" rx="6" fill="#f1f5f9" /><text x="332" y="231" fill="#334155">0, no penalty</text>
+          <rect x="250" y="258" width="164" height="32" rx="6" fill="#f1f5f9" /><text x="332" y="279" fill="#334155">0</text>
+        </g>
+      </g>
+    </svg>
+    <figcaption>What each kind of answer is worth in this test. The penalty applies only to MCQs.</figcaption>
+  </figure>
+  <p>A short calculation shows when a guess is worth it. On a 2 mark MCQ, a blind pick among four options earns on average 0.25 × 2 − 0.75 × 2/3 = 0 marks. If you can rule out two options, the average becomes 0.5 × 2 − 0.5 × 2/3 = 0.67 marks, so an educated guess pays and a blind one does not.</p>
+
+  <h2 id="coverage">What the 20 questions cover</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Subject</th><th>Questions</th><th>1 mark</th><th>2 mark</th><th>Marks</th></tr></thead>
+    <tbody>
+      {SUBJ.map((s) => { const L = Q.map((x, i) => ({ ...x, n: i + 1 })).filter((x) => x.s === s); return <tr><td>{s}</td><td>{L.map((x) => x.n).join(', ')}</td><td>{L.filter((x) => x.m === 1).length}</td><td>{L.filter((x) => x.m === 2).length}</td><td>{L.reduce((a, x) => a + x.m, 0)}</td></tr>; })}
+      <tr><th>Total</th><td>20 (11 MCQ, 9 NAT)</td><td>10</td><td>10</td><th>30</th></tr>
+    </tbody>
+  </table></div>
+  <p>Each question tests one idea: an eigenvalue, a Carnot limit, a Reynolds number check, Mohr's circle, the Gruebler count, a series thermal resistance, Taylor's tool life equation. Several options are built from a common slip, so the solution to each question names the trap it sets.</p>
+
+  <h2 id="after">Turning your result into a study plan</h2>
+  <p>Look at the subject breakdown before the total. A subject where you lost marks to wrong MCQs needs slower, more careful reading. A subject you left blank needs the theory first.</p>
+  <ul>
+    <li>Thermodynamics slips: work through the <a href="/exam-prep/gate-thermodynamics-practice-solutions/">GATE thermodynamics practice problems</a>, then revise the <a href="/mechanical-engineering/carnot-cycle/">Carnot cycle</a> and the <a href="/mechanical-engineering/laws-of-thermodynamics/">laws of thermodynamics</a>.</li>
+    <li>Fluid mechanics: the <a href="/mechanical-engineering/reynolds-number/">Reynolds number</a> article explains why the regime check comes first.</li>
+    <li>Strength of materials: <a href="/mechanical-engineering/stress-and-strain/">stress and strain</a> covers Hooke's law behind question 11.</li>
+    <li>Heat transfer: <a href="/mechanical-engineering/fouriers-law-of-heat-conduction/">Fourier's law of heat conduction</a> covers questions 16 and 17.</li>
+  </ul>
+  <p>Take the test again a week later. The questions stay the same, so a second attempt tells you whether the method has stuck. It does not tell you how you will do on unseen questions, so mix in fresh practice between attempts.</p>
+
+  <template id="gm-fig">{Q.find((x) => x.fig) && <Fragment set:html={WALL} />}</template>
+  <script type="application/json" id="gm-data" set:html={JSON.stringify(Q.map(({ fig, ...x }) => ({ ...x, fig: !!fig })))}></script>
+</Content>
+
+<style is:global>
+  .gm-sfig svg { max-width: 480px !important; margin: 0 auto; display: block; }
+  .gm-app { border: 1px solid var(--ze-line); border-radius: var(--ze-radius); background: #fff; padding: 16px; margin: 12px 0 20px; }
+  .gm-app [hidden] { display: none !important; }
+  .gm-intro { text-align: center; padding: 8px 0; }
+  .gm-facts { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .gm-facts div { border: 1px solid var(--ze-line); border-radius: 10px; padding: 10px 18px; display: flex; flex-direction: column; min-width: 90px; }
+  .gm-facts b { font-size: 26px; color: var(--ze-navy); line-height: 1.1; }
+  .gm-facts span { font-size: 14px; color: #475569; }
+  .gm-btn { font: inherit; font-size: 15px; font-weight: 700; padding: 9px 16px; border-radius: 8px; cursor: pointer; border: 1px solid var(--ze-navy); }
+  .gm-go { background: var(--ze-navy); color: #fff; }
+  .gm-ghost { background: #fff; color: var(--ze-navy); }
+  .gm-btn:disabled { opacity: 0.45; cursor: default; }
+  .gm-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--ze-line); }
+  .gm-timer { font-size: 22px; font-weight: 800; color: var(--ze-navy); font-variant-numeric: tabular-nums; min-width: 72px; }
+  .gm-timer.gm-low { color: #b91c1c; }
+  .gm-count { flex: 1; font-size: 14px; color: #475569; }
+  .gm-pal { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin: 12px 0 6px; }
+  .gm-pal button, .gm-legend i { font: inherit; font-size: 14px; font-weight: 700; border: 1px solid #94a3b8; border-radius: 6px; background: #fff; color: #0b2545; cursor: pointer; padding: 6px 0; }
+  .gm-pal button.gm-p-seen, .gm-legend i.gm-p-seen { background: #fee2e2; border-color: #f87171; }
+  .gm-pal button.gm-p-ans, .gm-legend i.gm-p-ans { background: #dcfce7; border-color: #22c55e; }
+  .gm-pal button.gm-p-rev, .gm-legend i.gm-p-rev { background: #ede9fe; border-color: #8b5cf6; }
+  .gm-pal button.gm-p-rev.gm-p-ans { box-shadow: inset 0 -4px 0 #22c55e; }
+  .gm-pal button.gm-cur { outline: 3px solid var(--ze-teal); outline-offset: 1px; }
+  .gm-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: #475569; margin-bottom: 12px; }
+  .gm-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .gm-legend i { display: inline-block; width: 16px; height: 16px; padding: 0; cursor: default; }
+  .gm-q { border-left: 4px solid var(--ze-navy); background: #f8fafc; padding: 12px 14px; border-radius: 0 8px 8px 0; }
+  .gm-qh { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 13px; color: #475569; margin-bottom: 6px; }
+  .gm-qh b { color: var(--ze-navy); }
+  .gm-qt { margin: 0 0 10px; }
+  .gm-opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--ze-line); border-radius: 8px; background: #fff; margin: 6px 0; cursor: pointer; }
+  .gm-opt input { margin-top: 5px; }
+  .gm-opt.gm-on { border-color: var(--ze-navy); background: #eef2f7; }
+  .gm-nat { font: inherit; padding: 8px 10px; border: 1px solid #94a3b8; border-radius: 8px; width: 100%; max-width: 220px; }
+  .gm-fig { display: block; width: 100%; max-width: 420px; height: auto; margin: 6px 0 10px; }
+  .gm-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .gm-nav .gm-go { margin-left: auto; }
+  .gm-score { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .gm-score div { flex: 1 1 120px; border: 1px solid var(--ze-line); border-radius: 10px; padding: 10px 12px; }
+  .gm-score b { display: block; font-size: 24px; color: var(--ze-navy); }
+  .gm-score span { font-size: 13px; color: #475569; }
+  .gm-chart { width: 100%; max-width: 520px; height: auto; display: block; margin: 8px 0 12px; }
+  .gm-tab { width: 100%; font-size: 14px; border-collapse: collapse; }
+  .gm-tab th, .gm-tab td { padding: 6px 6px; line-height: 1.35; border-bottom: 1px solid var(--ze-line); text-align: right; }
+  .gm-tab th:first-child, .gm-tab td:first-child { text-align: left; }
+  .gm-tab td:last-child { white-space: nowrap; }
+  .gm-sol { border: 1px solid var(--ze-line); border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
+  .gm-sol.gm-r { border-left: 5px solid #22c55e; } .gm-sol.gm-w { border-left: 5px solid #ef4444; } .gm-sol.gm-u { border-left: 5px solid #94a3b8; }
+  .gm-sol p { margin: 6px 0; }
+  .gm-tag { font-size: 13px; font-weight: 700; }
+  .gm-r .gm-tag { color: #15803d; } .gm-w .gm-tag { color: #b91c1c; } .gm-u .gm-tag { color: #475569; }
+  @media (max-width: 520px) {
+    .gm-pal { grid-template-columns: repeat(5, 1fr); }
+    .gm-res .gm-tab th, .gm-res .gm-tab td { font-size: 13px; padding: 6px 4px; }
+    .gm-nav .gm-btn { flex: 1 1 45%; }
+    .gm-nav .gm-go { margin-left: 0; }
+  }
+</style>
+
+<script>
+  type Qn = { s: string; type: 'mcq' | 'nat'; m: number; q: string; o?: string[]; ans?: number; lo?: number; hi?: number; key?: string; sol: string; fig: boolean };
+  const Q: Qn[] = JSON.parse(document.getElementById('gm-data')!.textContent!);
+  const FIG = (document.getElementById('gm-fig') as HTMLTemplateElement).innerHTML;
+  const DURATION = 45 * 60 * 1000;
+  const $ = (id: string) => document.getElementById(id)!;
+  const intro = $('gm-intro'), run = $('gm-run'), res = $('gm-res'), pal = $('gm-pal'), qbox = $('gm-q'), timer = $('gm-timer');
+  let ans: (string | number | null)[] = [], rev: boolean[] = [], seen: boolean[] = [], cur = 0, end = 0, tick = 0;
+  const letters = ['A', 'B', 'C', 'D'];
+  const answered = (i: number) => ans[i] !== null && ans[i] !== '';
+  const natVal = (v: string | number | null) => (typeof v === 'string' ? parseFloat(v.trim().replace(',', '.')) : NaN);
+
+  function drawPal() {
+    pal.innerHTML = Q.map((_, i) => {
+      const c = [answered(i) ? 'gm-p-ans' : seen[i] ? 'gm-p-seen' : '', rev[i] ? 'gm-p-rev' : '', i === cur ? 'gm-cur' : ''].filter(Boolean).join(' ');
+      return `<button type="button" class="${c}" data-i="${i}" aria-label="Question ${i + 1}">${i + 1}</button>`;
+    }).join('');
+    $('gm-count').textContent = `${Q.filter((_, i) => answered(i)).length} of ${Q.length} answered`;
+  }
+  function show(i: number) {
+    cur = i; seen[i] = true;
+    const x = Q[i];
+    const head = `<div class="gm-qh"><b>Question ${i + 1} of ${Q.length}</b><span>${x.s}</span><span>${x.m} mark${x.m > 1 ? 's' : ''}, ${x.type === 'mcq' ? `MCQ, wrong answer −${x.m === 1 ? '1/3' : '2/3'}` : 'NAT, no negative marking'}</span>${rev[i] ? '<span>Marked for review</span>' : ''}</div>`;
+    const body = x.type === 'mcq'
+      ? x.o!.map((o, k) => `<label class="gm-opt${ans[i] === k ? ' gm-on' : ''}"><input type="radio" name="gm-o" value="${k}"${ans[i] === k ? ' checked' : ''} /><span><b>(${letters[k]})</b> ${o}</span></label>`).join('')
+      : `<label>Your answer <input class="gm-nat" id="gm-nat" type="text" inputmode="decimal" autocomplete="off" value="${ans[i] ?? ''}" /></label>`;
+    qbox.innerHTML = `${head}<p class="gm-qt">${x.q}</p>${x.fig ? FIG : ''}${body}`;
+    ($('gm-prev') as HTMLButtonElement).disabled = i === 0;
+    $('gm-next').textContent = i === Q.length - 1 ? 'Save' : 'Save and next';
+    $('gm-mark').textContent = rev[i] ? 'Unmark review' : 'Mark for review';
+    drawPal();
+  }
+  qbox.addEventListener('change', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.name === 'gm-o') { ans[cur] = +t.value; qbox.querySelectorAll('.gm-opt').forEach((l, k) => l.classList.toggle('gm-on', k === +t.value)); drawPal(); }
+  });
+  qbox.addEventListener('input', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.id === 'gm-nat') { ans[cur] = t.value.trim() === '' ? null : t.value; drawPal(); }
+  });
+  pal.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (b) show(+b.dataset.i!); });
+  $('gm-prev').addEventListener('click', () => cur > 0 && show(cur - 1));
+  $('gm-next').addEventListener('click', () => show(Math.min(cur + 1, Q.length - 1)));
+  $('gm-clear').addEventListener('click', () => { ans[cur] = null; show(cur); });
+  $('gm-mark').addEventListener('click', () => { rev[cur] = !rev[cur]; show(cur); });
+
+  const fmtT = (ms: number) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+  function onTick() {
+    const left = end - Date.now();
+    timer.textContent = fmtT(left);
+    timer.classList.toggle('gm-low', left <= 5 * 60 * 1000);
+    if (left <= 0) submit(true);
+  }
+  function start() {
+    ans = Q.map(() => null); rev = Q.map(() => false); seen = Q.map(() => false);
+    intro.hidden = true; res.hidden = true; run.hidden = false;
+    end = Date.now() + DURATION; onTick();
+    clearInterval(tick); tick = window.setInterval(onTick, 1000);
+    show(0);
+  }
+  function reset() { clearInterval(tick); run.hidden = true; res.hidden = true; intro.hidden = false; timer.textContent = fmtT(DURATION); }
+  $('gm-start').addEventListener('click', start);
+  $('gm-reset').addEventListener('click', () => { if (confirm('Clear all answers and start again?')) reset(); });
+  $('gm-submit').addEventListener('click', () => {
+    const left = Q.length - Q.filter((_, i) => answered(i)).length;
+    if (confirm(left ? `${left} question${left > 1 ? 's are' : ' is'} unanswered. Submit now?` : 'Submit the test now?')) submit(false);
+  });
+
+  function grade(i: number): { st: 'r' | 'w' | 'u'; pts: number } {
+    const x = Q[i], a = ans[i];
+    if (!answered(i)) return { st: 'u', pts: 0 };
+    if (x.type === 'mcq') return a === x.ans ? { st: 'r', pts: x.m } : { st: 'w', pts: -x.m / 3 };
+    const v = natVal(a);
+    return isFinite(v) && v >= x.lo! - 1e-9 && v <= x.hi! + 1e-9 ? { st: 'r', pts: x.m } : { st: 'w', pts: 0 };
+  }
+  const f2 = (n: number) => (Math.abs(n) < 0.005 ? '0.00' : n.toFixed(2));
+  function submit(auto: boolean) {
+    clearInterval(tick);
+    const used = Math.min(DURATION, DURATION - (end - Date.now()));
+    const G = Q.map((_, i) => grade(i));
+    const total = G.reduce((a, g) => a + g.pts, 0);
+    const neg = G.reduce((a, g) => a + Math.min(0, g.pts), 0);
+    const nR = G.filter((g) => g.st === 'r').length, nW = G.filter((g) => g.st === 'w').length, nU = G.filter((g) => g.st === 'u').length;
+    const subs = [...new Set(Q.map((x) => x.s))].map((s) => {
+      const idx = Q.map((x, i) => (x.s === s ? i : -1)).filter((i) => i >= 0);
+      return { s, max: idx.reduce((a, i) => a + Q[i].m, 0), got: idx.reduce((a, i) => a + G[i].pts, 0), r: idx.filter((i) => G[i].st === 'r').length, w: idx.filter((i) => G[i].st === 'w').length, u: idx.filter((i) => G[i].st === 'u').length };
+    });
+    // bar chart: each subject's marks as a share of its maximum; negative scores drawn left of the zero line
+    const W = 360, rowH = 46, x0 = 12, span = 336, zx = x0 + span * 0.2, H = subs.length * rowH + 30;
+    const bars = subs.map((b, k) => {
+      const y = 8 + k * rowH, frac = b.got / b.max, w = Math.abs(frac) * span * 0.8;
+      const bx = frac >= 0 ? zx : zx - w;
+      return `<text x="${x0}" y="${y + 14}">${b.s}</text><text x="${x0 + span}" y="${y + 14}" text-anchor="end" font-weight="700">${f2(b.got)} / ${b.max}</text><rect x="${x0}" y="${y + 20}" width="${span}" height="16" rx="3" fill="#f1f5f9"/><rect x="${bx.toFixed(1)}" y="${y + 20}" width="${w.toFixed(1)}" height="16" rx="3" fill="${frac >= 0 ? '#2a9d8f' : '#ef4444'}"/><line x1="${zx}" y1="${y + 18}" x2="${zx}" y2="${y + 38}" stroke="#0b2545" stroke-width="1.5"/>`;
+    }).join('');
+    const chart = `<svg class="gm-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Your marks in each subject as a share of the marks available" xmlns="http://www.w3.org/2000/svg"><g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545">${bars}<text x="${zx}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#475569">0</text><text x="${x0 + span}" y="${H - 6}" text-anchor="end" font-size="11" fill="#475569">full marks</text></g></svg>`;
+    const sols = Q.map((x, i) => {
+      const g = G[i];
+      const mine = !answered(i) ? 'not answered' : x.type === 'mcq' ? `(${letters[ans[i] as number]})` : String(ans[i]);
+      const right = x.type === 'mcq' ? `(${letters[x.ans!]}) ${x.o![x.ans!]}` : `${x.key} (accepted ${x.lo} to ${x.hi})`;
+      const tag = g.st === 'r' ? `Correct, +${x.m}` : g.st === 'w' ? `Wrong, ${g.pts < 0 ? `−${x.m === 1 ? '1/3' : '2/3'}` : '0'}` : 'Not answered, 0';
+      return `<div class="gm-sol gm-${g.st}"><span class="gm-tag">Q${i + 1}. ${x.s}, ${x.m} mark${x.m > 1 ? 's' : ''}: ${tag}</span><p>${x.q}</p>${x.fig ? FIG : ''}<p><b>Your answer:</b> ${mine}. <b>Correct answer:</b> ${right}</p><p><b>Solution:</b> ${x.sol}</p></div>`;
+    }).join('');
+    res.innerHTML = `${auto ? '<p><b>Time is up.</b> Your test was submitted automatically.</p>' : ''}
+      <div class="gm-score"><div><b id="gm-total">${f2(total)}</b><span>marks out of 30</span></div><div><b>${nR}</b><span>correct</span></div><div><b>${nW}</b><span>wrong</span></div><div><b>${nU}</b><span>not answered</span></div><div><b>${f2(neg)}</b><span>lost to negative marking</span></div><div><b>${fmtT(used)}</b><span>time used</span></div></div>
+      <h3 style="margin:8px 0 0">Marks by subject</h3>${chart}
+      <div class="table-wrap"><table class="gm-tab"><thead><tr><th>Subject</th><th>Right</th><th>Wrong</th><th>Blank</th><th>Marks</th></tr></thead><tbody>${subs.map((b) => `<tr><td>${b.s}</td><td>${b.r}</td><td>${b.w}</td><td>${b.u}</td><td>${f2(b.got)} / ${b.max}</td></tr>`).join('')}</tbody></table></div>
+      <p style="margin:14px 0 4px"><button type="button" class="gm-btn gm-go" id="gm-again">Take the test again</button></p>
+      <h3 style="margin:16px 0 0">Worked solutions</h3>${sols}`;
+    run.hidden = true; intro.hidden = true; res.hidden = false;
+    $('gm-again').addEventListener('click', start);
+    res.scrollIntoView({ block: 'start' });
+  }
+</script>
