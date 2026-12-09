@@ -1,5 +1,16 @@
 # Usage: python3 scripts/check-article.py <file.mdx>... : word count (body text, no FAQ), dashes, calculator paths
-import re, sys
+# --recent N: print the H2 headings of the last N published articles (content quality rule 1, 9 Dec 2026)
+import re, sys, glob
+if len(sys.argv) > 1 and sys.argv[1] == '--recent':
+    n = int(sys.argv[2]) if len(sys.argv) > 2 else 6
+    arts = []
+    for f in glob.glob('src/content/articles/*/*.mdx'):
+        t = open(f).read(); d = re.search(r'^pubDate:\s*(\S+)', t, re.M)
+        if d and not re.search(r'^draft:\s*true', t, re.M): arts.append((d.group(1), f, t))
+    for d, f, t in sorted(arts, reverse=True)[:n]:
+        h2 = re.findall(r'^## +(.+)$', t.split('---', 2)[2], re.M)
+        print(f"{d} {f.split('/')[-1]} ({len(h2)} H2, faq={'yes' if re.search(r'^faq:', t, re.M) else 'no'}): " + ' | '.join(h2))
+    sys.exit()
 cal = open('scripts/zentacalculator-list.txt').read()
 calc = {f"{l.split(':')[0]}/{s}" for l in cal.splitlines() for s in l.split(':')[1].split()}
 for f in sys.argv[1:]:
@@ -21,7 +32,10 @@ for f in sys.argv[1:]:
     blocks = len(re.findall(r'<(Tabs|Steps|More|LayerStack|Cards|Stats|WorkedExample|QA|FormulaCard)\b', body))
     # owner rule 7 Dec 2026: no repeated template section headings between the video and the FAQ
     tmpl = re.findall(r'^## *((?:Key formulas for|Common mistakes with|Worked example:|Related reading|Applications of|Advantages and (?:disadvantages|limitations) of).*|.*\binterview and viva questions\b.*)$', body, re.M | re.I)
+    h2n = len(re.findall(r'^## ', body, re.M))
     missing = [n for n, ok in [
+        (f'{words} words, need 1000 to 1300', 1000 <= words <= 1300),
+        (f'{h2n} H2 sections, need 2 to 6', 2 <= h2n <= 6),
         (f'{longp} paragraph(s) over 70 words', longp == 0),
         ('2 interactive blocks (Tabs/Steps/More or v2 blocks)', blocks >= 2),
         ('Short answer 40-60 words', 40 <= sa_words <= 60),

@@ -50,7 +50,7 @@ format: working-principle               # fundamentals | working-principle | exp
 pillar: false                           # true for the main article of a subcategory cluster
 tags: [transformer, emf-equation]
 image: { src: /images/featured/<slug>.webp, alt: "..." }
-faq:                                    # 3 to 6 genuine questions
+faq:                                    # optional: only real follow up questions the body does not answer (most articles have none)
   - q: "..."
     a: "..."
 references:
@@ -60,7 +60,11 @@ references:
 ```
 
 ## Body structure
+Content quality rules (owner rules, 9 Dec 2026, every article): rotate the shape (explainer, deep analysis, Q and A, timeline, comparison, data led, or a story that ends on what to do) after reading the H2s of the last 6 published articles (`python3 scripts/check-article.py --recent 6`); vary the number of H2s (2 to 6), heading style (statements, questions, names), intro length, table position and the ending (advice, decision table, FAQ, outlook or checklist); FAQ only when readers have real follow up questions; original value in every article (practical steps, our own analysis, examples, a chart or table from real data); 1,000 to 1,300 words; every fact from a source opened in the same run; publish fewer rather than weaker; no em or en dashes. These override any older rule in this file.
+
 No repeated structure (owner rule, 7 Dec 2026, Google flagged articles with a repeated structure): every section after the video and before the FAQ is new for that article, with headings written for the topic and its own order. The outlines below are only a list of content to consider, never a fixed order or fixed headings. Template headings ("Key formulas for X", "Worked example: ...", "Common mistakes with X", "X interview and viva questions", "Applications of X", "Advantages and limitations of X", "Related reading") are flagged by `check-article.py`.
+
+The outlines below are content checklists only, never section orders.
 
 | Format | Starting outline |
 | --- | --- |
@@ -74,7 +78,7 @@ Always:
 - Open with a 2 to 3 sentence direct answer.
 - `##` for main sections, `###` below them. One `#` only (the title, set by the layout).
 - Diagrams as SVG with a caption. Equations in LaTeX (`$$ ... $$`).
-- Length: **1,000 to 1,500 words** of body text (FAQ not counted).
+- Length: **1,000 to 1,300 words** of body text (FAQ not counted), never padded or repeated.
 
 ## Short paragraphs and interactive blocks (owner rule, 26 Nov 2026)
 - No paragraph longer than 3 sentences or about 60 words. Split long explanations into short paragraphs, bullet lists or the blocks below. `check-article.py` flags any paragraph over 70 words.
