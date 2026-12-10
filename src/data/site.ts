@@ -149,7 +149,7 @@ export const MAIN_NAV: NavItem[] = [
     { label: 'Electrical', href: '/engineering-data/#electrical', sub: 'Cable current ratings' },
     { label: 'Mechanical', href: '/engineering-data/#mechanical', sub: 'Metric bolts, proof loads, torque' },
     { label: 'Units and Constants', href: '/engineering-data/#units', sub: 'Conversions, physical constants' },
-    { label: 'Symbols', href: '/engineering-data/#symbols', sub: 'Electrical, P&ID, welding, GD&T', soon: true },
+    { label: 'Symbols', href: '/engineering-data/#symbols', sub: 'ISA tag letters, P&ID and electrical' },
     { label: 'Standards', href: '/engineering-data/#standards', sub: 'IS, IEC, ASME quick reference' },
   ] },
   { label: 'Projects and Tools', href: '/projects/', children: [

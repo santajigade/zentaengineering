@@ -1,0 +1,343 @@
+---
+import Content from '../../layouts/Content.astro';
+
+// ISA identification letters as listed on Wikipedia's Piping and instrumentation diagram page (citing ANSI/ISA S5.1 and ISO 14617-6)
+// and on Engineering ToolBox's ISA instrumentation codes page (citing ANSI/ISA S5.1-1984 (R 1992)). Both read 10 Dec 2026.
+// w = Wikipedia wording, e = Engineering ToolBox wording where it differs ('' = not listed by that source).
+type Cell = { w: string; e?: string };
+type Row = { l: string; first?: Cell; mod?: Cell; read?: Cell; out?: Cell; succ?: Cell };
+const ROWS: Row[] = [
+  { l: 'A', first: { w: 'Analysis' }, read: { w: 'Alarm' } },
+  { l: 'B', first: { w: 'Burner, combustion' }, read: { w: 'User choice' }, out: { w: 'User choice' }, succ: { w: 'User choice' } },
+  { l: 'C', first: { w: 'User choice (usually conductivity)', e: 'User choice' }, out: { w: 'Control' }, succ: { w: 'Close', e: '' } },
+  { l: 'D', first: { w: 'User choice (usually density)', e: 'User choice' }, mod: { w: 'Difference', e: 'Differential' }, succ: { w: 'Deviation', e: '' } },
+  { l: 'E', first: { w: 'Voltage' }, read: { w: 'Sensor', e: 'Sensor (primary element)' } },
+  { l: 'F', first: { w: 'Flow rate' }, mod: { w: 'Ratio', e: 'Ratio (fraction)' } },
+  { l: 'G', first: { w: 'User choice (usually gauging)', e: 'User choice' }, mod: { w: 'Gas', e: '' }, read: { w: 'Glass, gauge, viewing', e: 'Glass, viewing device' } },
+  { l: 'H', first: { w: 'Hand' }, succ: { w: 'High' } },
+  { l: 'I', first: { w: 'Current', e: 'Current (electrical)' }, read: { w: 'Indicate', e: 'Indication' } },
+  { l: 'J', first: { w: 'Power' }, mod: { w: 'Scan' } },
+  { l: 'K', first: { w: 'Time, time schedule' }, mod: { w: 'Time rate of change' }, out: { w: 'Control station' } },
+  { l: 'L', first: { w: 'Level' }, read: { w: 'Light' }, succ: { w: 'Low' } },
+  { l: 'M', first: { w: 'User choice' }, mod: { w: '', e: 'Momentary' }, succ: { w: 'Middle, intermediate' } },
+  { l: 'N', first: { w: 'User choice (usually torque)', e: 'User choice' }, read: { w: 'User choice' }, out: { w: 'User choice' }, succ: { w: 'User choice' } },
+  { l: 'O', first: { w: 'User choice' }, read: { w: 'Orifice', e: 'Orifice, restriction' }, succ: { w: 'Open', e: '' } },
+  { l: 'P', first: { w: 'Pressure', e: 'Pressure, vacuum' }, read: { w: 'Point (test connection)' } },
+  { l: 'Q', first: { w: 'Quantity' }, mod: { w: 'Totalize, integrate', e: 'Integrate, totalizer' }, read: { w: 'Totalize, integrate', e: '' } },
+  { l: 'R', first: { w: 'Radiation' }, read: { w: 'Record' }, succ: { w: 'Run', e: '' } },
+  { l: 'S', first: { w: 'Speed, frequency' }, mod: { w: 'Safety (non SIS, per S5.1)', e: 'Safety' }, out: { w: 'Switch' }, succ: { w: 'Stop', e: '' } },
+  { l: 'T', first: { w: 'Temperature' }, out: { w: 'Transmit' } },
+  { l: 'U', first: { w: 'Multivariable' }, read: { w: 'Multifunction' }, out: { w: 'Multifunction' }, succ: { w: 'Multifunction' } },
+  { l: 'V', first: { w: 'Vibration, mechanical analysis' }, out: { w: 'Valve or damper', e: 'Valve, damper, louver' } },
+  { l: 'W', first: { w: 'Weight, force' }, read: { w: 'Well or probe', e: 'Well' } },
+  { l: 'X', first: { w: 'User choice (usually on-off valve, as XV)', e: 'Unclassified' }, mod: { w: 'X axis' }, read: { w: 'Accessory devices, unclassified', e: 'Unclassified' }, out: { w: 'Unclassified' }, succ: { w: 'Unclassified' } },
+  { l: 'Y', first: { w: 'Event, state, presence' }, mod: { w: 'Y axis' }, out: { w: 'Auxiliary devices', e: 'Relay, compute, convert' } },
+  { l: 'Z', first: { w: 'Position, dimension' }, mod: { w: 'Z axis or safety instrumented system', e: 'Z axis' }, out: { w: 'Actuator, driver or unclassified final control element', e: 'Driver, actuator' } },
+];
+const COLS: [keyof Row, string][] = [['first', 'First letter: measured or initiating variable'], ['mod', 'Modifier'], ['read', 'Readout or passive function'], ['out', 'Output function'], ['succ', 'Succeeding modifier']];
+const SHORT: Record<string, string> = { first: 'First letter', mod: 'Modifier', read: 'Readout or passive', out: 'Output', succ: 'Succeeding modifier' };
+const cellHtml = (c?: Cell) => {
+  if (!c) return '';
+  if (c.w === '') return `<span class="it-only">${c.e}</span><span class="it-src">Engineering ToolBox only</span>`;
+  if (c.e === '') return `<span class="it-only">${c.w}</span><span class="it-src">Wikipedia only</span>`;
+  if (c.e && c.e !== c.w) return `${c.w}<span class="it-src">Engineering ToolBox: ${c.e}</span>`;
+  return c.w;
+};
+
+const data = {
+  title: 'ISA Instrument Tag Letters: P&ID Identification Table and Decoder',
+  description: 'Decode any P&ID instrument tag such as FIC045 or LSHH. Full ISA identification letter table with search, column filter and a worked flow loop.',
+  pubDate: new Date('2026-12-10'),
+  reviewedDate: new Date('2026-12-10'),
+  discipline: 'instrumentation-control',
+  author: 'santaji-gadepatil',
+  faq: [
+    { q: 'Why does the decoder sometimes give two readings for one tag?', a: 'Some letters sit in more than one column. Q is both a modifier and a readout (totalize), and S is both a modifier (safety) and an output (switch). The letters alone cannot settle it, so the decoder shows every reading that fits the table. The loop drawing and the instrument list on your project tell you which one was meant.' },
+    { q: 'What do the user choice letters mean on my drawing?', a: 'B, C, D, G, M, N and O as first letters, and B and N in the later columns, are left for the user to define. Wikipedia notes common uses, such as C for conductivity, D for density and N for torque, but your project legend sheet is the only place that fixes them.' },
+  ],
+  references: [
+    { text: 'Wikipedia, Piping and instrumentation diagram (identification letters table, citing ANSI/ISA S5.1 and ISO 14617-6)', url: 'https://en.wikipedia.org/wiki/Piping_and_instrumentation_diagram' },
+    { text: 'Engineering ToolBox, ISA Instrumentation Codes (citing ANSI/ISA S5.1-1984 (R 1992), Instrumentation symbols and identification)', url: 'https://www.engineeringtoolbox.com/isa-intrumentation-codes-d_415.html' },
+    { text: 'Wikipedia, Electronic symbol', url: 'https://en.wikipedia.org/wiki/Electronic_symbol' },
+    { text: 'IEC TC 3, Graphical symbols for diagrams (IEC 60617)', url: 'https://tc3.iec.ch/tc-activity/graphical-symbols-for-diagrams/' },
+    { text: 'Electronics Notes, Electronic circuit symbols overview', url: 'https://www.electronics-notes.com/articles/analogue_circuits/circuits-symbols-diagrams/electronics-circuit-symbols-overview.php' },
+  ],
+};
+const headings = [
+  { depth: 2, slug: 'decoder', text: 'Decode a tag' },
+  { depth: 2, slug: 'letters', text: 'All 26 letters, column by column' },
+  { depth: 2, slug: 'loop', text: 'One flow loop, four tags' },
+  { depth: 2, slug: 'reading', text: 'Reading loop 101 and FIC045 letter by letter' },
+  { depth: 2, slug: 'disagree', text: 'Where Wikipedia and Engineering ToolBox differ' },
+  { depth: 2, slug: 'electrical', text: 'Electrical drawings use a different system' },
+  { depth: 2, slug: 'standards', text: 'Which standard the letters come from' },
+];
+const DESIG: [string, string][] = [['ATT', 'Attenuator'], ['BR', 'Bridge rectifier'], ['BT', 'Battery'], ['C', 'Capacitor'], ['D', 'Diode'], ['F', 'Fuse'], ['J', 'Connector jack (normally female)'], ['L', 'Inductor'], ['LS', 'Loudspeaker'], ['P', 'Plug'], ['PS', 'Power supply'], ['Q', 'Transistor'], ['R', 'Resistor'], ['S', 'Switch'], ['T', 'Transformer'], ['TP', 'Test point'], ['U', 'Integrated circuit'], ['VR', 'Variable resistor'], ['X', 'Transducer'], ['Z', 'Zener diode']];
+---
+<Content data={data} type="Engineering Data" headings={headings} crumbs={[['Engineering Data', '/engineering-data/'], ['ISA instrument tag letters']]} chips={[{ label: 'Symbols', cls: 'chip-navy', href: '/engineering-data/#symbols' }]}>
+  <div class="key key-sa"><b class="key-t" style="color:var(--ze-navy)">Short answer</b>
+    <p>An ISA instrument tag is a few letters followed by a loop number. The first letter names the measured variable (F flow, L level, P pressure, T temperature). An optional modifier comes next. The remaining letters give the functions (I indicate, C control, T transmit, V valve), and H or L at the end means high or low. FIC045 is a flow indicating controller in loop 045.</p>
+  </div>
+
+  <p>On a P&amp;ID, every instrument bubble carries a tag, and the letters tell you what the instrument measures and what it does before you open a datasheet. Type a tag below to split it into its letters, or browse the full letter table. Wikipedia's version of the table has five columns and lists up to five letters per tag, which is the layout used here.</p>
+
+  <h2 id="decoder">Decode a tag</h2>
+  <div class="it-tool">
+    <div class="it-bar">
+      <label>Instrument tag <input id="it-tag" type="text" value="FIC045" autocomplete="off" spellcheck="false" placeholder="for example PDIC-201" /></label>
+    </div>
+    <div class="it-try">Try: {['FIC045', 'TT-101', 'PDIC', 'LSHH', 'FQI', 'XV-12'].map((t) => <button type="button" class="it-chip" data-tag={t}>{t}</button>)}</div>
+    <div id="it-out" class="it-out" aria-live="polite"></div>
+  </div>
+  <p class="muted it-note">The decoder reads letters only against the table on this page. Letters marked user choice depend on your project legend, so check it before you rely on them.</p>
+
+  <h2 id="letters">All 26 letters, column by column</h2>
+  <p>A letter means different things depending on where it sits in the tag. L is level as a first letter, light as a readout and low as a succeeding modifier. Search for a letter or a word, and pick one column to see only that position.</p>
+  <div class="it-bar">
+    <label>Search <input id="it-q" type="search" placeholder="for example valve, or S" /></label>
+    <label>Column
+      <select id="it-col"><option value="all">All columns</option>{COLS.map(([k, n]) => <option value={k}>{n}</option>)}</select>
+    </label>
+  </div>
+  <p class="muted it-cap" id="it-cap">26 letters, all columns</p>
+  <div class="table-wrap it-wrap">
+    <table class="it-table">
+      <thead><tr><th>Letter</th>{COLS.map(([k, n]) => <th data-col={k}>{n}</th>)}</tr></thead>
+      <tbody id="it-body">
+        {ROWS.map((r) => <tr data-l={r.l}><th scope="row">{r.l}</th>{COLS.map(([k]) => <td data-col={k} set:html={cellHtml(r[k] as Cell | undefined)} />)}</tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p id="it-none" class="muted" hidden>No letter matches. Try a single letter or a word such as alarm.</p>
+
+  <h2 id="loop">One flow loop, four tags</h2>
+  <p>The sketch below is our own simplified loop, not a copy of any standard figure. It shows how the tags of one loop share the first letter and the loop number while the later letters change with the job of each device.</p>
+  <figure class="anim it-fig">
+    <svg viewBox="0 0 760 300" role="img" aria-label="Simplified flow control loop 101: water flows left to right along a pipe through a flow element FE-101, a flow transmitter FT-101 sends a signal to the flow indicating controller FIC-101, which sends its output to the control valve FV-101 further down the pipe" xmlns="http://www.w3.org/2000/svg">
+      <rect width="760" height="300" fill="#fff" />
+      <!-- pipe -->
+      <line x1="30" y1="230" x2="730" y2="230" stroke="#1e3a5f" stroke-width="10" stroke-linecap="round" />
+      <line class="anim-flow" x1="30" y1="230" x2="730" y2="230" stroke="#bfe3f5" stroke-width="3" />
+      <path d="M700 220 L722 230 L700 240" fill="none" stroke="#1e3a5f" stroke-width="3" />
+      <!-- flow element: restriction plate across pipe -->
+      <line x1="170" y1="214" x2="170" y2="246" stroke="#0b2545" stroke-width="4" />
+      <!-- control valve body (simplified bowtie) and actuator stem -->
+      <path d="M540 214 L540 246 L590 214 L590 246 Z" fill="#e2e8f0" stroke="#0b2545" stroke-width="2.5" stroke-linejoin="round" />
+      <line x1="565" y1="230" x2="565" y2="188" stroke="#0b2545" stroke-width="2.5" />
+      <path d="M543 188 L587 188 A22 14 0 0 0 543 188 Z" fill="#e2e8f0" stroke="#0b2545" stroke-width="2.5" />
+      <!-- impulse connection FE to FT -->
+      <line x1="170" y1="214" x2="170" y2="134" stroke="#0b2545" stroke-width="1.5" />
+      <!-- signal lines -->
+      <polyline points="198,106 352,106" fill="none" stroke="#c2410c" stroke-width="2" />
+      <polyline class="anim-flow-slow" points="198,106 352,106" fill="none" stroke="#fed7aa" stroke-width="1" />
+      <polyline points="408,106 565,106 565,174" fill="none" stroke="#c2410c" stroke-width="2" />
+      <polyline class="anim-flow-slow" points="408,106 565,106 565,174" fill="none" stroke="#fed7aa" stroke-width="1" />
+      <!-- tag circles -->
+      <g fill="#fff" stroke="#0b2545" stroke-width="2">
+        <circle cx="90" cy="150" r="28" />
+        <circle cx="170" cy="106" r="28" />
+        <circle cx="380" cy="106" r="28" />
+        <circle cx="660" cy="150" r="28" />
+      </g>
+      <line x1="112" y1="166" x2="166" y2="218" stroke="#0b2545" stroke-width="1" stroke-dasharray="3 3" />
+      <line x1="638" y1="162" x2="590" y2="190" stroke="#0b2545" stroke-width="1" stroke-dasharray="3 3" />
+      <g font-family="Open Sans Variable, Arial, sans-serif" fill="#0b2545" text-anchor="middle">
+        <text x="90" y="147" font-size="15" font-weight="700">FE</text><text x="90" y="164" font-size="12">101</text>
+        <text x="170" y="103" font-size="15" font-weight="700">FT</text><text x="170" y="120" font-size="12">101</text>
+        <text x="380" y="103" font-size="15" font-weight="700">FIC</text><text x="380" y="120" font-size="12">101</text>
+        <text x="660" y="147" font-size="15" font-weight="700">FV</text><text x="660" y="164" font-size="12">101</text>
+      </g>
+      <g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#334155">
+        <text x="30" y="270">Process flow, left to right</text>
+        <text x="275" y="94" text-anchor="middle" fill="#c2410c">Measurement</text>
+        <text x="487" y="94" text-anchor="middle" fill="#c2410c">Controller output</text>
+        <text x="200" y="200">Flow element in the pipe</text>
+        <text x="610" y="266" text-anchor="middle">Control valve</text>
+        <text x="380" y="40" text-anchor="middle" font-size="14" fill="#0b2545" font-weight="700">Flow loop 101</text>
+      </g>
+    </svg>
+    <figcaption>Flow loop 101 drawn as a teaching sketch. The circles only carry the tags: this sketch does not show ISA bubble location styles or ISA signal line types, which you should take from your project legend sheet.</figcaption>
+  </figure>
+
+  <h2 id="reading">Reading loop 101 and FIC045 letter by letter</h2>
+  <div class="example"><div class="label">Worked example</div>
+    <dl>
+      <dt>Given</dt><dd>The four tags in the sketch, FE-101, FT-101, FIC-101 and FV-101, plus the two tags Wikipedia uses as its example, FIC045 and FT045.</dd>
+      <dt>Find</dt><dd>What each instrument measures and does, and which ones belong to the same loop.</dd>
+      <dt>Assumptions</dt><dd>The tags follow the five column table on this page. No user choice letters are used.</dd>
+      <dt>Solution</dt><dd>
+        FE: F (first letter) is flow rate, E (readout or passive) is sensor. A flow sensor, the element in the pipe.<br />
+        FT: F is flow rate, T (output) is transmit. A flow transmitter.<br />
+        FIC: F is flow rate, I (readout) is indicate, C (output) is control. A flow indicating controller.<br />
+        FV: F is flow rate, V (output) is valve or damper. The flow control valve.<br />
+        All four share the number 101, so they form one loop. In the same way, Wikipedia reads FIC045 as a flow indicating controller in loop 045 and FT045 as the flow transmitter in that same loop.</dd>
+      <dt>Answer</dt><dd>Loop 101 is a flow loop: sensor FE, transmitter FT, indicating controller FIC and valve FV. FIC045 and FT045 are the controller and transmitter of loop 045.</dd>
+      <dt>Limitations</dt><dd>The letters tell you the variable and the function, not the device type, range or location. Those come from the instrument datasheet, the loop drawing and the legend sheet.</dd>
+    </dl>
+  </div>
+  <p>Paste any of these tags into the decoder above to see the same split. The <a href="/chemical-engineering/pid-symbols/">P&amp;ID symbols and line designations</a> article covers the drawing side, and <a href="/chemical-engineering/pfd-vs-pid/">PFD vs P&amp;ID</a> explains where these tags first appear in a project. For what the FIC actually does with the signal, see the <a href="/automation-robotics/pid-controller/">PID controller</a> article.</p>
+
+  <h2 id="disagree">Where Wikipedia and Engineering ToolBox differ</h2>
+  <p>Both pages trace their tables to ANSI/ISA S5.1, yet they do not list exactly the same letters. The table above marks each difference in grey. The ones that change how you read a tag are these.</p>
+  <div class="it-diff">
+    <div><b>X as a first letter</b><span>Wikipedia: user choice, usually an on-off valve as XV. Engineering ToolBox: unclassified.</span></div>
+    <div><b>Succeeding C, D, O, R, S</b><span>Close, deviation, open, run and stop are listed by Wikipedia only.</span></div>
+    <div><b>Y as an output</b><span>Wikipedia: auxiliary devices. Engineering ToolBox: relay, compute, convert.</span></div>
+    <div><b>Z as a modifier</b><span>Wikipedia: Z axis or safety instrumented system. Engineering ToolBox: Z axis only.</span></div>
+    <div><b>Q as a readout</b><span>Totalize or integrate, listed by Wikipedia only. Both list Q as a modifier.</span></div>
+    <div><b>G and M as modifiers</b><span>G (gas) appears in Wikipedia's modifier column only, and M (momentary) in Engineering ToolBox's only.</span></div>
+  </div>
+
+  <h2 id="electrical">Electrical drawings use a different system</h2>
+  <p>Electrical schematics do not use ISA letters. Each part gets a reference designator, a short letter code followed by a number, such as R12 or C3. Electronics Notes lists the common codes below and traces them to IEEE 200-1975, which it says was withdrawn and replaced by ASME Y14.44-2008.</p>
+  <div class="table-wrap"><table class="it-desig">
+    <thead><tr><th>Code</th><th>Part</th><th>Code</th><th>Part</th></tr></thead>
+    <tbody>
+      {Array.from({ length: DESIG.length / 2 }, (_, i) => <tr><th scope="row">{DESIG[i][0]}</th><td>{DESIG[i][1]}</td><th scope="row">{DESIG[i + 10][0]}</th><td>{DESIG[i + 10][1]}</td></tr>)}
+    </tbody>
+  </table></div>
+  <p>The same page notes some non standard codes you will still meet: IC for integrated circuits, SW for switches, TR for transistors, XTAL for crystals and ZD for Zener diodes.</p>
+  <p>For the drawn shapes, IEC 60617 is the international standard. IEC TC 3 says it was the first IEC standard turned into a database, that the content of the database is the standard, and that online access needs a subscription. Electronics Notes puts the database at around 1750 symbols. The American standard was IEEE 315, also known as ANSI Y32, which Wikipedia records as inactivated without replacement on 7 November 2019.</p>
+
+  <h2 id="standards">Which standard the letters come from</h2>
+  <ul>
+    <li><b>ANSI/ISA S5.1, Instrumentation symbols and identification.</b> Engineering ToolBox cites the 1984 edition, reaffirmed in 1992. We did not check the latest ISA-5.1 edition for this page, so read the current edition before you write a project legend.</li>
+    <li><b>ISO 14617-6.</b> Wikipedia's P&amp;ID article names it with ANSI/ISA S5.1 as the basis of the P&amp;ID.</li>
+    <li><b>ISO 10628 and ISO 14617.</b> Wikipedia lists the symbols for pumps, vessels, heat exchangers and valves on a P&amp;ID under these two.</li>
+    <li><b>IEC 61131-3.</b> Wikipedia gives it as the standard for ladder logic symbols.</li>
+  </ul>
+  <p>More reference tables are on the <a href="/engineering-data/">Engineering Data hub</a>, including the <a href="/engineering-data/engineering-standards-quick-reference/">engineering standards quick reference</a>.</p>
+
+  <script type="application/json" id="it-data" set:html={JSON.stringify(ROWS)}></script>
+</Content>
+
+<style is:global>
+  .it-bar { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0; }
+  .it-bar label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; flex: 1 1 200px; min-width: 0; }
+  .it-bar input, .it-bar select { font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid var(--ze-line); border-radius: 8px; background: #fff; min-width: 0; max-width: 100%; }
+  #it-tag { font-size: 20px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+  .it-tool { border: 1px solid var(--ze-line); border-left: 4px solid var(--ze-navy); border-radius: 8px; padding: 12px 16px; background: #f8fafc; }
+  .it-try { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 14px; margin-bottom: 10px; }
+  .it-chip { font: inherit; font-size: 13px; font-weight: 600; padding: 3px 10px; border: 1px solid var(--ze-line); border-radius: 999px; background: #fff; color: var(--ze-navy); cursor: pointer; }
+  .it-chip:hover { border-color: var(--ze-navy); }
+  .it-out { border-top: 1px solid var(--ze-line); padding-top: 10px; font-size: 15px; }
+  .it-out p { margin: 4px 0; }
+  .it-read { margin: 8px 0 4px; }
+  .it-read h3 { font-size: 15px; margin: 6px 0; color: var(--ze-navy); }
+  .it-parts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .it-part { border: 1px solid var(--ze-line); border-radius: 8px; background: #fff; padding: 6px 10px; min-width: 92px; display: flex; flex-direction: column; }
+  .it-part b { font-size: 22px; color: var(--ze-navy); line-height: 1.1; }
+  .it-part i { font-style: normal; font-size: 12px; color: #64748b; }
+  .it-part span { font-size: 14px; }
+  .it-part.it-num b { color: #c2410c; }
+  .it-sum { font-weight: 700; }
+  .it-bad { color: #b91c1c; font-weight: 700; }
+  .it-warn { color: #92400e; font-size: 14px; }
+  .it-note, .it-cap { font-size: 14px; }
+  .it-wrap { max-height: 640px; overflow: auto; }
+  .it-table { font-size: 14px; }
+  .it-table thead th { position: sticky; top: 0; background: var(--ze-teal-100, #e6f4f3); z-index: 1; vertical-align: bottom; }
+  .it-table th[scope="row"] { font-size: 18px; color: var(--ze-navy); text-align: center; }
+  .it-table td { min-width: 120px; vertical-align: top; }
+  .it-table .it-src { display: block; font-size: 12px; color: #64748b; background: #f1f5f9; border-radius: 4px; padding: 1px 4px; margin-top: 3px; }
+  .it-table .it-only { color: #334155; }
+  .it-table td.it-hit { background: #fef3c7; }
+  .it-table .it-hide { display: none; }
+  .it-fig { overflow-x: auto; }
+  @media (max-width: 640px) { .it-fig svg { min-width: 600px; } }
+  .it-diff { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 12px 0; }
+  .it-diff div { border: 1px solid var(--ze-line); border-radius: 10px; padding: 10px 12px; background: #fff; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+  .it-diff b { color: var(--ze-navy); font-size: 15px; }
+  .it-desig { font-size: 14px; }
+  .it-desig th[scope="row"] { font-family: var(--ze-mono, monospace); color: var(--ze-navy); }
+</style>
+
+<script>
+  type Cell = { w: string; e?: string };
+  type Row = { l: string; first?: Cell; mod?: Cell; read?: Cell; out?: Cell; succ?: Cell };
+  const ROWS: Row[] = JSON.parse(document.getElementById('it-data')!.textContent!);
+  const BY: Record<string, Row> = Object.fromEntries(ROWS.map((r) => [r.l, r]));
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const name = (c?: Cell) => (c ? (c.w || c.e || '') : '');
+  const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]!));
+  const LAB: Record<string, string> = { first: 'First letter', mod: 'Modifier', read: 'Readout or passive', out: 'Output', succ: 'Succeeding modifier' };
+  type Part = { l: string; col: string; m: string; note: string };
+
+  // All parses: first, optional modifier, one or more functions (readout or output), then zero or more succeeding modifiers.
+  const parse = (s: string): Part[][] => {
+    const res: Part[][] = [];
+    const first = BY[s[0]];
+    if (!first?.first) return res;
+    const p0: Part = { l: s[0], col: 'first', m: name(first.first), note: '' };
+    const tail = (i: number, acc: Part[], nFunc: number, inSucc: boolean) => {
+      if (i === s.length) { if (nFunc > 0) res.push(acc); return; }
+      const r = BY[s[i]];
+      if (!r) return;
+      if (!inSucc) {
+        for (const col of ['read', 'out'] as const) if (r[col]) tail(i + 1, [...acc, { l: s[i], col, m: name(r[col]), note: '' }], nFunc + 1, false);
+      }
+      if (nFunc > 0 && r.succ) tail(i + 1, [...acc, { l: s[i], col: 'succ', m: name(r.succ), note: '' }], nFunc, true);
+    };
+    tail(1, [p0], 0, false);
+    if (s.length > 1 && BY[s[1]]?.mod) tail(2, [p0, { l: s[1], col: 'mod', m: name(BY[s[1]].mod), note: '' }], 0, false);
+    return res;
+  };
+  const tagIn = $<HTMLInputElement>('it-tag'), out = $('it-out');
+  const decode = () => {
+    const raw = tagIn.value.trim().toUpperCase();
+    const m = raw.match(/^([A-Z]+)[\s\-_/.]*(\d+)?\s*([A-Z]*)$/);
+    if (!raw) { out.innerHTML = '<p class="it-warn">Type a tag such as FIC045.</p>'; return; }
+    if (!m) { out.innerHTML = `<p class="it-bad">"${esc(raw)}" does not look like a tag.</p><p>A tag starts with letters and may end with a loop number, for example TT-101.</p>`; return; }
+    const letters = m[1], loop = m[2] || '', suffix = m[3] || '';
+    let parses = parse(letters);
+    if (!parses.length) { out.innerHTML = `<p class="it-bad">No reading of "${esc(letters)}" fits the letter table.</p><p>A tag needs a first letter, an optional modifier and at least one readout or output letter, with any succeeding modifiers at the end.</p>`; return; }
+    // Prefer readings that use the fewest succeeding modifiers; keep the rest out unless tied.
+    const nS = (p: Part[]) => p.filter((x) => x.col === 'succ').length;
+    const best = Math.min(...parses.map(nS));
+    parses = parses.filter((p) => nS(p) === best).slice(0, 4);
+    const sum = (p: Part[]) => {
+      const lc = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
+      const f = p.find((x) => x.col === 'first')!.m;
+      const rest = p.slice(1).map((x) => `${lc(x.m)}${x.col === 'mod' ? ' (modifier)' : x.col === 'succ' ? ' (succeeding)' : ''}`);
+      return `${f}: ${rest.join('; ')}`;
+    };
+    const user = parses.some((p) => p.some((x) => /user choice/i.test(x.m)));
+    let html = parses.length > 1 ? `<p class="it-warn">${parses.length} readings fit the table. The letters alone cannot decide between them; your project's instrument list can.</p>` : '';
+    parses.forEach((p, i) => {
+      html += `<div class="it-read">${parses.length > 1 ? `<h3>Reading ${i + 1}</h3>` : ''}<div class="it-parts">${p.map((x) => `<div class="it-part"><b>${x.l}</b><i>${LAB[x.col]}</i><span>${esc(x.m)}</span></div>`).join('')}${loop ? `<div class="it-part it-num"><b>${loop}</b><i>Loop number</i><span>Shared by every device in the loop</span></div>` : ''}</div><p class="it-sum">${esc(sum(p))}${loop ? `, loop ${loop}` : ''}</p></div>`;
+    });
+    if (letters.length > 5) html += '<p class="it-warn">This tag has more than five letters. The table on this page describes tags of up to five letters.</p>';
+    if (suffix) html += `<p class="it-warn">The trailing "${esc(suffix)}" after the number is not covered by the letter table.</p>`;
+    if (user) html += '<p class="it-warn">A user choice letter is in this tag. Check your project legend for its meaning.</p>';
+    out.innerHTML = html;
+  };
+  tagIn.addEventListener('input', decode);
+  document.querySelectorAll<HTMLButtonElement>('.it-chip').forEach((b) => b.addEventListener('click', () => { tagIn.value = b.dataset.tag!; decode(); }));
+  decode();
+
+  // table filter
+  const q = $<HTMLInputElement>('it-q'), col = $<HTMLSelectElement>('it-col');
+  const filt = () => {
+    const s = q.value.trim().toLowerCase(), c = col.value;
+    document.querySelectorAll<HTMLElement>('.it-table [data-col]').forEach((e) => e.classList.toggle('it-hide', c !== 'all' && e.dataset.col !== c));
+    let n = 0;
+    document.querySelectorAll<HTMLTableRowElement>('#it-body tr').forEach((tr) => {
+      const cells = Array.from(tr.querySelectorAll<HTMLElement>('td')).filter((td) => c === 'all' || td.dataset.col === c);
+      const letterHit = s.length === 1 && tr.dataset.l!.toLowerCase() === s;
+      let any = false;
+      cells.forEach((td) => {
+        const hit = s.length > 1 && td.textContent!.toLowerCase().includes(s);
+        td.classList.toggle('it-hit', hit);
+        if (hit) any = true;
+      });
+      const hasText = cells.some((td) => td.textContent!.trim() !== '');
+      const show = (s === '' || letterHit || any) && (c === 'all' || hasText);
+      tr.hidden = !show;
+      if (show) n++;
+    });
+    $('it-none').hidden = n > 0;
+    $('it-cap').textContent = `${n} letter${n === 1 ? '' : 's'}, ${c === 'all' ? 'all columns' : col.options[col.selectedIndex].text.toLowerCase()}`;
+  };
+  q.addEventListener('input', filt);
+  col.addEventListener('change', filt);
+</script>

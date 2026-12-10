@@ -17,9 +17,11 @@ export const DATA_PAGES: SectionPage[] = [
   { href: '/engineering-data/metric-bolt-size-chart/', title: 'Metric Bolt Size Chart: Proof Load, Tensile Load and Torque', sub: 'M3 to M36 coarse, classes 4.6 to 12.9, unit switching, preload and torque tool, bolt finder', date: '2026-12-09', group: 'mechanical' },
   { href: '/engineering-data/engineering-unit-converter-and-constants/', title: 'Engineering Unit Converter and CODATA 2022 Constants', sub: '129 units in 14 quantities with NIST factors, 39 constants with copy', date: '2026-12-09', group: 'units' },
   { href: '/engineering-data/engineering-standards-quick-reference/', title: 'Engineering Standards Quick Reference: IS, IEC and ASME', sub: '35 IEC, ASME and IS standards with editions, status, search, filters and IS to IEC equivalents', date: '2026-12-10', group: 'standards' },
+  { href: '/engineering-data/instrument-tag-letters-isa/', title: 'ISA Instrument Tag Letters: P&ID Identification Table and Decoder', sub: 'Decode any instrument tag, full ISA letter table with search and column filter, a worked flow loop and electrical designators', date: '2026-12-10', group: 'symbols' },
 ];
 
 // Toolkits and Ebooks (owner plan 7 Dec 2026): real items only, listed on /toolkits/ and in the sitemap.
 export const TOOLKIT_PAGES: SectionPage[] = [
   { href: '/toolkits/power-factor-correction-toolkit/', title: 'Power Factor Correction Toolkit', sub: 'Excel workbook and PDF guide: capacitor kvar, motor capacitor limit, resonance check, tariff sizing', date: '2026-12-08', group: 'toolkits' },
+  { href: '/toolkits/three-phase-induction-motor-field-guide/', title: 'Three-Phase Induction Motor Field Guide', sub: 'Free 17 page PDF ebook: speed and slip, IE classes, starting methods, protection and IP codes, with 5 worked examples', date: '2026-12-10', group: 'ebooks' },
 ];

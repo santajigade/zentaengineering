@@ -1,5 +1,7 @@
 # Daily publishing run
 
+FILL PHASE ENDED on 10 Dec 2026: every menu entry has a real page, Toolkits and Ebooks is back with a toolkit and an ebook, and Exam Prep and Engineering Data hold 6 pages each. Daily runs from 11 Dec 2026 follow the normal run below (3 articles plus 2 section items). The section below is kept for reference only.
+
 # FILL PHASE (owner decision, 7 Dec 2026: AdSense rejected the site for unfinished "coming soon" sections)
 While any MAIN_NAV child in `src/data/site.ts` has `soon: true`, or the Toolkits and Ebooks entry is not back in the menu, the daily run does NOT publish queue articles, does NOT do step 2b, and does NOT use the normal section rotation. Instead it publishes 5 fill pages a day (owner raised this from 3 to 5 on 8 Dec 2026, useful and helpful pages for students), each a deep, original page for one hidden menu entry (at most 3 in the same hub per day), in this order, skipping entries that already have a page:
 1. Exam Prep, ESE and PSU (`ese-psu`): a fully worked solutions set like `gate-thermodynamics-practice-solutions`.
