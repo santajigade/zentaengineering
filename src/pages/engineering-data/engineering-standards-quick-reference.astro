@@ -1,0 +1,213 @@
+---
+import Content from '../../layouts/Content.astro';
+import rows from '../../data/engineering-data/standards-quick-reference.json';
+
+// IEC webstore, ASME and BIS "Know your standards" catalogue pages read on 10 Dec 2026 (some served as stored copies; the copy date is kept per entry).
+// Titles are as shown on the catalogue pages, with the spaced separators written as commas. Scopes are our own wording.
+const data = {
+  title: 'Engineering Standards Quick Reference: IS, IEC and ASME',
+  description: 'IS, IEC and ASME standard numbers, editions and titles checked on the official catalogues, with search, filters, status and IS to IEC links.',
+  pubDate: new Date('2026-12-10'),
+  reviewedDate: new Date('2026-12-10'),
+  discipline: 'electrical-engineering',
+  author: 'santaji-gadepatil',
+  faq: [
+    { q: 'Can I read the full text of these standards here?', a: 'No. This page lists the number, edition, title and a one line scope in our own words. The text of each standard is sold by IEC, ASME or BIS, so use the catalogue link in each row to buy it or to check it in your library.' },
+    { q: 'Why does a row say a page copy date instead of today?', a: 'Some catalogue pages were served to us as a stored copy. The date shows when that copy was taken. Catalogues change when a new edition comes out, so check the live page before you cite an edition in a report or tender.' },
+    { q: 'Is an IS standard always the same as the IEC standard with the same subject?', a: 'No. BIS states a degree of equivalence on each standard page. Only an IS/IEC number means identical text. IS 3043, for example, is listed as modified or technically equivalent to IEC 60364, and many IS standards are listed as indigenous with no international counterpart.' },
+  ],
+  references: [
+    { text: 'IEC Webstore, publication pages for IEC 60034-1, 60034-30-1, 60076-1, 60228, 60364-5-52, 60364-5-54, 60502-1, 60529, 60751, 60898-1, 60909-0, 60947-2, 60947-4-1, 61131-3, 61439-1, 61511-1, 62305-1 and 60079-0', url: 'https://webstore.iec.ch/en/publication/65446' },
+    { text: 'ASME, Find Codes and Standards: B31.1, B16.5, BPVC Section I, BPVC Section IX, Y14.5 and B1.1 pages', url: 'https://www.asme.org/codes-standards/find-codes-standards/b31-1-power-piping' },
+    { text: 'Bureau of Indian Standards, Know Your Standards, IS detail pages for IS 3043, IS 2026 (Part 1), IS 7098 (Part 1), IS 800, IS 325, IS/IEC 60947-5-2, IS 2825, IS 1239 (Part 1), IS 16700, IS 2147 and IS 18732', url: 'https://services.bis.gov.in/php/BIS_2.0/bisconnect/knowyourstandards/Indian_standards/isdetails/OTYxOQ==' },
+    { text: 'Bureau of Indian Standards, new standards portal (standards published after 1 Oct 2025)', url: 'https://standards.bis.gov.in/website/know-your-standards' },
+  ],
+};
+const headings = [
+  { depth: 2, slug: 'finder', text: 'Search 35 standards by number or subject' },
+  { depth: 2, slug: 'decode', text: 'Reading a number, edition and status' },
+  { depth: 2, slug: 'equivalents', text: 'When an IS matches an IEC standard' },
+  { depth: 2, slug: 'feeder', text: 'Standards behind one motor feeder' },
+  { depth: 2, slug: 'recent', text: 'Editions that moved in 2025 and 2026' },
+  { depth: 2, slug: 'how-checked', text: 'How this list was checked' },
+];
+type Row = { id: string; num: string; ed: string; title: string; body: string; disc: string; status: string; note: string; scope: string; url: string; copy: string; feeder?: boolean; eq?: string };
+const R = rows as Row[];
+const DISC = [...new Set(R.map((r) => r.disc))];
+---
+<Content data={data} type="Engineering Data" headings={headings} crumbs={[['Engineering Data', '/engineering-data/'], ['Engineering standards quick reference']]} chips={[{ label: 'Standards', cls: 'chip-navy', href: '/engineering-data/#standards' }]}>
+  <div class="key key-sa"><b class="key-t" style="color:var(--ze-navy)">Short answer</b>
+    <p>An engineering standard is cited by its body, number, part and edition, for example IEC 60947-2:2024. This quick reference lists 35 IEC, ASME and IS standards that students and site engineers meet most, each checked on the publisher's catalogue in December 2026, with its status, scope and a link to buy or read it.</p>
+  </div>
+
+  <p>Specifications, drawings and viva questions keep throwing standard numbers at you. Here they are with the edition that is on sale now, a one line note on what each covers, and a warning where an edition has been withdrawn. There is no text from the standards themselves, only catalogue facts and our own short summaries.</p>
+
+  <h2 id="finder">Search 35 standards by number or subject</h2>
+  <p>Type a number such as 60947 or a word such as cable, then narrow the list by body, discipline or status. Open a row to see the edition date, notes from the catalogue page and the link.</p>
+  <div class="sq-bar">
+    <label class="sq-wide">Search <input id="sq-q" type="search" placeholder="for example 60364, earthing, flange" /></label>
+    <label>Body <select id="sq-b"><option value="">All bodies</option><option>IEC</option><option>ASME</option><option>BIS</option></select></label>
+    <label>Discipline <select id="sq-d"><option value="">All disciplines</option>{DISC.map((d) => <option>{d}</option>)}</select></label>
+    <label>Status <select id="sq-s"><option value="">Any status</option><option value="current">Current</option><option value="withdrawn">Withdrawn</option></select></label>
+  </div>
+  <div class="sq-meta"><p class="muted" id="sq-count" aria-live="polite">Showing 35 of 35</p><button type="button" id="sq-reset" class="sq-btn sq-btn2">Clear filters</button></div>
+  <div id="sq-list" class="sq-list">
+    {R.map((r) => (
+      <details class="sq-item" data-id={r.id}>
+        <summary><span class={`sq-tag sq-${r.body.toLowerCase()}`}>{r.body}</span><span class="sq-num">{r.num}</span>{r.status === 'withdrawn' && <span class="sq-wd">Withdrawn</span>}<span class="sq-ttl">{r.title}</span></summary>
+        <div class="sq-body"><p>{r.scope}</p><p class="muted">{r.ed} · {r.disc}{r.note ? ` · ${r.note}` : ''}</p><p class="muted">Catalogue page {r.copy === '2026-12-10' ? 'read 10 Dec 2026' : `copy dated ${r.copy}, read 10 Dec 2026`} · <a href={r.url} rel="noopener" target="_blank">Open the catalogue page</a></p></div>
+      </details>
+    ))}
+  </div>
+  <p class="muted sq-none" id="sq-none" hidden>Nothing matches. Clear the filters or try a shorter search.</p>
+
+  <h2 id="decode">Reading a number, edition and status</h2>
+  <p>The three catalogues write the same kind of information in different ways. Once you can read each style, you can tell from a citation alone whether someone used the current edition.</p>
+  <div class="sq-decode">
+    <div><b>IEC 60364-5-52:2009+AMD1:2024 CSV</b><p>Series 60364, part 5-52, base edition published in 2009, amendment 1 added in 2024. CSV marks the consolidated version, where the amendment is already merged into the text. The catalogue also gives it edition number 3.1. An RLV variant is the redline version.</p></div>
+    <div><b>ASME Y14.5-2018 (R2024)</b><p>Published in 2018 and reaffirmed in 2024 without a new edition. Several ASME pages also say the standard is under stabilized maintenance, which ASME states keeps that version in effect.</p></div>
+    <div><b>IS 7098 (Part 1):2025</b><p>Part 1 of IS 7098, issued in 2025 as the second revision. The BIS page records that it supersedes IS 7098 (Part 1):1988, so a drawing that still quotes the 1988 edition is out of date.</p></div>
+    <div><b>IS/IEC 60947-5-2:2019</b><p>The IS/IEC prefix shows BIS adopted the IEC standard with its own number kept. The BIS page calls this "identical under single numbering".</p></div>
+  </div>
+  <p>A withdrawn standard still appears in the catalogues, so the status matters as much as the number. In this list, three entries are withdrawn: IEC 60034-1:2022, IS 325:1996 and IS 2147:1962. Filter by status to see them with the documents that replaced them.</p>
+
+  <h2 id="equivalents">When an IS matches an IEC standard</h2>
+  <p>Each BIS page carries a degree of equivalence field. Among the 11 BIS pages we read, only two name an international standard. The table keeps to what the pages state and leaves the rest out.</p>
+  <div class="table-wrap"><table class="sq-eq">
+    <thead><tr><th>Indian Standard</th><th>International standard named by BIS</th><th>Degree of equivalence stated</th></tr></thead>
+    <tbody>
+      <tr><td>IS 3043:2018, Code of practice for earthing</td><td>IEC 60364 (all parts)</td><td>Modified/Technically Equivalent</td></tr>
+      <tr><td>IS/IEC 60947-5-2:2019, Proximity switches</td><td>IEC 60947-5-2:2019</td><td>Identical under single numbering</td></tr>
+    </tbody>
+  </table></div>
+  <p>IS 2026 (Part 1):2011 on power transformers is marked Modified/Technically Equivalent, but its page names no IEC document, so we do not pair it with IEC 60076-1 here. IS 1239 (Part 1) is marked Not Equivalent, and IS 18732, IS 7098 (Part 1), IS 800, IS 2825 and IS 16700 are marked Indigenous.</p>
+
+  <h2 id="feeder">Standards behind one motor feeder</h2>
+  <p>A good way to learn which standard does what is to take one small job and walk along the circuit. Below is a low voltage motor fed from a switchboard through a circuit-breaker, a contactor starter and a cable.</p>
+  <figure class="sq-fig">
+    <svg viewBox="0 0 760 280" role="img" aria-label="Single line sketch of a low voltage motor feeder: a switchboard assembly marked IEC 61439-1, a circuit-breaker marked IEC 60947-2, a contactor and overload starter marked IEC 60947-4-1, a cable marked IEC 60502-1, IEC 60228 and IEC 60364-5-52, and a motor marked IEC 60034-1 and IEC 60034-30-1, with a protective earth conductor marked IEC 60364-5-54 and IS 3043 running under the whole feeder" xmlns="http://www.w3.org/2000/svg">
+      <rect width="760" height="280" fill="#fff" />
+      <g fill="none" stroke="#0b2545" stroke-width="2">
+        <rect x="20" y="60" width="120" height="96" rx="6" fill="#e6f4f3" />
+        <line x1="40" y1="84" x2="120" y2="84" stroke-width="5" />
+        <line x1="140" y1="108" x2="180" y2="108" />
+        <rect x="180" y="84" width="96" height="48" rx="6" fill="#f8fafc" />
+        <line x1="276" y1="108" x2="316" y2="108" />
+        <rect x="316" y="84" width="110" height="48" rx="6" fill="#f8fafc" />
+        <line x1="426" y1="108" x2="600" y2="108" stroke-width="4" stroke="#c2410c" />
+        <circle cx="650" cy="108" r="40" fill="#e6f4f3" />
+        <line x1="80" y1="156" x2="80" y2="214" stroke="#15803d" stroke-dasharray="7 4" />
+        <line x1="80" y1="214" x2="650" y2="214" stroke="#15803d" stroke-dasharray="7 4" />
+        <line x1="650" y1="148" x2="650" y2="214" stroke="#15803d" stroke-dasharray="7 4" />
+      </g>
+      <g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545" text-anchor="middle">
+        <text x="80" y="112" font-weight="700">Switchboard</text>
+        <text x="80" y="132" font-size="12">IEC 61439-1</text>
+        <text x="228" y="104" font-weight="700">Breaker</text>
+        <text x="228" y="122" font-size="12">IEC 60947-2</text>
+        <text x="371" y="104" font-weight="700">Starter</text>
+        <text x="371" y="122" font-size="12">IEC 60947-4-1</text>
+        <text x="650" y="114" font-size="22" font-weight="700">M</text>
+        <text x="513" y="96" font-weight="700" fill="#c2410c">Cable</text>
+        <text x="513" y="134" font-size="12">IEC 60502-1, IEC 60228</text>
+        <text x="513" y="150" font-size="12">laid to IEC 60364-5-52</text>
+        <text x="650" y="40" font-size="12">IEC 60034-1:2026</text>
+        <text x="650" y="56" font-size="12">IEC 60034-30-1</text>
+        <text x="365" y="240" font-size="12" fill="#15803d">Protective earth: IEC 60364-5-54, IS 3043</text>
+        <text x="300" y="40" font-size="12">Fault level from IEC 60909-0</text>
+        <text x="80" y="40" font-size="12">Enclosure IP: IEC 60529</text>
+      </g>
+    </svg>
+    <figcaption>One feeder, twelve of the standards in this list. The breaking capacity of the breaker depends on the fault current, which IEC 60909-0 shows how to calculate.</figcaption>
+  </figure>
+  <div class="example"><div class="label">Worked example</div>
+    <dl>
+      <dt>Given</dt><dd>A three-phase squirrel cage motor between 0.12 and 1000 kW, run direct from the line, fed from a low voltage switchboard through a circuit-breaker, a contactor with overload relay and a 1 kV XLPE cable, in an industrial building in India.</dd>
+      <dt>Find</dt><dd>Which standards in this list apply, and which look related but do not.</dd>
+      <dt>Assumptions</dt><dd>Low voltage throughout (under 1000 V AC). No hazardous area, no safety instrumented function, no transformer in scope.</dd>
+      <dt>Solution</dt><dd>Switchboard as an assembly: IEC 61439-1. Breaker up to 1000 V AC: IEC 60947-2. Contactor and starter: IEC 60947-4-1. Cable rated 1 kV: IEC 60502-1, its conductor sizes from IEC 60228, and in India the XLPE cable specification IS 7098 (Part 1):2025. Choosing and laying the cable: IEC 60364-5-52. Earthing and protective conductors: IEC 60364-5-54, with IS 3043 as the Indian earthing code. Fault current for the breaker rating: IEC 60909-0. Motor rating: IEC 60034-1, now the 2026 edition because the 2022 edition was withdrawn. Motor efficiency class: IEC 60034-30-1, since the motor is line operated and inside its 0.12 to 1000 kW range. Enclosure protection: IEC 60529.</dd>
+      <dt>Answer</dt><dd>13 entries in this list cover the feeder. IEC 60898-1 does not, because it is for household and similar breakers up to 125 A. IEC 60076-1 and IS 2026 (Part 1) only come in if a transformer is part of the job. IS 325 is withdrawn, so a motor spec that cites it should point to IS 12615:2011 instead.</dd>
+      <dt>Limitations</dt><dd>This list is a starting point, not a full schedule. A real project also follows the client specification, local electricity rules and standards that are not in this list.</dd>
+    </dl>
+    <p><button type="button" id="sq-feed" class="sq-btn">Show these 13 in the table</button></p>
+  </div>
+
+  <h2 id="recent">Editions that moved in 2025 and 2026</h2>
+  <p>Course notes and old specifications go stale quietly. These entries changed recently, so check any citation of them against the catalogue.</p>
+  <div class="sq-time">
+    <div><b>Mar 2026</b><span>IEC 60034-1:2022 withdrawn on 2026-03-13. The catalogue points to IEC 60034-1:2026.</span></div>
+    <div><b>Mar 2026</b><span>Corrected version of IEC 60947-4-1:2023 with corrigendum 1.</span></div>
+    <div><b>Jun 2026</b><span>IEC 60079-0 edition 8.0 published on 2026-06-16.</span></div>
+    <div><b>Jul 2026</b><span>IEC 60909-0 edition 3.0 published on 2026-07-23.</span></div>
+    <div><b>2026</b><span>ASME B31.1-2026 shown as the latest Power Piping edition.</span></div>
+    <div><b>2025</b><span>IS 7098 (Part 1):2025 replaces the 1988 XLPE cable specification. IEC 60034-30-1 edition 2.0 (2025-12-01) and IEC 61131-3 edition 4.0 (2025-05-22) published.</span></div>
+  </div>
+  <p>BIS also notes that standards published after 1 October 2025 sit on its new portal, so a recent IS may not show on the older Know Your Standards pages.</p>
+
+  <h2 id="how-checked">How this list was checked</h2>
+  <p>Each row comes from the publisher's own catalogue page: the IEC Webstore, ASME's Find Codes and Standards and the BIS Know Your Standards pages. Where the page reached us as a stored copy, the row gives that copy's date. Titles are as printed, with spaced separators written as commas, and one BIS typo ("LLow") corrected.</p>
+  <p>We left out anything we could not confirm. That means three ASME pages that returned a not found page (B31.3, B36.10M and BPVC Section VIII Division 1), an IS 1239 equivalence claim that clashed with its own page, and editions we could only guess. For tables that use these standards, see the <a href="/engineering-data/copper-cable-current-rating-table/">copper cable current rating table</a> (IEC 60364-5-52) and the <a href="/engineering-data/metric-bolt-size-chart/">metric bolt size chart</a>.</p>
+
+  <script type="application/json" id="sq-data" set:html={JSON.stringify(R.map((r) => ({ id: r.id, t: `${r.num} ${r.title} ${r.scope} ${r.disc} ${r.body}`.toLowerCase(), b: r.body, d: r.disc, s: r.status, f: !!r.feeder })))}></script>
+</Content>
+
+<style is:global>
+  .sq-bar { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0; }
+  .sq-bar label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; flex: 1 1 150px; min-width: 0; }
+  .sq-bar label.sq-wide { flex: 2 1 240px; }
+  .sq-bar input, .sq-bar select { font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid var(--ze-line); border-radius: 8px; background: #fff; min-width: 0; max-width: 100%; }
+  .sq-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .sq-meta p { margin: 0; font-size: 14px; }
+  .sq-btn { font: inherit; font-size: 14px; font-weight: 700; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--ze-navy); background: var(--ze-navy); color: #fff; cursor: pointer; }
+  .sq-btn2 { background: #fff; color: var(--ze-navy); }
+  .sq-list { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; max-height: 720px; overflow: auto; padding-right: 2px; }
+  .sq-item { border: 1px solid var(--ze-line); border-radius: 8px; background: #fff; }
+  .sq-item[hidden] { display: none; }
+  .sq-item summary { cursor: pointer; padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 15px; }
+  .sq-num { font-weight: 800; color: var(--ze-navy); }
+  .sq-ttl { flex: 1 1 100%; color: #334155; font-size: 14px; }
+  .sq-tag { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; color: #fff; }
+  .sq-iec { background: #1d4ed8; } .sq-asme { background: #7c2d12; } .sq-bis { background: #15803d; }
+  .sq-wd { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: #fee2e2; color: #b91c1c; }
+  .sq-body { padding: 0 12px 10px; font-size: 14px; border-top: 1px dashed var(--ze-line); }
+  .sq-body p { margin: 8px 0 0; }
+  .sq-hl { border-color: var(--ze-navy); box-shadow: inset 4px 0 0 var(--ze-navy); }
+  .sq-decode { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin: 12px 0; }
+  .sq-decode div { border: 1px solid var(--ze-line); border-radius: 10px; padding: 10px 14px; background: #f8fafc; }
+  .sq-decode b { color: var(--ze-navy); font-size: 15px; word-break: break-word; }
+  .sq-decode p { margin: 6px 0 0; font-size: 14px; }
+  .sq-eq td { font-size: 14px; }
+  .sq-fig { overflow-x: auto; }
+  @media (max-width: 640px) { .sq-fig svg { min-width: 640px; } }
+  .sq-time { border-left: 3px solid var(--ze-navy); margin: 12px 0; padding-left: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .sq-time div { display: flex; gap: 12px; font-size: 14px; }
+  .sq-time b { flex: 0 0 72px; color: var(--ze-navy); }
+</style>
+
+<script>
+  type D = { id: string; t: string; b: string; d: string; s: string; f: boolean };
+  const DATA: D[] = JSON.parse(document.getElementById('sq-data')!.textContent!);
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const q = $<HTMLInputElement>('sq-q'), b = $<HTMLSelectElement>('sq-b'), d = $<HTMLSelectElement>('sq-d'), s = $<HTMLSelectElement>('sq-s');
+  const items = new Map<string, HTMLElement>();
+  document.querySelectorAll<HTMLElement>('.sq-item').forEach((el) => items.set(el.dataset.id!, el));
+  let feederOnly = false;
+  const run = () => {
+    const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let n = 0;
+    for (const r of DATA) {
+      const ok = words.every((w) => r.t.includes(w)) && (!b.value || r.b === b.value) && (!d.value || r.d === d.value) && (!s.value || r.s === s.value) && (!feederOnly || r.f);
+      const el = items.get(r.id)!;
+      el.hidden = !ok;
+      el.classList.toggle('sq-hl', feederOnly && ok);
+      if (ok) n++;
+    }
+    $('sq-count').textContent = `Showing ${n} of ${DATA.length}${feederOnly ? ' (motor feeder set)' : ''}`;
+    $('sq-none').hidden = n > 0;
+  };
+  q.addEventListener('input', run);
+  [b, d, s].forEach((e) => e.addEventListener('change', run));
+  $('sq-reset').addEventListener('click', () => { q.value = ''; b.value = ''; d.value = ''; s.value = ''; feederOnly = false; run(); });
+  $('sq-feed').addEventListener('click', () => { q.value = ''; b.value = ''; d.value = ''; s.value = ''; feederOnly = true; run(); document.getElementById('finder')!.scrollIntoView({ behavior: 'smooth' }); });
+  run();
+</script>

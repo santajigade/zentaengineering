@@ -1,0 +1,342 @@
+---
+import Content from '../../layouts/Content.astro';
+
+// Ten original GATE ME style fluid mechanics problems. Every number in the solutions was checked in Python on 10 Dec 2026.
+// All fluid property values are given inside each problem statement, as in the GATE paper itself.
+const data = {
+  title: 'GATE ME Fluid Mechanics Practice Problems with Solutions',
+  description: 'Ten original GATE ME style fluid mechanics problems, from manometers to pipe friction and boundary layers, each solved step by step with a pipe flow checker.',
+  pubDate: new Date('2026-12-10'),
+  reviewedDate: new Date('2026-12-10'),
+  discipline: 'mechanical-engineering',
+  author: 'santaji-gadepatil',
+  faq: [
+    { q: 'Are these questions taken from past GATE papers?', a: 'No. All ten were written for this page in the style of GATE Mechanical Engineering MCQ and numerical answer questions. Past papers and the syllabus are published on the official website of the institute that organises GATE in a given year.' },
+    { q: 'Should I use the Haaland equation or the Moody chart in GATE?', a: 'Use whatever the question gives. Most GATE pipe questions state the friction factor directly. When they give roughness and Reynolds number instead, an explicit formula such as Haaland is quicker than reading a chart, and for Problem 7 it lands within about 1 % of the Colebrook value.' },
+  ],
+  references: [
+    { text: 'F. M. White, Fluid Mechanics, 8th ed., McGraw-Hill Education, 2016' },
+    { text: 'Y. A. Cengel and J. M. Cimbala, Fluid Mechanics: Fundamentals and Applications, 4th ed., McGraw-Hill Education, 2018' },
+    { text: 'S. E. Haaland, Simple and explicit formulas for the friction factor in turbulent pipe flow, Journal of Fluids Engineering, 105(1), 1983, pp. 89 to 90' },
+    { text: 'H. Schlichting and K. Gersten, Boundary-Layer Theory, 9th ed., Springer, 2017' },
+    { text: 'IIT Madras, GATE 2027 syllabus for Mechanical Engineering (ME)', url: 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/ME_GATE2027_Syllabus.pdf' },
+  ],
+};
+const headings = [
+  { depth: 2, slug: 'map', text: 'What each problem tests' },
+  { depth: 2, slug: 'still', text: 'Fluids at rest' },
+  { depth: 3, slug: 'p1', text: 'Problem 1: pipe pressure from a mercury U-tube' },
+  { depth: 3, slug: 'p2', text: 'Problem 2: thrust on a vertical sluice gate' },
+  { depth: 2, slug: 'moving', text: 'Mass, energy and momentum in moving fluid' },
+  { depth: 3, slug: 'p3', text: 'Problem 3: discharge through a venturimeter' },
+  { depth: 3, slug: 'p4', text: 'Problem 4: a jet chasing a moving plate' },
+  { depth: 3, slug: 'p10', text: 'Problem 5: acceleration in a stagnation flow' },
+  { depth: 2, slug: 'pipes', text: 'Where the head goes in a pipe' },
+  { depth: 3, slug: 'p5', text: 'Problem 6: oil in laminar flow' },
+  { depth: 3, slug: 'p6', text: 'Problem 7: water main with a rough wall' },
+  { depth: 3, slug: 'p7', text: 'Problem 8: most power down a long pipe' },
+  { depth: 2, slug: 'checker', text: 'Pipe flow checker' },
+  { depth: 2, slug: 'walls', text: 'Near the wall and in the model basin' },
+  { depth: 3, slug: 'p8', text: 'Problem 9: laminar boundary layer on a plate' },
+  { depth: 3, slug: 'p9', text: 'Problem 10: towing a ship model' },
+  { depth: 2, slug: 'exam-hall', text: 'Before you walk into the exam hall' },
+];
+---
+<Content data={data} type="Exam Prep" headings={headings} crumbs={[['Exam Prep', '/exam-prep/'], ['GATE ME fluid mechanics practice']]} chips={[{ label: 'GATE ME', cls: 'chip-navy', href: '/exam-prep/#gate' }]}>
+  <div class="key key-sa"><b class="key-t" style="color:var(--ze-navy)">What you get here</b>
+    <p>Ten original fluid mechanics problems written the way GATE Mechanical Engineering asks them: some multiple choice, most numerical answer. Every solution is hidden until you open it, and each one ends with a quicker route and the mistake that costs marks. A small pipe flow checker lets you test your own numbers.</p>
+  </div>
+
+  <p>Fluid mechanics rewards students who keep units straight and pick the right control volume. Most wrong answers in this subject come from a lost factor of g, a gauge reading taken the wrong way round, or a friction factor that belongs to a different regime.</p>
+  <p>Try each problem for about 3 minutes before you open the solution. Every value you need, including density, viscosity and g, is printed in the question, just as it is in the real paper. If a topic feels rusty, read <a href="/mechanical-engineering/bernoulli-equation/">Bernoulli's equation</a> or <a href="/mechanical-engineering/reynolds-number/">Reynolds number</a> first.</p>
+
+  <h2 id="map">What each problem tests</h2>
+  <p>The table shows what each problem tests, so you can jump straight to a weak topic. Type tells you whether it is set as a multiple choice question (MCQ) or a numerical answer type (NAT).</p>
+  <div class="table-wrap"><table class="gfm-map">
+    <thead><tr><th>No.</th><th>Topic</th><th>Type</th><th>Idea tested</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#p1">1</a></td><td>Manometry</td><td>NAT</td><td>Walking a pressure balance through two fluids</td></tr>
+      <tr><td><a href="#p2">2</a></td><td>Hydrostatic force</td><td>MCQ</td><td>Resultant force and centre of pressure</td></tr>
+      <tr><td><a href="#p3">3</a></td><td>Flow measurement</td><td>NAT</td><td>Continuity, Bernoulli and a differential manometer</td></tr>
+      <tr><td><a href="#p4">4</a></td><td>Momentum</td><td>NAT</td><td>Relative velocity and the mass that really hits the plate</td></tr>
+      <tr><td><a href="#p10">5</a></td><td>Kinematics</td><td>NAT</td><td>Continuity and convective acceleration</td></tr>
+      <tr><td><a href="#p5">6</a></td><td>Laminar pipe flow</td><td>NAT</td><td>Hagen Poiseuille pressure drop</td></tr>
+      <tr><td><a href="#p6">7</a></td><td>Turbulent pipe flow</td><td>NAT</td><td>Haaland friction factor, head loss and pump power</td></tr>
+      <tr><td><a href="#p7">8</a></td><td>Pipe power transmission</td><td>MCQ</td><td>The one third head loss condition</td></tr>
+      <tr><td><a href="#p8">9</a></td><td>Boundary layer</td><td>NAT</td><td>Blasius thickness and skin friction drag</td></tr>
+      <tr><td><a href="#p9">10</a></td><td>Similitude</td><td>NAT</td><td>Pi groups and Froude scaling</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="still">Fluids at rest</h2>
+  <p>Take g = 9.81 m/s² and water density 1000 kg/m³ in both problems.</p>
+
+  <h3 id="p1">Problem 1: pipe pressure from a mercury U-tube</h3>
+  <div class="gfm-q"><span class="gfm-tag">NAT</span>
+    <p>A simple U-tube manometer filled with mercury (specific gravity 13.6) is connected to a horizontal pipe carrying water. The water and mercury interface in the left limb is 0.15 m below the pipe centre. The open right limb shows the mercury surface 0.25 m above that interface. Find the gauge pressure at the pipe centre in kPa.</p>
+  </div>
+  <details class="gfm-sol"><summary>Show the worked solution</summary>
+    <div class="example"><div class="label">Solution</div><dl>
+      <dt>Step 1</dt><dd>Pick the horizontal level of the interface. Pressures at the same level in the same continuous fluid (mercury) are equal.</dd>
+      <dt>Step 2</dt><dd>Left side: p<sub>A</sub> + ρ<sub>w</sub>g(0.15). Right side: 0 + ρ<sub>m</sub>g(0.25), since the open limb is at atmospheric pressure.</dd>
+      <dt>Step 3</dt><dd>p<sub>A</sub> = 13 600 × 9.81 × 0.25 − 1000 × 9.81 × 0.15 = 33 354 − 1471.5 = 31 882.5 Pa.</dd>
+      <dt>Answer</dt><dd><strong>p<sub>A</sub> = 31.88 kPa gauge</strong> (3.25 m of water).</dd>
+      <dt>Shortcut</dt><dd>Work in metres of water: 13.6 × 0.25 − 0.15 = 3.25 m, then multiply by 9.81 kPa per metre.</dd>
+      <dt>Trap</dt><dd>Adding the water column instead of subtracting it gives 34.83 kPa. The water column sits on the pipe side, so it helps the pipe push down on the mercury.</dd>
+    </dl></div>
+  </details>
+
+  <h3 id="p2">Problem 2: thrust on a vertical sluice gate</h3>
+  <div class="gfm-q"><span class="gfm-tag">MCQ</span>
+    <p>A vertical rectangular gate 2 m wide and 3 m high holds back water. Its top edge is 1.5 m below the free surface. The resultant hydrostatic force and the depth of the centre of pressure below the free surface are:</p>
+    <ol class="gfm-opts" type="A"><li>132.4 kN at 3.00 m</li><li>176.6 kN at 3.00 m</li><li>176.6 kN at 3.25 m</li><li>264.9 kN at 3.25 m</li></ol>
+  </div>
+  <details class="gfm-sol"><summary>Show the worked solution</summary>
+    <div class="example"><div class="label">Solution</div><dl>
+      <dt>Step 1</dt><dd>Depth of the centroid: h̄ = 1.5 + 3/2 = 3.0 m. Area A = 2 × 3 = 6 m².</dd>
+      <dt>Step 2</dt><dd>F = ρgAh̄ = 1000 × 9.81 × 6 × 3.0 = 176 580 N.</dd>
+      <dt>Step 3</dt><dd>I<sub>G</sub> = bd³/12 = 2 × 27/12 = 4.5 m⁴. Centre of pressure h* = h̄ + I<sub>G</sub>/(Ah̄) = 3.0 + 4.5/18 = 3.25 m.</dd>
+      <dt>Answer</dt><dd><strong>Option C: 176.6 kN at 3.25 m.</strong></dd>
+      <dt>Shortcut</dt><dd>For a rectangle, I<sub>G</sub>/(Ah̄) simplifies to d²/(12h̄) = 9/36 = 0.25 m. The centre of pressure is always below the centroid.</dd>
+      <dt>Trap</dt><dd>Option B uses the centroid as the line of action. Option D uses the bottom depth 4.5 m instead of the centroid depth for the force.</dd>
+    </dl></div>
+  </details>
+
+  <h2 id="moving">Mass, energy and momentum in moving fluid</h2>
+
+  <h3 id="p3">Problem 3: discharge through a venturimeter</h3>
+  <div class="gfm-q"><span class="gfm-tag">NAT</span>
+    <p>A horizontal venturimeter with a 200 mm inlet and a 100 mm throat carries water. A differential manometer filled with mercury (specific gravity 13.6) reads 250 mm. Take the discharge coefficient as 0.98 and g = 9.81 m/s². Find the flow rate in litres per second.</p>
+  </div>
+  <figure class="anim gfm-fig">
+    <svg viewBox="0 0 640 300" role="img" aria-label="Horizontal venturimeter with a 200 mm inlet at section 1 and a 100 mm throat at section 2, water flowing left to right, and a mercury U-tube differential manometer below showing a 250 mm level difference, higher on the throat side" xmlns="http://www.w3.org/2000/svg" font-family="Open Sans, Arial, sans-serif">
+      <path d="M30 50 H170 L250 70 H300 L480 50 H610" fill="none" stroke="#0b2545" stroke-width="3"/>
+      <path d="M30 130 H170 L250 110 H300 L480 130 H610" fill="none" stroke="#0b2545" stroke-width="3"/>
+      <path d="M30 50 H170 L250 70 H300 L480 50 H610 V130 H480 L300 110 H250 L170 130 H30 Z" fill="#dbeafe" stroke="none"/>
+      <path d="M40 90 H600" stroke="#2a9d8f" stroke-width="3" fill="none"/>
+      <path class="anim-flow" d="M40 90 H600" stroke="#ffffff" stroke-width="3" fill="none"/>
+      <polygon points="600,90 588,84 588,96" fill="#2a9d8f"/>
+      <line x1="120" y1="40" x2="120" y2="140" stroke="#64748b" stroke-width="1" stroke-dasharray="4 3"/>
+      <line x1="275" y1="60" x2="275" y2="120" stroke="#64748b" stroke-width="1" stroke-dasharray="4 3"/>
+      <text x="120" y="28" font-size="16" text-anchor="middle" fill="#0b2545">1: D = 200 mm</text>
+      <text x="285" y="52" font-size="16" text-anchor="middle" fill="#0b2545">2: d = 100 mm</text>
+      <text x="545" y="158" font-size="16" text-anchor="middle" fill="#0b2545">Water, Q</text>
+      <path d="M120 130 V250 H275 V110" fill="none" stroke="#dbeafe" stroke-width="10" stroke-linejoin="round"/>
+      <path d="M120 200 V250 H275 V170" fill="none" stroke="#94a3b8" stroke-width="10" stroke-linejoin="round"/>
+      <path d="M113 130 V257 H282 V110 M127 130 V243 H268 V110" fill="none" stroke="#0b2545" stroke-width="1.5"/>
+      <line x1="300" y1="170" x2="330" y2="170" stroke="#c2410c" stroke-width="1.2"/>
+      <line x1="300" y1="200" x2="330" y2="200" stroke="#c2410c" stroke-width="1.2"/>
+      <line x1="130" y1="200" x2="300" y2="200" stroke="#c2410c" stroke-width="1" stroke-dasharray="3 3"/>
+      <line x1="320" y1="172" x2="320" y2="198" stroke="#c2410c" stroke-width="1.5"/>
+      <text x="340" y="191" font-size="16" fill="#c2410c">x = 250 mm</text>
+      <text x="200" y="288" font-size="16" text-anchor="middle" fill="#334155">Mercury, SG 13.6</text>
+      <text x="345" y="250" font-size="16" fill="#334155">h = x(13.6 − 1) = 3.15 m of water</text>
+    </svg>
+    <figcaption>Problem 3 setup. Pressure is higher at the inlet, so the mercury is pushed down on the inlet side and rises on the throat side.</figcaption>
+  </figure>
+  <details class="gfm-sol"><summary>Show the worked solution</summary>
+    <div class="example"><div class="label">Solution</div><dl>
+      <dt>Step 1</dt><dd>Convert the gauge reading to a head of the flowing liquid: h = x(S<sub>m</sub>/S<sub>w</sub> − 1) = 0.25 × 12.6 = 3.15 m of water.</dd>
+      <dt>Step 2</dt><dd>Areas: a<sub>1</sub> = π(0.2)²/4 = 0.031416 m², a<sub>2</sub> = π(0.1)²/4 = 0.0078540 m².</dd>
+      <dt>Step 3</dt><dd>Continuity plus Bernoulli give Q<sub>th</sub> = a<sub>1</sub>a<sub>2</sub>√(2gh)/√(a<sub>1</sub>² − a<sub>2</sub>²) = 0.0081116 × 7.8615 = 0.063769 m³/s.</dd>
+      <dt>Step 4</dt><dd>Q = C<sub>d</sub>Q<sub>th</sub> = 0.98 × 0.063769 = 0.062494 m³/s.</dd>
+      <dt>Answer</dt><dd><strong>Q = 62.5 L/s</strong></dd>
+      <dt>Shortcut</dt><dd>With a diameter ratio of 2, a<sub>1</sub>/a<sub>2</sub> = 4, so Q<sub>th</sub> = a<sub>2</sub>√(2gh)/√(1 − 1/16) = a<sub>2</sub>√(2gh) × 1.0328.</dd>
+      <dt>Trap</dt><dd>Using h = 13.6 × 0.25 = 3.4 m ignores the water standing above the mercury in both limbs. It gives 64.9 L/s.</dd>
+    </dl></div>
+  </details>
+
+  <h3 id="p4">Problem 4: a jet chasing a moving plate</h3>
+  <div class="gfm-q"><span class="gfm-tag">NAT</span>
+    <p>A water jet 50 mm in diameter leaves a nozzle at 30 m/s and strikes a flat plate held normal to the jet. The plate moves away from the nozzle at 10 m/s. Take water density as 1000 kg/m³. Find the force on the plate in newtons and the work done on it per second.</p>
+  </div>
+  <details class="gfm-sol"><summary>Show the worked solution</summary>
+    <div class="example"><div class="label">Solution</div><dl>
+      <dt>Step 1</dt><dd>Jet area a = π(0.05)²/4 = 0.0019635 m². Speed of the jet relative to the plate: V − u = 20 m/s.</dd>
+      <dt>Step 2</dt><dd>Only the mass ρa(V − u) reaches the plate each second, and it loses all its relative velocity along the jet axis. F = ρa(V − u)² = 1000 × 0.0019635 × 400 = 785.4 N.</dd>
+      <dt>Step 3</dt><dd>Work done per second = Fu = 785.4 × 10 = 7854 W.</dd>
+      <dt>Answer</dt><dd><strong>F = 785.4 N, power 7.85 kW</strong></dd>
+      <dt>Shortcut</dt><dd>Here u = V/3, which is the plate speed for maximum efficiency for a single plate. That efficiency is 8/27 = 29.6 % of the jet's kinetic energy per second (26.5 kW).</dd>
+      <dt>Trap</dt><dd>Writing ρaV(V − u) treats every kilogram leaving the nozzle as hitting the plate. That is true for a series of plates on a wheel, not for a single plate, and gives 1178 N.</dd>
+    </dl></div>
+  </details>
+
+  <h3 id="p10">Problem 5: acceleration in a stagnation flow</h3>
+  <div class="gfm-q"><span class="gfm-tag">NAT</span>
+    <p>A steady two dimensional flow has u = 2x and v = −2y (velocities in m/s, x and y in metres). Check that it is a possible incompressible flow and find the magnitude of the acceleration at the point (1, 2) in m/s².</p>
+  </div>
+  <details class="gfm-sol"><summary>Show the worked solution</summary>
+    <div class="example"><div class="label">Solution</div><dl>
+      <dt>Step 1</dt><dd>Continuity: ∂u/∂x + ∂v/∂y = 2 − 2 = 0. The flow satisfies incompressible continuity everywhere.</dd>
+      <dt>Step 2</dt><dd>The flow is steady, so only the convective terms remain. a<sub>x</sub> = u ∂u/∂x + v ∂u/∂y = (2x)(2) + 0 = 4x = 4 m/s².</dd>
+      <dt>Step 3</dt><dd>a<sub>y</sub> = u ∂v/∂x + v ∂v/∂y = 0 + (−2y)(−2) = 4y = 8 m/s².</dd>
+      <dt>Answer</dt><dd><strong>|a| = √(4² + 8²) = 8.94 m/s²</strong></dd>
+      <dt>Shortcut</dt><dd>For u = kx, v = −ky, the acceleration is simply k²(x, y), so |a| = k² × distance from the origin = 4 × √5.</dd>
+      <dt>Trap</dt><dd>Steady does not mean zero acceleration. A particle speeds up along x and slows down along y as it moves, even though the field never changes with time.</dd>
+    </dl></div>
+  </details>
+
+  <h2 id="pipes">Where the head goes in a pipe</h2>
+  <p>All three pipe problems use the Darcy form h<sub>f</sub> = f(L/D)(V²/2g), where f is the Darcy friction factor. In laminar flow f = 64/Re. In turbulent flow the Haaland equation gives f directly: 1/√f = −1.8 log<sub>10</sub>[(ε/D/3.7)<sup>1.11</sup> + 6.9/Re].</p>
+
+  <h3 id="p5">Problem 6: oil in laminar flow</h3>
+  <div class="gfm-q"><span class="gfm-tag">NAT</span>
+    <p>Oil of density 900 kg/m³ and dynamic viscosity 0.27 Pa·s flows at 2 L/s through a horizontal pipe of 50 mm diameter and 100 m length. Find the pressure drop in kPa.</p>
+  </div>
+  <details class="gfm-sol"><summary>Show the worked solution</summary>
+    <div class="example"><div class="label">Solution</div><dl>
+      <dt>Step 1</dt><dd>Mean velocity V = Q/A = 0.002/0.0019635 = 1.0186 m/s.</dd>
+      <dt>Step 2</dt><dd>Check the regime: Re = ρVD/μ = 900 × 1.0186 × 0.05/0.27 = 169.8. That is far below 2000, so the flow is laminar.</dd>
+      <dt>Step 3</dt><dd>Hagen Poiseuille: Δp = 32μVL/D² = 32 × 0.27 × 1.0186 × 100/0.0025 = 352 025 Pa.</dd>
+      <dt>Answer</dt><dd><strong>Δp = 352.0 kPa</strong> (39.9 m of oil)</dd>
+      <dt>Shortcut</dt><dd>The Darcy route gives the same number: f = 64/169.8 = 0.3770, and f(L/D)(ρV²/2) = 352.0 kPa. Use whichever form you remember better.</dd>
+      <dt>Trap</dt><dd>Using 16/Re gives the Fanning factor. Put it into the Darcy formula and the answer is four times too small.</dd>
+    </dl></div>
+  </details>
+
+  <h3 id="p6">Problem 7: water main with a rough wall</h3>
+  <div class="gfm-q"><span class="gfm-tag">NAT</span>
+    <p>Water (kinematic viscosity 1.0 × 10⁻⁶ m²/s, density 1000 kg/m³) flows at 2 m/s through a 500 m long steel pipe of 150 mm diameter with wall roughness ε = 0.045 mm. Using the Haaland equation, find the friction head loss in metres and the pumping power needed to overcome it in kW. Take g = 9.81 m/s².</p>
+  </div>
+  <details class="gfm-sol"><summary>Show the worked solution</summary>
+    <div class="example"><div class="label">Solution</div><dl>
+      <dt>Step 1</dt><dd>Re = VD/ν = 2 × 0.15/10⁻⁶ = 300 000, turbulent. Relative roughness ε/D = 0.045/150 = 0.0003.</dd>
+      <dt>Step 2</dt><dd>Haaland: (0.0003/3.7)<sup>1.11</sup> + 6.9/300 000 gives 1/√f = 7.715, so f = 0.01680.</dd>
+      <dt>Step 3</dt><dd>h<sub>f</sub> = f(L/D)(V²/2g) = 0.01680 × 3333.3 × 0.20387 = 11.42 m.</dd>
+      <dt>Step 4</dt><dd>Q = 2 × π(0.15)²/4 = 0.035343 m³/s. Power = ρgQh<sub>f</sub> = 1000 × 9.81 × 0.035343 × 11.42 = 3959 W.</dd>
+      <dt>Answer</dt><dd><strong>h<sub>f</sub> = 11.4 m, power 3.96 kW</strong></dd>
+      <dt>Shortcut</dt><dd>Solving the implicit Colebrook equation instead gives f = 0.01697, only 1 % higher, so h<sub>f</sub> = 11.54 m. Both fall inside a normal answer range.</dd>
+      <dt>Trap</dt><dd>Entering ε in millimetres and D in metres gives ε/D = 0.3, an absurdly rough pipe. Keep both in the same unit before you divide.</dd>
+    </dl></div>
+  </details>
+
+  <h3 id="p7">Problem 8: most power down a long pipe</h3>
+  <div class="gfm-q"><span class="gfm-tag">MCQ</span>
+    <p>A 2000 m long pipe of 300 mm diameter carries water from a reservoir to a turbine. The total head at the pipe inlet is 100 m and the Darcy friction factor is 0.02. When the power delivered at the outlet is the largest it can be, the flow rate and the power are closest to:</p>
+    <ol class="gfm-opts" type="A"><li>0.157 m³/s and 102 kW</li><li>0.157 m³/s and 154 kW</li><li>0.272 m³/s and 177 kW</li><li>0.222 m³/s and 145 kW</li></ol>
+  </div>
+  <details class="gfm-sol"><summary>Show the worked solution</summary>
+    <div class="example"><div class="label">Solution</div><dl>
+      <dt>Step 1</dt><dd>Power at the outlet is P = ρgQ(H − h<sub>f</sub>) with h<sub>f</sub> proportional to Q². Setting dP/dQ = 0 gives h<sub>f</sub> = H/3 = 33.33 m.</dd>
+      <dt>Step 2</dt><dd>V = √(2gDh<sub>f</sub>/(fL)) = √(2 × 9.81 × 0.3 × 33.33/(0.02 × 2000)) = 2.2147 m/s.</dd>
+      <dt>Step 3</dt><dd>Q = 2.2147 × π(0.3)²/4 = 0.15655 m³/s. P = 1000 × 9.81 × 0.15655 × 66.67 = 102 383 W.</dd>
+      <dt>Answer</dt><dd><strong>Option A: 0.157 m³/s and 102 kW</strong>, with a transmission efficiency of 66.7 %.</dd>
+      <dt>Shortcut</dt><dd>Remember the pair: at maximum power the pipe wastes one third of the head and delivers two thirds, so the efficiency is fixed at 2/3.</dd>
+      <dt>Trap</dt><dd>Option B multiplies by the full 100 m head. That is the power at the pipe inlet, not what reaches the turbine.</dd>
+    </dl></div>
+  </details>
+
+  <h2 id="checker">Pipe flow checker</h2>
+  <p>Enter your own pipe and fluid. The checker works out the Reynolds number, picks 64/Re below Re = 2000 or the Haaland equation above 4000, and gives the friction head loss. Between 2000 and 4000 it warns you that the flow is transitional and no single answer holds. The starting values are those of Problem 7.</p>
+  <div class="gfm-tool" id="gfm-tool">
+    <div class="gfm-grid">
+      <label>Diameter D, mm <input id="gfm-d" type="number" min="1" step="any" value="150" /></label>
+      <label>Mean velocity V, m/s <input id="gfm-v" type="number" min="0.001" step="any" value="2" /></label>
+      <label>Length L, m <input id="gfm-l" type="number" min="0.01" step="any" value="500" /></label>
+      <label>Roughness ε, mm <input id="gfm-e" type="number" min="0" step="any" value="0.045" /></label>
+      <label>Kinematic viscosity ν, m²/s <input id="gfm-nu" type="number" min="0" step="any" value="0.000001" /></label>
+    </div>
+    <div class="gfm-out" id="gfm-out" aria-live="polite"></div>
+  </div>
+
+  <h2 id="walls">Near the wall and in the model basin</h2>
+
+  <h3 id="p8">Problem 9: laminar boundary layer on a plate</h3>
+  <div class="gfm-q"><span class="gfm-tag">NAT</span>
+    <p>Air (kinematic viscosity 1.5 × 10⁻⁵ m²/s, density 1.2 kg/m³) flows at 3 m/s along a smooth flat plate 1 m long and 0.5 m wide. Take the critical Reynolds number as 5 × 10⁵. Using the Blasius solution, find the boundary layer thickness at the trailing edge in mm and the skin friction drag on one side of the plate.</p>
+  </div>
+  <details class="gfm-sol"><summary>Show the worked solution</summary>
+    <div class="example"><div class="label">Solution</div><dl>
+      <dt>Step 1</dt><dd>Re<sub>L</sub> = UL/ν = 3 × 1/(1.5 × 10⁻⁵) = 200 000. That is below 5 × 10⁵, so the layer is laminar over the whole plate.</dd>
+      <dt>Step 2</dt><dd>δ = 5.0L/√Re<sub>L</sub> = 5 × 1/447.21 = 0.01118 m = 11.18 mm.</dd>
+      <dt>Step 3</dt><dd>Average drag coefficient C<sub>D</sub> = 1.328/√Re<sub>L</sub> = 0.0029695.</dd>
+      <dt>Step 4</dt><dd>F = C<sub>D</sub> × ½ρU² × A = 0.0029695 × 0.5 × 1.2 × 9 × 0.5 = 0.00802 N.</dd>
+      <dt>Answer</dt><dd><strong>δ = 11.2 mm, drag 8.02 mN on one side</strong></dd>
+      <dt>Shortcut</dt><dd>Thickness grows as √x, so at mid length δ = 11.18/√2 = 7.91 mm. Some textbooks use 4.91 instead of 5.0, which gives 10.98 mm; check which constant the question states.</dd>
+      <dt>Trap</dt><dd>Using the local coefficient 0.664/√Re instead of the plate average 1.328/√Re halves the drag. Drag on the whole plate needs the average value.</dd>
+    </dl></div>
+  </details>
+
+  <h3 id="p9">Problem 10: towing a ship model</h3>
+  <div class="gfm-q"><span class="gfm-tag">NAT</span>
+    <p>(a) The drag force F on a sphere depends on fluid density ρ, velocity V, diameter D and viscosity μ. How many independent dimensionless groups describe this? (b) A 1:25 scale ship model is tested in the same water under Froude similarity. The ship is to sail at 10 m/s, and the model's wave resistance is measured as 20 N. Find the model speed and the predicted wave resistance of the ship in kN.</p>
+  </div>
+  <details class="gfm-sol"><summary>Show the worked solution</summary>
+    <div class="example"><div class="label">Solution</div><dl>
+      <dt>Part a</dt><dd>Five variables (F, ρ, V, D, μ) and three basic dimensions (M, L, T). Buckingham pi gives 5 − 3 = 2 groups, for example F/(ρV²D²) and ρVD/μ.</dd>
+      <dt>Step 1</dt><dd>Equal Froude numbers, V/√(gL), with the same g: V<sub>m</sub> = V<sub>p</sub>/√25 = 10/5 = 2 m/s.</dd>
+      <dt>Step 2</dt><dd>Same fluid, so force scales as ρL²V² = L² × L = L³. F<sub>p</sub> = 20 × 25³ = 20 × 15 625 = 312 500 N.</dd>
+      <dt>Answer</dt><dd><strong>(a) 2 groups. (b) Model speed 2 m/s, ship wave resistance 312.5 kN.</strong></dd>
+      <dt>Shortcut</dt><dd>Under Froude scaling with the same fluid, velocity scales as L<sup>0.5</sup>, time as L<sup>0.5</sup>, force as L<sup>3</sup> and power as L<sup>3.5</sup>.</dd>
+      <dt>Trap</dt><dd>Matching Reynolds number too would need a model speed of 250 m/s in the same water, which no towing tank can do. That is why ship tests match Froude number and correct the friction part separately.</dd>
+    </dl></div>
+  </details>
+
+  <h2 id="exam-hall">Before you walk into the exam hall</h2>
+  <p>Go back over the problems you got wrong and ask which of these slipped. Each one appeared as a trap above.</p>
+  <ul class="gfm-check">
+    <li>Manometer: start at one point, add pressure going down, subtract going up, and finish at the other point.</li>
+    <li>Differential manometer: the head is x(S<sub>m</sub>/S − 1), not xS<sub>m</sub>.</li>
+    <li>Moving plate or vane: the force uses the relative velocity, and the mass rate depends on one plate or many.</li>
+    <li>Pipe friction: confirm Darcy or Fanning before you use the number, and check the regime from Re first.</li>
+    <li>Boundary layer: local coefficient for wall shear at a point, average coefficient for total drag.</li>
+    <li>Model tests: decide which number must match (Froude for free surface waves, Reynolds for closed conduits) before you scale anything.</li>
+  </ul>
+  <p>For more practice, try the <a href="/exam-prep/gate-mechanical-mock-test/">GATE Mechanical mock test</a> under time pressure. The pump side of the syllabus is covered in <a href="/mechanical-engineering/centrifugal-pump-working-principle/">how a centrifugal pump works</a> and <a href="/mechanical-engineering/pump-cavitation-and-npsh/">pump cavitation and NPSH</a>. Venturi and orifice meters from the instrument side are explained in <a href="/instrumentation-control/bernoulli-equation-flow-measurement/">Bernoulli's equation in flow measurement</a>. The syllabus itself is in the <a href="https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/ME_GATE2027_Syllabus.pdf" rel="noopener" target="_blank">GATE 2027 ME syllabus PDF</a> from IIT Madras.</p>
+
+  <script>
+    const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+    const out = document.getElementById('gfm-out')!;
+    const fmt = (x: number, n = 4) => (Math.abs(x) >= 1e5 ? Math.round(x).toLocaleString('en-US') : Number(x.toPrecision(n)).toString());
+    function calc() {
+      const D = parseFloat($('gfm-d').value) / 1000;
+      const V = parseFloat($('gfm-v').value);
+      const L = parseFloat($('gfm-l').value);
+      const e = parseFloat($('gfm-e').value) / 1000;
+      const nu = parseFloat($('gfm-nu').value);
+      if (!(D > 0 && V > 0 && L > 0 && e >= 0 && nu > 0)) { out.innerHTML = '<p class="gfm-warn">Enter positive values in every box.</p>'; return; }
+      const Re = (V * D) / nu;
+      const hv = (V * V) / (2 * 9.81);
+      let f = NaN; let regime = '';
+      if (Re < 2000) { f = 64 / Re; regime = 'Laminar, f = 64/Re'; }
+      else if (Re > 4000) { const a = Math.pow(e / D / 3.7, 1.11) + 6.9 / Re; f = Math.pow(-1.8 * Math.log10(a), -2); regime = 'Turbulent, Haaland equation'; }
+      else { regime = 'Transitional (2000 to 4000): no reliable friction factor'; }
+      const rows = [
+        ['Reynolds number', fmt(Re)],
+        ['Regime', regime],
+        ['Relative roughness ε/D', fmt(e / D, 3)],
+        ['Velocity head V²/2g', fmt(hv) + ' m'],
+      ];
+      if (!isNaN(f)) { rows.push(['Darcy friction factor f', fmt(f)]); rows.push(['Friction head loss h<sub>f</sub>', fmt(f * (L / D) * hv) + ' m']); }
+      out.innerHTML = '<dl class="gfm-res">' + rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('') + '</dl>';
+    }
+    ['gfm-d', 'gfm-v', 'gfm-l', 'gfm-e', 'gfm-nu'].forEach((id) => $(id).addEventListener('input', calc));
+    calc();
+  </script>
+</Content>
+
+<style is:global>
+  .gfm-map td:first-child { font-weight: 700; }
+  .gfm-q { position: relative; border: 1px solid var(--ze-line); border-top: 4px solid var(--ze-navy); border-radius: 10px; padding: 14px 16px 6px; background: #f8fafc; margin: 10px 0 8px; }
+  .gfm-q p { margin: 0 0 10px; }
+  .gfm-tag { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .06em; color: #fff; background: #2a9d8f; border-radius: 6px; padding: 2px 8px; margin-bottom: 8px; }
+  .gfm-opts { margin: 0 0 10px; padding-left: 1.6em; }
+  .gfm-opts li { margin: 2px 0; }
+  .gfm-sol { margin: 0 0 22px; }
+  .gfm-sol > summary { display: inline-block; cursor: pointer; font-weight: 700; font-size: 15px; color: #fff; background: var(--ze-navy); border-radius: 8px; padding: 7px 14px; list-style: none; }
+  .gfm-sol > summary::-webkit-details-marker { display: none; }
+  .gfm-sol[open] > summary { background: #475569; margin-bottom: 10px; }
+  .gfm-sol[open] > summary::after { content: " (hide)"; font-weight: 600; }
+  .gfm-fig svg { width: 100%; height: auto; max-width: 640px; display: block; margin: 0 auto; }
+  .gfm-tool { border: 2px solid var(--ze-navy); border-radius: 12px; padding: 16px; background: #fff; margin: 12px 0 20px; }
+  .gfm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px 14px; }
+  .gfm-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; color: var(--ze-navy); }
+  .gfm-grid input { font: inherit; font-size: 16px; padding: 7px 9px; border: 1px solid var(--ze-line); border-radius: 8px; width: 100%; box-sizing: border-box; }
+  .gfm-out { margin-top: 14px; }
+  .gfm-res { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 14px; margin: 0; background: #f0fdfa; border-radius: 8px; padding: 12px 14px; }
+  .gfm-res dt { font-weight: 600; color: #334155; }
+  .gfm-res dd { margin: 0; font-weight: 700; color: var(--ze-navy); }
+  .gfm-warn { color: #b91c1c; font-weight: 600; margin: 0; }
+  .gfm-check li { margin: 4px 0; }
+  @media (max-width: 480px) { .gfm-res { grid-template-columns: minmax(0, 1fr); } .gfm-res dd { margin-bottom: 6px; } }
+</style>

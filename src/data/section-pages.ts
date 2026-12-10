@@ -7,6 +7,8 @@ export const EXAM_PREP_PAGES: SectionPage[] = [
   { href: '/exam-prep/ese-electrical-machines-practice-solutions/', title: 'ESE Electrical Machines Practice Problems with Solutions', sub: '8 original problems on transformers, induction, DC and synchronous machines', date: '2026-12-08', group: 'ese-psu' },
   { href: '/exam-prep/diploma-strength-of-materials-question-bank/', title: 'Diploma Strength of Materials Question Bank with Worked Answers', sub: '16 original questions with worked answers, from stress and strain to torsion and thin cylinders', date: '2026-12-09', group: 'diploma-iti' },
   { href: '/exam-prep/gate-mechanical-mock-test/', title: 'GATE Mechanical Engineering Mock Test: 20 Questions, Timed', sub: '45 minute timed test, 11 MCQ and 9 NAT, negative marking, subject scores and worked solutions', date: '2026-12-09', group: 'mock-tests' },
+  { href: '/exam-prep/gate-fluid-mechanics-practice-solutions/', title: 'GATE ME Fluid Mechanics Practice Problems with Solutions', sub: '10 original MCQ and NAT problems, from manometers to pipe friction, boundary layers and model tests, with a pipe flow checker', date: '2026-12-10', group: 'gate' },
+  { href: '/exam-prep/engineering-exam-calendar-2027/', title: 'Engineering Exam Calendar 2027: GATE, ESE and Geo-Scientist Dates', sub: 'Official GATE 2027 and UPSC ESE 2027 dates with live countdown, patterns side by side and a backward study plan', date: '2026-12-10', group: 'calendar' },
 ];
 
 export const DATA_PAGES: SectionPage[] = [
@@ -14,6 +16,7 @@ export const DATA_PAGES: SectionPage[] = [
   { href: '/engineering-data/copper-cable-current-rating-table/', title: 'Copper Cable Current Rating Table (IEC 60364-5-52)', sub: '1.5 to 300 mm², PVC and XLPE, live derating and size finder', date: '2026-12-08', group: 'electrical' },
   { href: '/engineering-data/metric-bolt-size-chart/', title: 'Metric Bolt Size Chart: Proof Load, Tensile Load and Torque', sub: 'M3 to M36 coarse, classes 4.6 to 12.9, unit switching, preload and torque tool, bolt finder', date: '2026-12-09', group: 'mechanical' },
   { href: '/engineering-data/engineering-unit-converter-and-constants/', title: 'Engineering Unit Converter and CODATA 2022 Constants', sub: '129 units in 14 quantities with NIST factors, 39 constants with copy', date: '2026-12-09', group: 'units' },
+  { href: '/engineering-data/engineering-standards-quick-reference/', title: 'Engineering Standards Quick Reference: IS, IEC and ASME', sub: '35 IEC, ASME and IS standards with editions, status, search, filters and IS to IEC equivalents', date: '2026-12-10', group: 'standards' },
 ];
 
 // Toolkits and Ebooks (owner plan 7 Dec 2026): real items only, listed on /toolkits/ and in the sitemap.

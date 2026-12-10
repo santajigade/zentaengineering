@@ -141,7 +141,7 @@ export const MAIN_NAV: NavItem[] = [
     { label: 'ESE and PSU', href: '/exam-prep/#ese-psu', sub: 'Worked practice sets' },
     { label: 'Diploma and ITI', href: '/exam-prep/#diploma-iti', sub: 'Subject question banks' },
     { label: 'Mock Tests', href: '/exam-prep/#mock-tests', sub: 'Timed tests with score' },
-    { label: 'Exam Calendar', href: '/exam-prep/#calendar', sub: 'Dates, patterns, cut-offs', soon: true },
+    { label: 'Exam Calendar', href: '/exam-prep/#calendar', sub: 'GATE and ESE 2027 dates, patterns' },
   ] },
   { label: 'Interview Questions', href: '/interview-questions/' },
   { label: 'Engineering Data', href: '/engineering-data/', isNew: true, children: [
@@ -150,7 +150,7 @@ export const MAIN_NAV: NavItem[] = [
     { label: 'Mechanical', href: '/engineering-data/#mechanical', sub: 'Metric bolts, proof loads, torque' },
     { label: 'Units and Constants', href: '/engineering-data/#units', sub: 'Conversions, physical constants' },
     { label: 'Symbols', href: '/engineering-data/#symbols', sub: 'Electrical, P&ID, welding, GD&T', soon: true },
-    { label: 'Standards', href: '/engineering-data/#standards', sub: 'IS, IEC, ASME quick reference', soon: true },
+    { label: 'Standards', href: '/engineering-data/#standards', sub: 'IS, IEC, ASME quick reference' },
   ] },
   { label: 'Projects and Tools', href: '/projects/', children: [
     { label: 'Engineering Projects', href: '/projects/', sub: 'Build guides with components list' },

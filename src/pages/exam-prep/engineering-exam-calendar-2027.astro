@@ -1,0 +1,232 @@
+---
+import Content from '../../layouts/Content.astro';
+
+// Every date and pattern value below was read on 10 Dec 2026 from the official pages listed in references
+// (GATE 2027 site of IIT Madras, UPSC ESE 2027 notice, UPSC calendar 2027). Nothing else is used.
+const GATE_DATES = 'https://gate2027.iitm.ac.in/important_dates';
+const GATE_PATTERN = 'https://gate2027.iitm.ac.in/question_paper_pattern';
+const ESE_NOTICE = 'https://www.upsc.gov.in/uploads/2026/09/Notif-ESEP-2027-Engl-160926.pdf';
+const UPSC_CAL = 'https://upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf';
+
+type Ev = { exam: 'gate' | 'ese' | 'geo'; start: string; end?: string; what: string; kind: 'window' | 'exam' | 'notice' | 'result'; src: string; srcName: string };
+const EVENTS: Ev[] = [
+  { exam: 'gate', start: '2026-09-02', what: 'GATE 2027 online application (GOAPS) opened', kind: 'window', src: GATE_DATES, srcName: 'GATE 2027 important dates' },
+  { exam: 'geo', start: '2026-09-02', end: '2026-09-22', what: 'Combined Geo-Scientist 2027 notification and last date for applications', kind: 'window', src: UPSC_CAL, srcName: 'UPSC calendar 2027' },
+  { exam: 'ese', start: '2026-09-16', end: '2026-10-06', what: 'ESE 2027 application window (closed 6 Oct 2026 at 6:00 PM)', kind: 'window', src: ESE_NOTICE, srcName: 'UPSC ESE 2027 notice' },
+  { exam: 'gate', start: '2026-10-05', what: 'GATE 2027 regular registration closed (no late fee)', kind: 'window', src: GATE_DATES, srcName: 'GATE 2027 important dates' },
+  { exam: 'gate', start: '2026-10-12', what: 'GATE 2027 extended registration closed (with late fee)', kind: 'window', src: GATE_DATES, srcName: 'GATE 2027 important dates' },
+  { exam: 'gate', start: '2026-10-15', end: '2026-10-16', what: 'GATE 2027 special window with late fee (10:30 AM to 10:29 AM next day)', kind: 'window', src: GATE_DATES, srcName: 'GATE 2027 important dates' },
+  { exam: 'gate', start: '2026-11-10', end: '2026-11-14', what: 'GATE 2027 data correction window (candidate request, with fee)', kind: 'window', src: GATE_DATES, srcName: 'GATE 2027 important dates' },
+  { exam: 'gate', start: '2026-10-14', end: '2026-11-30', what: 'GATE 2027 rectification of scrutiny defects (no fee)', kind: 'window', src: GATE_DATES, srcName: 'GATE 2027 important dates' },
+  { exam: 'gate', start: '2027-01-04', what: 'GATE 2027 exam city allotment notified', kind: 'notice', src: GATE_DATES, srcName: 'GATE 2027 important dates' },
+  { exam: 'geo', start: '2027-01-10', what: 'Combined Geo-Scientist (Preliminary) Examination 2027, 1 day', kind: 'exam', src: UPSC_CAL, srcName: 'UPSC calendar 2027' },
+  { exam: 'ese', start: '2027-01-31', what: 'ESE 2027 Preliminary (Stage I), 1 day', kind: 'exam', src: ESE_NOTICE, srcName: 'UPSC ESE 2027 notice' },
+  { exam: 'gate', start: '2027-02-06', end: '2027-02-07', what: 'GATE 2027 exam, week 1', kind: 'exam', src: GATE_DATES, srcName: 'GATE 2027 important dates' },
+  { exam: 'gate', start: '2027-02-13', end: '2027-02-14', what: 'GATE 2027 exam, week 2', kind: 'exam', src: GATE_DATES, srcName: 'GATE 2027 important dates' },
+  { exam: 'gate', start: '2027-02-20', end: '2027-02-21', what: 'GATE 2027 exam, week 3', kind: 'exam', src: GATE_DATES, srcName: 'GATE 2027 important dates' },
+  { exam: 'gate', start: '2027-03-19', what: 'GATE 2027 results', kind: 'result', src: GATE_DATES, srcName: 'GATE 2027 important dates' },
+  { exam: 'ese', start: '2027-06-18', what: 'ESE 2027 Main (Stage II), 1 day', kind: 'exam', src: ESE_NOTICE, srcName: 'UPSC ESE 2027 notice' },
+  { exam: 'geo', start: '2027-06-19', what: 'Combined Geo-Scientist (Main) Examination 2027, 2 days', kind: 'exam', src: UPSC_CAL, srcName: 'UPSC calendar 2027' },
+].sort((a, b) => a.start.localeCompare(b.start)) as Ev[];
+
+const EXAM_NAME = { gate: 'GATE 2027', ese: 'ESE 2027', geo: 'Geo-Scientist 2027' };
+const KIND_NAME = { window: 'Application', exam: 'Exam', notice: 'Notice', result: 'Result' };
+const fmt = (s: string) => new Date(s + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const span = (e: Ev) => (e.end ? `${fmt(e.start)} to ${fmt(e.end)}` : fmt(e.start));
+
+const data = {
+  title: 'Engineering Exam Calendar 2027: GATE, ESE and Geo-Scientist Dates',
+  description: 'GATE 2027 and UPSC ESE 2027 dates with live countdown, exam pattern side by side and a backward study plan, every date linked to its official source.',
+  pubDate: new Date('2026-12-10'),
+  reviewedDate: new Date('2026-12-10'),
+  discipline: 'mechanical-engineering',
+  author: 'santaji-gadepatil',
+  faq: [
+    { q: 'Can I still apply for GATE 2027 or ESE 2027?', a: 'No. The GATE 2027 site says application registration is closed, and the ESE 2027 window closed on 6 October 2026 at 6:00 PM. The last GATE window was the special late fee window of 15 and 16 October 2026.' },
+    { q: 'On which day is my GATE 2027 paper?', a: 'The exams run over three weekends: 6 and 7, 13 and 14, and 20 and 21 February 2027. The paper and session for each test paper are fixed by the organising institute, so check the GATE 2027 site and your admit card. Admit card dates were still marked TBA when we checked.' },
+    { q: 'Why does this page not list cut-offs?', a: 'Neither the GATE 2027 site nor the UPSC ESE 2027 notice that we read gives cut-off marks for 2027, so we do not show any. We only publish values the exam bodies have stated.' },
+  ],
+  references: [
+    { text: 'IIT Madras, GATE 2027 Important Dates (read 10 Dec 2026)', url: GATE_DATES },
+    { text: 'IIT Madras, GATE 2027 Question Paper Pattern (read 10 Dec 2026)', url: GATE_PATTERN },
+    { text: 'IIT Madras, GATE 2027 Mechanical Engineering (ME) syllabus', url: 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/ME_GATE2027_Syllabus.pdf' },
+    { text: 'UPSC, Examination Notice No. 02/2027-ENGG., Engineering Services (Preliminary) Examination 2027, dated 16.09.2026', url: ESE_NOTICE },
+    { text: 'UPSC, Programme of Examinations and Recruitment Tests, Calendar 2027 (as on 20.05.2026)', url: UPSC_CAL },
+  ],
+};
+const headings = [
+  { depth: 2, slug: 'timeline', text: 'Every 2027 date on one timeline' },
+  { depth: 2, slug: 'gate-vs-ese', text: 'GATE and ESE papers side by side' },
+  { depth: 2, slug: 'backwards', text: 'Planning 58 days back from 6 February' },
+  { depth: 2, slug: 'clash', text: 'Writing both ESE and GATE in 2027' },
+  { depth: 2, slug: 'where-checked', text: 'Where each date comes from' },
+];
+---
+<Content data={data} type="Exam Prep" headings={headings} crumbs={[['Exam Prep', '/exam-prep/'], ['Engineering exam calendar 2027']]} chips={[{ label: 'Exam calendar', cls: 'chip-navy', href: '/exam-prep/#calendar' }]}>
+  <div class="key key-sa"><b class="key-t" style="color:var(--ze-navy)">Short answer</b>
+    <p>GATE 2027 runs on 6 and 7, 13 and 14, and 20 and 21 February 2027, with results on 19 March 2027. The UPSC ESE 2027 Preliminary is on 31 January 2027 and the Main on 18 June 2027. Applications for both have closed. Both bodies say their dates may change.</p>
+  </div>
+
+  <p>If you are writing GATE or ESE this cycle, the dates that matter now are the exam days, the GATE city slip on 4 January 2027 and the results. This page puts them on one timeline with a live countdown, sets the two papers side by side, and works out a study plan backwards from the first GATE weekend.</p>
+  <p>We took every date from the GATE 2027 site run by IIT Madras and from UPSC's own notice and calendar, and checked them on 10 December 2026. Each row links to its source, so you can confirm it before you plan around it.</p>
+
+  <h2 id="timeline">Every 2027 date on one timeline</h2>
+  <p>Pick an exam to narrow the list. The countdown uses your device's date, so it stays right when you come back next week. Past windows show as closed.</p>
+  <div class="ec-filter" role="group" aria-label="Filter by exam">
+    <button type="button" class="ec-btn ec-on" data-ec="all">All exams</button>
+    <button type="button" class="ec-btn" data-ec="gate">GATE 2027</button>
+    <button type="button" class="ec-btn" data-ec="ese">ESE 2027</button>
+    <button type="button" class="ec-btn" data-ec="geo">Geo-Scientist 2027</button>
+  </div>
+  <p class="ec-next" id="ec-next" aria-live="polite"></p>
+  <ol class="ec-line" id="ec-line">
+    {EVENTS.map((e) => (
+      <li class={`ec-item ec-${e.exam} ec-k-${e.kind}`} data-exam={e.exam} data-start={e.start} data-end={e.end ?? e.start}>
+        <div class="ec-date">{span(e)}</div>
+        <div class="ec-body">
+          <span class="ec-tag">{EXAM_NAME[e.exam]}</span><span class="ec-kind">{KIND_NAME[e.kind]}</span>
+          <b class="ec-what">{e.what}</b>
+          <span class="ec-src"><a href={e.src} rel="noopener" target="_blank">{e.srcName}</a>, checked 10 Dec 2026</span>
+        </div>
+        <div class="ec-count" aria-label="Days left"></div>
+      </li>
+    ))}
+  </ol>
+  <p class="muted">GATE admit card download: still marked TBA on the official site when we checked. The GATE page says "All dates are liable to change", and the UPSC calendar says its dates are liable to alteration.</p>
+
+  <h2 id="gate-vs-ese">GATE and ESE papers side by side</h2>
+  <p>The two exams test similar subjects in very different ways. GATE is a single 3 hour computer based paper. ESE is three stages spread over months, with written conventional papers in the middle.</p>
+  <div class="table-wrap"><table class="ec-table">
+    <thead><tr><th>Item</th><th>GATE 2027</th><th>ESE 2027</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Conducted by</th><td>IIT Madras (organising institute)</td><td>UPSC</td></tr>
+      <tr><th scope="row">Mode</th><td>Computer based test, English</td><td>Stage I objective, Stage II conventional, Stage III interview</td></tr>
+      <tr><th scope="row">Papers and time</th><td>One paper, 3 hours (180 minutes); 30 test papers to choose from</td><td>Stage I: Paper I (General Studies and Engineering Aptitude) 2 hours, Paper II (engineering discipline) 3 hours. Stage II: two papers of 3 hours each</td></tr>
+      <tr><th scope="row">Questions</th><td>65: 10 General Aptitude plus 55 subject</td><td>Objective papers with four options in Stage I</td></tr>
+      <tr><th scope="row">Marks</th><td>100: General Aptitude 15 plus subject 85</td><td>Stage I 200 + 300 = 500; Stage II 300 + 300 = 600; Stage III 200</td></tr>
+      <tr><th scope="row">Question types</th><td>MCQ, MSQ and NAT, each worth 1 or 2 marks</td><td>Stage I multiple choice; Stage II written answers</td></tr>
+      <tr><th scope="row">Wrong answers</th><td>MCQ: 1/3 mark lost on a 1 mark question, 2/3 on a 2 mark question. No penalty on MSQ or NAT, and no partial marks in MSQ</td><td>Stage I: one third of the marks for that question, per the notice. Marking more than one answer counts as wrong; a blank costs nothing</td></tr>
+      <tr><th scope="row">Who can sit</th><td>See the GATE 2027 eligibility rules on the official site</td><td>Age 21 to under 30 on 1 January 2027 (born 2 Jan 1997 to 1 Jan 2006), with relaxations such as 5 years for SC and ST, 3 years for OBC and 10 years for PwBD</td></tr>
+      <tr><th scope="row">Size of intake</th><td>Not stated on the pages we read</td><td>About 480 vacancies expected, including 19 for PwBD (liable to change)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Two things follow from the table. In GATE, a guess on an MSQ or NAT costs you nothing, but a wrong 2 mark MCQ takes away 2/3 of a mark, so three wrong 2 mark guesses cancel one correct one. In ESE, General Studies carries 200 of the 500 Stage I marks, which is too much to leave to the last week.</p>
+
+  <h2 id="backwards">Planning 58 days back from 6 February</h2>
+  <p>Your exact GATE paper day comes with the official schedule and admit card, so plan for the earliest possible day and treat any later slot as extra time. Here is the arithmetic for a student starting on 10 December 2026.</p>
+  <div class="example"><div class="label">Worked example: a three phase plan</div>
+    <dl>
+      <dt>Given</dt><dd>Today is Thursday 10 December 2026. The first GATE 2027 exam day is Saturday 6 February 2027.</dd>
+      <dt>Find</dt><dd>How many study days are left, and how to split them into syllabus, mock test and revision phases.</dd>
+      <dt>Assumptions</dt><dd>You study every day, counting today but not exam day. The split of 37, 14 and 7 days is our suggestion, not an official rule.</dd>
+      <dt>Solution</dt><dd>December 10 to 31 is 22 days. January has 31 days and February 1 to 5 adds 5 days. Total: 22 + 31 + 5 = 58 days, which matches a direct date difference.</dd>
+      <dt>Phases</dt><dd>Finish the syllabus from 10 December to 15 January: 22 + 15 = 37 days. Take full mock tests from 16 to 29 January: 14 days. Revise and solve only short problems from 30 January to 5 February: 2 + 5 = 7 days. Check: 37 + 14 + 7 = 58.</dd>
+      <dt>Answer</dt><dd>58 days: 37 for the syllabus, 14 for mocks, 7 for revision. The city slip arrives on 4 January 2027, inside the syllabus phase.</dd>
+      <dt>Limitations</dt><dd>If your paper falls in week 2 or week 3, you gain 7 or 14 days. Give that time to mocks, not to new topics.</dd>
+    </dl>
+  </div>
+  <p>Fourteen days of mocks means about one full 3 hour test every second day, with the day in between spent on reviewing mistakes. Our <a href="/exam-prep/gate-mechanical-mock-test/">timed GATE mechanical mock test</a> fits this phase, and the <a href="/exam-prep/gate-thermodynamics-practice-solutions/">GATE thermodynamics practice set</a> suits the syllabus phase.</p>
+
+  <h2 id="clash">Writing both ESE and GATE in 2027</h2>
+  <p>ESE Stage I on Sunday 31 January 2027 falls six days before the first GATE weekend. If you sit both, the 7 day revision block above starts the day before ESE, so the ESE paper effectively becomes your last full mock.</p>
+  <ul class="ec-list">
+    <li>ESE Stage I to Stage II: 31 January to 18 June 2027, a gap of 138 days for the conventional papers.</li>
+    <li>Last GATE exam day to results: 21 February to 19 March 2027, 26 days.</li>
+    <li>Geo-Scientist Preliminary on 10 January 2027 comes first of all three, 31 days from 10 December.</li>
+  </ul>
+  <p>For ESE electrical aspirants, our <a href="/exam-prep/ese-electrical-machines-practice-solutions/">ESE electrical machines practice problems</a> give worked conventional style solutions to practise with during that 138 day gap.</p>
+
+  <h2 id="where-checked">Where each date comes from</h2>
+  <p>We read three official sources on 10 December 2026 and used nothing else.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Source</th><th>What we took from it</th></tr></thead>
+    <tbody>
+      <tr><td><a href={GATE_DATES} rel="noopener" target="_blank">GATE 2027 important dates</a> and <a href={GATE_PATTERN} rel="noopener" target="_blank">question paper pattern</a></td><td>Application windows, city allotment, exam weekends, result date, marks, question types and negative marking</td></tr>
+      <tr><td><a href={ESE_NOTICE} rel="noopener" target="_blank">UPSC ESE 2027 notice (02/2027-ENGG.)</a></td><td>Application window, Stage I and Stage II dates, stages and marks, negative marking, vacancies, age limits</td></tr>
+      <tr><td><a href={UPSC_CAL} rel="noopener" target="_blank">UPSC calendar 2027</a></td><td>ESE and Combined Geo-Scientist notification, last date and exam dates</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">The GATE 2027 site also notes that the syllabi were revised for 2027 and that a new paper, Robotics and Automation (RA), has been added. Read the <a href="https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/ME_GATE2027_Syllabus.pdf" rel="noopener" target="_blank">official ME syllabus</a> before you plan topics.</p>
+</Content>
+
+<script>
+  const items = Array.from(document.querySelectorAll<HTMLLIElement>('.ec-item'));
+  const btns = Array.from(document.querySelectorAll<HTMLButtonElement>('.ec-btn'));
+  const next = document.getElementById('ec-next');
+  const DAY = 86400000;
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const ms = (s: string) => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+  const names: Record<string, string> = { gate: 'GATE 2027', ese: 'ESE 2027', geo: 'Geo-Scientist 2027' };
+
+  items.forEach((li) => {
+    const s = ms(li.dataset.start!), e = ms(li.dataset.end!);
+    const box = li.querySelector('.ec-count')!;
+    const isWin = li.classList.contains('ec-k-window');
+    let txt: string, cls: string;
+    if (today > e) { txt = isWin ? 'Closed' : 'Done'; cls = 'ec-past'; }
+    else if (today >= s) { txt = 'Today'; cls = 'ec-now'; }
+    else { const n = Math.round((s - today) / DAY); txt = n === 1 ? '1 day' : `${n} days`; cls = 'ec-future'; }
+    box.textContent = txt;
+    li.classList.add(cls);
+  });
+
+  function apply(exam: string) {
+    btns.forEach((b) => { const on = b.dataset.ec === exam; b.classList.toggle('ec-on', on); b.setAttribute('aria-pressed', String(on)); });
+    let first: HTMLLIElement | null = null;
+    items.forEach((li) => {
+      const show = exam === 'all' || li.dataset.exam === exam;
+      li.hidden = !show;
+      if (show && !first && !li.classList.contains('ec-past') && !li.classList.contains('ec-k-window')) first = li;
+    });
+    if (next) {
+      if (first) {
+        const f = first as HTMLLIElement;
+        const n = Math.round((ms(f.dataset.start!) - today) / DAY);
+        const what = f.querySelector('.ec-what')!.textContent;
+        next.innerHTML = '';
+        const b = document.createElement('b'); b.className = 'ec-big'; b.textContent = n <= 0 ? 'Today' : `${n} days`;
+        const sp = document.createElement('span'); sp.textContent = ` to the next date${exam === 'all' ? '' : ' for ' + names[exam]}: ${what}`;
+        next.append(b, sp);
+      } else next.textContent = 'All listed dates for this exam have passed.';
+    }
+  }
+  btns.forEach((b) => b.addEventListener('click', () => apply(b.dataset.ec!)));
+  apply('all');
+</script>
+
+<style is:global>
+  .ec-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .ec-btn { border: 1px solid var(--ze-navy, #12355b); background: #fff; color: var(--ze-navy, #12355b); padding: 7px 14px; border-radius: 999px; font: inherit; font-size: 15px; cursor: pointer; }
+  .ec-btn.ec-on { background: var(--ze-navy, #12355b); color: #fff; }
+  .ec-next { background: #eef6f5; border-left: 4px solid #0f8a7e; padding: 10px 14px; border-radius: 6px; margin: 8px 0 16px; }
+  .ec-big { font-size: 22px; color: #0f6e64; margin-right: 4px; }
+  .ec-line { list-style: none; padding: 0; margin: 0; border-left: 3px solid #cfdbe6; }
+  .ec-item { display: grid; grid-template-columns: 170px 1fr 84px; gap: 12px; align-items: start; padding: 10px 0 10px 16px; position: relative; border-bottom: 1px solid #edf1f5; }
+  .ec-item::before { content: ''; position: absolute; left: -8px; top: 16px; width: 13px; height: 13px; border-radius: 50%; background: #fff; border: 3px solid #9fb3c8; }
+  .ec-item.ec-k-exam::before { border-color: #c0392b; }
+  .ec-item.ec-k-result::before { border-color: #0f8a7e; }
+  .ec-item.ec-k-notice::before { border-color: #d68910; }
+  .ec-item[hidden] { display: none; }
+  .ec-date { font-weight: 600; color: var(--ze-navy, #12355b); font-size: 15px; }
+  .ec-body { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+  .ec-what { flex-basis: 100%; font-weight: 600; }
+  .ec-tag, .ec-kind { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: #e8eef5; color: #23415f; }
+  .ec-gate .ec-tag { background: #e3f1ef; color: #0f6e64; }
+  .ec-ese .ec-tag { background: #fbeae8; color: #9b2c20; }
+  .ec-geo .ec-tag { background: #fdf1de; color: #8a5a06; }
+  .ec-src { flex-basis: 100%; font-size: 13px; color: #5b6b7c; }
+  .ec-count { text-align: right; font-weight: 700; font-size: 15px; }
+  .ec-future .ec-count { color: #0f6e64; }
+  .ec-now .ec-count { color: #c0392b; }
+  .ec-past { opacity: 0.62; }
+  .ec-past .ec-count { color: #7b8794; font-weight: 600; }
+  .ec-table th[scope='row'] { white-space: nowrap; }
+  @media (max-width: 640px) {
+    .ec-item { grid-template-columns: 1fr auto; }
+    .ec-date { grid-column: 1; }
+    .ec-count { grid-column: 2; grid-row: 1; }
+    .ec-body { grid-column: 1 / -1; }
+    .ec-table th[scope='row'] { white-space: normal; }
+  }
+</style>
