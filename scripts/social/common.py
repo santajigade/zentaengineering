@@ -122,7 +122,7 @@ def caption(a, platform):
     lines = [a['title'], '', a['description']]
     if a['points']:
         lines += [''] + ['\u2705 ' + p for p in a['points'][:3]]
-    lines += ['', ('Read the full article: ' + a['url']) if platform == 'facebook' else 'Full article: link in bio', '', hashtags(a)]
+    lines += ['', ('Read the full article: ' + a['url'] + '?utm_source=facebook&utm_medium=social&utm_campaign=' + a['url'].rstrip('/').rsplit('/',1)[-1]) if platform == 'facebook' else 'Full article: link in bio', '', hashtags(a)]
     return clean_dashes('\n'.join(lines))[:2200]
 
 

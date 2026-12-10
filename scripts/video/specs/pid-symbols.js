@@ -31,7 +31,7 @@ BLUE['pid-symbols'] = {
   <path d="M720 380 V420" stroke="#fff" stroke-width="4"/>
   <path d="M690 400 L750 440 V400 L690 440 Z" fill="${NV}" stroke="#fff" stroke-width="3"/>
   <text x="680" y="378" text-anchor="end" fill="#fff" font-family="Open Sans" font-weight="800" font-size="22">FC</text></g>`,
- labels:[[100,120,'Vessel',100,158,'middle'],[290,690,'Pump P-101',290,612,'middle'],[420,520,'Orifice FE-101',420,450,'middle'],[420,215,'Transmitter',420,260,'middle'],[580,70,'DCS controller',580,108,'middle'],[870,390,'I/P converter',850,340,'middle'],[720,520,'Control valve FV-101',720,442,'start']],
+ labels:[[100,120,'Vessel',100,158,'middle'],[290,690,'Pump P-101',290,612,'middle'],[420,520,'Orifice FE-101',420,450,'middle'],[420,215,'Transmitter',420,260,'middle'],[580,70,'DCS controller',580,108,'middle'],[870,390,'I/P converter',850,340,'middle'],[770,575,'Control valve FV-101',720,442,'middle']],
  steps:[['A <b>heavy solid line</b> is process piping. Here fluid runs from V-101 through pump P-101 to E-101.',['vessel','line','pump']],
         ['The <b>bubble</b> shows device and location: FT&#8209;101 is in the field, FIC&#8209;101 is a DCS function.',['ft','fic']],
         ['A <b>dashed</b> line is an electric signal; hash marks mean <b>pneumatic</b>. FY&#8209;101 drives fail closed FV&#8209;101.',['sig','fy','valve']]],
