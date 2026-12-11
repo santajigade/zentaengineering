@@ -3,7 +3,7 @@ title: "Automated Irrigation Control with Soil Moisture Feedback"
 description: "Automated irrigation control with soil moisture sensors: sensor types, field capacity, thresholds, controller logic, valves, IoT and a scheduling example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-11
 discipline: agricultural-engineering
 subcategory: agricultural-automation
 focusKeyword: "automated irrigation control"
@@ -60,7 +60,7 @@ In this article we will start with the soil water terms you need, then build the
 
 <ArticleVideo slug="automated-irrigation-control" title="How automated irrigation control works" uploadDate="2026-11-21" />
 
-## Soil water basics
+## How much water the root zone can hold
 
 <Cards items={[
   { icon: '', title: 'Saturation', text: 'All pores full of water; drains quickly.' },
@@ -83,7 +83,21 @@ $$
 RAW = p \times TAW
 $$
 
-## System architecture
+The five sizing relations used on this page:
+
+<div class="v2-ftable">
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Total available water | TAW = (θ_FC − θ_PWP) × Z_r | θ = volumetric water content in m³/m³, Z_r = root depth in mm, TAW in mm |
+| Readily available water | RAW = p × TAW | p = management allowed depletion fraction (often 0.3 to 0.5), RAW in mm |
+| Start threshold | θ_start = θ_FC − RAW ÷ Z_r | θ in m³/m³, RAW and Z_r in mm |
+| Gross depth per irrigation | d_gross = RAW ÷ E_a | E_a = application efficiency as a fraction, d_gross in mm |
+| Irrigation interval | Interval = RAW ÷ ET_c | ET_c = daily crop water use in mm/day, interval in days |
+
+</div>
+
+## Building the loop: sensors, logic, valves and radio links
 
 <figure class="anim">
 <svg width="600" height="290" viewBox="0 0 600 290" fill="none" role="img" aria-label="Closed loop irrigation control: soil moisture sensors at two depths in the root zone send signals to a controller; the controller also receives rain and weather data and flow meter feedback; it commands the pump and solenoid valve which supply the drip lines; a cloud dashboard allows remote monitoring">
@@ -150,6 +164,8 @@ Simple systems use **on-off control with hysteresis**; advanced systems combine 
 
 Wireless links (LoRaWAN, NB-IoT, cellular or Wi-Fi) connect sensors and valves across fields, and dashboards let farmers check moisture graphs and override schedules from a phone.
 
+## Setting the start point for a tomato crop
+
 <Example>
 <dl>
 <dt>Given</dt><dd>A loam soil has θ_FC = 0.30 and θ_PWP = 0.14 (m³/m³). Tomato root depth is 0.5 m and p = 0.4. The drip system applies water with 90% efficiency. Daily crop water use is 6 mm.</dd>
@@ -166,27 +182,25 @@ Wireless links (LoRaWAN, NB-IoT, cellular or Wi-Fi) connect sensors and valves a
 </dl>
 </Example>
 
-## Key formulas for automated irrigation control
-
-<div class="v2-ftable">
-
-| Quantity | Formula | Symbols and units |
-| --- | --- | --- |
-| Total available water | TAW = (θ_FC − θ_PWP) × Z_r | θ = volumetric water content in m³/m³, Z_r = root depth in mm, TAW in mm |
-| Readily available water | RAW = p × TAW | p = management allowed depletion fraction (often 0.3 to 0.5), RAW in mm |
-| Start threshold | θ_start = θ_FC − RAW ÷ Z_r | θ in m³/m³, RAW and Z_r in mm |
-| Gross depth per irrigation | d_gross = RAW ÷ E_a | E_a = application efficiency as a fraction, d_gross in mm |
-| Irrigation interval | Interval = RAW ÷ ET_c | ET_c = daily crop water use in mm/day, interval in days |
-
-</div>
-
-## Weather based control
+## Adding the weather to automated irrigation control
 
 Soil sensors measure the result of crop water use; weather based controllers estimate it directly. They calculate reference evapotranspiration from temperature, humidity, wind and solar radiation, using the FAO Penman-Monteith method, multiply by the crop coefficient and subtract effective rain to keep a running soil water balance.
 
 Combining both approaches is most robust: the weather model predicts demand, and soil sensors correct the model and catch problems such as blocked emitters or unexpected drainage.
 
-## Installation and maintenance tips
+Field studies commonly report water savings of 20 to 50%, energy savings from shorter pumping times, better yields and quality from steadier moisture, less nutrient leaching and reduced labour. Automated irrigation control is a building block of [precision agriculture](/agricultural-engineering/precision-agriculture-technologies/) and works with both systems compared in [drip vs sprinkler irrigation](/agricultural-engineering/drip-vs-sprinkler-irrigation/).
+
+## Questions to test your irrigation logic
+
+<QA items={[
+  {"q": "What is field capacity?", "a": "It is the water held in the soil after free drainage stops, usually a day or two after heavy irrigation, and it sets the upper threshold at which irrigation stops."},
+  {"q": "What does management allowed depletion control?", "a": "MAD is the fraction p of total available water the crop may use before irrigating, so it sets the start threshold; it is often 30 to 50%."},
+  {"q": "Why are sensors installed at two depths?", "a": "The shallow sensor triggers irrigation, while the deeper sensor shows whether water is draining below the roots so that future cycles can be shortened."},
+  {"q": "Why is hysteresis used in on-off irrigation control?", "a": "Separate start and stop thresholds prevent the valves and pump from switching rapidly around a single setpoint."},
+  {"q": "Why combine soil sensors with weather based control?", "a": "The weather model predicts crop demand from evapotranspiration, while soil sensors correct the model and catch problems such as blocked emitters or unexpected drainage."},
+]} />
+
+## Field checklist before the season starts
 
 A well installed sensor network is worth more than an expensive controller on its own, because control can only be as good as the measurements it receives.
 
@@ -200,17 +214,3 @@ A well installed sensor network is worth more than an expensive controller on it
 - Keep spare batteries, valves and fuses, and test alarms at the start of each season.
 
 </div>
-
-## Benefits of automated irrigation control
-
-Field studies commonly report water savings of 20 to 50%, energy savings from shorter pumping times, better yields and quality from steadier moisture, less nutrient leaching and reduced labour. Automated irrigation control is a building block of [precision agriculture](/agricultural-engineering/precision-agriculture-technologies/) and works with both systems compared in [drip vs sprinkler irrigation](/agricultural-engineering/drip-vs-sprinkler-irrigation/).
-
-## Automated irrigation control interview and viva questions
-
-<QA items={[
-  {"q": "What is field capacity?", "a": "It is the water held in the soil after free drainage stops, usually a day or two after heavy irrigation, and it sets the upper threshold at which irrigation stops."},
-  {"q": "What does management allowed depletion control?", "a": "MAD is the fraction p of total available water the crop may use before irrigating, so it sets the start threshold; it is often 30 to 50%."},
-  {"q": "Why are sensors installed at two depths?", "a": "The shallow sensor triggers irrigation, while the deeper sensor shows whether water is draining below the roots so that future cycles can be shortened."},
-  {"q": "Why is hysteresis used in on-off irrigation control?", "a": "Separate start and stop thresholds prevent the valves and pump from switching rapidly around a single setpoint."},
-  {"q": "Why combine soil sensors with weather based control?", "a": "The weather model predicts crop demand from evapotranspiration, while soil sensors correct the model and catch problems such as blocked emitters or unexpected drainage."},
-]} />

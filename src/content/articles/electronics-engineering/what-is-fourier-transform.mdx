@@ -1,0 +1,203 @@
+---
+title: "Fourier Transform Explained for Engineers"
+description: "What the Fourier transform does, how an FFT turns samples into a spectrum, bin spacing, leakage and windows, with a pump vibration worked example."
+pubDate: 2026-12-11
+reviewedDate: 2026-12-11
+discipline: electronics-engineering
+subcategory: signal-processing
+focusKeyword: "fourier transform"
+image: { src: /images/featured/what-is-fourier-transform.webp, alt: "Fourier Transform Explained for Engineers: featured diagram" }
+format: fundamentals
+pillar: false
+math: true
+design: v2
+quickFacts:
+  - ["Bin spacing", "Δf = fs / N"]
+  - ["Real FFT output", "N/2 + 1 bins"]
+  - ["Hann window ENBW", "1.5 bins"]
+tags: [fourier-transform, fft, dft, spectrum, window-function, signal-processing]
+references:
+  - text: "NumPy 2.5 Reference, Discrete Fourier Transform (numpy.fft): background, DFT definition, normalization and real transforms"
+    url: "https://numpy.org/doc/stable/reference/routines.fft.html"
+  - text: "NumPy 2.5 Reference, numpy.fft.rfftfreq: DFT sample frequencies"
+    url: "https://numpy.org/doc/stable/reference/generated/numpy.fft.rfftfreq.html"
+  - text: "SciPy 1.18 Reference, scipy.signal.windows.hann and scipy.signal.windows.flattop"
+    url: "https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.windows.hann.html"
+  - text: "SciPy 1.18 Reference, scipy.signal.welch: power spectral density by Welch's method"
+    url: "https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.welch.html"
+---
+import Key from '../../../components/Key.astro';
+import Tabs from '../../../components/Tabs.astro';
+import More from '../../../components/More.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import Stats from '../../../components/v2/Stats.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Look at a vibration trace or a distorted mains waveform on a scope and you see one wobbly line. The **Fourier transform** pulls that line apart into the sine waves that built it, so you can read off each frequency and its size. Spectrum analysers, vibration meters and power quality meters all show you this view.
+
+We will skip the integral and start with one sampled record: push it through an FFT and look at every number that comes out. Then we break the clean case on purpose, fix it with a window, and use the same method to find a pump's running speed.
+
+<Featured src="/images/featured/what-is-fourier-transform.webp" alt="Fourier transform of a sampled 50 Hz and 150 Hz signal into a two line spectrum" />
+
+<Key title="Short answer" term="Fourier transform" kind="noun, signal processing" lead="What to remember">
+
+The **Fourier transform** expresses a signal as a sum of sine waves and gives the amplitude and phase at each frequency.
+
+- Sampled data uses the DFT
+- The FFT is a fast DFT
+- Bin spacing is fs / N
+- Off-bin tones leak
+- Windows trade leakage for resolution
+
+</Key>
+
+
+<ArticleVideo slug="what-is-fourier-transform" title="How the Fourier transform works" uploadDate="2026-12-11" />
+
+## One second of data, before and after the Fourier transform
+
+Here is our test record. We sample at fs = 1000 Hz for exactly 1 s, so N = 1000 samples. The signal is a 10 V, 50 Hz sine plus a 2 V, 150 Hz sine, the kind of third harmonic you meet in [power system harmonics](/electrical-engineering/harmonics-in-power-systems/).
+
+<figure class="anim">
+<svg viewBox="0 0 760 320" role="img" aria-label="Fourier transform diagram: 40 ms of a sampled signal made of a 10 V 50 Hz sine and a 2 V 150 Hz harmonic passes through an FFT block and comes out as a spectrum with a 10 V bar at 50 Hz and a 2 V bar at 150 Hz" xmlns="http://www.w3.org/2000/svg" font-family="Open Sans, Arial, sans-serif">
+<rect x="20" y="40" width="300" height="230" rx="10" fill="#f4f9fc" stroke="#9cc3dc" />
+<text x="170" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#0e3a5c">Time domain: x[m]</text>
+<path d="M40 150H305" stroke="#9cc3dc" stroke-width="1.5" />
+<path d="M40 150 L43 130 L46 112 L50 98 L53 88 L56 82 L60 80 L63 81 L66 83 L69 85 L72 86 L76 85 L79 83 L82 81 L86 80 L89 82 L92 88 L95 98 L98 112 L102 130 L105 150 L108 170 L111 188 L115 202 L118 212 L121 218 L124 220 L128 219 L131 217 L134 215 L138 214 L141 215 L144 217 L147 219 L150 220 L154 218 L157 212 L160 202 L164 188 L167 170 L170 150 L173 130 L176 112 L180 98 L183 88 L186 82 L190 80 L193 81 L196 83 L199 85 L202 86 L206 85 L209 83 L212 81 L215 80 L219 82 L222 88 L225 98 L228 112 L232 130 L235 150 L238 170 L242 188 L245 202 L248 212 L251 218 L255 220 L258 219 L261 217 L264 215 L268 214 L271 215 L274 217 L277 219 L280 220 L284 218 L287 212 L290 202 L294 188 L297 170 L300 150" fill="none" stroke="#0e7f78" stroke-width="2.5" />
+<g fill="#0e3a5c"><circle cx="40" cy="150" r="2.8" /><circle cx="56" cy="82" r="2.8" /><circle cx="72" cy="86" r="2.8" /><circle cx="89" cy="82" r="2.8" /><circle cx="105" cy="150" r="2.8" /><circle cx="121" cy="218" r="2.8" /><circle cx="138" cy="214" r="2.8" /><circle cx="154" cy="218" r="2.8" /><circle cx="170" cy="150" r="2.8" /><circle cx="186" cy="82" r="2.8" /><circle cx="202" cy="86" r="2.8" /><circle cx="219" cy="82" r="2.8" /><circle cx="235" cy="150" r="2.8" /><circle cx="251" cy="218" r="2.8" /><circle cx="268" cy="214" r="2.8" /><circle cx="284" cy="218" r="2.8" /><circle cx="300" cy="150" r="2.8" /></g>
+<text x="170" y="252" text-anchor="middle" font-size="12" fill="#0e3a5c">40 ms shown, fs = 1000 Hz</text>
+<text x="170" y="292" text-anchor="middle" font-size="12" fill="#555">10 V at 50 Hz plus 2 V at 150 Hz</text>
+<rect x="345" y="120" width="90" height="60" rx="8" fill="#0e3a5c" />
+<text x="390" y="157" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">FFT</text>
+<path d="M322 150H343M437 150H458" stroke="#0e7f78" stroke-width="4" />
+<path class="anim-flow" d="M322 150H343M437 150H458" stroke="#fff" stroke-width="2" stroke-dasharray="4 6" />
+<path d="M452 143L462 150L452 157" fill="#0e7f78" />
+<rect x="465" y="40" width="280" height="230" rx="10" fill="#f4f9fc" stroke="#9cc3dc" />
+<text x="605" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#0e3a5c">Frequency domain: |X[k]|</text>
+<path d="M485 230H730M485 230V60" stroke="#0e3a5c" stroke-width="1.5" />
+<rect class="anim-pulse" x="527" y="110" width="10" height="120" fill="#f5b800" />
+<rect class="anim-pulse anim-d1" x="627" y="206" width="10" height="24" fill="#f5b800" />
+<text x="532" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="#0e3a5c">10 V</text>
+<text x="632" y="198" text-anchor="middle" font-size="12" font-weight="700" fill="#0e3a5c">2 V</text>
+<g font-size="11" fill="#555" text-anchor="middle"><text x="485" y="246">0</text><text x="532" y="246">50</text><text x="632" y="246">150</text><text x="725" y="246">250</text></g>
+<text x="605" y="262" text-anchor="middle" font-size="12" fill="#0e3a5c">Frequency, Hz (bins 1 Hz apart)</text>
+<text x="605" y="292" text-anchor="middle" font-size="12" fill="#555">Two lines, one per sine wave</text>
+</svg>
+<figcaption>The same 1000 samples seen two ways. The FFT turns the wavy record into two spectral lines whose heights are the sine amplitudes.</figcaption>
+</figure>
+
+In the time trace the two sines are tangled together and you cannot see the 2 V part by eye. After the FFT they sit in two separate bins. The NumPy documentation puts it simply: the input is the signal in the time domain, and the output is the spectrum in the frequency domain.
+
+The DFT that the FFT computes is this sum, as NumPy defines it:
+
+<FormulaCard title="Discrete Fourier transform" legend={[["a_m", "sample number m of the record"], ["A_k", "complex output at bin k"], ["n", "number of samples, N"], ["k", "bin index, 0 to n minus 1"]]}>
+
+$$
+A_k = \sum_{m=0}^{n-1} a_m \, e^{-2\pi i\, m k / n}
+$$
+
+</FormulaCard>
+
+Each output A_k is a complex number. Its magnitude is the amplitude spectrum, its square is the power spectrum, and its angle is the phase. That is how the NumPy reference describes the three views.
+
+## Reading the 501 numbers that come back
+
+A real input has a symmetric (Hermitian) transform, so the negative frequencies hold nothing new. The real FFT, `rfft`, returns only the positive half up to and including the Nyquist frequency: n/2 + 1 complex points. For our record that is 1000 / 2 + 1 = 501 bins.
+
+<Stats items={[
+  ['Bins returned', '501', 'n/2 + 1 for N = 1000'],
+  ['Bin spacing', '1 Hz', 'fs / N = 1000 / 1000'],
+  ['Top bin', '500 Hz', 'the Nyquist frequency, fs / 2'],
+]} />
+
+The bin frequencies follow `rfftfreq`: bin k sits at k / (d × n), where d is the sample spacing. With d = 1 ms and n = 1000, bin 50 is 50 Hz and bin 150 is 150 Hz. The highest bin, 500 Hz, is half the sampling rate, which is why the [sampling theorem](/electronics-engineering/sampling-theorem/) matters before you ever run a transform.
+
+The raw magnitudes are not volts yet. NumPy leaves the forward transform unscaled, so a sine of amplitude A shows up with a magnitude of about A × N / 2. We ran the record in Python and scaled each bin by 2 / N:
+
+| Bin | Frequency | 2 × abs(A_k) / N | What it is |
+| --- | --- | --- | --- |
+| 50 | 50 Hz | 10.000 | the 10 V fundamental |
+| 150 | 150 Hz | 2.000 | the 2 V third harmonic |
+| every other bin | | 0.000 to 3 decimals | nothing there |
+
+This is the clean case. Both tones complete a whole number of cycles in the 1 s record (50 and 150 cycles), so each lands exactly on a bin.
+
+## Move the tone half a bin and watch it smear
+
+Now change only one thing: make the main tone 50.5 Hz. It no longer fits a whole number of cycles into the record, so the FFT sees a jump where the end of the record wraps onto the start. The energy spreads into neighbouring bins. This is **spectral leakage**.
+
+We ran a 10 V tone at 50.5 Hz through three windows, scaling each by its own coherent gain so that a tone on a bin would read 10 V:
+
+<Tabs><div data-tab="No window (rectangular)">
+
+Peak reading: **6.40 V**, a loss of 3.92 dB, because the tone sits between bins 50 and 51. Thirty bins away, at 80 Hz, the leaked level is still only 41.5 dB down. Its highest sidelobe is 13.25 dB below the peak, so a small tone near a big one can vanish under the skirt.
+
+</div><div data-tab="Hann">
+
+Peak reading: **8.49 V**, a loss of 1.42 dB. At 80 Hz the leakage is 98.2 dB down. SciPy describes the Hann window as a raised cosine whose ends touch zero, which removes the jump at the record ends. Its highest sidelobe is 31.47 dB down, and its equivalent noise bandwidth is 1.5 bins.
+
+</div><div data-tab="Flat top">
+
+Peak reading: **9.99 V**, an error of only 0.01 dB. SciPy notes that flat top windows are used for accurate amplitude measurement, with minimal scalloping error from the centre of a bin to its edges. The price is a wide main lobe: an equivalent noise bandwidth of 3.77 bins, so two close tones blur together.
+
+</div></Tabs>
+
+The sidelobe, noise bandwidth and scalloping numbers above come from our own computation of each SciPy window, not from a vendor table. You can repeat them in a few lines of Python.
+
+<More title="Why a window cannot remove leakage completely">
+
+A window tapers the record smoothly to zero at both ends, so the wrap-around jump disappears. It does not make the tone fit the bins. It only shapes how the leaked energy falls off, trading a wider main lobe for lower sidelobes. The only way to remove leakage entirely is to capture a whole number of cycles, as in our first record.
+
+</More>
+
+## Finding a pump's running speed in a vibration record
+
+A vibration sensor on a pump bearing is logged at 2048 Hz. The motor nameplate says 1480 rpm. You want to see the running speed peak and read its amplitude correctly.
+
+<WorkedExample
+  title="Running speed peak from 4096 samples"
+  given="fs = 2048 Hz, N = 4096 samples, shaft speed 1480 rpm, test tone of amplitude 1.0 at the shaft frequency"
+  find="Record length, bin spacing, where the 1× peak falls, and the amplitude each window reads"
+  assumptions="Steady speed over the record; a single sine at the shaft frequency; amplitude scaled by 2 divided by the window sum"
+  steps={[
+    'Record length T = N / fs = 4096 / 2048 = 2.0 s',
+    'Bin spacing Δf = fs / N = 2048 / 4096 = 0.5 Hz',
+    'Shaft frequency f = 1480 / 60 = 24.67 Hz',
+    'Bin index k = 24.67 / 0.5 = 49.33, so the peak falls between bins 49 (24.5 Hz) and 50',
+    'Peak read in Python: rectangular 0.828, Hann 0.930, flat top 1.000',
+  ]}
+  answer="1× peak shown in the 24.5 Hz bin; use a flat top window to read amplitude within 0.1 %"
+  limitations="Real pumps drift in speed and add noise; averaging several records, for example with Welch's method, steadies the estimate."
+/>
+
+The rectangular reading is 17 % low and Hann is 7 % low, purely because the shaft frequency falls a third of a bin away from bin 49. If you track bearing vibration against an alarm limit, that error matters more than the window name. For trending in [predictive maintenance](/ai-data-engineering/predictive-maintenance-machine-learning/), pick one window and keep it fixed so the numbers stay comparable.
+
+How much faster is the FFT here? A direct DFT computes N outputs, each a sum of N terms: 4096² = 16,777,216 complex multiplies. An FFT needs on the order of N log2 N, which is 4096 × 12 = 49,152, about 341 times fewer.
+
+The fast algorithm was known to Gauss in 1805 and was brought into its modern form by Cooley and Tukey in 1965, as the NumPy documentation notes.
+
+## Questions an examiner will ask about the FFT
+
+<QA items={[
+  { q: 'What sets the frequency resolution of an FFT?', a: 'The record length. Bin spacing is fs / N, which equals 1 / T. A 2 s record gives 0.5 Hz bins whatever the sampling rate.' },
+  { q: 'Why does a real FFT of 1000 samples return 501 values?', a: 'A real signal has a Hermitian spectrum, so the negative frequencies repeat the positive ones. The real FFT keeps n/2 + 1 points, from 0 Hz up to the Nyquist frequency.' },
+  { q: 'What is spectral leakage?', a: 'When a tone does not complete a whole number of cycles in the record, its energy spreads into nearby bins and the peak reads low. A window function reduces the spread.' },
+  { q: 'When would you choose a flat top window over Hann?', a: 'When the amplitude of a tone matters most, such as calibration. Flat top scallops by about 0.01 dB but its 3.77 bin noise bandwidth blurs close tones.' },
+  { q: 'Why do my FFT magnitudes come out N / 2 times too big?', a: 'NumPy leaves the forward transform unscaled by default and puts 1 / n on the inverse. Scale a one sided amplitude by 2 / N, or set norm to ortho to scale both ways by 1 / square root of n.' },
+]} />
+
+## Choosing the transform and the window
+
+| Your question | Use | Why |
+| --- | --- | --- |
+| Which frequencies are present in a steady signal? | FFT with a Hann window | low leakage, 1.5 bin noise bandwidth |
+| What is the exact amplitude of one tone? | FFT with a flat top window | about 0.01 dB scalloping |
+| Can I capture a whole number of cycles (synchronous sampling)? | FFT with no window | leakage disappears, best resolution |
+| Two tones very close together? | Longer record, Hann window | resolution is 1 / T |
+| Noisy signal, need a stable level? | Welch averaging, Hann, 50 % overlap | SciPy calls this overlap a reasonable trade off for Hann |
+| Signal whose frequency changes over time? | Short FFTs one after another | one long FFT averages the change away |
+
+Whichever row you pick, write down fs, N, the window and the scaling next to the plot. Without those four, nobody can check your spectrum, including you a month later. If you need to clean the signal before the transform, see [active and passive filters](/electronics-engineering/active-vs-passive-filters/).

@@ -3,7 +3,7 @@ title: "Drone (UAV) Components and How a Quadcopter Flies"
 description: "How a quadcopter flies: frame, motors, ESCs, propellers, flight controller, IMU, battery, GPS, thrust, roll, pitch, yaw control and a hover thrust example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-11
 discipline: aerospace-engineering
 subcategory: uav
 focusKeyword: "how a quadcopter flies"
@@ -18,12 +18,8 @@ quickFacts:
   - ["Rate loop", "often 1 to 8 kHz"]
 tags: [drone, uav, quadcopter, flight-controller, bldc-motor]
 faq:
-  - q: "Why do quadcopter propellers spin in opposite directions?"
-    a: "Each spinning propeller creates a reaction torque on the frame. With two propellers clockwise and two counterclockwise, the torques cancel in hover, so the drone does not spin. Yaw control works by deliberately unbalancing these torques: speeding up one pair and slowing the other."
   - q: "How long can a quadcopter fly?"
     a: "Typical consumer and survey quadcopters fly about 20 to 45 minutes on lithium polymer or lithium-ion batteries. Flight time depends on battery energy, total weight, propeller efficiency, wind and speed. Heavy lift and spraying drones carrying payloads often fly 10 to 20 minutes per battery."
-  - q: "What does the flight controller do?"
-    a: "The flight controller is the drone's onboard computer. It reads the IMU (gyroscopes and accelerometers), barometer, magnetometer and GPS, estimates the drone's attitude and position, compares them with the pilot's or autopilot's commands, and calculates motor speed commands hundreds or thousands of times per second using control loops such as PID."
 references:
   - text: "R. Mahony, V. Kumar and P. Corke, Multirotor Aerial Vehicles: Modeling, Estimation, and Control of Quadrotor, IEEE Robotics and Automation Magazine, 2012"
   - text: "R. W. Beard and T. W. McLain, Small Unmanned Aircraft: Theory and Practice, Princeton University Press"
@@ -59,7 +55,7 @@ That makes quadcopters mechanically simple but completely dependent on fast elec
 
 <ArticleVideo slug="how-a-quadcopter-flies" title="How a quadcopter flies" uploadDate="2026-11-20" />
 
-## Main drone (UAV) components
+## How a quadcopter flies with no control surfaces
 
 <figure class="anim">
 <svg width="600" height="300" viewBox="0 0 600 300" fill="none" role="img" aria-label="Top view of an X configuration quadcopter: four arms with motors and propellers at the corners, front left and rear right spinning counterclockwise, front right and rear left spinning clockwise; central body contains flight controller, battery, ESCs and GPS; arrow indicates front">
@@ -81,19 +77,32 @@ That makes quadcopters mechanically simple but completely dependent on fast elec
 <figcaption>X configuration quadcopter: opposite diagonal motors share the same spin direction.</figcaption>
 </figure>
 
-<Cards items={[
-  { icon: '', title: 'Frame', text: 'Carbon fibre, glass fibre or plastic arms and body; X, H or plus layouts. Stiffness reduces vibration reaching the sensors.' },
-  { icon: '', title: 'Brushless DC (BLDC) motors', text: 'Rated by kV (rpm per volt) and size; low kV motors swing large propellers efficiently, high kV motors spin small racing propellers. Motor principles relate to [servo vs stepper motor](/automation-robotics/servo-vs-stepper-motor/) and other electronically commutated motors.' },
-  { icon: '', title: 'Electronic speed controllers (ESCs)', text: 'Drive each motor\'s three phases with fast MOSFET switching, receiving speed commands from the flight controller via PWM, Oneshot or digital protocols such as DShot.' },
-  { icon: '', title: 'Propellers', text: 'Fixed pitch, specified by diameter and pitch (for example 10 × 4.5 inches); two clockwise and two counterclockwise.' },
-  { icon: '', title: 'Flight controller', text: 'A microcontroller board, as in [microcontroller vs microprocessor](/electronics-engineering/microcontroller-vs-microprocessor/), running firmware such as PX4, ArduPilot or Betaflight.' },
-  { icon: '', title: 'Sensors', text: 'IMU (3 axis gyroscope and accelerometer), barometer (altitude), magnetometer (heading), GNSS receiver (position), and optional optical flow, rangefinders, LiDAR and obstacle avoidance cameras.' },
-  { icon: '', title: 'Battery', text: 'Lithium polymer (LiPo) or lithium-ion packs, described by cell count (for example 4S = 14.8 V nominal), capacity (mAh) and discharge rating (C). A power distribution board and voltage regulators feed the electronics.' },
-  { icon: '', title: 'Radio control and telemetry', text: 'Receiver for pilot commands, telemetry link to a ground station, and video transmitter for first person view.' },
-  { icon: '', title: 'Payload', text: 'Camera on a stabilised gimbal, multispectral sensor, LiDAR, sprayer tank or delivery mechanism.' },
-]} />
+Every move is a change in motor speed:
 
-## Thrust and hover
+- **Throttle (climb and descend):** increase or decrease all four motors equally.
+- **Pitch (forward and back):** speed up the rear motors and slow the front ones to tilt nose down; the tilted thrust vector pushes the drone forward.
+- **Roll (left and right):** speed up one side and slow the other to tilt and move sideways.
+- **Yaw (rotate):** speed up the clockwise pair and slow the counterclockwise pair (or vice versa); the unbalanced reaction torque turns the drone, while total thrust stays constant.
+
+These rotations are about the same three axes described for aircraft in [four forces of flight and aircraft axes](/aerospace-engineering/forces-of-flight-and-axes/).
+
+## What the flight controller does every few milliseconds
+
+The flight controller runs **cascaded control loops**:
+
+<Steps>
+
+1. **State estimation:** fuses gyro, accelerometer, magnetometer, barometer and GPS data, often with an extended Kalman filter, to estimate attitude, velocity and position.
+2. **Rate loop:** the fastest loop (often 1 to 8 kHz) controls angular rates with PID controllers.
+3. **Attitude loop:** controls roll, pitch and yaw angles by setting rate targets.
+4. **Velocity and position loops:** in GPS modes, compute attitude targets to hold position, follow waypoints or return home.
+5. **Mixer:** converts desired thrust and torques into four individual motor commands.
+
+</Steps>
+
+Flight modes range from **manual (acro)** to **stabilised**, **altitude hold**, **position hold** and fully **autonomous missions**. Tuning PID gains is similar to process loop tuning in industry.
+
+## The hover budget for a 2 kg mapping drone
 
 Each propeller produces thrust roughly proportional to the square of its rotational speed:
 
@@ -115,31 +124,6 @@ $$
 
 Real power is higher, divided by a **figure of merit** (about 0.5 to 0.7 for small propellers) and motor and ESC efficiencies. Larger, slower propellers need less power for the same thrust, which is why long endurance drones use large propellers.
 
-## How a quadcopter flies: roll, pitch, yaw and throttle
-
-- **Throttle (climb and descend):** increase or decrease all four motors equally.
-- **Pitch (forward and back):** speed up the rear motors and slow the front ones to tilt nose down; the tilted thrust vector pushes the drone forward.
-- **Roll (left and right):** speed up one side and slow the other to tilt and move sideways.
-- **Yaw (rotate):** speed up the clockwise pair and slow the counterclockwise pair (or vice versa); the unbalanced reaction torque turns the drone, while total thrust stays constant.
-
-These rotations are about the same three axes described for aircraft in [four forces of flight and aircraft axes](/aerospace-engineering/forces-of-flight-and-axes/).
-
-## The flight control loop
-
-The flight controller runs **cascaded control loops**:
-
-<Steps>
-
-1. **State estimation:** fuses gyro, accelerometer, magnetometer, barometer and GPS data, often with an extended Kalman filter, to estimate attitude, velocity and position.
-2. **Rate loop:** the fastest loop (often 1 to 8 kHz) controls angular rates with PID controllers.
-3. **Attitude loop:** controls roll, pitch and yaw angles by setting rate targets.
-4. **Velocity and position loops:** in GPS modes, compute attitude targets to hold position, follow waypoints or return home.
-5. **Mixer:** converts desired thrust and torques into four individual motor commands.
-
-</Steps>
-
-Flight modes range from **manual (acro)** to **stabilised**, **altitude hold**, **position hold** and fully **autonomous missions**. Tuning PID gains is similar to process loop tuning in industry.
-
 <Example>
 <dl>
 <dt>Given</dt><dd>A mapping quadcopter has a total mass of 2.0 kg with 10 inch (0.254 m diameter) propellers. Air density is 1.225 kg/m³. Figure of merit 0.6; motor and ESC efficiency 0.8. Battery: 4S Li-ion, 14.8 V, 5000 mAh, usable 80%.</dd>
@@ -158,7 +142,7 @@ Flight modes range from **manual (acro)** to **stabilised**, **altitude hold**, 
 </dl>
 </Example>
 
-## Key formulas for how a quadcopter flies
+### Every relation used in the budget
 
 <div class="v2-ftable">
 
@@ -173,19 +157,32 @@ Flight modes range from **manual (acro)** to **stabilised**, **altitude hold**, 
 
 </div>
 
-## Safety and regulations
+## Parts list, from frame to payload
+
+
+<Cards items={[
+  { icon: '', title: 'Frame', text: 'Carbon fibre, glass fibre or plastic arms and body; X, H or plus layouts. Stiffness reduces vibration reaching the sensors.' },
+  { icon: '', title: 'Brushless DC (BLDC) motors', text: 'Rated by kV (rpm per volt) and size; low kV motors swing large propellers efficiently, high kV motors spin small racing propellers. Motor principles relate to [servo vs stepper motor](/automation-robotics/servo-vs-stepper-motor/) and other electronically commutated motors.' },
+  { icon: '', title: 'Electronic speed controllers (ESCs)', text: 'Drive each motor\'s three phases with fast MOSFET switching, receiving speed commands from the flight controller via PWM, Oneshot or digital protocols such as DShot.' },
+  { icon: '', title: 'Propellers', text: 'Fixed pitch, specified by diameter and pitch (for example 10 × 4.5 inches); two clockwise and two counterclockwise.' },
+  { icon: '', title: 'Flight controller', text: 'A microcontroller board, as in [microcontroller vs microprocessor](/electronics-engineering/microcontroller-vs-microprocessor/), running firmware such as PX4, ArduPilot or Betaflight.' },
+  { icon: '', title: 'Sensors', text: 'IMU (3 axis gyroscope and accelerometer), barometer (altitude), magnetometer (heading), GNSS receiver (position), and optional optical flow, rangefinders, LiDAR and obstacle avoidance cameras.' },
+  { icon: '', title: 'Battery', text: 'Lithium polymer (LiPo) or lithium-ion packs, described by cell count (for example 4S = 14.8 V nominal), capacity (mAh) and discharge rating (C). A power distribution board and voltage regulators feed the electronics.' },
+  { icon: '', title: 'Radio control and telemetry', text: 'Receiver for pilot commands, telemetry link to a ground station, and video transmitter for first person view.' },
+  { icon: '', title: 'Payload', text: 'Camera on a stabilised gimbal, multispectral sensor, LiDAR, sprayer tank or delivery mechanism.' },
+]} />
+
+## Rules, failsafes and bigger multirotors
 
 Drones must be flown within national rules covering registration, pilot certification, maximum altitude, no fly zones near airports and sensitive areas, visual line of sight and operations over people. In India, the Drone Rules 2021 and the Digital Sky platform govern registration and permissions.
 
 Engineering safety features include geofencing, return to home on signal loss or low battery, redundant sensors and motors on larger drones, and parachutes for operations over people.
 
-## Beyond the quadcopter
-
 Hexacopters and octocopters add redundancy and payload capacity. **Fixed wing** drones fly longer and faster using wing lift, as in [how wings generate lift](/aerospace-engineering/how-wings-generate-lift/), and **VTOL hybrids** combine vertical takeoff with efficient wing borne cruise.
 
 Applications in farming are covered in [precision agriculture technologies](/agricultural-engineering/precision-agriculture-technologies/). Understanding how a quadcopter flies, through thrust, torque balance and fast feedback control, is the foundation for all of these designs.
 
-## Quadcopter interview and viva questions
+### Questions a viva examiner might ask
 
 <QA items={[
   {"q": "Why do two propellers spin clockwise and two counterclockwise?", "a": "So that the reaction torques of the motors cancel in hover; changing the balance between the pairs is how the drone yaws."},

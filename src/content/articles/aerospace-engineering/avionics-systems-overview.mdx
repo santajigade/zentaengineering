@@ -3,7 +3,7 @@ title: "Aircraft Avionics Systems Overview"
 description: "Avionics systems overview: flight displays, glass cockpit, navigation, communication, surveillance, autopilot, fly by wire, data buses and an example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-11
 discipline: aerospace-engineering
 subcategory: avionics
 focusKeyword: "avionics systems"
@@ -20,10 +20,6 @@ tags: [avionics, glass-cockpit, navigation, autopilot, arinc-429]
 faq:
   - q: "What does avionics mean?"
     a: "Avionics is short for aviation electronics: the electronic systems used on aircraft, satellites and spacecraft. On aircraft it includes displays, communication radios, navigation, surveillance, flight control computers, autopilot, engine monitoring and the data networks that connect them."
-  - q: "What is a glass cockpit?"
-    a: "A glass cockpit replaces individual mechanical gauges with electronic displays. A primary flight display shows attitude, airspeed, altitude, heading and vertical speed in one screen, and a multifunction display shows navigation maps, weather, terrain, traffic and system pages. Glass cockpits reduce workload and improve situational awareness."
-  - q: "Why are avionics systems redundant?"
-    a: "Loss of critical functions such as attitude information, flight controls or navigation could be catastrophic. Certification rules require that catastrophic failure conditions be extremely improbable, typically less than 1 in 10⁹ per flight hour, which is achieved with redundant, independent and dissimilar systems, careful design assurance and monitoring."
 references:
   - text: "R. P. G. Collinson, Introduction to Avionics Systems, 3rd ed., Springer"
   - text: "C. R. Spitzer (ed.), Digital Avionics Handbook, 3rd ed., CRC Press"
@@ -82,7 +78,20 @@ In this overview we will go through displays, communication, navigation, power, 
 
 <ArticleVideo slug="avionics-systems-overview" title="How avionics systems work" uploadDate="2026-11-20" />
 
-## Flight instruments and displays
+## How do avionics systems move data from sensor to screen?
+
+Every box in the diagram above talks to the others over a data bus, so start there.
+
+- **ARINC 429:** a one way, point to point serial bus at 12.5 or 100 kbit/s, widely used in older and current aircraft.
+- **MIL-STD-1553:** a command response bus used in military aircraft.
+- **ARINC 664 Part 7 (AFDX):** deterministic, redundant switched Ethernet used on modern airliners.
+- **Integrated modular avionics (IMA):** many functions share common computing modules with partitioning, reducing weight and wiring.
+
+These networks follow the layered principles in [OSI vs TCP/IP model](/telecommunication-engineering/osi-vs-tcp-ip-model/), with extra determinism and redundancy.
+
+## What does the crew see and hear?
+
+### Flight instruments and displays
 
 The basic flight instruments show **attitude**, **airspeed**, **altitude**, **heading**, **vertical speed** and **turn coordination**. In a **glass cockpit**:
 
@@ -95,7 +104,7 @@ The basic flight instruments show **attitude**, **airspeed**, **altitude**, **he
 
 Data comes from the **air data computer**, which uses pitot and static pressure probes and temperature sensors to compute airspeed, altitude and Mach number, and from **attitude and heading reference** or inertial systems. Pitot and static measurements apply the same principles as differential pressure flow measurement in industry.
 
-## Communication
+### Communication
 
 - **VHF radio** (118 to 137 MHz) for voice with air traffic control over line of sight.
 - **HF radio** for long range oceanic communication.
@@ -103,7 +112,9 @@ Data comes from the **air data computer**, which uses pitot and static pressure 
 - **Data link (ACARS, CPDLC)** for text messages, clearances and operational data.
 - **Cockpit voice and flight data recorders** capture audio and parameters for investigation.
 
-## Navigation
+## How does the aircraft know where it is?
+
+### Navigation
 
 <Cards items={[
   { icon: '', title: 'Inertial reference system (IRS)', text: 'Ring laser or fibre optic gyros and accelerometers compute position, velocity and attitude without external signals.' },
@@ -112,13 +123,7 @@ Data comes from the **air data computer**, which uses pitot and static pressure 
   { icon: '', title: 'Flight management system (FMS)', text: 'Combines sensors, stores routes and performance data, computes the optimal flight path and guides the autopilot. It enables performance based navigation (PBN) procedures.' },
 ]} />
 
-## Electrical power for avionics
-
-Avionics depend on clean, reliable power. Airliners generate 115 V AC at 400 Hz from engine driven generators, and convert it to 28 V DC through transformer rectifier units for many avionics loads. 
-
-Batteries, a ram air turbine and an auxiliary power unit provide backup. Essential and emergency buses keep the most critical instruments, radios and flight controls powered after major failures, so the crew can always fly and navigate.
-
-## Surveillance and collision avoidance
+### Surveillance and collision avoidance
 
 - **Transponder (Mode S)** replies to secondary radar with identity and altitude.
 - **ADS-B** broadcasts GNSS position and velocity, used by controllers and other aircraft.
@@ -126,7 +131,7 @@ Batteries, a ram air turbine and an auxiliary power unit provide backup. Essenti
 - **Weather radar** detects precipitation and turbulence.
 - **TAWS / EGPWS** warns of terrain conflicts using a terrain database and position.
 
-## Flight controls and automation
+## Who flies when the autopilot is on?
 
 - **Autopilot** holds attitude, heading, altitude, speed or follows FMS lateral and vertical guidance; **autothrottle** manages thrust.
 - **Autoland** flies ILS approaches to touchdown in very low visibility.
@@ -134,16 +139,7 @@ Batteries, a ram air turbine and an auxiliary power unit provide backup. Essenti
 
 The flight controls move the surfaces described in [four forces of flight and aircraft axes](/aerospace-engineering/forces-of-flight-and-axes/).
 
-## Data buses and architecture
-
-- **ARINC 429:** a one way, point to point serial bus at 12.5 or 100 kbit/s, widely used in older and current aircraft.
-- **MIL-STD-1553:** a command response bus used in military aircraft.
-- **ARINC 664 Part 7 (AFDX):** deterministic, redundant switched Ethernet used on modern airliners.
-- **Integrated modular avionics (IMA):** many functions share common computing modules with partitioning, reducing weight and wiring.
-
-These networks follow the layered principles in [OSI vs TCP/IP model](/telecommunication-engineering/osi-vs-tcp-ip-model/), with extra determinism and redundancy.
-
-## Reliability and certification
+## How safe is safe enough?
 
 Avionics functions are classified by the severity of their failure effects. Catastrophic failure conditions must be **extremely improbable**, often quantified as less than 10⁻⁹ per flight hour. For independent redundant channels, the probability that all fail during a flight is approximately the product of their individual probabilities:
 
@@ -175,7 +171,7 @@ Reliability figures such as [MTBF and availability](/safety-engineering/mtbf-mtt
 
 Software is developed to **DO-178C** and hardware to **DO-254**, with assurance levels A (most critical) to E, and environmental qualification follows **DO-160** for temperature, vibration, electromagnetic compatibility and lightning.
 
-## Key formulas for avionics systems
+### The probability relations in one place
 
 <div class="v2-ftable">
 
@@ -188,11 +184,17 @@ Software is developed to **DO-178C** and hardware to **DO-254**, with assurance 
 
 </div>
 
-## The future of avionics systems
+### Power that survives failures
+
+Avionics depend on clean, reliable power. Airliners generate 115 V AC at 400 Hz from engine driven generators, and convert it to 28 V DC through transformer rectifier units for many avionics loads. 
+
+Batteries, a ram air turbine and an auxiliary power unit provide backup. Essential and emergency buses keep the most critical instruments, radios and flight controls powered after major failures, so the crew can always fly and navigate.
+
+## Where avionics is heading
 
 Trends include more integrated and software defined avionics, synthetic and enhanced vision, satellite based air traffic management, increased automation including single pilot and autonomous operations research, cybersecurity for connected aircraft, and lighter, lower power electronics for electric aircraft and drones such as those described in [how a quadcopter flies](/aerospace-engineering/how-a-quadcopter-flies/).
 
-## Avionics systems interview and viva questions
+### Check yourself before an interview
 
 <QA items={[
   {"q": "What does a flight management system do?", "a": "It combines navigation sensor data, stores routes and performance data, computes the flight path and guides the autopilot."},
