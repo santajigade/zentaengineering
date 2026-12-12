@@ -12,6 +12,10 @@ changes: ["Irradiance", "Cell temperature", "MPPT or resistor", "Load resistance
 article: /renewable-energy/solar-panel-efficiency/
 featured: false
 tags: [solar-panel, iv-curve, mppt, pv-module]
+intro:
+  - "A solar panel's output depends on where it operates on its I-V curve. At short circuit it gives full current but no voltage, at open circuit full voltage but no current, and its maximum power sits at the knee in between."
+  - "Sunlight mainly changes the current, while cell temperature mainly changes the voltage. A hot panel gives less power than its datasheet rating, and a badly matched load wastes power too."
+  - "Use the simulator below to change irradiance, temperature and load, and see the I-V and P-V curves, the maximum power point and the panel efficiency."
 faq:
   - q: "What is the maximum power point?"
     a: "It is the point on the I-V curve where voltage times current is largest. For this 60 cell panel at standard test conditions it is about 30.0 V and 8.85 A, giving 265 W. An MPPT controller keeps the panel there as conditions change."

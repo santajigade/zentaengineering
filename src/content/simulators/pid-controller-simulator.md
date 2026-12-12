@@ -12,6 +12,10 @@ changes: ["Kp, Ki, Kd", "Setpoint", "Dead time", "Disturbance"]
 article: /automation-robotics/pid-controller/
 featured: true
 tags: [pid, control-loop, tuning, process-control]
+intro:
+  - "A PID controller keeps a process variable such as level, flow, pressure or temperature at its setpoint. It measures the error and moves a valve or heater using three actions: proportional, integral and derivative."
+  - "Getting the three gains right is called tuning. Too little gain makes the loop slow and leaves an offset. Too much makes it overshoot and oscillate, and dead time makes everything harder."
+  - "The simulator below shows a level loop on a tank. Change Kp, Ki and Kd, step the setpoint and watch overshoot, rise time and settling time change as the loop responds."
 faq:
   - q: "What does each PID term do in this simulator?"
     a: "Kp reacts to the present error and speeds up the response. Ki adds up past error and removes the steady-state offset. Kd reacts to how fast the process variable is changing and damps overshoot. Try the P only preset to see the offset that Ki removes."

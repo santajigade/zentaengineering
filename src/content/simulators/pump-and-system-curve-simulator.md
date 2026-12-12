@@ -12,6 +12,10 @@ changes: ["Valve opening", "Static head", "Pump speed (VFD)"]
 article: /mechanical-engineering/centrifugal-pump-working-principle/
 featured: false
 tags: [centrifugal-pump, system-curve, vfd, pump-efficiency]
+intro:
+  - "A centrifugal pump does not deliver a fixed flow. It runs where its own head curve crosses the system curve, the head the piping needs to push water up and through pipes, fittings and valves."
+  - "Change the system and the operating point moves. Closing a valve or raising the delivery tank cuts flow, while changing pump speed with a VFD moves the whole pump curve. Each choice changes efficiency and power."
+  - "Use the simulator below to move the valve, the tank height and the pump speed, and see flow, head, efficiency and shaft power at the new operating point."
 faq:
   - q: "What is the pump operating point?"
     a: "It is where the pump curve crosses the system curve. At that flow the head the pump makes equals the head the piping needs, so the flow settles there. The white dot in the simulator marks it."

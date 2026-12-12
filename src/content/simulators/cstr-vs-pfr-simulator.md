@@ -12,6 +12,10 @@ changes: ["Rate constant k", "Residence time τ", "Reaction order", "Target conv
 article: /chemical-engineering/cstr-vs-pfr/
 featured: false
 tags: [cstr, pfr, reactor-design, conversion]
+intro:
+  - "Continuous reactors come in two ideal types. A CSTR is a stirred tank where everything is perfectly mixed. A PFR is a long tube where the fluid moves as a plug without back mixing."
+  - "For the same volume the two reach different conversions, and for the same target conversion they need very different sizes. That choice affects cost, mixing and temperature control in real plants."
+  - "The simulator below compares both for a liquid reaction. Change the rate constant, residence time and reaction order and see the conversion and the reactor volume each needs."
 faq:
   - q: "Why does a PFR give higher conversion than a CSTR of the same size?"
     a: "A CSTR is perfectly mixed, so the whole tank runs at the low outlet concentration and reacts slowly. In a PFR the reactant is concentrated at the inlet and reacts fast there. For any positive order reaction, the PFR wins."

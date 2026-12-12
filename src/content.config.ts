@@ -100,6 +100,7 @@ const simulators = defineCollection({
     changes: z.array(z.string()), // what the user can change, shown on cards
     article: z.string().optional(), // path of the full article
     featured: z.boolean().default(false),
+    intro: z.array(z.string()).optional(), // short paragraphs shown above the simulator
   }),
 });
 

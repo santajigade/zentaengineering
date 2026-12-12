@@ -12,6 +12,10 @@ changes: ["Point load", "Load position", "UDL", "ISMB section"]
 article: /civil-engineering/shear-force-and-bending-moment/
 featured: false
 tags: [beam, bending-moment, shear-force, deflection]
+intro:
+  - "When a beam carries load it bends. The supports push back with reactions, and inside the beam the load is carried as shear force and bending moment, which change along the span."
+  - "Engineers draw these as shear force and bending moment diagrams to find the most stressed section. They also check deflection, because a beam can be strong enough and still sag too much for floors, finishes and machines."
+  - "Use the simulator below to move a point load along a simply supported steel beam, add a uniform load and pick an ISMB section. Reactions, diagrams and deflection update at once."
 faq:
   - q: "Where is the bending moment largest?"
     a: "Under a single point load the moment peaks right under the load. For a uniform load it peaks at midspan. Shear force changes sign at the point of maximum moment, which you can see by comparing the two diagrams."

@@ -12,6 +12,10 @@ changes: ["Supply voltage", "Load torque", "Load type", "Inertia"]
 article: /electrical-engineering/induction-motor-working-principle/
 featured: false
 tags: [induction-motor, torque-speed-curve, slip, motor-starting]
+intro:
+  - "An induction motor's torque changes with speed. It starts with high torque, dips to a pull-up value, peaks at breakdown torque and then falls steeply near synchronous speed, where it runs with a small slip."
+  - "Whether a motor starts its load depends on the gap between motor torque and load torque at every speed. Supply voltage matters a lot, because torque falls with the square of voltage."
+  - "The simulator below runs a direct on line start of a 7.5 kW motor. Change voltage, load and inertia and watch the speed, slip and start time."
 faq:
   - q: "Why does motor torque fall so much when voltage drops?"
     a: "Induction motor torque is proportional to the square of the supply voltage. At 80 % voltage the motor gives only 64 % of its normal torque at every speed. It runs with more slip, and below about 78 % it can no longer accelerate rated load past the pull-up dip."
