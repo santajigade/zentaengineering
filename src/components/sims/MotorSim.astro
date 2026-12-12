@@ -1,0 +1,108 @@
+---
+// Induction motor direct-on-line start. 7.5 kW, 4 pole, 50 Hz, rated 1450 rpm, breakdown 2.5 x and starting 2.0 x rated torque.
+// Torque: Kloss term plus a deep bar starting term: T = (V/Vr)² · (2·Tk ÷ (s/sk + sk/s) + b·s²), fitted to 2.0 x rated at start and 2.5 x at breakdown.
+// Mechanics: J·dω/dt = Tm − TL. Defaults match the worked example.
+import SimShell from './SimShell.astro';
+---
+<SimShell id="motorsim" goal="find the lowest supply voltage that still brings the full rated load up to speed (1400 rpm or more)." hint="drag the orange load torque line up or down on the graph." stats={[{ id: 'tst', label: 'Starting torque' }, { id: 'n', label: 'Running speed' }, { id: 's', label: 'Slip' }, { id: 'ts', label: 'Start time (to 98 %)' }]} aria="Animated induction motor driving a load during a direct on line start, with torque against speed graph">
+  <Fragment slot="presets">
+    <button type="button" data-set='{"volt":100,"load":100,"ltype":"c","inertia":0.2}' class="on">Rated load</button>
+    <button type="button" data-set='{"volt":100,"load":100,"ltype":"f","inertia":0.2}'>Fan load</button>
+    <button type="button" data-set='{"volt":75,"load":100,"ltype":"c","inertia":0.2}'>Weak supply 75 %</button>
+    <button type="button" data-set='{"volt":100,"load":100,"ltype":"c","inertia":1}'>Heavy flywheel</button>
+  </Fragment>
+  <Fragment slot="controls">
+    <p class="zsim-group">Supply and load</p>
+    <label>Supply voltage (%) <output data-o="volt"></output><input type="range" id="volt" min="70" max="110" step="1" value="100"></label>
+    <label>Load torque (% of rated) <output data-o="load"></output><input type="range" id="load" min="0" max="150" step="5" value="100"></label>
+    <label>Load type <select id="ltype"><option value="c" selected>Constant torque (conveyor)</option><option value="f">Fan or pump (torque ∝ speed²)</option></select></label>
+    <label>Inertia J (kg·m²) <output data-o="inertia"></output><input type="range" id="inertia" min="0.05" max="1" step="0.05" value="0.2"></label>
+  </Fragment>
+  <Fragment slot="legend"><span class="l-pv">Motor torque</span><span class="l-op">Load torque</span><span class="l-sp">Operating point</span></Fragment>
+</SimShell>
+<script>
+  import { runSim, axes, curve, dot, panel, label } from './simkit';
+  const root = document.getElementById('motorsim')!;
+  const inp = (id: string) => root.querySelector<HTMLInputElement>('#' + id)!;
+  const $ = (id: string) => +inp(id).value;
+  const W = 1120, H = 480, SPLIT = 420, NS = 1500, NR = 1450, PR = 7500, RAT = 2.5;
+  const TR = PR / ((2 * Math.PI * NR) / 60);
+  // Fitted so that T(start) = 2.0·Tr, T(rated) = Tr and the breakdown peak = 2.5·Tr, with a pull-up dip near 600 rpm (NEMA design B shape).
+  const SMK = 0.15774, TK = 121.918, BK = 61.257;
+  const Tm = (s: number, V: number) => (s <= 0 ? 0 : (V / 100) ** 2 * ((2 * TK) / (s / SMK + SMK / s) + BK * s * s));
+  const WS = (2 * Math.PI * NS) / 60;
+  const TL = (w: number) => ($('load') / 100) * TR * (inp('ltype').value === 'f' ? (w / ((2 * Math.PI * NR) / 60)) ** 2 : 1);
+  let traj: { t: number; w: number }[] = [], idx = 0, tSim = 0, angle = 0, stall = false, wf = 0, t98 = 0, SCALE = 0.25; // sim seconds per real second at 1x
+
+  function compute() {
+    const V = $('volt'), J = $('inertia'); traj = [{ t: 0, w: 0 }]; stall = Tm(1, V) <= TL(0);
+    let w = 0, t = 0; const dt = 0.0005;
+    if (!stall) {
+      while (t < 30) { const dw = (Tm(1 - w / WS, V) - TL(w)) / J; w += dw * dt; t += dt; if (Math.round(t / dt) % 20 === 0) traj.push({ t, w }); if (Math.abs(dw) < 0.01 && t > 0.2) break; }
+    }
+    wf = w; t98 = stall ? NaN : (traj.find((p) => p.w >= 0.98 * wf)?.t ?? t);
+    traj.push({ t: t + 0.3, w }); SCALE = Math.max(0.25, (t + 0.3) / 5);
+  }
+  const now = () => traj[Math.min(idx, traj.length - 1)];
+  const def = {
+    W, H, stepSize: 0.2,
+    reset() { compute(); idx = 0; tSim = 0; }, finish() { idx = traj.length - 1; tSim = traj[idx].t; },
+    advance(dt: number) { tSim += dt * SCALE; while (idx < traj.length - 1 && traj[idx + 1].t <= tSim) idx++; return idx >= traj.length - 1; },
+    clock: () => `t = ${Math.min(tSim, traj[traj.length - 1].t).toFixed(2)} s`,
+    stats() {
+      const end = idx >= traj.length - 1, n = (wf * 60) / (2 * Math.PI), s = (1 - wf / WS) * 100;
+      return {
+        tst: { v: (Tm(1, $('volt'))).toFixed(1) + ' N·m', bad: stall },
+        n: end ? { v: stall ? 'does not start' : n < 0.9 * NR ? `stuck at ${n.toFixed(0)} rpm` : n.toFixed(0) + ' rpm', bad: stall || n < 0.9 * NR } : null,
+        s: end ? { v: stall ? '100 %' : s.toFixed(1) + ' %', bad: stall || s > 6 } : null,
+        ts: end ? { v: stall ? 'stalled' : t98.toFixed(2) + ' s', bad: stall } : null,
+      };
+    },
+    draw(ctx: CanvasRenderingContext2D, ta: number) {
+      const p = now(), n = (p.w * 60) / (2 * Math.PI), V = $('volt'); panel(ctx, W, H, SPLIT);
+      angle += (n / NS) * 0.35;
+      // motor body
+      ctx.fillStyle = '#13315c'; ctx.strokeStyle = '#9fb3c8'; ctx.lineWidth = 3;
+      ctx.fillRect(40, 150, 150, 120); ctx.strokeRect(40, 150, 150, 120);
+      for (let i = 0; i < 6; i++) { ctx.fillStyle = '#1d4470'; ctx.fillRect(48 + i * 24, 140, 14, 140); }
+      ctx.save(); ctx.translate(115, 210); ctx.rotate(angle); ctx.strokeStyle = '#2ee6c9'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(0, 0, 40, 0, 7); ctx.stroke(); for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(38, 0); ctx.stroke(); } ctx.restore();
+      label(ctx, `Motor ${V} % V`, 50, 125, '#2ee6c9', 18);
+      // shaft and load drum
+      ctx.fillStyle = '#9fb3c8'; ctx.fillRect(190, 203, 90, 14);
+      ctx.save(); ctx.translate(320, 210); ctx.rotate(angle);
+      const fan = inp('ltype').value === 'f'; ctx.fillStyle = '#f58c3c';
+      if (fan) { for (let i = 0; i < 3; i++) { ctx.rotate((2 * Math.PI) / 3); ctx.beginPath(); ctx.ellipse(28, 0, 30, 11, 0, 0, 7); ctx.fill(); } }
+      else { ctx.beginPath(); ctx.arc(0, 0, 44, 0, 7); ctx.fill(); ctx.fillStyle = '#0e2c50'; ctx.fillRect(-4, -44, 8, 30); }
+      ctx.restore(); label(ctx, fan ? 'Fan load' : 'Conveyor drum', 270, 285, '#f58c3c', 17);
+      // tachometer
+      const cx = 160, cy = 400, r = 56; ctx.strokeStyle = '#9fb3c8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI, 2 * Math.PI); ctx.stroke();
+      for (let k = 0; k <= 4; k++) { const a = Math.PI + (k / 4) * Math.PI; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * (r - 8), cy + Math.sin(a) * (r - 8)); ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); ctx.stroke(); }
+      const na = Math.PI + Math.min(1, n / 1600) * Math.PI; ctx.strokeStyle = '#f5b800'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(na) * (r - 10), cy + Math.sin(na) * (r - 10)); ctx.stroke();
+      label(ctx, `${n.toFixed(0)} rpm`, cx, cy + 34, '#f5b800', 22, 'center');
+      if (stall) label(ctx, 'Motor cannot start this load', 40, 60, '#ff8a7a', 19);
+      else if (idx >= traj.length - 1 && n < 0.9 * NR) label(ctx, 'Stuck below the pull-up torque dip', 40, 60, '#ff8a7a', 19);
+      // graph
+      const gx = 500, gy = 26, gw = W - gx - 30, gh = H - gy - 70;
+      const { X, Y } = axes(ctx, gx, gy, gw, gh, [0, 250, 500, 750, 1000, 1250, 1500], [0, 25, 50, 75, 100, 125, 150], (v) => String(v), (v) => String(v), 'Speed (rpm)', 'Torque (N·m)');
+      const mot: { x: number; y: number }[] = [], ld: { x: number; y: number }[] = [];
+      for (let nn = 0; nn <= 1499; nn += 5) { const w = (2 * Math.PI * nn) / 60; mot.push({ x: X(nn), y: Y(Math.min(150, Tm(1 - nn / NS, V))) }); ld.push({ x: X(nn), y: Y(Math.min(150, TL(w))) }); }
+      curve(ctx, ld, '#f58c3c', 3); curve(ctx, mot, '#2ee6c9', 3.5, [], 10);
+      label(ctx, `rated ${TR.toFixed(1)} N·m`, X(1500) - 6, Y(TR) - 8, 'rgba(255,255,255,0.5)', 14, 'right');
+      ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.moveTo(X(0), Y(TR)); ctx.lineTo(X(1500), Y(TR)); ctx.stroke(); ctx.setLineDash([]);
+      dot(ctx, X(n), Y(Math.min(150, Tm(1 - n / NS, V))), 9, '#f5b800', true);
+      label(ctx, 'drag load line', X(150), Y(Math.min(150, TL(0))) - 10, '#f58c3c', 15);
+    },
+    drag: {
+      hit(p: { x: number; y: number }) { const gy = 26, gh = H - gy - 70; const yy = gy + gh - (Math.min(150, TL(0)) / 150) * gh; return p.x > 500 && Math.abs(p.y - yy) < 18; },
+      move(p: { x: number; y: number }) { const gy = 26, gh = H - gy - 70; const T = ((gy + gh - p.y) / gh) * 150; inp('load').value = String(Math.max(0, Math.min(150, Math.round(((T / TR) * 100) / 5) * 5))); compute(); idx = traj.length - 1; tSim = traj[idx].t; },
+      end() {},
+    },
+    challenge: {
+      setup() { inp('volt').value = '100'; inp('load').value = '100'; inp('ltype').value = 'c'; inp('inertia').value = '0.2'; },
+      check() { if (idx < traj.length - 1) return null; const n = (wf * 60) / (2 * Math.PI); return [!stall && n >= 1400, $('volt') <= 80 && !stall && n >= 1400]; },
+      labels: ['runs at 1400 rpm or more', 'voltage 80 % or less'],
+    },
+  };
+  runSim(root, def);
+</script>

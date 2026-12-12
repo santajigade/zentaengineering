@@ -1,0 +1,104 @@
+---
+// Simply supported steel beam, span 6 m, point load P at distance a plus optional UDL w.
+// Moment from statics; deflection by numerical double integration of M/EI (600 steps). E = 200 GPa, I from IS 808 ISMB sections.
+import SimShell from './SimShell.astro';
+---
+<SimShell id="beamsim" goal="a 30 kN load can stand anywhere on the 6 m span. Pick the lightest ISMB section that keeps deflection within L/250 (24 mm)." hint="drag the red load arrow along the beam." stats={[{ id: 'r', label: 'Reactions RA / RB' }, { id: 'm', label: 'Max bending moment' }, { id: 'd', label: 'Max deflection' }, { id: 'lim', label: 'Limit L/250 = 24 mm' }]} aria="Animated simply supported beam with a moving point load, deflected shape, shear force and bending moment diagrams">
+  <Fragment slot="presets">
+    <button type="button" data-set='{"pl":20,"pa":3,"udl":0,"sec":"ISMB 200"}' class="on">Mid-span load</button>
+    <button type="button" data-set='{"pl":20,"pa":1.5,"udl":0,"sec":"ISMB 200"}'>Load at L/4</button>
+    <button type="button" data-set='{"pl":0,"pa":3,"udl":6,"sec":"ISMB 200"}'>UDL only</button>
+    <button type="button" data-set='{"pl":30,"pa":3,"udl":0,"sec":"ISMB 150"}'>Overloaded</button>
+  </Fragment>
+  <Fragment slot="controls">
+    <p class="zsim-group">Loads and section</p>
+    <label>Point load P (kN) <output data-o="pl"></output><input type="range" id="pl" min="0" max="50" step="1" value="20"></label>
+    <label>Load position a (m) <output data-o="pa"></output><input type="range" id="pa" min="0" max="6" step="0.1" value="3"></label>
+    <label>Uniform load w (kN/m) <output data-o="udl"></output><input type="range" id="udl" min="0" max="10" step="0.5" value="0"></label>
+    <label>Steel section <select id="sec"><option value="ISMB 150">ISMB 150 (I = 726.4 cm⁴)</option><option value="ISMB 200" selected>ISMB 200 (I = 2235.4 cm⁴)</option><option value="ISMB 250">ISMB 250 (I = 5131.6 cm⁴)</option><option value="ISMB 300">ISMB 300 (I = 8603.6 cm⁴)</option></select></label>
+  </Fragment>
+  <Fragment slot="legend"><span class="l-pv">Deflected shape (exaggerated)</span><span class="l-op">Shear force</span><span class="l-sp">Bending moment</span></Fragment>
+</SimShell>
+<script>
+  import { runSim, curve, dot, panel, label, font } from './simkit';
+  const root = document.getElementById('beamsim')!;
+  const inp = (id: string) => root.querySelector<HTMLInputElement>('#' + id)!;
+  const $ = (id: string) => +inp(id).value;
+  const W = 1120, H = 480, L = 6, E = 200e9, N = 600, SWEEP = 6;
+  const IZ: Record<string, number> = { 'ISMB 150': 726.4, 'ISMB 200': 2235.4, 'ISMB 250': 5131.6, 'ISMB 300': 8603.6 };
+  let t = SWEEP;
+  const aNow = () => (t >= SWEEP ? $('pa') : (t / SWEEP) * L);
+  function solve(P: number, a: number, w: number, sec: string) {
+    const EI = E * IZ[sec] * 1e-8, RA = (P * (L - a)) / L + (w * L) / 2, RB = P + w * L - RA, h = L / N;
+    const xs: number[] = [], M: number[] = [], V: number[] = [];
+    for (let i = 0; i <= N; i++) { const x = i * h; xs.push(x); M.push(RA * x - (x > a ? P * (x - a) : 0) - (w * x * x) / 2); V.push(RA - (x > a ? P : 0) - w * x); }
+    const th = [0], y = [0];
+    for (let i = 1; i <= N; i++) th.push(th[i - 1] + ((M[i] + M[i - 1]) / 2) * h);
+    for (let i = 1; i <= N; i++) y.push(y[i - 1] + ((th[i] + th[i - 1]) / 2) * h);
+    const c = y[N] / L, d = y.map((v, i) => ((v - c * xs[i]) * 1e3) / EI * 1e3); // mm, positive = downward
+    const dmax = Math.max(...d.map(Math.abs));
+    return { RA, RB, xs, M, V, d, dmax, Mmax: Math.max(...M.map(Math.abs)) };
+  }
+  const B = { x0: 60, x1: 520, y: 170 }; // beam in drawing
+  const bx = (x: number) => B.x0 + (x / L) * (B.x1 - B.x0);
+  const def = {
+    W, H, stepSize: 0.5,
+    reset() { t = 0; }, finish() { t = SWEEP; },
+    advance(dt: number) { t += dt; return t >= SWEEP; },
+    clock: () => `a = ${aNow().toFixed(1)} m`,
+    stats() { const s = solve($('pl'), aNow(), $('udl'), inp('sec').value), ok = s.dmax <= (L * 1000) / 250;
+      return { r: { v: `${s.RA.toFixed(1)} / ${s.RB.toFixed(1)} kN` }, m: { v: s.Mmax.toFixed(1) + ' kN·m' }, d: { v: s.dmax.toFixed(1) + ' mm', bad: !ok }, lim: { v: ok ? 'OK' : 'Exceeded', bad: !ok } }; },
+    draw(ctx: CanvasRenderingContext2D) {
+      const a = aNow(), P = $('pl'), w = $('udl'), s = solve(P, a, w, inp('sec').value);
+      panel(ctx, W, H, 580);
+      label(ctx, `${inp('sec').value} steel beam, span 6 m`, B.x0, 40, '#c9d6e3', 18);
+      // supports
+      ctx.fillStyle = '#9fb3c8';
+      ctx.beginPath(); ctx.moveTo(B.x0, B.y + 8); ctx.lineTo(B.x0 - 16, B.y + 36); ctx.lineTo(B.x0 + 16, B.y + 36); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(B.x1, B.y + 22, 13, 0, 7); ctx.fill(); ctx.fillRect(B.x1 - 22, B.y + 36, 44, 4);
+      // undeformed and deflected beam
+      ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.setLineDash([6, 6]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(B.x0, B.y); ctx.lineTo(B.x1, B.y); ctx.stroke(); ctx.setLineDash([]);
+      const scale = s.dmax > 0 ? Math.min(60 / s.dmax, 4) : 1;
+      const pts = s.xs.map((x, i) => ({ x: bx(x), y: B.y - s.d[i] * scale }));
+      curve(ctx, pts, '#2ee6c9', 10, [], 12);
+      label(ctx, `deflection drawn ×${scale.toFixed(1)}`, B.x1 + 20, 40, 'rgba(46,230,201,0.85)', 14, 'right');
+      // UDL
+      if (w > 0) { ctx.strokeStyle = '#8fb7ff'; ctx.lineWidth = 2; for (let x = 0; x <= L; x += 0.5) { const X = bx(x); ctx.beginPath(); ctx.moveTo(X, B.y - 50); ctx.lineTo(X, B.y - 12); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(B.x0, B.y - 50); ctx.lineTo(B.x1, B.y - 50); ctx.stroke(); label(ctx, `w = ${w} kN/m`, B.x0 + 4, B.y - 58, '#8fb7ff', 15); }
+      // point load arrow (draggable)
+      if (P > 0) { const X = bx(a), len = 30 + P * 1.6; ctx.strokeStyle = '#ff5d5d'; ctx.fillStyle = '#ff5d5d'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(X, B.y - 14 - len); ctx.lineTo(X, B.y - 22); ctx.stroke(); ctx.beginPath(); ctx.moveTo(X, B.y - 8); ctx.lineTo(X - 11, B.y - 26); ctx.lineTo(X + 11, B.y - 26); ctx.closePath(); ctx.fill(); label(ctx, `P = ${P} kN`, X + 10, B.y - 20 - len, '#ff5d5d', 17); }
+      // reactions
+      ctx.fillStyle = '#f5b800';
+      label(ctx, `RA ${s.RA.toFixed(1)} kN`, B.x0 - 30, B.y + 66, '#f5b800', 16); label(ctx, `RB ${s.RB.toFixed(1)} kN`, B.x1 + 30, B.y + 66, '#f5b800', 16, 'right');
+      // dimension
+      label(ctx, `a = ${a.toFixed(1)} m`, bx(a / 2), B.y + 110, '#c9d6e3', 15, 'center');
+      ctx.strokeStyle = '#c9d6e3'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(B.x0, B.y + 96); ctx.lineTo(bx(a), B.y + 96); ctx.stroke();
+      label(ctx, `Max deflection ${s.dmax.toFixed(1)} mm`, B.x0, 400, s.dmax <= 24 ? '#2ee6c9' : '#ff8a7a', 22);
+      label(ctx, `Max moment ${s.Mmax.toFixed(1)} kN·m`, B.x0, 436, '#f5b800', 20);
+      // SFD and BMD
+      const gx = 640, gw = W - gx - 30;
+      const plot = (arr: number[], y0: number, hgt: number, max: number, color: string, title: string, unit: string, ty: number) => {
+        ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(gx, y0); ctx.lineTo(gx + gw, y0); ctx.stroke();
+        const sc = max > 0 ? hgt / max : 0;
+        ctx.beginPath(); ctx.moveTo(gx, y0); s.xs.forEach((x, i) => ctx.lineTo(gx + (x / L) * gw, y0 - arr[i] * sc)); ctx.lineTo(gx + gw, y0); ctx.closePath();
+        ctx.fillStyle = color.replace('1)', '0.25)'); ctx.fill(); ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke();
+        label(ctx, title, gx, ty, color, 17);
+        const im = arr.reduce((b, v, i) => (Math.abs(v) > Math.abs(arr[b]) ? i : b), 0);
+        label(ctx, `${arr[im].toFixed(1)} ${unit}`, Math.max(gx + 34, Math.min(gx + gw - 34, gx + (s.xs[im] / L) * gw)), y0 - arr[im] * sc + (arr[im] >= 0 ? -8 : 20), '#fff', 15, 'center');
+      };
+      const vmax = Math.max(...s.V.map(Math.abs)), mmax = s.Mmax;
+      plot(s.V, 160, 70, vmax, 'rgba(245,140,60,1)', 'Shear force diagram', 'kN', 44);
+      plot(s.M, 430, 115, mmax, 'rgba(245,184,0,1)', 'Bending moment diagram', 'kN·m', 270);
+    },
+    drag: {
+      hit: (p: { x: number; y: number }) => $('pl') > 0 && Math.abs(p.x - bx(aNow())) < 24 && p.y < B.y && p.y > B.y - 140,
+      move(p: { x: number; y: number }) { const a = Math.max(0, Math.min(L, ((p.x - B.x0) / (B.x1 - B.x0)) * L)); inp('pa').value = a.toFixed(1); t = SWEEP; },
+      end() {},
+    },
+    challenge: {
+      setup() { inp('pl').value = '30'; inp('pa').value = '3'; inp('udl').value = '0'; inp('sec').value = 'ISMB 150'; },
+      check() { const d = solve(30, 3, $('udl'), inp('sec').value).dmax; return [$('pl') === 30 && d <= 24, inp('sec').value === 'ISMB 250']; },
+      labels: ['deflection within 24 mm', 'lightest section'],
+    },
+  };
+  runSim(root, def);
+</script>

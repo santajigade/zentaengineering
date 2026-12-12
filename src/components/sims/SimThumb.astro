@@ -1,0 +1,50 @@
+---
+// Card thumbnails: a small plot of each simulator's main curves. PID uses the step-response art.
+import SimArt from './SimArt.astro';
+interface Props { sim: string }
+const { sim } = Astro.props;
+const X0 = 20, X1 = 580, Y0 = 260, Y1 = 20;
+const path = (f: (u: number) => number | null, n = 120) => {
+  let d = '';
+  for (let k = 0; k <= n; k++) { const u = k / n, v = f(u); if (v === null || !isFinite(v) || v > 1.02) continue; const x = X0 + u * (X1 - X0), y = Y0 - Math.max(0, Math.min(1, v)) * (Y0 - Y1); d += (d ? ' L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); }
+  return d;
+};
+type Line = { d: string; c: string; w?: number; dash?: string; glow?: boolean };
+let lines: Line[] = [];
+if (sim === 'pump') {
+  lines = [
+    { d: path((u) => (40 - 0.002 * (u * 120) ** 2) / 50), c: '#2ee6c9', w: 4, glow: true },
+    { d: path((u) => (10 + 0.004 * (u * 120) ** 2) / 50), c: '#f5b800', w: 3 },
+    { d: path((u) => { const r = (u * 120) / 80, e = 0.75 * (2 * r - r * r); return e > 0 ? e : null; }), c: 'rgba(245,140,60,0.8)', w: 2.5, dash: '4 6' },
+  ];
+} else if (sim === 'motor') {
+  const T = (s: number) => (s <= 0 ? 0 : (2 * 121.918) / (s / 0.15774 + 0.15774 / s) + 61.257 * s * s);
+  lines = [
+    { d: path((u) => (u < 0.99 ? T(1 - u) / 150 : null)), c: '#2ee6c9', w: 4, glow: true },
+    { d: path(() => 49.4 / 150), c: '#f58c3c', w: 3 },
+  ];
+} else if (sim === 'beam') {
+  lines = [
+    { d: path((u) => 0.75 - 0.25 * Math.sin(Math.PI * u)), c: '#2ee6c9', w: 6, glow: true },
+    { d: path((u) => 0.05 + 0.3 * (u < 0.5 ? u * 2 : (1 - u) * 2)), c: '#f5b800', w: 3 },
+    { d: path(() => 0.75), c: 'rgba(255,255,255,0.3)', w: 1.5, dash: '6 6' },
+  ];
+} else if (sim === 'reactor') {
+  lines = [
+    { d: path((u) => 1 - Math.exp(-0.2 * u * 60)), c: '#2ee6c9', w: 4, glow: true },
+    { d: path((u) => (0.2 * u * 60) / (1 + 0.2 * u * 60)), c: '#f58c3c', w: 3.5 },
+    { d: path(() => 0.9), c: '#f5b800', w: 2, dash: '6 6' },
+  ];
+} else if (sim === 'solar') {
+  const I = (v: number) => Math.max(0, 9.5 - 9.5 * Math.exp((v - 38) / 2.2));
+  lines = [
+    { d: path((u) => I(u * 45) / 12), c: '#2ee6c9', w: 4, glow: true },
+    { d: path((u) => (u * 45 * I(u * 45)) / 360), c: '#f58c3c', w: 3 },
+  ];
+}
+---
+{sim === 'pid' || !lines.length ? <SimArt small /> : (
+<svg viewBox="0 0 600 280" fill="none" role="img" aria-label="Preview of the simulator's main curves">
+  <g stroke="rgba(255,255,255,0.08)">{[0,1,2,3,4,5,6].map((i) => <path d={`M${20+i*93.3} 20V260`} />)}{[0,1,2,3,4].map((i) => <path d={`M20 ${20+i*60}H580`} />)}</g>
+  {lines.map((l) => <path d={l.d} stroke={l.c} stroke-width={l.w ?? 3} stroke-dasharray={l.dash} stroke-linecap="round" style={l.glow ? `filter: drop-shadow(0 0 6px ${l.c})` : undefined} />)}
+</svg>)}

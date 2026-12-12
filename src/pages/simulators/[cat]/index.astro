@@ -2,6 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import SimArt from '../../../components/sims/SimArt.astro';
+import SimThumb from '../../../components/sims/SimThumb.astro';
 import { SITE } from '../../../data/site';
 import { SIM_CATEGORIES } from '../../../data/simulators';
 import { liveSimulators, simulatorUrl } from '../../../lib/content';
@@ -20,12 +21,12 @@ const { c, sims } = Astro.props;
   <div class="wrap section"><div class="grid" style="--min:300px">
     {sims.map((s) => (
       <a class="sim-card" href={simulatorUrl(s)}>
-        <div class="thumb"><SimArt small /></div>
+        <div class="thumb"><SimThumb sim={s.data.sim} /></div>
         <div class="bd"><h3>{s.data.title}</h3><p>{s.data.description}</p>
           <div class="tags">{s.data.changes.map((x) => <span>{x}</span>)}<span>{s.data.level}</span></div>
           <span class="go">Open simulator →</span></div>
       </a>
     ))}
-    {c.planned.slice(sims.length).map((p) => <div class="sim-card" style="opacity:.6"><div class="bd"><h3>{p}</h3><p>Coming soon</p></div></div>)}
+    {c.planned.filter((p) => !sims.some((s) => s.data.title.toLowerCase().startsWith(p.toLowerCase()))).map((p) => <div class="sim-card" style="opacity:.6"><div class="bd"><h3>{p}</h3><p>Planned</p></div></div>)}
   </div></div>
 </Base>

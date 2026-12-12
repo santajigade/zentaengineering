@@ -1,0 +1,103 @@
+---
+// Pump and system curve simulator. Pump: H = H0·N² − a·Q²; efficiency parabola with best efficiency flow Qb·N.
+// System: H = Hs + (kp + kv/v²)·Q², v = valve opening fraction. Defaults match the worked example.
+import SimShell from './SimShell.astro';
+---
+<SimShell id="pumpsim" goal="deliver between 70 and 75 m³/h using no more than 6.5 kW of shaft power. Throttling alone will not do it." hint="drag the upper tank up or down to change the static head." stats={[{ id: 'q', label: 'Flow' }, { id: 'h', label: 'Head' }, { id: 'eta', label: 'Pump efficiency' }, { id: 'p', label: 'Shaft power' }]} aria="Animated pump lifting water to an upper tank through a control valve, with graph of pump curve, system curve and efficiency against flow">
+  <Fragment slot="presets">
+    <button type="button" data-set='{"valve":100,"hs":10,"spd":100}' class="on">Default</button>
+    <button type="button" data-set='{"valve":40,"hs":10,"spd":100}'>Throttled valve</button>
+    <button type="button" data-set='{"valve":100,"hs":25,"spd":100}'>High static head</button>
+    <button type="button" data-set='{"valve":100,"hs":10,"spd":80}'>VFD at 80 %</button>
+  </Fragment>
+  <Fragment slot="controls">
+    <p class="zsim-group">System</p>
+    <label>Valve opening (%) <output data-o="valve"></output><input type="range" id="valve" min="10" max="100" step="1" value="100"></label>
+    <label>Static head Hs (m) <output data-o="hs"></output><input type="range" id="hs" min="0" max="30" step="1" value="10"></label>
+    <label>Pump speed (%) <output data-o="spd"></output><input type="range" id="spd" min="50" max="100" step="5" value="100"></label>
+  </Fragment>
+  <Fragment slot="legend"><span class="l-pv">Pump curve</span><span class="l-sp">System curve</span><span class="l-op">Efficiency</span></Fragment>
+</SimShell>
+<script>
+  import { runSim, axes, curve, dot, panel, label, font } from './simkit';
+  const root = document.getElementById('pumpsim')!;
+  const $ = (id: string) => +(root.querySelector<HTMLInputElement>('#' + id)!.value);
+  const W = 1120, H = 480, SPLIT = 420, H0 = 40, A = 0.002, KP = 0.0005, KV = 0.0015, QB = 80, EMAX = 0.75, SWEEP = 4;
+  let t = SWEEP;
+  const vNow = () => { const v = $('valve'); return 10 + (v - 10) * Math.min(1, t / SWEEP); };
+  const op = (v: number) => {
+    const N = $('spd') / 100, hs = $('hs'), k = A + KP + KV / ((v / 100) ** 2);
+    const q = H0 * N * N > hs ? Math.sqrt((H0 * N * N - hs) / k) : 0, h = H0 * N * N - A * q * q;
+    const r = q / (QB * N), eta = Math.max(0, EMAX * (2 * r - r * r));
+    return { q, h, eta, p: eta > 0 ? (1000 * 9.81 * (q / 3600) * h) / eta / 1000 : 0, N, hs, k };
+  };
+  const TK = { x: 300, w: 90 }; // upper tank
+  const tankY = (hs: number) => 300 - hs * 7.5;
+  let phase = 0;
+  const def = {
+    W, H, stepSize: 0.5,
+    reset() { t = 0; }, finish() { t = SWEEP; },
+    advance(dt: number) { t += dt; return t >= SWEEP; },
+    clock: () => `Valve ${vNow().toFixed(0)} %`,
+    stats() { const o = op(vNow()); return { q: { v: o.q.toFixed(1) + ' m³/h' }, h: { v: o.h.toFixed(1) + ' m' }, eta: { v: (o.eta * 100).toFixed(1) + ' %', bad: o.eta < 0.6 }, p: { v: o.p.toFixed(2) + ' kW' } }; },
+    draw(ctx: CanvasRenderingContext2D, ta: number) {
+      const v = vNow(), o = op(v); panel(ctx, W, H, SPLIT);
+      phase += o.q / 400;
+      // lower tank
+      ctx.fillStyle = '#1d5f8a'; ctx.fillRect(20, 380, 130, 70); ctx.strokeStyle = '#9fb3c8'; ctx.lineWidth = 3; ctx.strokeRect(20, 360, 130, 90);
+      // upper tank (draggable)
+      const ty = tankY(o.hs);
+      ctx.fillStyle = '#1d5f8a'; ctx.fillRect(TK.x, ty, TK.w, 50); ctx.strokeRect(TK.x, ty - 20, TK.w, 70);
+      // pipes
+      ctx.fillStyle = '#2a4a70'; ctx.fillRect(140, 395, 80, 14); ctx.fillRect(250, 395, 30, 14); ctx.fillRect(266, ty + 20, 14, 395 - ty - 6); ctx.fillRect(266, ty + 20, 40, 14);
+      ctx.fillStyle = 'rgba(120,200,255,0.9)';
+      const path = (s: number) => { // position along suction -> pump -> riser -> tank
+        const L1 = 80, L2 = 395 - ty, L3 = 34; s = s % (L1 + L2 + L3);
+        if (s < L1) return [140 + s, 400]; if (s < L1 + L2) return [270, 400 - (s - L1)]; return [270 + (s - L1 - L2), ty + 25];
+      };
+      for (let k = 0; k < 14; k++) { const [x, y] = path(phase * 30 + k * 26); ctx.fillRect(x, y, 6, 6); }
+      // pump with rotating impeller
+      ctx.fillStyle = '#13315c'; ctx.beginPath(); ctx.arc(235, 400, 30, 0, 7); ctx.fill(); ctx.strokeStyle = '#2ee6c9'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.save(); ctx.translate(235, 400); ctx.rotate(ta * 12 * o.N); ctx.strokeStyle = '#2ee6c9';
+      for (let i = 0; i < 6; i++) { ctx.rotate(Math.PI / 3); ctx.beginPath(); ctx.moveTo(4, 0); ctx.quadraticCurveTo(14, 8, 24, 4); ctx.stroke(); } ctx.restore();
+      label(ctx, `Pump ${$('spd')} %`, 200, 455, '#2ee6c9', 17);
+      // valve on riser
+      const vy = (ty + 395) / 2, vx = 273;
+      ctx.beginPath(); ctx.moveTo(vx - 14, vy - 18); ctx.lineTo(vx + 14, vy + 18); ctx.lineTo(vx - 14, vy + 18); ctx.lineTo(vx + 14, vy - 18); ctx.closePath();
+      ctx.fillStyle = `rgba(245,140,60,${0.2 + v / 130})`; ctx.fill(); ctx.strokeStyle = '#f58c3c'; ctx.lineWidth = 2.5; ctx.stroke();
+      label(ctx, `Valve ${v.toFixed(0)} %`, vx + 22, vy + 6, '#f58c3c', 17);
+      // static head dimension
+      ctx.strokeStyle = '#f5b800'; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(160, ty + 10); ctx.lineTo(TK.x, ty + 10); ctx.moveTo(160, 380); ctx.lineTo(200, 380); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(170, 380); ctx.lineTo(170, ty + 10); ctx.stroke();
+      label(ctx, `Hs ${o.hs} m`, 178, (380 + ty) / 2, '#f5b800', 17);
+      label(ctx, 'drag tank', TK.x + 10, ty - 28, '#f5b800', 15);
+      // graph
+      const gx = 490, gy = 26, gw = W - gx - 30, gh = H - gy - 70;
+      const { X, Y } = axes(ctx, gx, gy, gw, gh, [0, 20, 40, 60, 80, 100, 120], [0, 10, 20, 30, 40, 50], (q) => String(q), (h) => h + ' m', 'Flow Q (m³/h)', 'Head H (m)');
+      const pump: { x: number; y: number }[] = [], sys: { x: number; y: number }[] = [], eff: { x: number; y: number }[] = [];
+      for (let q = 0; q <= 120; q += 2) {
+        const hp = H0 * o.N * o.N - A * q * q; if (hp >= 0) pump.push({ x: X(q), y: Y(hp) });
+        const hsys = o.hs + o.k * q * q; if (hsys <= 50) sys.push({ x: X(q), y: Y(hsys) });
+        const r = q / (QB * o.N), e = EMAX * (2 * r - r * r); if (e > 0) eff.push({ x: X(q), y: Y(e * 50) });
+      }
+      curve(ctx, eff, 'rgba(245,140,60,0.9)', 2, [3, 5]);
+      curve(ctx, sys, '#f5b800', 3);
+      curve(ctx, pump, '#2ee6c9', 3.5, [], 10);
+      label(ctx, 'η 100 %', gx + gw - 4, Y(50) + 18, 'rgba(245,140,60,0.9)', 14, 'right');
+      dot(ctx, X(QB * o.N), Y(EMAX * 50), 6, 'rgba(245,140,60,0.9)'); label(ctx, 'BEP', X(QB * o.N) + 8, Y(EMAX * 50) - 8, 'rgba(245,140,60,0.95)', 15);
+      dot(ctx, X(o.q), Y(o.h), 9, '#ffffff', true);
+      label(ctx, `${o.q.toFixed(0)} m³/h at ${o.h.toFixed(1)} m`, X(o.q) + 14, Y(o.h) - 12, '#fff', 16);
+    },
+    drag: {
+      hit: (p: { x: number; y: number }) => p.x > TK.x - 10 && p.x < TK.x + TK.w + 10 && p.y > tankY($('hs')) - 40 && p.y < tankY($('hs')) + 55,
+      move(p: { x: number; y: number }) { const hs = Math.round(Math.max(0, Math.min(30, (300 - p.y) / 7.5))); root.querySelector<HTMLInputElement>('#hs')!.value = String(hs); t = SWEEP; },
+      end() {},
+    },
+    challenge: {
+      setup() { root.querySelector<HTMLInputElement>('#valve')!.value = '100'; root.querySelector<HTMLInputElement>('#hs')!.value = '10'; root.querySelector<HTMLInputElement>('#spd')!.value = '100'; },
+      check() { const o = op($('valve')); return [o.q >= 70 && o.q <= 75, o.q >= 70 && o.p <= 6.5]; },
+      labels: ['flow 70 to 75 m³/h', 'shaft power 6.5 kW or less'],
+    },
+  };
+  runSim(root, def);
+</script>

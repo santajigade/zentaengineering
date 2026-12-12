@@ -1,0 +1,106 @@
+---
+// 60 cell solar panel, single diode model: I = Iph − I0·(exp((V + I·Rs)/(n·Ns·Vt)) − 1).
+// STC: Isc 9.5 A, Voc 38.0 V, n 1.3, Rs 0.3 Ω, α +0.05 %/°C on Isc, β −0.30 %/°C on Voc, area 1.64 m².
+import SimShell from './SimShell.astro';
+---
+<SimShell id="solarsim" goal="at 800 W/m² and 45 °C, set the load resistance so the panel gives within 1 % of its maximum power." hint="drag the white operating point along the I-V curve." stats={[{ id: 'pm', label: 'Maximum power' }, { id: 'pn', label: 'Power now' }, { id: 'vi', label: 'Voc / Isc' }, { id: 'ef', label: 'Efficiency' }]} aria="Animated solar panel under the sun powering a load, with current and power against voltage curves">
+  <Fragment slot="presets">
+    <button type="button" data-set='{"g":1000,"tc":25,"mode":"m","rl":3.4}' class="on">STC</button>
+    <button type="button" data-set='{"g":800,"tc":45,"mode":"m","rl":3.4}'>Hot afternoon</button>
+    <button type="button" data-set='{"g":300,"tc":20,"mode":"m","rl":3.4}'>Cloudy</button>
+    <button type="button" data-set='{"g":1000,"tc":25,"mode":"r","rl":8}'>Wrong load</button>
+  </Fragment>
+  <Fragment slot="controls">
+    <p class="zsim-group">Conditions and load</p>
+    <label>Irradiance G (W/m²) <output data-o="g"></output><input type="range" id="g" min="100" max="1100" step="50" value="1000"></label>
+    <label>Cell temperature (°C) <output data-o="tc"></output><input type="range" id="tc" min="0" max="75" step="1" value="25"></label>
+    <label>Load <select id="mode"><option value="m" selected>MPPT charge controller</option><option value="r">Fixed resistor</option></select></label>
+    <label>Load resistance R (Ω) <output data-o="rl"></output><input type="range" id="rl" min="0.5" max="20" step="0.05" value="3.4"></label>
+  </Fragment>
+  <Fragment slot="legend"><span class="l-pv">Current I</span><span class="l-op">Power P</span><span class="l-sp">Operating point</span></Fragment>
+</SimShell>
+<script>
+  import { runSim, axes, curve, dot, panel, label } from './simkit';
+  const root = document.getElementById('solarsim')!;
+  const inp = (id: string) => root.querySelector<HTMLInputElement>('#' + id)!;
+  const $ = (id: string) => +inp(id).value;
+  const W = 1120, H = 480, NS = 60, N = 1.3, RS = 0.3, ISC = 9.5, VOC = 38, AL = 0.0005, BE = -0.003, AREA = 1.64, K = 1.380649e-23, Q = 1.602176634e-19;
+  const DAY = 8; // seconds per day cycle
+  let t = DAY, iv: { v: number; i: number }[] = [], mpp = { v: 0, i: 0, p: 0 }, isc = 0, voc = 0;
+  const gNow = () => (t >= DAY ? $('g') : $('g') * Math.max(0, Math.sin((Math.PI * t) / DAY)));
+  const tcNow = () => (t >= DAY ? $('tc') : 20 + ($('tc') - 20) * Math.max(0, Math.sin((Math.PI * t) / DAY)));
+  function model(G: number, Tc: number) {
+    const Vt = (K * (Tc + 273.15)) / Q, a = N * NS * Vt;
+    isc = ISC * (G / 1000) * (1 + AL * (Tc - 25));
+    voc = G > 0 ? VOC * (1 + BE * (Tc - 25)) + a * Math.log(G / 1000) : 0;
+    const I0 = isc / (Math.exp(voc / a) - 1);
+    iv = []; mpp = { v: 0, i: 0, p: 0 };
+    let i = isc;
+    for (let k = 0; k <= 2000; k++) {
+      const v = (voc * k) / 2000;
+      for (let it = 0; it < 30; it++) { const e = Math.exp((v + i * RS) / a), f = isc - I0 * (e - 1) - i, d = -I0 * e * (RS / a) - 1; const ni = i - f / d; if (Math.abs(ni - i) < 1e-9) { i = ni; break; } i = ni; }
+      const ii = Math.max(0, i); iv.push({ v, i: ii }); if (v * ii > mpp.p) mpp = { v, i: ii, p: v * ii };
+    }
+  }
+  const opPoint = () => {
+    if (inp('mode').value === 'm') return mpp;
+    const R = $('rl'); let best = iv[0], bd = Infinity; // intersection with I = V/R
+    for (const p of iv) { const d = Math.abs(p.i - p.v / R); if (d < bd) { bd = d; best = p; } }
+    return { v: best.v, i: best.i, p: best.v * best.i };
+  };
+  const def = {
+    W, H, stepSize: 0.5,
+    reset() { t = 0; model(gNow(), tcNow()); }, finish() { t = DAY; model(gNow(), tcNow()); },
+    advance(dt: number) { t += dt; model(gNow(), tcNow()); return t >= DAY; },
+    clock() { const h = t >= DAY ? 12 : 6 + (12 * t) / DAY; return t >= DAY ? 'Steady' : `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')}`; },
+    stats() { const o = opPoint(), G = gNow(); return { pm: { v: mpp.p.toFixed(1) + ' W' }, pn: { v: o.p.toFixed(1) + ' W', bad: o.p < 0.95 * mpp.p }, vi: { v: `${voc.toFixed(1)} V / ${isc.toFixed(2)} A` }, ef: { v: G > 0 ? ((o.p / (G * AREA)) * 100).toFixed(1) + ' %' : '0 %' } }; },
+    draw(ctx: CanvasRenderingContext2D, ta: number) {
+      panel(ctx, W, H, 420); const G = gNow(), o = opPoint();
+      // sky and sun
+      const sx = t >= DAY ? 210 : 40 + (340 * t) / DAY, sy = 150 - 110 * Math.max(0, Math.sin((Math.PI * Math.min(t, DAY)) / DAY));
+      const sunR = 18 + (G / 1100) * 18;
+      ctx.fillStyle = `rgba(245,184,0,${0.25 + G / 1600})`; ctx.beginPath(); ctx.arc(sx, sy, sunR + 14, 0, 7); ctx.fill();
+      ctx.fillStyle = '#f5b800'; ctx.beginPath(); ctx.arc(sx, sy, sunR, 0, 7); ctx.fill();
+      ctx.strokeStyle = `rgba(245,184,0,${G / 1400})`; ctx.lineWidth = 2;
+      for (let r = 0; r < 4; r++) { const k = ((ta * 0.8 + r / 4) % 1); ctx.beginPath(); ctx.moveTo(sx + (220 - sx) * k, sy + (250 - sy) * k); ctx.lineTo(sx + (220 - sx) * (k + 0.06), sy + (250 - sy) * (k + 0.06)); ctx.stroke(); }
+      label(ctx, `${G.toFixed(0)} W/m²`, 30, 40, '#f5b800', 18);
+      // panel
+      ctx.save(); ctx.translate(110, 230); ctx.transform(1, 0, -0.35, 1, 0, 0);
+      for (let r = 0; r < 6; r++) for (let c = 0; c < 10; c++) { ctx.fillStyle = '#1b3f7a'; ctx.fillRect(c * 19, r * 15, 17, 13); }
+      ctx.restore(); ctx.fillStyle = '#9fb3c8'; ctx.fillRect(130, 320, 6, 60);
+      label(ctx, `${tcNow().toFixed(0)} °C cells`, 60, 410, '#c9d6e3', 16);
+      // wires and bulb
+      ctx.strokeStyle = '#c9d6e3'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(290, 300); ctx.lineTo(340, 300); ctx.lineTo(340, 330); ctx.stroke();
+      const glow = Math.min(1, o.p / 300);
+      ctx.fillStyle = `rgba(255,220,120,${0.15 + glow * 0.6})`; ctx.beginPath(); ctx.arc(340, 360, 20 + glow * 26, 0, 7); ctx.fill();
+      ctx.fillStyle = `rgba(255,236,170,${0.3 + glow * 0.7})`; ctx.beginPath(); ctx.arc(340, 360, 18, 0, 7); ctx.fill();
+      label(ctx, inp('mode').value === 'm' ? 'MPPT' : `R ${$('rl')} Ω`, 340, 420, '#fff', 16, 'center');
+      label(ctx, `${o.p.toFixed(0)} W`, 340, 445, '#2ee6c9', 20, 'center');
+      // graph
+      const gx = 500, gy = 26, gw = W - gx - 80, gh = H - gy - 70;
+      const { X, Y } = axes(ctx, gx, gy, gw, gh, [0, 10, 20, 30, 40, 45], [0, 2, 4, 6, 8, 10, 12], (v) => String(v), (v) => v + ' A', 'Voltage V (V)', 'Current I');
+      const PY = (p: number) => gy + gh - (p / 360) * gh;
+      ctx.fillStyle = 'rgba(245,140,60,0.9)'; ctx.font = '600 14px Arial'; ctx.textAlign = 'left';
+      for (const p of [0, 120, 240, 360]) ctx.fillText(p + ' W', gx + gw + 8, PY(p) + 5);
+      curve(ctx, iv.filter((_, k) => k % 10 === 0).map((p) => ({ x: X(p.v), y: PY(p.v * p.i) })), '#f58c3c', 3);
+      curve(ctx, iv.filter((_, k) => k % 10 === 0).map((p) => ({ x: X(p.v), y: Y(p.i) })), '#2ee6c9', 3.5, [], 10);
+      if (inp('mode').value === 'r') { ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.setLineDash([5, 6]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(0), Y(0)); const vEnd = Math.min(45, 12 * $('rl')); ctx.lineTo(X(vEnd), Y(vEnd / $('rl'))); ctx.stroke(); ctx.setLineDash([]); }
+      dot(ctx, X(mpp.v), PY(mpp.p), 7, '#f58c3c'); label(ctx, `MPP ${mpp.p.toFixed(0)} W`, X(mpp.v) - 14, PY(mpp.p) + 30, '#f58c3c', 15, 'right');
+      dot(ctx, X(o.v), Y(o.i), 9, '#ffffff', true); label(ctx, `${o.v.toFixed(1)} V, ${o.i.toFixed(2)} A`, X(o.v) + 12, Y(o.i) + 22, '#fff', 15);
+    },
+    drag: {
+      hit(p: { x: number; y: number }) { const o = opPoint(), gx = 500, gw = W - gx - 80; return p.x > gx && Math.abs(p.x - (gx + (o.v / 45) * gw)) < 24; },
+      move(p: { x: number; y: number }) { const gx = 500, gw = W - gx - 80, v = Math.max(0.5, Math.min(voc - 0.1, ((p.x - gx) / gw) * 45));
+        const pt = iv.reduce((b, q) => (Math.abs(q.v - v) < Math.abs(b.v - v) ? q : b), iv[0]); if (pt.i <= 0.01) return;
+        inp('mode').value = 'r'; inp('rl').value = String(Math.max(0.5, Math.min(20, +(pt.v / pt.i).toFixed(2)))); t = DAY; model(gNow(), tcNow()); },
+      end() {},
+    },
+    challenge: {
+      setup() { inp('g').value = '800'; inp('tc').value = '45'; inp('mode').value = 'r'; inp('rl').value = '8'; },
+      check() { if (t < DAY) return null; const o = opPoint(); return [$('g') === 800 && $('tc') === 45 && inp('mode').value === 'r', o.p >= 0.99 * mpp.p]; },
+      labels: ['800 W/m², 45 °C, fixed resistor', 'within 1 % of max power'],
+    },
+  };
+  model($('g'), $('tc'));
+  runSim(root, def);
+</script>

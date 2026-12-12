@@ -1,0 +1,37 @@
+---
+// Shared frame for Zenta simulators (see SIMULATORS.md). The simulator's own script drives it through simkit.ts.
+// Slots: presets (buttons with data-set='{"id":value}'), controls (labels with inputs), legend (spans).
+interface Props { id: string; goal: string; hint: string; stats: { id: string; label: string }[]; w?: number; h?: number; aria: string }
+const { id, goal, hint, stats, w = 1120, h = 480, aria } = Astro.props;
+---
+<div class="zsim" id={id} data-pagefind-ignore>
+  <div class="zsim-head">
+    <span class="zsim-badge">Live simulator</span>
+    <div class="zsim-presets" role="group" aria-label="Presets">
+      <slot name="presets" />
+      <button type="button" class="chal">🎯 Challenge</button>
+      <button type="button" class="fs" aria-label="Full screen">⛶</button>
+    </div>
+  </div>
+  <div class="zsim-goal" hidden><b>Challenge:</b> {goal} Presets are locked. <span class="goalres"></span></div>
+  <div class="zsim-body">
+    <div class="zsim-ctrl">
+      <slot name="controls" />
+      <p class="zsim-hint">Tip: {hint}</p>
+    </div>
+    <div class="zsim-view">
+      <canvas width={w} height={h} aria-label={aria}></canvas>
+      <div class="zsim-time" role="group" aria-label="Time controls">
+        <button type="button" class="t-reset" title="Restart">⏮</button>
+        <button type="button" class="t-play" id="play" title="Play or pause">▶</button>
+        <button type="button" class="t-step" title="Step">⏭</button>
+        <label>Speed <select class="t-speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option></select></label>
+        <span class="zsim-clock"></span>
+      </div>
+      <div class="zsim-legend"><slot name="legend" /></div>
+      <div class="zsim-stats" style={`grid-template-columns:repeat(${Math.min(4, stats.length)},1fr)`}>
+        {stats.map((s) => <div><b data-stat={s.id}>…</b><span>{s.label}</span></div>)}
+      </div>
+    </div>
+  </div>
+</div>

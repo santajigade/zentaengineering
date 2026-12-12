@@ -1,0 +1,95 @@
+---
+// CSTR vs PFR for an isothermal liquid reaction, feed 1 m³/min, CA0 = 1 kmol/m³.
+// First order: X_CSTR = kτ/(1+kτ), X_PFR = 1 − e^(−kτ). Second order (Da = kτCA0): X_CSTR = ((2Da+1) − √(4Da+1))/(2Da), X_PFR = Da/(1+Da).
+import SimShell from './SimShell.astro';
+---
+<SimShell id="reactorsim" goal="reach 95 % conversion (first order, k = 0.2 /min) with a reactor of 20 m³ or less. Pick the reactor and size." hint="drag the white marker on the graph to change the residence time τ." stats={[{ id: 'xc', label: 'CSTR conversion' }, { id: 'xp', label: 'PFR conversion' }, { id: 'vc', label: 'CSTR volume for target' }, { id: 'vp', label: 'PFR volume for target' }]} aria="Animated stirred tank reactor and plug flow tube reactor starting up, with conversion against residence time graph">
+  <Fragment slot="presets">
+    <button type="button" data-set='{"k":0.2,"tau":10,"ord":"1","tx":90,"rt":"p"}' class="on">Default</button>
+    <button type="button" data-set='{"k":0.2,"tau":10,"ord":"2","tx":90,"rt":"p"}'>Second order</button>
+    <button type="button" data-set='{"k":0.05,"tau":10,"ord":"1","tx":90,"rt":"p"}'>Slow reaction</button>
+    <button type="button" data-set='{"k":0.2,"tau":2,"ord":"1","tx":50,"rt":"p"}'>Low conversion</button>
+  </Fragment>
+  <Fragment slot="controls">
+    <p class="zsim-group">Reaction and reactor</p>
+    <label>Rate constant k (1/min) <output data-o="k"></output><input type="range" id="k" min="0.02" max="1" step="0.01" value="0.2"></label>
+    <label>Residence time τ (min) <output data-o="tau"></output><input type="range" id="tau" min="0.5" max="60" step="0.5" value="10"></label>
+    <label>Reaction order <select id="ord"><option value="1" selected>First order</option><option value="2">Second order</option></select></label>
+    <label>Target conversion (%) <output data-o="tx"></output><input type="range" id="tx" min="10" max="99" step="1" value="90"></label>
+    <label>Reactor chosen (challenge) <select id="rt"><option value="p" selected>PFR</option><option value="c">CSTR</option></select></label>
+  </Fragment>
+  <Fragment slot="legend"><span class="l-pv">PFR</span><span class="l-op">CSTR</span><span class="l-sp">Target</span></Fragment>
+</SimShell>
+<script>
+  import { runSim, axes, curve, dot, panel, label } from './simkit';
+  const root = document.getElementById('reactorsim')!;
+  const inp = (id: string) => root.querySelector<HTMLInputElement>('#' + id)!;
+  const $ = (id: string) => +inp(id).value;
+  const W = 1120, H = 480, V0 = 1, TMAX = 60;
+  const xC = (tau: number) => { const k = $('k'), D = k * tau; if (D <= 0) return 0; return inp('ord').value === '1' ? D / (1 + D) : (2 * D + 1 - Math.sqrt(4 * D + 1)) / (2 * D); };
+  const xP = (tau: number) => { const D = $('k') * tau; return inp('ord').value === '1' ? 1 - Math.exp(-D) : D / (1 + D); };
+  const tauFor = (f: (t: number) => number, X: number) => { let lo = 0, hi = 1e5; if (f(hi) < X) return Infinity; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; f(m) < X ? (lo = m) : (hi = m); } return hi; };
+  let t = 0, T_END = 0;
+  const end = () => 4 * $('tau') + 1;
+  // startup transients (first order shape used for both orders; final values match steady state)
+  const xcNow = () => { const tau = $('tau'), k = $('k'), Xs = xC(tau); if (t >= T_END) return Xs; return Xs * (1 - Math.exp(-t * (1 / tau + k))); };
+  const xpNow = () => { const tau = $('tau'); return t >= tau ? xP(tau) : 0; };
+  const fmtV = (tau: number) => (isFinite(tau) ? (tau * V0).toFixed(1) + ' m³' : 'not reachable');
+  const def = {
+    W, H, stepSize: 0.5,
+    reset() { t = 0; T_END = end(); }, finish() { t = T_END = end(); },
+    advance(dt: number) { t += (dt * T_END) / 5; return t >= T_END; },
+    clock: () => `t = ${Math.min(t, T_END).toFixed(1)} min`,
+    stats() {
+      const X = $('tx') / 100, tc = tauFor(xC, X), tp = tauFor(xP, X);
+      return { xc: { v: (xcNow() * 100).toFixed(1) + ' %' }, xp: { v: t >= $('tau') ? (xpNow() * 100).toFixed(1) + ' %' : 'filling…' }, vc: { v: fmtV(tc), bad: !isFinite(tc) }, vp: { v: fmtV(tp), bad: !isFinite(tp) } };
+    },
+    draw(ctx: CanvasRenderingContext2D, ta: number) {
+      panel(ctx, W, H, 440); const tau = $('tau');
+      const col = (x: number) => `rgb(${Math.round(60 + 190 * x)},${Math.round(150 - 20 * x)},${Math.round(230 - 180 * x)})`; // blue feed to orange product
+      // CSTR
+      label(ctx, `CSTR  ${(tau * V0).toFixed(1)} m³`, 40, 44, '#f58c3c', 18);
+      const xc = xcNow();
+      ctx.fillStyle = col(xc); ctx.beginPath(); ctx.roundRect(60, 70, 150, 150, 18); ctx.fill(); ctx.strokeStyle = '#9fb3c8'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.save(); ctx.translate(135, 160); ctx.rotate(ta * 6); ctx.strokeStyle = '#0e2c50'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(-40, 0); ctx.lineTo(40, 0); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = '#9fb3c8'; ctx.fillRect(132, 40, 6, 120);
+      ctx.fillStyle = col(0); ctx.fillRect(20, 84, 40, 10); ctx.fillStyle = col(xc); ctx.fillRect(210, 196, 50, 10);
+      label(ctx, `X ${(xc * 100).toFixed(0)} %`, 270, 206, '#fff', 18);
+      // PFR tube with colour gradient along length
+      label(ctx, `PFR  ${(tau * V0).toFixed(1)} m³`, 40, 274, '#2ee6c9', 18);
+      const x0 = 50, x1 = 330, ty = 300, th = 44, front = Math.min(1, t / tau);
+      for (let i = 0; i < 70; i++) {
+        const z = i / 70; const xi = z <= front ? xP(tau * z) : 0;
+        ctx.fillStyle = z <= front ? col(xi) : 'rgba(255,255,255,0.06)';
+        ctx.fillRect(x0 + z * (x1 - x0), ty, (x1 - x0) / 70 + 1, th);
+      }
+      ctx.strokeStyle = '#9fb3c8'; ctx.lineWidth = 3; ctx.strokeRect(x0, ty, x1 - x0, th);
+      label(ctx, t >= tau ? `X ${(xpNow() * 100).toFixed(0)} %` : 'filling', x1 + 10, ty + 30, '#fff', 18);
+      label(ctx, 'feed A', x0, ty + th + 26, col(0), 15); label(ctx, 'product B', x1, ty + th + 26, col(1), 15, 'right');
+      label(ctx, `k = ${$('k')} /min,  τ = ${tau} min,  ${inp('ord').value === '1' ? 'first' : 'second'} order`, 40, 440, '#c9d6e3', 17);
+      // graph
+      const gx = 520, gy = 26, gw = W - gx - 30, gh = H - gy - 70;
+      const { X, Y } = axes(ctx, gx, gy, gw, gh, [0, 10, 20, 30, 40, 50, 60], [0, 20, 40, 60, 80, 100], (v) => String(v), (v) => v + ' %', 'Residence time τ (min)', 'Conversion X');
+      const pc: { x: number; y: number }[] = [], pp: { x: number; y: number }[] = [];
+      for (let s = 0; s <= TMAX; s += 0.25) { pc.push({ x: X(s), y: Y(xC(s) * 100) }); pp.push({ x: X(s), y: Y(xP(s) * 100) }); }
+      ctx.strokeStyle = 'rgba(245,184,0,0.8)'; ctx.setLineDash([6, 6]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(0), Y($('tx'))); ctx.lineTo(X(TMAX), Y($('tx'))); ctx.stroke(); ctx.setLineDash([]);
+      label(ctx, `target ${$('tx')} %`, X(TMAX) - 4, Y($('tx')) - 8, '#f5b800', 15, 'right');
+      curve(ctx, pc, '#f58c3c', 3.5); curve(ctx, pp, '#2ee6c9', 3.5, [], 10);
+      ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(X(tau), Y(0)); ctx.lineTo(X(tau), Y(100)); ctx.stroke();
+      dot(ctx, X(tau), Y(xP(tau) * 100), 7, '#2ee6c9'); dot(ctx, X(tau), Y(xC(tau) * 100), 7, '#f58c3c');
+      dot(ctx, X(tau), Y(4), 9, '#ffffff', true); label(ctx, 'drag τ', X(tau) + 12, Y(4) - 6, '#fff', 15);
+    },
+    drag: {
+      hit(p: { x: number; y: number }) { const gx = 520, gw = W - gx - 30; return p.x > gx && Math.abs(p.x - (gx + ($('tau') / TMAX) * gw)) < 22 && p.y > 26; },
+      move(p: { x: number; y: number }) { const gx = 520, gw = W - gx - 30; const v = Math.round(((p.x - gx) / gw) * TMAX * 2) / 2; inp('tau').value = String(Math.max(0.5, Math.min(TMAX, v))); t = T_END = end(); },
+      end() {},
+    },
+    challenge: {
+      setup() { inp('k').value = '0.2'; inp('tau').value = '10'; inp('ord').value = '1'; inp('tx').value = '95'; inp('rt').value = 'c'; },
+      check() { const tau = $('tau'), X = inp('rt').value === 'p' ? xP(tau) : xC(tau); return [X >= 0.95 && $('k') === 0.2 && inp('ord').value === '1', tau * V0 <= 20]; },
+      labels: ['95 % conversion', 'reactor 20 m³ or less'],
+    },
+  };
+  runSim(root, def);
+</script>
