@@ -4,7 +4,7 @@ import { SITE, AUTHORS, authorFor } from '../data/site';
 import { DISCIPLINES } from '../data/disciplines';
 import { SERIES } from '../data/series';
 import { EXAM_PREP_PAGES, DATA_PAGES, TOOLKIT_PAGES } from '../data/section-pages';
-import { liveArticles, liveLessons, liveInterview, liveProjects, liveResources, articleUrl, lessonUrl, interviewUrl, projectUrl, resourceUrl, counts, disciplineIndexable, subcategoryIndexable } from '../lib/content';
+import { liveArticles, liveLessons, liveInterview, liveProjects, liveResources, liveSimulators, simulatorUrl, articleUrl, lessonUrl, interviewUrl, projectUrl, resourceUrl, counts, disciplineIndexable, subcategoryIndexable } from '../lib/content';
 
 export async function GET() {
   const now = new Date();
@@ -27,6 +27,10 @@ export async function GET() {
   projects.forEach((p) => urls.push([projectUrl(p), last(p)]));
   if (res.length) urls.push(['/resources/']);
   res.forEach((r) => urls.push([resourceUrl(r), last(r)]));
+  const sims = await liveSimulators();
+  if (sims.length) urls.push(['/simulators/', now]);
+  [...new Set(sims.map((x) => x.data.discipline))].filter((d) => sims.filter((x) => x.data.discipline === d).length >= 3).forEach((d) => urls.push([`/simulators/${d}/`]));
+  sims.forEach((x) => urls.push([simulatorUrl(x), last(x)]));
   [...EXAM_PREP_PAGES, ...DATA_PAGES, ...TOOLKIT_PAGES].forEach((p) => urls.push([p.href, new Date(p.date)]));
   Object.values(AUTHORS).filter((a) => articles.some((x) => authorFor(x.data).slug === a.slug)).forEach((a) => urls.push([`/author/${a.slug}/`]));
   const body = SITE.launched
