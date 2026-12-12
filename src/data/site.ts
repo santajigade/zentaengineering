@@ -134,7 +134,8 @@ export function authorFor(data: { author?: string; discipline: string }): Person
 export type NavChild = { label: string; href: string; sub: string; soon?: boolean };
 export type NavItem = { label: string; href: string; mega?: boolean; isNew?: boolean; children?: NavChild[] };
 export const MAIN_NAV: NavItem[] = [
-  { label: 'Engineering Categories', href: '/engineering-categories/', mega: true },
+  { label: 'Articles', href: '/engineering-categories/', mega: true },
+  { label: 'Simulators', href: '/simulators/', isNew: true },
   { label: 'Tutorials and Guides', href: '/tutorials/' },
   { label: 'Exam Prep', href: '/exam-prep/', isNew: true, children: [
     { label: 'GATE', href: '/exam-prep/#gate', sub: 'ME, EE, EC, CE, CH, IN solutions' },

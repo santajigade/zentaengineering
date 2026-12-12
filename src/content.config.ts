@@ -91,4 +91,16 @@ const resources = defineCollection({
   }),
 });
 
-export const collections = { articles, tutorials, interview, projects, resources };
+const simulators = defineCollection({
+  loader: md('./src/content/simulators'),
+  schema: z.object({
+    ...common,
+    sim: z.string(), // component key in src/components/sims/index.ts
+    level: z.enum(['Beginner', 'Intermediate', 'Advanced']).default('Intermediate'),
+    changes: z.array(z.string()), // what the user can change, shown on cards
+    article: z.string().optional(), // path of the full article
+    featured: z.boolean().default(false),
+  }),
+});
+
+export const collections = { articles, tutorials, interview, projects, resources, simulators };

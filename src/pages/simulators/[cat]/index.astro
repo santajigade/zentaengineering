@@ -1,0 +1,31 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import SimArt from '../../../components/sims/SimArt.astro';
+import { SITE } from '../../../data/site';
+import { SIM_CATEGORIES } from '../../../data/simulators';
+import { liveSimulators, simulatorUrl } from '../../../lib/content';
+export async function getStaticPaths() {
+  const sims = await liveSimulators();
+  return SIM_CATEGORIES.filter((c) => sims.some((s) => s.data.discipline === c.slug)).map((c) => ({ params: { cat: c.slug }, props: { c, sims: sims.filter((s) => s.data.discipline === c.slug) } }));
+}
+const { c, sims } = Astro.props;
+---
+<Base title={`${c.name} Simulators: Free Interactive Online Tools | ${SITE.name}`} description={`Free interactive ${c.name.toLowerCase()} simulators: ${c.blurb.toLowerCase()}. Each with theory, formulas and a worked example.`} noindex={sims.length < 3}>
+  <div class="page-head"><div class="wrap">
+    <Breadcrumbs items={[['Simulators', '/simulators/'], [c.name]]} />
+    <h1>{c.name} Simulators</h1>
+    <p class="lead">{c.blurb}. Change the inputs, watch the response, then read the theory and worked example on each page.</p>
+  </div></div>
+  <div class="wrap section"><div class="grid" style="--min:300px">
+    {sims.map((s) => (
+      <a class="sim-card" href={simulatorUrl(s)}>
+        <div class="thumb"><SimArt small /></div>
+        <div class="bd"><h3>{s.data.title}</h3><p>{s.data.description}</p>
+          <div class="tags">{s.data.changes.map((x) => <span>{x}</span>)}<span>{s.data.level}</span></div>
+          <span class="go">Open simulator →</span></div>
+      </a>
+    ))}
+    {c.planned.slice(sims.length).map((p) => <div class="sim-card" style="opacity:.6"><div class="bd"><h3>{p}</h3><p>Coming soon</p></div></div>)}
+  </div></div>
+</Base>

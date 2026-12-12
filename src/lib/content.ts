@@ -47,6 +47,10 @@ export async function liveResources() {
   return all;
 }
 
+export async function liveSimulators() {
+  return (await getCollection('simulators', ({ data }) => isLive(data))).sort(newestFirst);
+}
+
 // URLs (master plan, section I)
 export const articleUrl = (a: Article) => `/${a.data.discipline}/${slugOf(a)}/`;
 export const lessonUrl = (l: Lesson) => `/tutorials/${l.data.series}/${slugOf(l)}/`;
@@ -103,3 +107,5 @@ export async function popularTopics() {
   const { bySub } = await counts();
   return SITE.popularTopics.filter(([, h]) => (bySub.get(h.split('/').filter(Boolean).join('/')) ?? 0) > 0);
 }
+
+export const simulatorUrl = (s: { id: string; data: { discipline: string } }) => `/simulators/${s.data.discipline}/${s.id.split('/').pop()}/`;

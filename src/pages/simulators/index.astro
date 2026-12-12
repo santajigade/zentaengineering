@@ -1,0 +1,64 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import SimArt from '../../components/sims/SimArt.astro';
+import { SITE } from '../../data/site';
+import { SIM_CATEGORIES, CIRCUITS_URL } from '../../data/simulators';
+import { DISCIPLINE_ICON } from '../../components/icons';
+import { liveSimulators, simulatorUrl } from '../../lib/content';
+const sims = await liveSimulators();
+const featured = sims.filter((s) => s.data.featured).concat(sims.filter((s) => !s.data.featured)).slice(0, 6);
+const cats = SIM_CATEGORIES.map((c) => ({ ...c, sims: sims.filter((s) => s.data.discipline === c.slug) }));
+const planned = SIM_CATEGORIES.reduce((n, c) => n + c.planned.length, 0);
+---
+<Base title={`Engineering Simulators: Free Interactive Online Simulations | ${SITE.name}`} description="Free interactive engineering simulators that run in your browser: PID control, pumps, beams, transformers, reactors and more, each with theory, formulas and a worked example.">
+  <section class="sim-hero">
+    <div class="wrap">
+      <div>
+        <span class="sim-pill">Free · runs in your browser · no sign-up</span>
+        <h1>Engineering <em>Simulators</em></h1>
+        <p class="lead">Move a slider and watch the physics respond. Each simulator comes with the theory, the formulas it uses, a worked example and questions to test yourself.</p>
+        <div class="sim-stats-row">
+          <div><b>{sims.length}</b><span>live simulators</span></div>
+          <div><b>{planned}+</b><span>planned</span></div>
+          <div><b>{SIM_CATEGORIES.length}</b><span>categories</span></div>
+        </div>
+      </div>
+      <SimArt />
+    </div>
+  </section>
+
+  {featured.length > 0 && <div class="wrap section">
+    <h2 class="h2">Try a simulator</h2>
+    <div class="grid" style="--min:300px">
+      {featured.map((s) => (
+        <a class="sim-card" href={simulatorUrl(s)}>
+          <div class="thumb"><SimArt small /></div>
+          <div class="bd"><h3>{s.data.title}</h3><p>{s.data.description}</p>
+            <div class="tags">{s.data.changes.slice(0, 4).map((c) => <span>{c}</span>)}<span>{s.data.level}</span></div>
+            <span class="go">Open simulator →</span></div>
+        </a>
+      ))}
+    </div>
+  </div>}
+
+  <div class="wrap section">
+    <h2 class="h2">Browse by category</h2>
+    <div class="sim-cats">
+      {cats.map((c) => {
+        const inner = <>
+          <span class="ic"><Icon name={DISCIPLINE_ICON[c.slug] ?? 'gauge'} size={28} /></span>
+          <h3>{c.name}</h3><p>{c.blurb}</p>
+          <ul>{c.sims.map((s) => <li class="live">{s.data.title.replace(/ Simulator.*$/, '')}</li>)}{c.planned.filter((p) => !c.sims.some((s) => s.data.title.toLowerCase().startsWith(p.toLowerCase()))).map((p) => <li>{p}</li>)}</ul>
+          <span class="cnt">{c.sims.length ? `${c.sims.length} live · more coming` : 'Coming soon'}</span>
+        </>;
+        return c.sims.length ? <a class="sim-cat" href={`/simulators/${c.slug}/`}>{inner}</a> : <div class="sim-cat">{inner}</div>;
+      })}
+      <a class="sim-cat ext" href={CIRCUITS_URL} target="_blank" rel="noopener">
+        <span class="ic" style="background:#fff3c4;color:#8a6100"><Icon name="chip" size={28} /></span>
+        <h3>Electronics simulators</h3><p>Circuits, op-amps, digital logic and power electronics live on our sister site Zenta Circuits.</p>
+        <span class="cnt" style="color:#8a6100">Open zentacircuits.com ↗</span>
+      </a>
+    </div>
+  </div>
+</Base>

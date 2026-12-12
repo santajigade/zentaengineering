@@ -1,0 +1,18 @@
+---
+import { render } from 'astro:content';
+import Content from '../../../layouts/Content.astro';
+import { SIMS } from '../../../components/sims/index';
+import { SIM_CATEGORIES } from '../../../data/simulators';
+import { liveSimulators, slugOf } from '../../../lib/content';
+export async function getStaticPaths() {
+  return (await liveSimulators()).map((s) => ({ params: { cat: s.data.discipline, slug: slugOf(s) }, props: { s } }));
+}
+const { s } = Astro.props;
+const { Content: Body, headings } = await render(s);
+const Sim = SIMS[s.data.sim];
+const cat = SIM_CATEGORIES.find((c) => c.slug === s.data.discipline)!;
+---
+<Content data={{ ...s.data, author: s.data.author ?? 'santaji-gadepatil' }} type="Simulator" headings={headings} crumbs={[['Simulators', '/simulators/'], [cat.name, `/simulators/${cat.slug}/`], [s.data.title]]} chips={[{ label: 'Simulator', cls: 'chip-navy' }, { label: s.data.level, cls: 'chip-teal' }]}>
+  <div slot="top">{Sim && <Sim />}{s.data.article && <p class="muted" style="margin-top:-12px">Full theory: <a href={s.data.article}>read the complete article</a>.</p>}</div>
+  <Body />
+</Content>
