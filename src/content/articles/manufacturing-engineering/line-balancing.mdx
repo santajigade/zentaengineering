@@ -1,0 +1,239 @@
+---
+title: "Line Balancing Explained with a Worked Example"
+description: "Line balancing step by step: takt time, minimum stations, efficiency, balance delay and smoothness index, solved by two heuristics on one example."
+pubDate: 2026-12-12
+reviewedDate: 2026-12-12
+discipline: manufacturing-engineering
+subcategory: industrial-engineering
+focusKeyword: "line balancing"
+image: { src: /images/featured/line-balancing.webp, alt: "Line Balancing Explained with a Worked Example: featured diagram" }
+format: fundamentals
+pillar: false
+design: v2
+quickFacts:
+  - ["Takt time", "Available time ÷ demand"]
+  - ["Minimum stations", "Work content ÷ cycle time, rounded up"]
+  - ["Balance delay", "1 minus line efficiency"]
+tags: [line-balancing, takt-time, assembly-line, ranked-positional-weight, industrial-engineering]
+references:
+  - text: "Assembly Line Balancing, courseware module, University of West Bohemia (home.zcu.cz)"
+    url: "https://home.zcu.cz/~preuss/UPPK/DS-install/HTMLfiles/BALANCE.HTM"
+  - text: "Lean Enterprise Institute, Lean Lexicon: Takt Time"
+    url: "https://www.lean.org/lexicon-terms/takt-time/"
+  - text: "A. Scholl and C. Becker, State-of-the-art exact and heuristic solution procedures for simple assembly line balancing, European Journal of Operational Research 168(3), 2006, pp. 666 to 693"
+    url: "https://ideas.repec.org/p/jen/jenasw/2003-20.html"
+  - text: "LeanSuite, Line balancing: the method, the formulas and one line worked from start to finish, 2026"
+    url: "https://www.theleansuite.com/learn/line-balancing"
+  - text: "S. Aksoy, M. S. Yıldız and S. Altınova, Use of Ranked Position Weighted Method for Single Model U-Type Assembly Line Balancing, AKÜ İİBF Dergisi XVI(2), 2014, pp. 83 to 89"
+    url: "https://dergipark.org.tr/en/download/article-file/18819"
+---
+import Key from '../../../components/Key.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Steps from '../../../components/Steps.astro';
+import More from '../../../components/More.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import Stats from '../../../components/v2/Stats.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Walk along any assembly line and you will see it: one operator waiting with empty hands while the next one is buried in parts. **Line balancing** is the job of sharing the work out so that every station finishes its share in about the same time, and none of them takes longer than the customer allows.
+
+We'll take one small, made-up nine task assembly and balance it twice, first with a simple rule and then with a smarter one. You will see why the second rule saves a whole station, and how efficiency, balance delay and the smoothness index tell you which answer is better.
+
+<Featured src="/images/featured/line-balancing.webp" alt="Line balancing precedence diagram of nine tasks grouped into three stations under a 45 second takt time" />
+
+<Key title="Short answer" term="line balancing" kind="noun, industrial engineering" lead="What to remember">
+
+**Line balancing** assigns assembly tasks to stations so each station's work fits within the cycle time, precedence is respected and idle time is as small as possible.
+
+- Cycle time comes from takt
+- Minimum stations: work content ÷ cycle time, rounded up
+- Efficiency shows paid time used
+- RPW often beats longest task first
+
+</Key>
+
+
+<ArticleVideo slug="line-balancing" title="How line balancing works" uploadDate="2026-12-12" />
+
+## Start from the customer: a 45 second takt time
+
+The Lean Enterprise Institute defines takt time as the available production time divided by customer demand. Its purpose, in the Institute's words, is "to precisely match production with demand." The lexicon's own example is 480 minutes a day and 240 widgets a day, which gives a takt of 2 minutes.
+
+For our example, suppose one shift gives 7.5 hours of working time, which is 27,000 s, and the customer needs 600 units per shift.
+
+<Stats items={[["Available time", "27,000 s", "7.5 h shift"], ["Demand", "600 units", "per shift"], ["Takt time", "45 s", "27,000 ÷ 600"]]} />
+
+The takt time becomes the cycle time limit. No station may take more than 45 s per unit, or the line falls behind demand. The University of West Bohemia courseware gets a cycle time the same way: 2,250 units in 7.5 h gives 27,000 s ÷ 2,250 = 12 s.
+
+## Nine tasks and the order they must follow
+
+Here is the illustrative assembly. The times are invented for teaching, but the method is the one every textbook uses. "Must follow" lists the tasks that have to be finished first.
+
+| Task | Time (s) | Must follow |
+| --- | --- | --- |
+| A | 6 | none |
+| B | 21 | A |
+| C | 7 | A |
+| D | 23 | B |
+| E | 8 | C |
+| F | 26 | C |
+| G | 17 | D, E |
+| H | 10 | F, G |
+| I | 5 | H |
+
+The total work content is 123 s. Divide by the cycle time and round up, as both the courseware and LeanSuite show: 123 ÷ 45 = 2.73, so at least **3 stations** are needed. No balance can do better than that, but a poor one can easily do worse.
+
+<figure class="anim">
+<svg viewBox="0 0 760 380" role="img" aria-label="Line balancing precedence diagram of a nine task illustrative assembly. Arrows show which task must finish first, and node colours show the three stations found by the ranked positional weight method at a 45 second takt time: station 1 tasks A, B, C and E (42 s), station 2 tasks D and G (40 s), station 3 tasks F, H and I (41 s)" xmlns="http://www.w3.org/2000/svg" font-family="Open Sans, Arial, sans-serif">
+<defs><marker id="lbah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b8db0"/></marker></defs>
+<text x="380" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#0e3a5c">Precedence diagram, task times in seconds, takt time 45 s</text>
+<line x1="81" y1="163" x2="177" y2="108" stroke="#5b8db0" stroke-width="2.5" marker-end="url(#lbah)"/>
+<line x1="81" y1="187" x2="177" y2="242" stroke="#5b8db0" stroke-width="2.5" marker-end="url(#lbah)"/>
+<line x1="224" y1="95" x2="318" y2="95" stroke="#5b8db0" stroke-width="2.5" marker-end="url(#lbah)"/>
+<line x1="222" y1="245" x2="321" y2="197" stroke="#5b8db0" stroke-width="2.5" marker-end="url(#lbah)"/>
+<line x1="224" y1="258" x2="318" y2="271" stroke="#5b8db0" stroke-width="2.5" marker-end="url(#lbah)"/>
+<line x1="368" y1="102" x2="464" y2="132" stroke="#5b8db0" stroke-width="2.5" marker-end="url(#lbah)"/>
+<line x1="368" y1="178" x2="464" y2="148" stroke="#5b8db0" stroke-width="2.5" marker-end="url(#lbah)"/>
+<line x1="368" y1="269" x2="589" y2="212" stroke="#5b8db0" stroke-width="2.5" marker-end="url(#lbah)"/>
+<line x1="511" y1="151" x2="591" y2="193" stroke="#5b8db0" stroke-width="2.5" marker-end="url(#lbah)"/>
+<line x1="639" y1="205" x2="688" y2="205" stroke="#5b8db0" stroke-width="2.5" marker-end="url(#lbah)"/>
+<path class="anim-flow" d="M81 163L171 111 M81 187L171 239 M224 95L312 95 M222 245L315 199 M224 258L312 270 M368 102L458 130 M368 178L458 150 M368 269L583 213 M511 151L586 190 M639 205L682 205" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 6"/>
+<circle cx="60" cy="175" r="24" fill="#13a89e" stroke="#0e3a5c" stroke-width="1.5"/>
+<text x="60" y="181" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">A</text>
+<text x="60" y="144" text-anchor="middle" font-size="13" font-weight="700" fill="#333">6 s</text>
+<circle cx="200" cy="95" r="24" fill="#13a89e" stroke="#0e3a5c" stroke-width="1.5"/>
+<text x="200" y="101" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">B</text>
+<text x="200" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#333">21 s</text>
+<circle cx="200" cy="255" r="24" fill="#13a89e" stroke="#0e3a5c" stroke-width="1.5"/>
+<text x="200" y="261" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">C</text>
+<text x="200" y="224" text-anchor="middle" font-size="13" font-weight="700" fill="#333">7 s</text>
+<circle cx="345" cy="95" r="24" fill="#0e3a5c" stroke="#0e3a5c" stroke-width="1.5"/>
+<text x="345" y="101" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">D</text>
+<text x="345" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#333">23 s</text>
+<circle cx="345" cy="185" r="24" fill="#13a89e" stroke="#0e3a5c" stroke-width="1.5"/>
+<text x="345" y="191" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">E</text>
+<text x="345" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#333">8 s</text>
+<circle cx="345" cy="275" r="24" fill="#f5b800" stroke="#0e3a5c" stroke-width="1.5"/>
+<text x="345" y="281" text-anchor="middle" font-size="17" font-weight="700" fill="#0e3a5c">F</text>
+<text x="345" y="244" text-anchor="middle" font-size="13" font-weight="700" fill="#333">26 s</text>
+<circle cx="490" cy="140" r="24" fill="#0e3a5c" stroke="#0e3a5c" stroke-width="1.5"/>
+<text x="490" y="146" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">G</text>
+<text x="490" y="109" text-anchor="middle" font-size="13" font-weight="700" fill="#333">17 s</text>
+<circle cx="615" cy="205" r="24" fill="#f5b800" stroke="#0e3a5c" stroke-width="1.5"/>
+<text x="615" y="211" text-anchor="middle" font-size="17" font-weight="700" fill="#0e3a5c">H</text>
+<text x="615" y="174" text-anchor="middle" font-size="13" font-weight="700" fill="#333">10 s</text>
+<circle cx="715" cy="205" r="24" fill="#f5b800" stroke="#0e3a5c" stroke-width="1.5"/>
+<text x="715" y="211" text-anchor="middle" font-size="17" font-weight="700" fill="#0e3a5c">I</text>
+<text x="715" y="174" text-anchor="middle" font-size="13" font-weight="700" fill="#333">5 s</text>
+<rect class="anim-blink anim-d1" x="30" y="323" width="22" height="22" rx="5" fill="#13a89e" stroke="#0e3a5c"/>
+<text x="60" y="340" font-size="13" font-weight="700" fill="#0e3a5c">Station 1: A B C E = 42 s</text>
+<rect class="anim-blink anim-d2" x="275" y="323" width="22" height="22" rx="5" fill="#0e3a5c" stroke="#0e3a5c"/>
+<text x="305" y="340" font-size="13" font-weight="700" fill="#0e3a5c">Station 2: D G = 40 s</text>
+<rect class="anim-blink anim-d3" x="520" y="323" width="22" height="22" rx="5" fill="#f5b800" stroke="#0e3a5c"/>
+<text x="550" y="340" font-size="13" font-weight="700" fill="#0e3a5c">Station 3: F H I = 41 s</text>
+<text x="380" y="372" text-anchor="middle" font-size="12" fill="#555">Arrows point from a task to the tasks that must wait for it.</text>
+</svg>
+<figcaption>Our nine task example. Each colour is one station from the ranked positional weight balance, and every station stays under the 45 s takt time.</figcaption>
+</figure>
+
+## Two line balancing rules, two very different lines
+
+Both rules below fill one station at a time. They take the first task on their priority list whose predecessors are done and whose time still fits in the station. When nothing fits, they open the next station. Only the priority list changes.
+
+<Tabs><div data-tab="Largest candidate rule">
+
+LeanSuite describes this rule as sorting the tasks by time, longest first. Our list is F 26, D 23, B 21, G 17, H 10, E 8, C 7, A 6, I 5.
+
+<Steps>
+
+1. Station 1: only A is free, so A goes in (39 s left). B fits (18 s left), then C (11 s left), then E (3 s left). Total 42 s.
+2. Station 2: F is now free and longest, so it goes in (19 s left). D needs 23 s and does not fit, and nothing else is free. Total 26 s.
+3. Station 3: D and G, total 40 s.
+4. Station 4: H and I, total 15 s.
+
+</Steps>
+
+The result is **4 stations**, one more than the theoretical minimum.
+
+</div><div data-tab="Ranked positional weight">
+
+The positional weight of a task is its own time plus the times of every task that follows it, directly or through a chain. Aksoy and co-authors list the steps: draw the precedence diagram, compute the weights, sort largest first, then assign in that order within the cycle time. They attribute the method to Helgeson and Birnie (1961).
+
+| Task | A | B | C | D | F | E | G | H | I |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Weight (s) | 123 | 76 | 73 | 55 | 41 | 40 | 32 | 15 | 5 |
+
+B's weight, for example, is 21 + 23 + 17 + 10 + 5 = 76 s, because D, G, H and I all wait for it.
+
+<Steps>
+
+1. Station 1: A, B, C, then E (D and F no longer fit). Total 42 s.
+2. Station 2: D, then G. F at 26 s would overflow. Total 40 s.
+3. Station 3: F, H and I. Total 41 s.
+
+</Steps>
+
+The result is **3 stations**, the theoretical minimum.
+
+</div></Tabs>
+
+The simple rule lost because it grabbed F, the longest task, as soon as F was free. That left 19 s that D could not use, so station 2 ran at 26 s against a 45 s cycle. RPW pushed D forward because so much work hangs behind it.
+
+## Reading efficiency, balance delay and smoothness
+
+Three numbers tell you how good a balance is. The formulas come from the courseware and the LeanSuite page.
+
+<div class="v2-ftable">
+
+| Measure | Formula |
+| --- | --- |
+| Line efficiency | work content ÷ (stations × cycle time) |
+| Balance delay | 1 minus efficiency, or idle time ÷ allocated time |
+| Idle time | stations × cycle time minus work content |
+| Smoothness index | square root of the sum of (longest station time minus each station time) squared |
+
+</div>
+
+Run our two answers through them:
+
+| Measure | Largest candidate (4 stations) | RPW (3 stations) |
+| --- | --- | --- |
+| Station times (s) | 42, 26, 40, 15 | 42, 40, 41 |
+| Allocated time (s) | 4 × 45 = 180 | 3 × 45 = 135 |
+| Idle time (s) | 57 | 12 |
+| Efficiency | 123 ÷ 180 = 68.3 % | 123 ÷ 135 = 91.1 % |
+| Balance delay | 31.7 % | 8.9 % |
+| Smoothness index | 31.45 | 2.24 |
+
+The RPW smoothness index is the square root of 0² + 2² + 1² = 5, which is 2.24. For the four station line it is the square root of 0² + 16² + 2² + 27² = 989, which is 31.45. A lower value means station loads are closer to each other. LeanSuite credits the index to Moodie and Young (1965).
+
+One trap: some people work out efficiency against the longest station time instead of the cycle time. For the RPW line that gives 123 ÷ (3 × 42) = 97.6 %. LeanSuite points out that the two conventions give different numbers, so always say which one you used.
+
+<More title="Type 1 and Type 2 problems">
+
+Our problem fixed the cycle time and asked for the fewest stations. LeanSuite's table calls that Type 1, or SALBP-1. Type 2 (SALBP-2) fixes the number of stations and minimises the cycle time, and Type E minimises stations × cycle time.
+
+Scholl and Becker's 2006 paper in the European Journal of Operational Research reviews exact and heuristic procedures for these simple assembly line balancing problems. The Aksoy paper credits the first formulation of the problem to Salveson (1955).
+
+</More>
+
+### Questions to test yourself
+
+<QA items={[
+  { q: 'Why round the minimum number of stations up?', a: 'Stations come in whole numbers. With 123 s of work and a 45 s cycle, 2.73 stations is impossible, so at least 3 are needed. Precedence or awkward task times can push the real answer higher.' },
+  { q: 'Is takt time the same as cycle time?', a: 'Takt is set by demand: available time divided by units needed. The cycle time is the time each station is given. It must not exceed takt, or the line cannot keep up with the customer.' },
+  { q: 'What does a balance delay of 8.9 percent mean?', a: 'Of all the station time paid for, 8.9 percent is spent waiting. In our RPW line that is 12 s of idle time out of 135 s allocated per unit.' },
+  { q: 'Why can RPW beat the largest candidate rule?', a: 'Its weight counts the work waiting behind a task, so tasks that unlock long chains go first. Sorting by task time alone can block a station with a long task and strand the next one.' },
+  { q: 'What if one task is longer than the cycle time?', a: 'It cannot fit in one station. The courseware shows the fix: run parallel copies. A 5 minute task at a 2 minute cycle needs three replicas, giving one unit every 1.33 minutes.' },
+]} />
+
+## Before you move work between stations
+
+- Measure task times properly first. A balance is only as good as its numbers, so a [time and motion study](/manufacturing-engineering/time-and-motion-study/) comes before any line balancing.
+- Draw the precedence diagram with the operators. They know which tasks really must come first.
+- Try more than one rule. The courseware's software offers five, including most following tasks and ranked positional weight, with ties broken arbitrarily.
+- Report efficiency and the smoothness index together. Two lines with the same station count can carry very different loads.
+- Recheck when demand changes. The Lean Enterprise Institute notes that Toyota reviews takt time monthly.
+
+Idle time at a station is one of the [seven wastes of lean](/manufacturing-engineering/seven-wastes-lean/), the waiting kind. The balanced line then feeds into [production planning and control](/manufacturing-engineering/production-planning-and-control/), where the takt time meets the real schedule.

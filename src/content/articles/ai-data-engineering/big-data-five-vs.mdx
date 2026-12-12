@@ -3,7 +3,7 @@ title: "The Five Vs of Big Data and Common Platforms"
 description: "The five Vs of big data explained: volume, velocity, variety, veracity and value, with Hadoop, Spark, Kafka, data lakes and a worked sizing example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-12
 discipline: ai-data-engineering
 subcategory: big-data
 focusKeyword: "big data"
@@ -22,8 +22,6 @@ faq:
     a: "There is no fixed size. Data becomes big data when its volume, speed or variety is too much for a single conventional database or server to store and process in the time needed. For one company that might be a few terabytes of streaming sensor data; for another it is petabytes of logs."
   - q: "Is Hadoop still used?"
     a: "The Hadoop Distributed File System and related tools are still running in many organisations, but new projects mostly use Apache Spark for processing and cloud object storage such as Amazon S3, Azure Data Lake Storage or Google Cloud Storage instead of HDFS. The ideas Hadoop introduced, distributed storage and moving compute to the data, remain central."
-  - q: "Why was MapReduce replaced by Spark?"
-    a: "MapReduce writes intermediate results to disk between every step, which is slow for multi-step jobs and iterative algorithms such as machine learning. Spark keeps working data in memory across steps where possible and offers a richer API including SQL, streaming and machine learning libraries, so it is often many times faster."
 references:
   - text: "J. Dean and S. Ghemawat, MapReduce: Simplified Data Processing on Large Clusters, OSDI, 2004"
   - text: "M. Zaharia et al., Resilient Distributed Datasets: A Fault-Tolerant Abstraction for In-Memory Cluster Computing, NSDI, 2012"
@@ -40,7 +38,7 @@ import Cards from '../../../components/v2/Cards.astro';
 
 Every website click, app tap, machine sensor, transaction and document you deal with ends up as data, collected at a scale that traditional databases were never designed for. The term big data describes this challenge, and it is usually explained with five Vs.
 
-Analyst Doug Laney described the first three Vs in 2001, and veracity and value were added later to capture data quality and purpose. In this article we will go through each V, look at the platforms that handle big data, and estimate the data volume from a plant with 2000 sensors.
+Analyst Doug Laney described the first three Vs in 2001, and veracity and value were added later to capture data quality and purpose. We will first estimate the data volume from a plant with 2000 sensors, then go through each V and the platforms that handle big data.
 
 <Featured src="/images/featured/big-data-five-vs.webp" alt="The Five Vs of Big Data and Common Platforms: featured diagram" />
 
@@ -77,19 +75,34 @@ Analyst Doug Laney described the first three Vs in 2001, and veracity and value 
 
 <ArticleVideo slug="big-data-five-vs" title="How big data platforms work" uploadDate="2026-11-22" />
 
-## The five Vs explained
+## 2000 sensors and 10 TB a year: is that big data?
 
-### 1. Volume
+Here is the raw data from one plant:
+
+<Example>
+<dl>
+<dt>Given</dt><dd>A plant has 2000 sensors, each sampled 10 times per second. Each stored reading (timestamp, tag ID, value, quality) takes 16 bytes.</dd>
+<dt>Find</dt><dd>The raw data volume per day and per year, and which Vs are significant.</dd>
+<dt>Assumptions</dt><dd>No compression; continuous operation all year.</dd>
+<dt>Solution</dt><dd>Readings per second = 2000 × 10 = 20 000<br />Bytes per second = 20 000 × 16 = 320 000 B = 0.32 MB/s<br />Per day = 0.32 MB/s × 86 400 s = 27 648 MB ≈ 27.6 GB<br />Per year = 27.6 GB × 365 ≈ 10 TB</dd>
+<dt>Answer</dt><dd><strong>About 27.6 GB per day and 10 TB per year: velocity (20 000 readings per second) and volume both need a time series or big data platform</strong></dd>
+<dt>Limitations</dt><dd>Time series compression often reduces this by a factor of 5 to 10 or more, and many plants store changes only (deadband), which cuts volume further.</dd>
+</dl>
+</Example>
+
+## The five Vs that make data big
+
+### Volume
 
 The amount of data, measured in terabytes (TB), petabytes (PB) or more. Large volumes come from web logs, video, high frequency sensors, scientific instruments and transaction records. Storing and scanning this much data requires spreading it across many disks and servers.
 
-### 2. Velocity
+### Velocity
 
 The speed at which data is created and must be processed.
 
 Some data arrives in daily batches; other data streams continuously, such as card payments that must be checked for fraud within milliseconds, or vibration sensors sampling thousands of times a second. High velocity calls for **stream processing**.
 
-### 3. Variety
+### Variety
 
 The range of data types:
 
@@ -101,19 +114,19 @@ The range of data types:
 
 Combining these requires flexible storage and processing tools, and often machine learning to extract meaning from unstructured data, for example through [computer vision](/ai-data-engineering/classification-vs-detection-vs-segmentation/) or [NLP embeddings](/ai-data-engineering/tokenization-and-embeddings/).
 
-### 4. Veracity
+### Veracity
 
 The quality, accuracy and trustworthiness of the data.
 
 Sensor drift, missing values, duplicates, biased samples and conflicting sources all reduce veracity. At large scale, small error rates still mean millions of bad records, so automated validation and data lineage are essential.
 
-### 5. Value
+### Value
 
 The reason to collect data at all. Data has value only if it leads to better decisions: lower costs, higher quality, less downtime or better customer service. Storing everything "just in case" without a use for it costs money and adds risk.
 
 Some authors add more Vs, such as variability (changing meaning or flow rate) and visualisation, but these five are the most widely used.
 
-## Big data platforms and tools
+## Spreading the work: big data platforms
 
 The key idea behind big data platforms is **horizontal scaling**: instead of buying one ever larger server, spread data and work across many ordinary machines, and move the computation to where the data is stored.
 
@@ -154,18 +167,7 @@ Data moves into these platforms through [ETL or ELT pipelines](/ai-data-engineer
 | SQL analytics | Snowflake, BigQuery, Redshift, Databricks SQL, Trino |
 | Time series and IoT | InfluxDB, TimescaleDB, plant historians |
 
-<Example>
-<dl>
-<dt>Given</dt><dd>A plant has 2000 sensors, each sampled 10 times per second. Each stored reading (timestamp, tag ID, value, quality) takes 16 bytes.</dd>
-<dt>Find</dt><dd>The raw data volume per day and per year, and which Vs are significant.</dd>
-<dt>Assumptions</dt><dd>No compression; continuous operation all year.</dd>
-<dt>Solution</dt><dd>Readings per second = 2000 × 10 = 20 000<br />Bytes per second = 20 000 × 16 = 320 000 B = 0.32 MB/s<br />Per day = 0.32 MB/s × 86 400 s = 27 648 MB ≈ 27.6 GB<br />Per year = 27.6 GB × 365 ≈ 10 TB</dd>
-<dt>Answer</dt><dd><strong>About 27.6 GB per day and 10 TB per year: velocity (20 000 readings per second) and volume both need a time series or big data platform</strong></dd>
-<dt>Limitations</dt><dd>Time series compression often reduces this by a factor of 5 to 10 or more, and many plants store changes only (deadband), which cuts volume further.</dd>
-</dl>
-</Example>
-
-## Big data in industry
+## What makes plant data different
 
 Industrial data has its own character. Signals are mostly time series, sampled at fixed rates, tagged by instrument and often stored for decades for regulatory and engineering reasons.
 
@@ -175,7 +177,7 @@ In manufacturing and process plants, big data comes from historians, SCADA syste
 
 The five Vs are a useful checklist when planning any data project: estimate the volume and velocity, list the varieties, plan for veracity, and above all define the value before building the platform.
 
-## Big data interview and viva questions
+### Questions interviewers ask about big data
 
 <QA items={[
   {"q": "What are the five Vs of big data?", "a": "Volume, velocity, variety, veracity and value. Doug Laney described the first three in 2001, and veracity and value were added later to capture data quality and purpose."},
