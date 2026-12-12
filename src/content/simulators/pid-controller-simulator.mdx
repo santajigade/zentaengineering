@@ -1,0 +1,132 @@
+---
+title: "PID Controller Simulator: Tune Kp, Ki and Kd Online"
+seoTitle: "PID Controller Simulator Online: Tune Kp, Ki, Kd Free"
+description: "Free online PID controller simulator. Change Kp, Ki and Kd, add dead time or a load disturbance and watch overshoot, rise time and settling time change live."
+focusKeyword: "pid controller simulator"
+pubDate: 2026-12-12
+reviewedDate: 2026-12-12
+discipline: instrumentation-control
+sim: pid
+level: Intermediate
+changes: ["Kp, Ki, Kd", "Setpoint", "Dead time", "Disturbance"]
+article: /automation-robotics/pid-controller/
+featured: true
+tags: [pid, control-loop, tuning, process-control]
+intro:
+  - "A PID controller keeps a process variable such as level, flow, pressure or temperature at its setpoint. It measures the error and moves a valve or heater using three actions: proportional, integral and derivative."
+  - "Getting the three gains right is called tuning. Too little gain makes the loop slow and leaves an offset. Too much makes it overshoot and oscillate, and dead time makes everything harder."
+  - "The simulator below shows a level loop on a tank. Change Kp, Ki and Kd, step the setpoint and watch overshoot, rise time and settling time change as the loop responds."
+faq:
+  - q: "What does each PID term do in this simulator?"
+    a: "Kp reacts to the present error and speeds up the response. Ki adds up past error and removes the steady-state offset. Kd reacts to how fast the process variable is changing and damps overshoot. Try the P only preset to see the offset that Ki removes."
+  - q: "Why does P only control leave an offset?"
+    a: "With proportional action alone the controller output is Kp times the error, so some error must remain to hold the output the process needs. With the default process the P only preset settles about 14.7 % below the setpoint."
+  - q: "What process does the simulator model?"
+    a: "A first-order plus dead time process, the usual model for flow, level, temperature and pressure loops: gain K, time constant tau and dead time theta. You can change all three under Process."
+  - q: "Why does the controller output stop at 0 and 100 %?"
+    a: "A real valve or heater cannot go beyond fully closed or fully open. The simulator clips the output and stops integrating while it is clipped (anti-windup), as industrial controllers do."
+references:
+  - text: "K. J. Åström and T. Hägglund, PID Controllers: Theory, Design, and Tuning, 2nd ed., ISA"
+  - text: "D. E. Seborg, T. F. Edgar, D. A. Mellichamp, F. J. Doyle, Process Dynamics and Control, 4th ed., Wiley"
+  - text: "ISA-5.1 and ISA-TR75 series background on process control loops"
+---
+import Tabs from '../../components/Tabs.astro';
+import Steps from '../../components/Steps.astro';
+import Cards from '../../components/v2/Cards.astro';
+import FormulaCard from '../../components/v2/FormulaCard.astro';
+import Example from '../../components/Example.astro';
+
+## The control loop behind the simulator
+
+<figure class="anim">
+<svg width="560" height="200" viewBox="0 0 560 200" fill="none" role="img" aria-label="Feedback loop: setpoint enters a summing junction, the error goes to the PID controller, the controller output drives the valve and process, and the measured process variable is fed back to the summing junction.">
+<circle cx="80" cy="80" r="16" stroke="#0b2545" stroke-width="2" />
+<rect x="140" y="55" width="110" height="50" rx="10" fill="#e6f6f4" stroke="#13a89e" stroke-width="2" />
+<rect x="300" y="55" width="110" height="50" rx="10" fill="#fff1e6" stroke="#f58c3c" stroke-width="2" />
+<path d="M20 80H64M96 80H140M250 80H300M410 80H520" stroke="#0b2545" stroke-width="2" />
+<path d="M470 80V160H80V96" stroke="#0b2545" stroke-width="2" />
+<path class="anim-flow" d="M20 80H64M96 80H140M250 80H300M410 80H520M470 80V160H80V96" stroke="#13a89e" stroke-width="2" stroke-dasharray="6 14" />
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545">
+<text x="20" y="70">SP</text><text x="72" y="85">Σ</text><text x="100" y="70">error</text>
+<text x="195" y="85" text-anchor="middle" font-weight="700">PID</text><text x="255" y="70">output</text>
+<text x="355" y="78" text-anchor="middle" font-weight="700">Valve +</text><text x="355" y="94" text-anchor="middle" font-weight="700">tank</text>
+<text x="480" y="70">PV</text><text x="240" y="180" text-anchor="middle">measured level fed back (LT)</text><text x="62" y="112">−</text>
+</g>
+</svg>
+<figcaption>The controller only sees the error between setpoint and measurement, and moves the valve to shrink it.</figcaption>
+</figure>
+
+The tank on the left of the simulator is this loop. The level transmitter (LT) measures the level, the controller (LIC) compares it with the setpoint you drag, and the inlet valve opens or closes.
+
+## What each term does
+
+<Tabs><div data-tab="P: proportional">
+
+Output is Kp times the present error. Big error, big correction.
+
+- Raises speed of response
+- On its own leaves a **steady offset**: 14.7 % in the P only preset
+- Too high and the loop overshoots and rings
+
+</div><div data-tab="I: integral">
+
+Output grows as long as any error remains, adding it up over time.
+
+- Removes the offset completely
+- Slows the response and adds overshoot if too strong
+- Needs anti windup when the valve is fully open or shut
+
+</div><div data-tab="D: derivative">
+
+Output opposes how fast the measurement is changing.
+
+- Damps overshoot, like a shock absorber
+- Amplifies measurement noise
+- Acts on PV, not error, so setpoint steps do not cause a kick
+
+</div></Tabs>
+
+<FormulaCard title="Controller and process" legend={[['e', 'error, SP − PV'], ['u', 'controller output, 0 to 100 %'], ['K, τ, θ', 'process gain, time constant, dead time']]}>
+
+u = Kp·e + Ki·∫e dt − Kd·dPV/dt      τ·dPV/dt = K·u(t − θ) − PV
+
+</FormulaCard>
+
+## Tune it by hand
+
+<Steps>
+
+1. **Start with P only.** Set Ki and Kd to zero and raise Kp until the response is quick with modest overshoot.
+2. **Add integral.** Increase Ki slowly until the offset disappears within a reasonable time.
+3. **Add derivative if needed.** Use a little Kd to trim overshoot, only if the measurement is clean.
+4. **Test a disturbance.** Tick load disturbance and check the loop recovers without oscillating.
+5. **Check dead time.** Raise θ to 4 s. If the loop now rings, back off all gains.
+
+</Steps>
+
+Turn on the challenge to tune within limits on overshoot and settling time.
+
+<Example title="Default process and three tunings">
+
+Process gain K = 2, τ = 8 s, θ = 1 s; setpoint steps from 0 to 50 % at t = 2 s.
+
+| Tuning | Overshoot | Rise time | Settling (2 %) | Offset |
+| --- | --- | --- | --- | --- |
+| PID: Kp 1.2, Ki 0.2, Kd 0.5 | 6.5 % | 4.4 s | 20.8 s | 0 |
+| Aggressive: Kp 3, Ki 0.6, Kd 0.5 | 1.4 % | 1.9 s | 8.5 s | 0 |
+| P only: Kp 1.2 | 0 | not reached | does not settle | 14.7 % |
+
+For P only the offset formula gives 50 ÷ (1 + 2 × 1.2) = 14.7 %, the same as the simulator. The aggressive tuning looks best, but it drives the output to its limit and is the first to go unstable with more dead time.
+
+</Example>
+
+## Loops you will meet on a plant
+
+<Cards items={[
+  { icon: 'none', title: 'Flow', text: 'Fast and noisy. Mostly PI with low gain; derivative is rarely used.' },
+  { icon: 'none', title: 'Level', text: 'Integrating process. Often P or gentle PI so the tank absorbs surges.' },
+  { icon: 'none', title: 'Temperature', text: 'Slow with dead time. PID earns its keep here.' },
+  { icon: 'none', title: 'Pressure', text: 'Fast for gases, slower for liquids. PI with careful gain.' },
+]} />
+
+The full theory, including tuning rules, is in [PID controller](/automation-robotics/pid-controller/).

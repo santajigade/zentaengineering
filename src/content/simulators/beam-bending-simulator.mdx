@@ -1,0 +1,144 @@
+---
+title: "Beam Bending Simulator: Shear Force, Bending Moment and Deflection"
+seoTitle: "Beam Bending Simulator Online: SFD, BMD and Deflection Free"
+description: "Free beam bending simulator for a simply supported steel beam. Move a point load, add a UDL, pick an ISMB section, see reactions, SFD, BMD and deflection."
+focusKeyword: "beam bending simulator"
+pubDate: 2026-12-12
+reviewedDate: 2026-12-12
+discipline: civil-engineering
+sim: beam
+level: Beginner
+changes: ["Point load", "Load position", "UDL", "ISMB section"]
+article: /civil-engineering/shear-force-and-bending-moment/
+featured: false
+tags: [beam, bending-moment, shear-force, deflection]
+intro:
+  - "When a beam carries load it bends. The supports push back with reactions, and inside the beam the load is carried as shear force and bending moment, which change along the span."
+  - "Engineers draw these as shear force and bending moment diagrams to find the most stressed section. They also check deflection, because a beam can be strong enough and still sag too much for floors, finishes and machines."
+  - "Use the simulator below to move a point load along a simply supported steel beam, add a uniform load and pick an ISMB section. Reactions, diagrams and deflection update at once."
+faq:
+  - q: "Where is the bending moment largest?"
+    a: "Under a single point load the moment peaks right under the load. For a uniform load it peaks at midspan. Shear force changes sign at the point of maximum moment, which you can see by comparing the two diagrams."
+  - q: "Why does a deeper section deflect so much less?"
+    a: "Deflection is inversely proportional to the moment of inertia I, and I grows roughly with the cube of depth. Going from ISMB 200 to ISMB 250 raises I from 2235 to 5132 cm⁴ and cuts deflection by more than half."
+  - q: "What is the L/250 limit?"
+    a: "It is a common serviceability limit for beams: deflection should not exceed span divided by 250. For a 6 m span that is 24 mm. Codes such as IS 800 give the exact limit for each type of member and load."
+  - q: "Does this check bending stress?"
+    a: "No. The simulator checks deflection only. A real design also checks bending and shear strength, lateral torsional buckling and web bearing under the load."
+references:
+  - text: "R. C. Hibbeler, Mechanics of Materials, 10th ed., Pearson"
+  - text: "IS 800:2007 General Construction in Steel: Code of Practice, Bureau of Indian Standards"
+  - text: "IS 808:2021 Hot Rolled Steel Beam, Column, Channel and Angle Sections: Dimensions and Properties"
+---
+import Cards from '../../components/v2/Cards.astro';
+import Tabs from '../../components/Tabs.astro';
+import WorkedExample from '../../components/v2/WorkedExample.astro';
+import Key from '../../components/Key.astro';
+import More from '../../components/More.astro';
+
+## How a beam carries load
+
+Every load on a beam travels to the supports. On the way, each cross section must carry a **shear force** (the vertical force trying to slide one side past the other) and a **bending moment** (the turning effect trying to bend it). The beam answers with internal stresses and a small sag.
+
+<figure class="anim">
+<svg width="560" height="330" viewBox="0 0 560 330" fill="none" role="img" aria-label="Simply supported beam with a central point load. Below it the shear force diagram is a positive rectangle on the left and a negative rectangle on the right, and the bending moment diagram is a triangle with its peak under the load.">
+<path d="M80 70H480" stroke="#0b2545" stroke-width="5" />
+<path d="M80 74L68 94H92Z" fill="#d8dee8" stroke="#0b2545" stroke-width="1.5" />
+<circle cx="480" cy="84" r="9" fill="#d8dee8" stroke="#0b2545" stroke-width="1.5" />
+<path d="M280 20V60" stroke="#e5484d" stroke-width="4" /><path d="M280 66L271 50H289Z" fill="#e5484d" />
+<path d="M80 170H480" stroke="#9aa7b8" />
+<path d="M80 135H280V205H480V170" stroke="#f58c3c" stroke-width="2.5" fill="none" />
+<path d="M80 135H280V170H80Z" fill="#f58c3c" fill-opacity=".15" /><path d="M280 170H480V205H280Z" fill="#f58c3c" fill-opacity=".15" />
+<path d="M80 250H480" stroke="#9aa7b8" />
+<path d="M80 250L280 310L480 250Z" fill="#f5a623" fill-opacity=".2" stroke="#b07800" stroke-width="2.5" />
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545">
+<text x="292" y="34" fill="#e5484d" font-weight="700">P</text>
+<text x="66" y="114">A</text><text x="474" y="114">B</text>
+<text x="490" y="140" fill="#f58c3c">SFD</text><text x="96" y="130">+P/2</text><text x="420" y="222">−P/2</text>
+<text x="490" y="270" fill="#b07800">BMD</text><text x="292" y="322">M max = PL/4</text>
+</g>
+</svg>
+<figcaption>Central point load on a simply supported beam. Shear changes sign under the load, and that is exactly where the bending moment peaks.</figcaption>
+</figure>
+
+<Key title="The rule that saves time" lead="Three links between the diagrams">
+
+The slope of the bending moment diagram equals the shear force.
+
+- Shear zero means moment peak
+- Point load: step in shear
+- UDL: sloping shear, curved moment
+
+</Key>
+
+## Load cases you can build in the simulator
+
+<Tabs><div data-tab="Point load at midspan">
+
+RA = RB = P/2. Peak moment PL/4 under the load. Deflection PL³ ÷ (48EI).
+
+With 20 kN on 6 m: 10 kN reactions, 30 kN·m and 20.1 mm on ISMB 200.
+
+</div><div data-tab="Point load off centre">
+
+The nearer support takes more: RA = P(L − a) ÷ L. Peak moment P·a·(L − a) ÷ L, still under the load, but smaller than at midspan.
+
+20 kN at 1.5 m: 15 and 5 kN reactions, 22.5 kN·m, 14.1 mm.
+
+</div><div data-tab="Uniform load (UDL)">
+
+RA = RB = wL/2. Shear falls in a straight line, moment is a parabola with wL²/8 at midspan. Deflection 5wL⁴ ÷ (384EI).
+
+6 kN/m on 6 m: 18 kN reactions, 27 kN·m, 22.7 mm.
+
+</div><div data-tab="Both together">
+
+Add the two cases. Reactions, shear, moment and deflection all superpose because the beam stays elastic. Turn on the UDL with a point load to see it.
+
+</div></Tabs>
+
+Press ▶ to roll the load from A to B. Notice that the reactions change linearly, while the peak moment and deflection are largest when the load is at midspan.
+
+## Choosing a steel section
+
+Strength is rarely the limit on a 6 m floor beam. Sag usually is. Deflection depends on the **moment of inertia I**, and a deeper I-section gives much more I for little extra steel.
+
+| Section | I (cm⁴) | Deflection, 30 kN at midspan | L/250 = 24 mm |
+| --- | --- | --- | --- |
+| ISMB 150 | 726.4 | 92.9 mm | Fails |
+| ISMB 200 | 2235.4 | 30.2 mm | Fails |
+| ISMB 250 | 5131.6 | 13.2 mm | Passes |
+| ISMB 300 | 8603.6 | 7.8 mm | Passes |
+
+<WorkedExample
+  title="Default case: 20 kN at midspan on ISMB 200"
+  given="Simply supported span L = 6 m, P = 20 kN at a = 3 m, ISMB 200 with I = 2235.4 cm⁴, E = 200 GPa"
+  find="Reactions, maximum bending moment and maximum deflection, and the L/250 check"
+  assumptions="Linear elastic steel, small deflections, self weight ignored"
+  steps={[
+    'Reactions: RA = 20 × (6 − 3) ÷ 6 = 10 kN, RB = 20 − 10 = 10 kN',
+    'Maximum moment under the load: M = 20 × 6 ÷ 4 = 30 kN·m',
+    'EI = 200×10⁹ × 2235.4×10⁻⁸ = 4.47×10⁶ N·m²',
+    'δ = 20 000 × 6³ ÷ (48 × 4.47×10⁶) = 0.0201 m = 20.1 mm',
+    'Limit L/250 = 6000 ÷ 250 = 24 mm, so 20.1 mm passes',
+  ]}
+  answer="RA = RB = 10 kN, Mmax = 30 kN·m, δmax = 20.1 mm (passes L/250)"
+  limitations="Checks deflection only. A full design also checks bending and shear strength, lateral torsional buckling and web bearing to IS 800."
+/>
+
+<More title="How the simulator finds the deflected shape">
+
+It splits the span into 600 slices, works out M at each, and integrates M ÷ EI twice, the same as the double integration method in textbooks. The two constants are set so deflection is zero at both supports. The drawn shape is scaled up so you can see it; the scale is shown on the canvas.
+
+</More>
+
+## Where you meet this
+
+<Cards items={[
+  { icon: 'none', title: 'Floor beams', text: 'Office floors often use L/360 under live load so tiles and partitions do not crack.' },
+  { icon: 'none', title: 'Crane girders', text: 'A moving load, like the ▶ animation, gives an envelope of maximum shear and moment.' },
+  { icon: 'none', title: 'Pipe racks', text: 'Pipes act as point loads and the rack beams are checked exactly like this.' },
+  { icon: 'none', title: 'Lintels', text: 'Brickwork above an opening acts roughly as a UDL on a short simply supported beam.' },
+]} />
+
+For sign conventions and step by step diagram drawing, see [shear force and bending moment](/civil-engineering/shear-force-and-bending-moment/). For other supports, see [types of beams](/civil-engineering/types-of-beams/).

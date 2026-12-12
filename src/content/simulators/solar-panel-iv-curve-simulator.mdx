@@ -1,0 +1,144 @@
+---
+title: "Solar Panel I-V Curve Simulator: MPPT, Irradiance and Temperature"
+seoTitle: "Solar Panel IV Curve Simulator Online: MPPT and Temperature Free"
+description: "Free solar panel I-V curve simulator. Change irradiance, cell temperature and load and see the I-V and P-V curves, maximum power point and efficiency live."
+focusKeyword: "solar panel iv curve simulator"
+pubDate: 2026-12-12
+reviewedDate: 2026-12-12
+discipline: renewable-energy
+sim: solar
+level: Beginner
+changes: ["Irradiance", "Cell temperature", "MPPT or resistor", "Load resistance"]
+article: /renewable-energy/solar-panel-efficiency/
+featured: false
+tags: [solar-panel, iv-curve, mppt, pv-module]
+intro:
+  - "A solar panel's output depends on where it operates on its I-V curve. At short circuit it gives full current but no voltage, at open circuit full voltage but no current, and its maximum power sits at the knee in between."
+  - "Sunlight mainly changes the current, while cell temperature mainly changes the voltage. A hot panel gives less power than its datasheet rating, and a badly matched load wastes power too."
+  - "Use the simulator below to change irradiance, temperature and load, and see the I-V and P-V curves, the maximum power point and the panel efficiency."
+faq:
+  - q: "What is the maximum power point?"
+    a: "It is the point on the I-V curve where voltage times current is largest. For this 60 cell panel at standard test conditions it is about 30.0 V and 8.85 A, giving 265 W. An MPPT controller keeps the panel there as conditions change."
+  - q: "Why does a hot panel give less power?"
+    a: "Open circuit voltage falls by about 0.3 % for every °C above 25 °C, while current rises only slightly. At 45 °C the voltage loss outweighs the current gain, so power drops."
+  - q: "Why does irradiance mainly change current?"
+    a: "The photocurrent is proportional to the light falling on the cells. Voltage depends on the logarithm of current, so it changes far less. Halving the light roughly halves the current but drops voltage by only a volt or two."
+  - q: "Why does a fixed resistor waste power?"
+    a: "A resistor forces the panel to run where the line I = V ÷ R crosses the I-V curve. That point is at the maximum only for one value of R, and the right value changes every time the light or temperature changes."
+references:
+  - text: "A. Luque and S. Hegedus, Handbook of Photovoltaic Science and Engineering, 2nd ed., Wiley"
+  - text: "IEC 60904-1 Photovoltaic devices: Measurement of photovoltaic current-voltage characteristics"
+  - text: "IEC 61215 Terrestrial photovoltaic modules: Design qualification and type approval"
+---
+import Key from '../../components/Key.astro';
+import Stats from '../../components/v2/Stats.astro';
+import Tabs from '../../components/Tabs.astro';
+import Steps from '../../components/Steps.astro';
+import WorkedExample from '../../components/v2/WorkedExample.astro';
+import More from '../../components/More.astro';
+
+<Key title="Short answer" term="I-V curve" kind="noun, photovoltaics" lead="Read it in four points">
+
+An **I-V curve** shows the current a solar panel delivers at every voltage, from short circuit to open circuit. Power is the product of the two and peaks at one point.
+
+- Isc: current at 0 V
+- Voc: voltage at 0 A
+- MPP: the knee, maximum power
+- Fill factor: how square the curve is
+
+</Key>
+
+<figure class="anim">
+<svg width="560" height="300" viewBox="0 0 560 300" fill="none" role="img" aria-label="Solar panel I-V curve flat near the short circuit current then dropping at the knee to zero at the open circuit voltage, with the power curve rising to a peak at the maximum power point and falling to zero.">
+<path d="M70 260H520M70 260V30" stroke="#0b2545" stroke-width="1.5" />
+<path d="M70 70H360C400 72 420 110 440 260" stroke="#13a89e" stroke-width="4" />
+<path d="M70 260C200 180 320 100 380 88C405 90 425 170 440 260" stroke="#f58c3c" stroke-width="3" />
+<path d="M70 92H382V260" stroke="#9aa7b8" stroke-dasharray="5 5" />
+<path d="M70 92H382V260H70Z" fill="#13a89e" fill-opacity=".07" />
+<circle cx="382" cy="92" r="7" fill="#0b2545" /><circle class="anim-pulse" cx="382" cy="92" r="13" stroke="#0b2545" stroke-width="1.5" />
+<circle cx="382" cy="88" r="5" fill="#f58c3c" />
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545">
+<text x="78" y="62" fill="#13a89e" font-weight="700">Current I</text><text x="150" y="200" fill="#f58c3c" font-weight="700">Power P</text>
+<text x="20" y="74">Isc</text><text x="432" y="280">Voc</text><text x="392" y="76" font-weight="700">MPP</text>
+<text x="370" y="280">Vmp</text><text x="20" y="96">Imp</text>
+<text x="300" y="296" text-anchor="middle">Voltage V</text>
+</g>
+</svg>
+<figcaption>The shaded rectangle Vmp × Imp is the maximum power. The closer it fills the Voc × Isc box, the higher the fill factor.</figcaption>
+</figure>
+
+## The panel in the simulator
+
+A typical 60 cell module, modelled with the single diode equation.
+
+<Stats items={[
+  ['Pmax at STC', '265.2 W', '1000 W/m², 25 °C'],
+  ['Vmp / Imp', '29.96 V / 8.85 A', 'load 3.4 Ω'],
+  ['Voc / Isc', '38.0 V / 9.50 A', 'datasheet values'],
+  ['Efficiency', '16.2 %', 'area 1.64 m²'],
+]} />
+
+## What changes the curve
+
+<Tabs><div data-tab="Sunlight">
+
+Irradiance sets the photocurrent, so **current scales almost directly with light**. Voltage changes only with the logarithm of current, so it drops by a volt or two.
+
+Try **Cloudy** (300 W/m²): Isc falls to 2.84 A, Voc only to 36.2 V, and power to 79.8 W.
+
+</div><div data-tab="Temperature">
+
+Heat **lowers the voltage** by about 0.3 % per °C, while current rises only 0.05 % per °C. Net power falls.
+
+At 800 W/m² and 45 °C the panel gives 195.8 W, not the 212 W that 80 % of 265 W would suggest.
+
+</div><div data-tab="Load">
+
+The load decides where on the curve the panel works. A resistor works at the crossing of I = V ÷ R. At 8 Ω the panel sits past the knee and gives 156.7 W instead of 265 W.
+
+An MPPT controller keeps moving the operating point to the knee, whatever the weather.
+
+</div></Tabs>
+
+## How an MPPT controller finds the peak
+
+The common method is **perturb and observe**. Drag the white dot in the simulator to do it by hand.
+
+<Steps>
+
+1. **Measure** the panel voltage and current, and work out power.
+2. **Nudge** the operating voltage up a little.
+3. **Compare.** If power rose, keep moving the same way. If it fell, reverse.
+4. **Repeat** many times a second, so the point hovers at the knee as clouds pass.
+
+</Steps>
+
+<WorkedExample
+  title="Maximum power at standard test conditions"
+  given="60 cell panel, Isc 9.50 A, Voc 38.0 V, ideality factor 1.3, series resistance 0.3 Ω, area 1.64 m², G = 1000 W/m², T = 25 °C"
+  find="Vmp, Imp, Pmax, fill factor and efficiency"
+  assumptions="Single diode model, shunt resistance ignored"
+  steps={[
+    'Thermal voltage Vt = kT ÷ q = 25.7 mV, so n·Ns·Vt = 1.3 × 60 × 0.0257 = 2.0 V',
+    'Saturation current I0 = Isc ÷ (e^(Voc ÷ 2.0) − 1), from the open circuit condition',
+    'Solve I = Isc − I0·(e^((V + 0.3·I) ÷ 2.0) − 1) at each voltage and take the largest V × I',
+    'Result: Vmp = 29.96 V, Imp = 8.85 A, Pmax = 265.2 W',
+    'FF = 265.2 ÷ (38.0 × 9.50) = 0.73; η = 265.2 ÷ (1000 × 1.64) = 16.2 %',
+  ]}
+  answer="Pmax = 265.2 W at 29.96 V and 8.85 A; FF 0.73; efficiency 16.2 %"
+  limitations="Real modules also have shunt losses, mismatch between cells and bypass diodes, which this model leaves out."
+/>
+
+| Condition | Isc | Voc | Pmax |
+| --- | --- | --- | --- |
+| STC: 1000 W/m², 25 °C | 9.50 A | 38.0 V | 265.2 W |
+| Hot afternoon: 800 W/m², 45 °C | 7.68 A | 35.2 V | 195.8 W |
+| Cloudy: 300 W/m², 20 °C | 2.84 A | 36.2 V | 79.8 W |
+
+<More title="Why the ▶ day cycle matters for system design">
+
+Press ▶ and the sun rises and sets while the cells warm up. The morning panel is cool, so its voltage is highest then. String voltage must stay below the inverter limit on the coldest morning, while the hot afternoon sets the lowest working voltage the MPPT must still reach.
+
+</More>
+
+Panel types, losses and how to compare datasheets are covered in [solar panel efficiency](/renewable-energy/solar-panel-efficiency/).

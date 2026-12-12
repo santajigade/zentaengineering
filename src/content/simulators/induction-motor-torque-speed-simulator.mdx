@@ -1,0 +1,130 @@
+---
+title: "Induction Motor Torque and Speed Simulator: DOL Start"
+seoTitle: "Induction Motor Torque Speed Curve Simulator Online: Free"
+description: "Free induction motor torque and speed simulator. Change supply voltage, load torque, load type and inertia and watch a direct on line start and slip."
+focusKeyword: "induction motor torque speed curve simulator"
+pubDate: 2026-12-12
+reviewedDate: 2026-12-12
+discipline: electrical-engineering
+sim: motor
+level: Intermediate
+changes: ["Supply voltage", "Load torque", "Load type", "Inertia"]
+article: /electrical-engineering/induction-motor-working-principle/
+featured: false
+tags: [induction-motor, torque-speed-curve, slip, motor-starting]
+intro:
+  - "An induction motor's torque changes with speed. It starts with high torque, dips to a pull-up value, peaks at breakdown torque and then falls steeply near synchronous speed, where it runs with a small slip."
+  - "Whether a motor starts its load depends on the gap between motor torque and load torque at every speed. Supply voltage matters a lot, because torque falls with the square of voltage."
+  - "The simulator below runs a direct on line start of a 7.5 kW motor. Change voltage, load and inertia and watch the speed, slip and start time."
+faq:
+  - q: "Why does motor torque fall so much when voltage drops?"
+    a: "Induction motor torque is proportional to the square of the supply voltage. At 80 % voltage the motor gives only 64 % of its normal torque at every speed. It runs with more slip, and below about 78 % it can no longer accelerate rated load past the pull-up dip."
+  - q: "What is slip in an induction motor?"
+    a: "Slip is how far the rotor lags the rotating field: s = (Ns − N) ÷ Ns. This 4 pole, 50 Hz motor has a synchronous speed of 1500 rpm and runs at 1450 rpm at rated load, so rated slip is 3.33 %."
+  - q: "Why does a fan load start faster than a conveyor?"
+    a: "Fan torque rises with the square of speed, so it is almost zero at standstill and the motor has a large surplus torque to accelerate. A conveyor needs full torque from zero speed."
+  - q: "What does inertia change?"
+    a: "Only the start time. A heavier rotating mass takes longer to accelerate, but the final speed is set by where the motor and load curves cross. Long starts heat the rotor, which is why heavy flywheel loads need a check of the motor's allowed start time."
+references:
+  - text: "A. E. Fitzgerald, C. Kingsley, S. D. Umans, Electric Machinery, 6th ed., McGraw-Hill"
+  - text: "IEC 60034-1 Rotating electrical machines: Rating and performance"
+  - text: "IEC 60034-12 Starting performance of single-speed three-phase cage induction motors"
+---
+import Stats from '../../components/v2/Stats.astro';
+import Steps from '../../components/Steps.astro';
+import FormulaCard from '../../components/v2/FormulaCard.astro';
+import Example from '../../components/Example.astro';
+import More from '../../components/More.astro';
+
+<Stats items={[
+  ['Rated torque', '49.4 N·m', '7.5 kW at 1450 rpm'],
+  ['Starting torque', '98.8 N·m', '2.0 × rated'],
+  ['Breakdown torque', '123.5 N·m', '2.5 × rated, near 1250 rpm'],
+  ['Rated slip', '3.3 %', 'synchronous 1500 rpm'],
+]} />
+
+## Reading a torque speed curve
+
+An induction motor does not give the same torque at every speed. The curve below has four points every engineer should recognise, and the simulator draws exactly this shape.
+
+<figure class="anim">
+<svg width="560" height="320" viewBox="0 0 560 320" fill="none" role="img" aria-label="Induction motor torque against speed: starting torque at zero speed, a dip called pull-up torque, a peak called breakdown torque, then a steep fall to the rated operating point near synchronous speed where it crosses the load line.">
+<path d="M70 270H520M70 270V30" stroke="#0b2545" stroke-width="1.5" />
+<path d="M70 110C130 128 190 142 250 140C330 136 380 70 430 60C460 56 470 120 490 262" stroke="#13a89e" stroke-width="4" />
+<path d="M70 190H510" stroke="#f58c3c" stroke-width="3" />
+<g fill="#0b2545"><circle cx="70" cy="110" r="6" /><circle cx="235" cy="141" r="6" /><circle cx="432" cy="60" r="6" /><circle cx="478" cy="190" r="7" /></g>
+<circle class="anim-pulse" cx="478" cy="190" r="13" stroke="#0b2545" stroke-width="1.5" />
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545">
+<text x="80" y="100">Starting torque</text><text x="200" y="166">Pull-up torque</text>
+<text x="380" y="46">Breakdown torque</text><text x="388" y="214">Rated point</text>
+<text x="100" y="208" fill="#f58c3c" font-weight="700">Load torque</text>
+<text x="300" y="300" text-anchor="middle">Speed (rpm) → 1500</text><text x="30" y="150" transform="rotate(-90 30 150)" text-anchor="middle">Torque</text>
+</g>
+</svg>
+<figcaption>The motor accelerates wherever its curve is above the load line, and settles where they cross on the steep right side.</figcaption>
+</figure>
+
+The **pull-up torque** is the weak spot. If load torque is higher there, the motor turns but cannot get past it. It then crawls at low speed, drawing close to starting current, until protection trips or the winding overheats.
+
+## What happens during a direct on line start
+
+<Steps>
+
+1. **Contactor closes.** Full voltage hits a standing rotor. Current jumps to about 6 to 7 times rated.
+2. **Rotor accelerates.** The difference between motor torque and load torque, divided by inertia, sets how fast speed rises.
+3. **Passing the dip.** Around 600 rpm the motor torque is lowest. A weak supply or heavy load stalls the start here.
+4. **Over the peak.** Near 1250 rpm the motor gives its breakdown torque and accelerates fastest.
+5. **Settling.** Speed climbs onto the steep part of the curve and stops where motor torque equals load torque, at a few percent slip.
+
+</Steps>
+
+Press ▶ in the simulator and watch the yellow dot follow these five steps along the curve.
+
+<FormulaCard title="Torque, slip and acceleration" legend={[['s', 'slip, (Ns − N) ÷ Ns'], ['V', 'supply voltage'], ['J', 'inertia of motor plus load, kg·m²'], ['ω', 'shaft speed, rad/s']]}>
+
+T ∝ V² · f(s)      J · dω/dt = T_motor − T_load
+
+</FormulaCard>
+
+The simulator uses a Kloss curve plus a deep bar term, T = (V/Vr)²·(2·Tk ÷ (s/sk + sk/s) + b·s²), fitted so the start, rated and breakdown torques match the values above.
+
+## Voltage: the hidden starting problem
+
+Because torque scales with V², a small voltage drop costs a lot of torque. This table comes straight from the simulator with rated load and J = 0.2 kg·m².
+
+| Supply voltage | Starting torque | Final speed | Slip | Start time |
+| --- | --- | --- | --- | --- |
+| 100 % | 98.8 N·m | 1450 rpm | 3.3 % | 0.71 s |
+| 90 % | 80.0 N·m | 1437 rpm | 4.2 % | 1.2 s |
+| 85 % | 71.4 N·m | 1428 rpm | 4.8 % | 1.9 s |
+| 80 % | 63.2 N·m | 1416 rpm | 5.6 % | 4.3 s |
+| 75 % | 55.6 N·m | stuck near 230 rpm | 85 % | never |
+
+<Example title="Minimum voltage to start rated load">
+
+The lowest point of the curve, the pull-up torque, is 81.7 N·m at full voltage. Rated load needs 49.4 N·m at every speed.
+
+(V ÷ 100)² × 81.7 ≥ 49.4, so V ≥ 100 × √(49.4 ÷ 81.7) = **77.7 %**.
+
+Just above this the start is very slow, because the margin at the dip is tiny. At 80 % it takes 4.3 s, six times longer than at full voltage.
+
+</Example>
+
+## Starting methods compared
+
+| Method | Starting torque | Starting current | Suits |
+| --- | --- | --- | --- |
+| Direct on line | 100 % of curve | 6 to 7 × rated | Small motors, stiff supply |
+| Star delta | 33 % | 2 to 2.5 × rated | Fans, pumps that start light |
+| Soft starter | adjustable, falls with V² | 2 to 4 × rated | Pumps, conveyors with light starts |
+| VFD | up to 150 % rated | about 1.5 × rated | Heavy starts, speed control |
+
+Try the **Fan load** preset to see why fans and pumps are happy with reduced voltage starters, and **Heavy flywheel** to see why high inertia drives need a start time check.
+
+<More title="Why slip rises with load">
+
+The rotor only makes torque if it slips behind the rotating field, because slip is what induces rotor current. More load needs more rotor current, so more slip. On the steep part of the curve slip is almost proportional to torque. A motor at 1480 rpm is lightly loaded; one at 1420 rpm is overloaded.
+
+</More>
+
+For how the rotating field and rotor currents are produced, read [induction motor working principle](/electrical-engineering/induction-motor-working-principle/).

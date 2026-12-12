@@ -1,0 +1,138 @@
+---
+title: "CSTR vs PFR Simulator: Conversion and Reactor Volume"
+seoTitle: "CSTR vs PFR Simulator Online: Compare Conversion Free"
+description: "Free CSTR vs PFR simulator. Change the rate constant, residence time and reaction order and compare conversion and the reactor volume each type needs."
+focusKeyword: "cstr vs pfr simulator"
+pubDate: 2026-12-12
+reviewedDate: 2026-12-12
+discipline: chemical-engineering
+sim: reactor
+level: Intermediate
+changes: ["Rate constant k", "Residence time τ", "Reaction order", "Target conversion"]
+article: /chemical-engineering/cstr-vs-pfr/
+featured: false
+tags: [cstr, pfr, reactor-design, conversion]
+intro:
+  - "Continuous reactors come in two ideal types. A CSTR is a stirred tank where everything is perfectly mixed. A PFR is a long tube where the fluid moves as a plug without back mixing."
+  - "For the same volume the two reach different conversions, and for the same target conversion they need very different sizes. That choice affects cost, mixing and temperature control in real plants."
+  - "The simulator below compares both for a liquid reaction. Change the rate constant, residence time and reaction order and see the conversion and the reactor volume each needs."
+faq:
+  - q: "Why does a PFR give higher conversion than a CSTR of the same size?"
+    a: "A CSTR is perfectly mixed, so the whole tank runs at the low outlet concentration and reacts slowly. In a PFR the reactant is concentrated at the inlet and reacts fast there. For any positive order reaction, the PFR wins."
+  - q: "When is a CSTR still the better choice?"
+    a: "When the reaction needs good mixing or tight temperature control, when it is liquid phase and slow, or when a large tank is cheaper than a long tube. Several CSTRs in series also come close to PFR performance."
+  - q: "What is residence time?"
+    a: "τ = V ÷ v0, the reactor volume divided by the feed flow. With the 1 m³/min feed used here, τ in minutes equals the reactor volume in m³."
+  - q: "What does the startup animation show?"
+    a: "The CSTR outlet approaches steady state gradually as the tank contents turn over. The PFR outlet shows nothing until the first fluid has spent one full residence time in the tube."
+references:
+  - text: "H. S. Fogler, Elements of Chemical Reaction Engineering, 6th ed., Pearson"
+  - text: "O. Levenspiel, Chemical Reaction Engineering, 3rd ed., Wiley"
+---
+import Tabs from '../../components/Tabs.astro';
+import Steps from '../../components/Steps.astro';
+import Stats from '../../components/v2/Stats.astro';
+import Example from '../../components/Example.astro';
+import More from '../../components/More.astro';
+
+<figure class="anim">
+<svg width="560" height="250" viewBox="0 0 560 250" fill="none" role="img" aria-label="Left: a stirred tank reactor with feed entering and product leaving, uniform colour inside. Right: a long tube reactor whose colour changes from feed blue at the inlet to product orange at the outlet.">
+<defs><linearGradient id="pfrg" x1="0" x2="1"><stop offset="0" stop-color="#4a90e2" /><stop offset="1" stop-color="#f58c3c" /></linearGradient></defs>
+<rect x="40" y="60" width="150" height="140" rx="16" fill="#c98a5f" fill-opacity=".55" stroke="#0b2545" stroke-width="2" />
+<path d="M115 30V150M85 150H145" stroke="#0b2545" stroke-width="4" />
+<path d="M10 80H40" stroke="#4a90e2" stroke-width="6" /><path d="M190 180H225" stroke="#c98a5f" stroke-width="6" />
+<rect x="280" y="105" width="250" height="46" rx="8" fill="url(#pfrg)" stroke="#0b2545" stroke-width="2" />
+<path d="M250 128H280M530 128H555" stroke="#0b2545" stroke-width="3" />
+<path class="anim-flow" d="M290 128H520" stroke="#fff" stroke-width="2" stroke-dasharray="6 14" />
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545">
+<text x="115" y="225" text-anchor="middle" font-weight="700">CSTR: mixed, outlet = tank</text>
+<text x="405" y="185" text-anchor="middle" font-weight="700">PFR: concentration falls along the tube</text>
+<text x="280" y="95">feed</text><text x="490" y="95">product</text>
+</g>
+</svg>
+<figcaption>The CSTR runs entirely at the low outlet concentration. The PFR keeps high concentration, and a fast rate, near its inlet.</figcaption>
+</figure>
+
+## Why the two reactors differ
+
+Reaction rate depends on concentration. In a stirred tank the feed is diluted the instant it enters, so the whole volume reacts at the slow outlet rate. In a tube the fresh feed stays concentrated near the inlet and reacts fast there, slowing down only as it travels.
+
+That is why, for the same volume, a PFR always reaches higher conversion when the rate rises with concentration.
+
+<Stats items={[
+  ['At τ = 10 min', '66.7 % vs 86.5 %', 'CSTR vs PFR, k = 0.2 /min'],
+  ['Volume for 90 %', '45 vs 11.5 m³', '3.9 times larger CSTR'],
+  ['Volume for 95 %', '95 vs 15 m³', 'gap grows with target'],
+]} />
+
+## Size a reactor in four steps
+
+<Steps>
+
+1. **Fix the feed rate** v0. Here it is 1 m³/min, so τ in minutes equals volume in m³.
+2. **Know the kinetics.** Rate constant k and reaction order, usually from lab data.
+3. **Pick the target conversion** and read τ from the design equation of each reactor type.
+4. **Multiply by v0** to get the volume, then compare cost, mixing and heat removal.
+
+</Steps>
+
+Set the **Target conversion** slider in the simulator and the last two boxes give step 3 and 4 for you.
+
+## Design equations
+
+| | First order | Second order, Da = k·τ·CA0 |
+| --- | --- | --- |
+| CSTR | X = kτ ÷ (1 + kτ) | X = ((2Da + 1) − √(4Da + 1)) ÷ (2Da) |
+| PFR | X = 1 − e^(−kτ) | X = Da ÷ (1 + Da) |
+| CSTR τ for X | X ÷ (k(1 − X)) | X ÷ (k·CA0·(1 − X)²) |
+| PFR τ for X | −ln(1 − X) ÷ k | X ÷ (k·CA0·(1 − X)) |
+
+<Example title="Default settings, first order">
+
+k = 0.2 /min and τ = 10 min, so kτ = 2.
+
+- CSTR: X = 2 ÷ 3 = **66.7 %**
+- PFR: X = 1 − e⁻² = **86.5 %**
+
+For 90 %: τ_CSTR = 0.9 ÷ (0.2 × 0.1) = 45 min and τ_PFR = ln 10 ÷ 0.2 = 11.5 min. The CSTR needs 45 m³ against 11.5 m³.
+
+</Example>
+
+| Preset | X CSTR | X PFR |
+| --- | --- | --- |
+| Default (first order, k 0.2, τ 10) | 66.7 % | 86.5 % |
+| Second order (Da = 2) | 50.0 % | 66.7 % |
+| Slow reaction (k 0.05) | 33.3 % | 39.3 % |
+| Low conversion (τ 2) | 28.6 % | 33.0 % |
+
+The second order case widens the gap, because its rate falls faster as concentration drops. At low conversion the two curves nearly meet, which is when a cheap tank is good enough.
+
+## Which one should you pick?
+
+<Tabs><div data-tab="Choose a CSTR when">
+
+- The reaction is liquid phase and needs strong mixing
+- Temperature must be held tightly, for example a strongly exothermic reaction
+- You need to handle slurries or solids
+- Conversion targets are modest
+
+</div><div data-tab="Choose a PFR when">
+
+- High conversion is needed in a small volume
+- The reaction is gas phase or fast
+- Heat can be removed along the tube, for example in a shell and tube reactor
+- Little back mixing is wanted for selectivity
+
+</div><div data-tab="Middle ground">
+
+Put several CSTRs in series. Each tank works at a higher concentration than one big tank would, so the total volume falls towards the PFR value. Three to five tanks get most of the benefit.
+
+</div></Tabs>
+
+<More title="What the ▶ startup animation shows">
+
+The CSTR approaches steady state gradually: CA(t) = CAss + (CA0 − CAss)·e^(−t(1/τ + k)). The PFR outlet stays at zero conversion until the first fluid has spent one full τ in the tube, then jumps to its steady value. Real tubes have some back mixing, so the real jump is softer.
+
+</More>
+
+The full comparison, with pros, cons and plant examples, is in [CSTR vs PFR](/chemical-engineering/cstr-vs-pfr/).
