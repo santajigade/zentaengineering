@@ -10,7 +10,6 @@ import { liveSimulators, simulatorUrl } from '../../lib/content';
 const sims = await liveSimulators();
 const featured = sims.filter((s) => s.data.featured).concat(sims.filter((s) => !s.data.featured)).slice(0, 6);
 const cats = SIM_CATEGORIES.map((c) => ({ ...c, sims: sims.filter((s) => s.data.discipline === c.slug) }));
-const planned = SIM_CATEGORIES.reduce((n, c) => n + c.planned.length, 0);
 ---
 <Base title={`Engineering Simulators: Free Interactive Online Simulations | ${SITE.name}`} description="Free interactive engineering simulators that run in your browser: PID control, pumps, beams, transformers, reactors and more, each with theory, formulas and a worked example.">
   <section class="sim-hero">
@@ -21,7 +20,6 @@ const planned = SIM_CATEGORIES.reduce((n, c) => n + c.planned.length, 0);
         <p class="lead">Move a slider and watch the physics respond. Each simulator comes with the theory, the formulas it uses, a worked example and questions to test yourself.</p>
         <div class="sim-stats-row">
           <div><b>{sims.length}</b><span>live simulators</span></div>
-          <div><b>{planned}+</b><span>planned</span></div>
           <div><b>{SIM_CATEGORIES.length}</b><span>categories</span></div>
         </div>
       </div>
@@ -51,7 +49,7 @@ const planned = SIM_CATEGORIES.reduce((n, c) => n + c.planned.length, 0);
           <span class="ic"><Icon name={DISCIPLINE_ICON[c.slug] ?? 'gauge'} size={28} /></span>
           <h3>{c.name}</h3><p>{c.blurb}</p>
           <ul>{c.sims.map((s) => <li class="live">{s.data.title.replace(/ Simulator.*$/, '')}</li>)}{c.planned.filter((p) => !c.sims.some((s) => s.data.title.toLowerCase().startsWith(p.toLowerCase()))).map((p) => <li>{p}</li>)}</ul>
-          <span class="cnt">{c.sims.length ? `${c.sims.length} live · more coming` : 'Coming soon'}</span>
+          <span class="cnt">{`${c.sims.length} live`}</span>
         </>;
         return c.sims.length ? <a class="sim-cat" href={`/simulators/${c.slug}/`}>{inner}</a> : <div class="sim-cat">{inner}</div>;
       })}
