@@ -1,6 +1,8 @@
 ---
-// PID control loop simulator: first-order plus dead time process, PID with derivative on measurement,
-// output limits 0 to 100 % and anti-windup. Defaults match the worked example on the page.
+// PID control loop simulator (Zenta standard): animated plant, drag the setpoint on the tank,
+// play/pause/step/speed, presets, challenge mode, full screen.
+// Process: first-order plus dead time; PID with derivative on measurement, output 0 to 100 %, anti-windup.
+// Defaults match the worked example on the page.
 ---
 <div class="zsim" id="pidsim" data-pagefind-ignore>
   <div class="zsim-head">
@@ -10,7 +12,13 @@
       <button type="button" data-p="1.2,0.2,0">PI</button>
       <button type="button" data-p="1.2,0.2,0.5" class="on">PID (default)</button>
       <button type="button" data-p="3,0.6,0.5">Aggressive</button>
+      <button type="button" id="chal" class="chal">🎯 Challenge</button>
+      <button type="button" id="fs" class="fs" aria-label="Full screen">⛶</button>
     </div>
+  </div>
+  <div class="zsim-goal" id="goal" hidden>
+    <b>Challenge:</b> tune the loop so overshoot is 5 % or less, it settles within 15 s and there is no offset. Presets are locked.
+    <span id="goalres"></span>
   </div>
   <div class="zsim-body">
     <div class="zsim-ctrl">
@@ -26,16 +34,23 @@
         <label>Dead time θ (s) <output data-o="th"></output><input type="range" id="th" min="0" max="5" step="0.25" value="1"></label>
       </details>
       <label class="zsim-check"><input type="checkbox" id="dist"> Load disturbance at t = 30 s</label>
-      <button type="button" class="zsim-play" id="replay">▶ Replay</button>
+      <p class="zsim-hint">Tip: drag the yellow setpoint marker on the tank.</p>
     </div>
     <div class="zsim-view">
-      <canvas id="pidc" width="900" height="460" aria-label="Graph of setpoint, process variable and controller output against time"></canvas>
-      <div class="zsim-legend"><span class="l-sp">Setpoint</span><span class="l-pv">Process variable</span><span class="l-op">Controller output</span></div>
+      <canvas id="pidc" width="1120" height="480" aria-label="Animated tank with control valve, and graph of setpoint, process variable and controller output against time"></canvas>
+      <div class="zsim-time" role="group" aria-label="Time controls">
+        <button type="button" id="reset" title="Restart">⏮</button>
+        <button type="button" id="play" title="Play or pause">⏸</button>
+        <button type="button" id="step" title="Step 1 s">⏭</button>
+        <label>Speed <select id="speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2" selected>2×</option><option value="5">5×</option><option value="20">20×</option></select></label>
+        <span class="zsim-clock" id="clock">t = 0.0 s</span>
+      </div>
+      <div class="zsim-legend"><span class="l-sp">Setpoint</span><span class="l-pv">Process variable (level)</span><span class="l-op">Controller output (valve)</span></div>
       <div class="zsim-stats">
-        <div><b id="r-os">0</b><span>Overshoot</span></div>
-        <div><b id="r-rise">0</b><span>Rise time (10 to 90 %)</span></div>
-        <div><b id="r-set">0</b><span>Settling time (2 %)</span></div>
-        <div><b id="r-sse">0</b><span>Steady-state error</span></div>
+        <div><b id="r-os">…</b><span>Overshoot</span></div>
+        <div><b id="r-rise">…</b><span>Rise time (10 to 90 %)</span></div>
+        <div><b id="r-set">…</b><span>Settling time (2 %)</span></div>
+        <div><b id="r-sse">…</b><span>Steady-state error</span></div>
       </div>
     </div>
   </div>
@@ -46,9 +61,10 @@
   const cv = root.querySelector<HTMLCanvasElement>('#pidc')!;
   const ctx = cv.getContext('2d')!;
   const T_END = 60, DT = 0.02;
-  let res: { t: number[]; y: number[]; u: number[]; r: number[] } | null = null, frame = 0, raf = 0;
+  type Res = { t: number[]; y: number[]; u: number[]; r: number[]; sp: number };
+  let res: Res, idx = 0, playing = true, last = 0, done = false, challenge = false;
 
-  function simulate() {
+  function simulate(): Res {
     const kp = +$('kp').value, ki = +$('ki').value, kd = +$('kd').value, sp = +$('sp').value;
     const K = +$('pk').value, tau = +$('tau').value, th = +$('th').value, dist = $('dist').checked;
     const n = Math.round(T_END / DT), delay = Math.max(1, Math.round(th / DT));
@@ -69,67 +85,140 @@
     return { t, y: Y, u: U, r: R, sp };
   }
 
-  function metrics(s: ReturnType<typeof simulate>) {
+  function metrics(s: Res) {
     const i0 = s.t.findIndex((x) => x >= 2), sp = s.sp;
     const end = $('dist').checked ? s.t.findIndex((x) => x >= 30) : s.t.length;
     const yy = s.y.slice(i0, end), tt = s.t.slice(i0, end).map((x) => x - 2);
-    const peak = Math.max(...yy), os = Math.max(0, ((peak - sp) / sp) * 100);
+    const os = Math.max(0, ((Math.max(...yy) - sp) / sp) * 100);
     const a = yy.findIndex((v) => v >= 0.1 * sp), b = yy.findIndex((v) => v >= 0.9 * sp);
-    let last = -1; yy.forEach((v, i) => { if (Math.abs(v - sp) > 0.02 * sp) last = i; });
+    let lastOut = -1; yy.forEach((v, i) => { if (Math.abs(v - sp) > 0.02 * sp) lastOut = i; });
+    const settleS = lastOut < 0 ? 0 : lastOut + 1 < tt.length ? tt[lastOut + 1] : Infinity;
     const sse = sp - s.y[s.y.length - 1];
     return {
-      os: os.toFixed(1) + ' %',
-      rise: a >= 0 && b >= 0 ? (tt[b] - tt[a]).toFixed(1) + ' s' : 'not reached',
-      settle: last < 0 ? '0 s' : last + 1 < tt.length ? tt[last + 1].toFixed(1) + ' s' : 'does not settle',
-      sse: Math.abs(sse) < 0.05 ? '0 %' : sse.toFixed(1) + ' %',
-      osBad: os > 20, sseBad: Math.abs(sse) >= 0.05,
+      os, settleS, sse,
+      osT: os.toFixed(1) + ' %',
+      riseT: a >= 0 && b >= 0 ? (tt[b] - tt[a]).toFixed(1) + ' s' : 'not reached',
+      setT: Number.isFinite(settleS) ? settleS.toFixed(1) + ' s' : 'does not settle',
+      sseT: Math.abs(sse) < 0.05 ? '0 %' : sse.toFixed(1) + ' %',
     };
   }
 
-  function draw(upto: number) {
-    if (!res) return;
-    const W = cv.width, H = cv.height, L = 62, Rm = 56, T = 20, B = 44, pw = W - L - Rm, ph = H - T - B;
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#0b2545'; ctx.fillRect(0, 0, W, H);
+  // Layout: plant on the left (0..350), graph on the right
+  const W = cv.width, H = cv.height, GX = 425, GR = 24, GT = 24, GB = 48, gw = W - GX - GR, gh = H - GT - GB;
+  const TK = { x: 110, y: 130, w: 150, h: 270 };
+  const lvlY = (v: number) => TK.y + TK.h - (Math.max(0, Math.min(100, v)) / 100) * TK.h;
+  let flowPhase = 0, wave = 0, dragging = false;
+
+  function drawPlant(i: number) {
+    const pv = res.y[i], op = res.u[i], sp = +$('sp').value;
+    ctx.fillStyle = '#0e2c50'; ctx.fillRect(0, 0, 360, H);
+    ctx.font = '700 20px "Open Sans Variable", Arial'; ctx.textAlign = 'left';
+    ctx.fillStyle = '#2a4a70'; ctx.fillRect(20, 70, 160, 16); ctx.fillRect(166, 70, 16, 64);
+    ctx.fillStyle = 'rgba(120,200,255,0.9)';
+    for (let k = 0; k < 8; k++) { const p = (flowPhase * (0.3 + op / 60) + k * 20) % 160; ctx.fillRect(20 + p, 75, 6, 6); }
+    if (op > 0.5) { ctx.fillStyle = 'rgba(120,200,255,0.55)'; ctx.fillRect(170, 86, 8, Math.max(0, lvlY(pv) - 86)); }
+    const vx = 90, vy = 78;
+    ctx.beginPath(); ctx.moveTo(vx - 20, vy - 14); ctx.lineTo(vx + 20, vy + 14); ctx.lineTo(vx + 20, vy - 14); ctx.lineTo(vx - 20, vy + 14); ctx.closePath();
+    ctx.fillStyle = `rgba(245,140,60,${0.25 + op / 140})`; ctx.fill(); ctx.strokeStyle = '#f58c3c'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(vx, vy); ctx.lineTo(vx, vy - 30); ctx.stroke(); ctx.strokeRect(vx - 12, vy - 44, 24, 14);
+    ctx.fillStyle = '#f58c3c'; ctx.fillText(`Valve ${op.toFixed(0)} %`, 124, 36);
+    ctx.strokeStyle = '#9fb3c8'; ctx.lineWidth = 3; ctx.strokeRect(TK.x, TK.y, TK.w, TK.h);
+    const ly = lvlY(pv);
+    const grad = ctx.createLinearGradient(0, ly, 0, TK.y + TK.h); grad.addColorStop(0, '#2ee6c9'); grad.addColorStop(1, '#0b6e8a');
+    ctx.fillStyle = grad; ctx.beginPath(); ctx.moveTo(TK.x + 2, TK.y + TK.h - 2);
+    for (let x = 0; x <= TK.w - 4; x += 6) ctx.lineTo(TK.x + 2 + x, ly + Math.sin(x / 14 + wave) * 2.5);
+    ctx.lineTo(TK.x + TK.w - 2, TK.y + TK.h - 2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#2a4a70'; ctx.fillRect(TK.x + TK.w, TK.y + TK.h - 24, 60, 14);
+    ctx.fillStyle = 'rgba(120,200,255,0.9)';
+    for (let k = 0; k < 4; k++) { const p = (flowPhase * (0.2 + pv / 80) + k * 15) % 60; ctx.fillRect(TK.x + TK.w + p, TK.y + TK.h - 20, 5, 5); }
+    const sy = lvlY(sp);
+    ctx.fillStyle = '#f5b800'; ctx.beginPath(); ctx.moveTo(TK.x + TK.w + 4, sy); ctx.lineTo(TK.x + TK.w + 22, sy - 10); ctx.lineTo(TK.x + TK.w + 22, sy + 10); ctx.closePath(); ctx.fill();
+    ctx.setLineDash([6, 5]); ctx.strokeStyle = '#f5b800'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(TK.x, sy); ctx.lineTo(TK.x + TK.w, sy); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#f5b800'; ctx.fillText(`SP ${sp} %`, TK.x + TK.w + 26, sy + 5);
+    ctx.strokeStyle = '#c9d6e3'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(40, 300, 22, 0, 7); ctx.stroke(); ctx.fillStyle = '#c9d6e3'; ctx.textAlign = 'center'; ctx.fillText('LT', 40, 305);
+    ctx.beginPath(); ctx.arc(40, 200, 24, 0, 7); ctx.stroke(); ctx.fillText('LIC', 40, 205);
+    ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(62, 300); ctx.lineTo(TK.x, 300); ctx.moveTo(40, 278); ctx.lineTo(40, 224); ctx.moveTo(40, 176); ctx.lineTo(40, 140); ctx.lineTo(60, 140); ctx.lineTo(60, 34); ctx.lineTo(vx, 34); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#2ee6c9'; ctx.textAlign = 'left'; ctx.fillText(`Level ${pv.toFixed(1)} %`, TK.x + 18, TK.y + TK.h + 34);
+  }
+
+  function drawGraph(upto: number) {
+    ctx.fillStyle = '#0b2545'; ctx.fillRect(360, 0, W - 360, H);
     ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1;
-    ctx.font = '600 17px "Open Sans Variable", Arial'; ctx.fillStyle = '#9fb3c8';
-    for (let v = 0; v <= 100; v += 20) { const yy = T + ph - (v / 100) * ph; ctx.beginPath(); ctx.moveTo(L, yy); ctx.lineTo(L + pw, yy); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(v + '%', L - 8, yy + 6); }
-    for (let s = 0; s <= T_END; s += 10) { const xx = L + (s / T_END) * pw; ctx.beginPath(); ctx.moveTo(xx, T); ctx.lineTo(xx, T + ph); ctx.stroke(); ctx.textAlign = 'center'; ctx.fillText(s + ' s', xx, T + ph + 22); }
-    const X = (t: number) => L + (t / T_END) * pw, Yp = (v: number) => T + ph - (Math.max(-5, Math.min(110, v)) / 100) * ph;
+    ctx.font = '600 20px "Open Sans Variable", Arial'; ctx.fillStyle = '#9fb3c8';
+    for (let v = 0; v <= 100; v += 20) { const yy = GT + gh - (v / 100) * gh; ctx.beginPath(); ctx.moveTo(GX, yy); ctx.lineTo(GX + gw, yy); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(v + '%', GX - 8, yy + 6); }
+    for (let s = 0; s <= T_END; s += 10) { const xx = GX + (s / T_END) * gw; ctx.beginPath(); ctx.moveTo(xx, GT); ctx.lineTo(xx, GT + gh); ctx.stroke(); ctx.textAlign = 'center'; ctx.fillText(s + ' s', xx, GT + gh + 26); }
+    const X = (t: number) => GX + (t / T_END) * gw, Yp = (v: number) => GT + gh - (Math.max(-5, Math.min(110, v)) / 100) * gh;
     const line = (arr: number[], color: string, w: number, dash: number[] = [], glow = 0) => {
       ctx.save(); ctx.beginPath(); ctx.setLineDash(dash); ctx.strokeStyle = color; ctx.lineWidth = w;
       if (glow) { ctx.shadowColor = color; ctx.shadowBlur = glow; }
-      for (let i = 0; i <= upto; i += 2) { const x = X(res!.t[i]), y = Yp(arr[i]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      for (let i = 0; i <= upto; i += 2) { const x = X(res.t[i]), y = Yp(arr[i]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
       ctx.stroke(); ctx.restore();
     };
-    line(res.u, 'rgba(245,140,60,0.85)', 1.6);
+    line(res.u, 'rgba(245,140,60,0.85)', 1.8);
     line(res.r, '#f5b800', 2, [8, 6]);
     line(res.y, '#2ee6c9', 3, [], 10);
-    if ($('dist').checked) { ctx.fillStyle = 'rgba(229,101,79,0.9)'; ctx.textAlign = 'left'; ctx.fillText('disturbance', X(30) + 6, T + 16); ctx.fillRect(X(30), T, 2, ph); }
-    const i = Math.min(upto, res.t.length - 1);
-    ctx.beginPath(); ctx.fillStyle = '#2ee6c9'; ctx.arc(X(res.t[i]), Yp(res.y[i]), 6, 0, 7); ctx.fill();
+    if ($('dist').checked) { ctx.fillStyle = 'rgba(229,101,79,0.9)'; ctx.textAlign = 'left'; ctx.fillText('disturbance', X(30) + 6, GT + 18); ctx.fillRect(X(30), GT, 2, gh); }
+    ctx.beginPath(); ctx.fillStyle = '#2ee6c9'; ctx.arc(X(res.t[upto]), Yp(res.y[upto]), 6, 0, 7); ctx.fill();
   }
 
-  function run() {
-    cancelAnimationFrame(raf);
-    const s = simulate(); res = s; frame = 0;
-    const m = metrics(s);
-    root.querySelector('#r-os')!.textContent = m.os; root.querySelector('#r-os')!.classList.toggle('bad', m.osBad);
-    root.querySelector('#r-rise')!.textContent = m.rise;
-    root.querySelector('#r-set')!.textContent = m.settle;
-    root.querySelector('#r-sse')!.textContent = m.sse; root.querySelector('#r-sse')!.classList.toggle('bad', m.sseBad);
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const step = () => { frame = Math.min(s.t.length - 1, frame + 40); draw(frame); if (frame < s.t.length - 1) raf = requestAnimationFrame(step); };
-    if (reduce) draw(s.t.length - 1); else step();
+  const draw = () => { drawPlant(idx); drawGraph(idx); root.querySelector('#clock')!.textContent = `t = ${res.t[idx].toFixed(1)} s`; };
+
+  function showMetrics() {
+    const m = metrics(res);
+    const set = (id: string, v: string, bad = false) => { const e = root.querySelector('#' + id)!; e.textContent = v; e.classList.toggle('bad', bad); };
+    set('r-os', m.osT, m.os > 20); set('r-rise', m.riseT); set('r-set', m.setT); set('r-sse', m.sseT, Math.abs(m.sse) >= 0.05);
+    if (challenge) {
+      const ok = [m.os <= 5, m.settleS <= 15, Math.abs(m.sse) < 0.05];
+      root.querySelector('#goalres')!.innerHTML = ok.every(Boolean)
+        ? '<em class="win">✓ Solved! Great tuning.</em>'
+        : `<em>${ok[0] ? '✓' : '✗'} overshoot · ${ok[1] ? '✓' : '✗'} settling · ${ok[2] ? '✓' : '✗'} no offset</em>`;
+    }
+  }
+  function clearMetrics() { ['r-os', 'r-rise', 'r-set', 'r-sse'].forEach((id) => { const e = root.querySelector('#' + id)!; e.textContent = '…'; e.classList.remove('bad'); }); }
+  function setPlay(p: boolean) { playing = p; root.querySelector('#play')!.textContent = p ? '⏸' : '▶'; }
+  function restart() { res = simulate(); idx = 0; done = false; clearMetrics(); setPlay(true); draw(); }
+
+  function tick(ts: number) {
+    const dt = last ? Math.min(0.1, (ts - last) / 1000) : 0; last = ts;
+    flowPhase += dt * 60; wave += dt * 3;
+    if (playing && !done) {
+      idx = Math.min(res.t.length - 1, idx + Math.max(1, Math.round((dt * +$('speed').value) / DT)));
+      if (idx >= res.t.length - 1) { done = true; setPlay(false); showMetrics(); }
+    }
+    draw(); requestAnimationFrame(tick);
   }
 
   const outs = () => root.querySelectorAll<HTMLOutputElement>('output[data-o]').forEach((o) => (o.textContent = $(o.dataset.o!).value));
-  root.querySelectorAll('input').forEach((el) => el.addEventListener('input', () => { outs(); root.querySelectorAll('.zsim-presets button').forEach((b) => b.classList.remove('on')); run(); }));
-  root.querySelectorAll<HTMLButtonElement>('.zsim-presets button').forEach((b) => b.addEventListener('click', () => {
+  root.querySelectorAll('.zsim-ctrl input').forEach((el) => el.addEventListener('input', () => { outs(); root.querySelectorAll('.zsim-presets button[data-p]').forEach((b) => b.classList.remove('on')); restart(); }));
+  root.querySelectorAll<HTMLButtonElement>('.zsim-presets button[data-p]').forEach((b) => b.addEventListener('click', () => {
+    if (challenge) return;
     const [kp, ki, kd] = b.dataset.p!.split(','); $('kp').value = kp; $('ki').value = ki; $('kd').value = kd;
-    root.querySelectorAll('.zsim-presets button').forEach((x) => x.classList.remove('on')); b.classList.add('on'); outs(); run();
+    root.querySelectorAll('.zsim-presets button[data-p]').forEach((x) => x.classList.remove('on')); b.classList.add('on'); outs(); restart();
   }));
-  root.querySelector('#replay')!.addEventListener('click', run);
-  outs();
-  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { run(); o.disconnect(); } }).observe(cv);
+  root.querySelector('#play')!.addEventListener('click', () => { if (done) restart(); else setPlay(!playing); });
+  root.querySelector('#reset')!.addEventListener('click', restart);
+  root.querySelector('#step')!.addEventListener('click', () => { setPlay(false); idx = Math.min(res.t.length - 1, idx + 50); if (idx >= res.t.length - 1 && !done) { done = true; showMetrics(); } draw(); });
+  root.querySelector('#chal')!.addEventListener('click', (e) => {
+    challenge = !challenge; (e.currentTarget as HTMLElement).classList.toggle('on', challenge);
+    root.querySelector<HTMLElement>('#goal')!.hidden = !challenge; root.querySelector('#goalres')!.innerHTML = '';
+    root.querySelectorAll<HTMLButtonElement>('.zsim-presets button[data-p]').forEach((b) => { b.disabled = challenge; b.classList.remove('on'); });
+    if (challenge) { $('kp').value = '0.5'; $('ki').value = '0'; $('kd').value = '0'; $('dist').checked = false; outs(); }
+    restart();
+  });
+  root.querySelector('#fs')!.addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen?.(); });
+
+  const toCanvas = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }; };
+  const nearSp = (p: { x: number; y: number }) => p.x > TK.x - 10 && p.x < TK.x + TK.w + 90 && Math.abs(p.y - lvlY(+$('sp').value)) < 22;
+  cv.addEventListener('pointerdown', (e) => { if (nearSp(toCanvas(e))) { dragging = true; cv.setPointerCapture(e.pointerId); } });
+  cv.addEventListener('pointermove', (e) => {
+    const p = toCanvas(e);
+    cv.style.cursor = dragging || nearSp(p) ? 'ns-resize' : 'default';
+    if (!dragging) return;
+    const v = Math.round((((TK.y + TK.h - p.y) / TK.h) * 100) / 5) * 5; $('sp').value = String(Math.max(10, Math.min(90, v))); outs(); draw();
+  });
+  cv.addEventListener('pointerup', () => { if (dragging) { dragging = false; restart(); } });
+
+  outs(); res = simulate(); setPlay(false); draw();
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { restart(); requestAnimationFrame(tick); o.disconnect(); } }).observe(cv);
 </script>
