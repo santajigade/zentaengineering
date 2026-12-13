@@ -3,7 +3,7 @@ title: "Supervised vs Unsupervised Learning Explained"
 description: "Supervised vs unsupervised learning explained: labelled and unlabelled data, classification, regression, clustering, dimensionality reduction and examples."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-13
 discipline: ai-data-engineering
 subcategory: machine-learning
 focusKeyword: "supervised vs unsupervised learning"
@@ -18,8 +18,6 @@ quickFacts:
   - ["Example data", "40 motors, 12 failures"]
 tags: [machine-learning, supervised-learning, unsupervised-learning, clustering, classification]
 faq:
-  - q: "Which is better, supervised or unsupervised learning?"
-    a: "Neither is better in general; they answer different questions. Supervised learning predicts a known target, such as a price or a fault class, and needs labelled examples. Unsupervised learning finds structure in data without labels, such as groups of similar customers or unusual readings. The available data and the business question decide which to use."
   - q: "What is semi-supervised learning?"
     a: "A mix of both: a small labelled dataset is combined with a large unlabelled one. The model learns structure from all the data and uses the labelled part to attach meaning to it. It is useful when labelling is expensive, for example in medical images or defect inspection."
   - q: "Is reinforcement learning supervised or unsupervised?"
@@ -41,7 +39,7 @@ import Steps from '../../../components/Steps.astro';
 
 You have met machine learning in spam filters and recommendations: computers learning patterns from data instead of following hand written rules. The first choice in any project is **supervised vs unsupervised learning**, and it depends mainly on whether you have examples of the right answer.
 
-In this article we compare the two approaches with their tasks, algorithms and evaluation. You will then apply both to real motor data from a plant, and finish with a simple way to choose and some practical tips.
+Below we compare their tasks, algorithms and evaluation, apply both to motor data from a plant, and finish with a way to choose.
 
 <Featured src="/images/featured/supervised-vs-unsupervised-learning.webp" alt="Supervised vs Unsupervised Learning Explained: featured diagram" />
 
@@ -49,20 +47,20 @@ In this article we compare the two approaches with their tasks, algorithms and e
 
 **Supervised vs unsupervised learning** differ in the training data: labelled examples with a known correct output, or unlabelled data where the algorithm finds hidden structure on its own.
 
-- Supervised: classification, regression
-- Unsupervised: clusters, anomalies
-- Supervised needs labels
-- Unsupervised is harder to evaluate
+- Supervised tasks: classification and regression
+- Unsupervised tasks: clusters and anomalies
+- Supervised needs labelled data
+- Unsupervised results are harder to evaluate
 
 </Key>
 
 <ArticleVideo slug="supervised-vs-unsupervised-learning" title="How supervised and unsupervised learning work" uploadDate="2026-11-23" />
 
-## Supervised learning
+## Learning with an answer key
 
-In supervised learning, every training example has an input x (features) and a target y (label). The algorithm learns a function f that maps x to y as accurately as possible, then applies f to new, unseen inputs.
+In **supervised learning**, every training example has an input x (features) and a target y (label). The algorithm learns a function f that maps x to y as accurately as possible, then applies f to new, unseen inputs.
 
-There are two main tasks:
+It comes in two main tasks:
 
 <Cards items={[
   { icon: '', title: 'Classification', text: 'The target is a category. Is this email spam? Which of five fault types is this motor showing? Is the part good or defective?' },
@@ -79,15 +77,15 @@ $$
 
 </FormulaCard>
 
-and training chooses the weights w and bias b that minimise the error between predictions and true labels, often the mean squared error.
+Training picks the weights w and bias b that minimise the error between predictions and true labels, often the mean squared error.
 
 Common supervised algorithms include linear and logistic regression, decision trees, random forests, gradient boosted trees, support vector machines, k-nearest neighbours and neural networks.
 
 Performance is measured on data the model has not seen: accuracy, precision, recall and F1 score for classification; mean absolute error and root mean squared error for regression.
 
-## Unsupervised learning
+## Learning without one
 
-In unsupervised learning, there is only x. The algorithm looks for structure such as groups, directions of variation or unusual points.
+In **unsupervised learning** there is only x. The algorithm looks for structure such as groups, directions of variation or unusual points.
 
 <Cards items={[
   { icon: '', title: 'Clustering', text: 'Group similar items, for example customer segments, document topics or operating modes of a machine. Algorithms include k-means, hierarchical clustering, DBSCAN and Gaussian mixture models.' },
@@ -96,7 +94,7 @@ In unsupervised learning, there is only x. The algorithm looks for structure suc
   { icon: '', title: 'Association rules', text: 'Find items that occur together, such as products bought in the same basket.' },
 ]} />
 
-Evaluation is harder because there is no correct answer to compare with. Engineers use internal measures, such as how compact and separated clusters are, and, most importantly, whether the result is useful to domain experts.
+Evaluation is harder because there is no correct answer to compare with. Engineers use internal measures such as how compact and separated the clusters are, and above all whether domain experts find the result useful.
 
 <figure class="anim">
 <svg width="580" height="270" viewBox="0 0 580 270" fill="none" role="img" aria-label="Left: supervised learning plot with labelled points of two classes, circles and triangles, separated by a learned decision boundary. Right: unsupervised learning plot with unlabelled points forming three clusters found by the algorithm">
@@ -115,7 +113,7 @@ Evaluation is harder because there is no correct answer to compare with. Enginee
 <figcaption>Supervised learning separates known classes; unsupervised learning discovers groups on its own.</figcaption>
 </figure>
 
-## Supervised vs unsupervised learning: comparison
+## Supervised vs unsupervised learning, row by row
 
 | Feature | Supervised learning | Unsupervised learning |
 | --- | --- | --- |
@@ -126,6 +124,22 @@ Evaluation is harder because there is no correct answer to compare with. Enginee
 | Data preparation cost | High if labels must be created | Lower; no labelling needed |
 | Typical algorithms | Linear and logistic regression, random forest, gradient boosting, neural networks | k-means, DBSCAN, PCA, isolation forest, autoencoders |
 | Example | Predict whether a pump will fail within 30 days | Find unusual operating patterns in pump data |
+
+The formulas behind the training error, the classifier scores and k-means:
+
+<div class="v2-ftable">
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Mean squared error | MSE = (1/N) Σ (y_i − ŷ_i)² | y = true label, ŷ = prediction, N = number of examples |
+| Precision | P = TP ÷ (TP + FP) | TP = true positives, FP = false positives |
+| Recall | R = TP ÷ (TP + FN) | FN = false negatives |
+| F1 score | F1 = 2PR ÷ (P + R) | harmonic mean of precision and recall |
+| k-means objective | J = Σ_k Σ_(x in cluster k) ‖x − μ_k‖² | μ_k = centroid of cluster k; minimised by k-means |
+
+</div>
+
+## 40 motors, 12 failures: where each one fits
 
 <Example>
 <dl>
@@ -147,28 +161,13 @@ Evaluation is harder because there is no correct answer to compare with. Enginee
 
 This approach is developed further in [predictive maintenance with machine learning](/ai-data-engineering/predictive-maintenance-machine-learning/).
 
-## Key formulas for supervised vs unsupervised learning
+## Choosing between them, and the options in between
 
-<div class="v2-ftable">
-
-| Quantity | Formula | Symbols and units |
-| --- | --- | --- |
-| Linear regression prediction | ŷ = w₁x₁ + w₂x₂ + ... + wₙxₙ + b | x = features, w = weights, b = bias |
-| Mean squared error | MSE = (1/N) Σ (y_i − ŷ_i)² | y = true label, ŷ = prediction, N = number of examples |
-| Precision | P = TP ÷ (TP + FP) | TP = true positives, FP = false positives |
-| Recall | R = TP ÷ (TP + FN) | FN = false negatives |
-| F1 score | F1 = 2PR ÷ (P + R) | harmonic mean of precision and recall |
-| k-means objective | J = Σ_k Σ_(x in cluster k) ‖x − μ_k‖² | μ_k = centroid of cluster k; minimised by k-means |
-
-</div>
-
-## Other learning paradigms
+Two approaches are not the whole map:
 
 - **Semi-supervised learning:** a little labelled data plus a lot of unlabelled data.
 - **Self-supervised learning:** the data provides its own labels, for example predicting a hidden word from its context. It is how [large language models](/ai-data-engineering/how-large-language-models-work/) are pre-trained.
 - **Reinforcement learning:** an agent learns from rewards by interacting with an environment, used in robotics, games and control.
-
-## How to choose
 
 <Steps>
 
@@ -181,7 +180,7 @@ This approach is developed further in [predictive maintenance with machine learn
 
 Many real systems combine both: clustering to define groups, then supervised models within each group, or PCA to reduce features before a classifier.
 
-## Practical tips
+Whichever you pick:
 
 <div class="v2-do">
 
@@ -193,9 +192,9 @@ Many real systems combine both: clustering to define groups, then supervised mod
 
 </div>
 
-Supervised and unsupervised learning are the foundation of nearly all practical machine learning, from image recognition in [computer vision](/ai-data-engineering/classification-vs-detection-vs-segmentation/) to monitoring industrial equipment.
+The same two families sit under most practical machine learning, from image recognition in [computer vision](/ai-data-engineering/classification-vs-detection-vs-segmentation/) to monitoring industrial equipment.
 
-## Supervised vs unsupervised learning interview and viva questions
+## Test yourself before the viva
 
 <QA items={[
   {"q": "What is the key difference between supervised and unsupervised learning?", "a": "Supervised learning trains on inputs paired with known correct outputs, while unsupervised learning has only inputs and must find structure such as groups or unusual points by itself."},

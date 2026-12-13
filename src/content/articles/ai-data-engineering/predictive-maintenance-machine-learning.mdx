@@ -3,7 +3,7 @@ title: "Predictive Maintenance with Machine Learning"
 description: "Predictive maintenance with machine learning: sensor data, vibration features, anomaly detection, failure classification, remaining useful life and ROI."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-13
 discipline: ai-data-engineering
 subcategory: industrial-ai
 focusKeyword: "predictive maintenance"
@@ -17,8 +17,6 @@ quickFacts:
   - ["Example saving", "61 500 per year"]
 tags: [predictive-maintenance, industrial-ai, condition-monitoring, anomaly-detection, remaining-useful-life]
 faq:
-  - q: "What is the difference between preventive and predictive maintenance?"
-    a: "Preventive maintenance is done at fixed intervals, such as every 3000 running hours, whether the equipment needs it or not. Predictive maintenance uses the measured condition of the equipment to estimate when it will fail, so work is done only when needed, just before failure. This reduces both unplanned breakdowns and unnecessary servicing."
   - q: "How much data is needed to start predictive maintenance?"
     a: "Anomaly detection can start with a few weeks of data from normal operation. Failure classification and remaining useful life models need recorded examples of failures, ideally many of each type, which can take years to collect. Most programmes start with condition monitoring and anomaly detection, then add supervised models as failure history builds."
   - q: "Which equipment is best suited to predictive maintenance?"
@@ -41,7 +39,7 @@ import Steps from '../../../components/Steps.astro';
 
 You have probably seen a machine fixed after it breaks (**reactive**) or serviced on a fixed schedule (**preventive**). **Predictive maintenance** goes one step further: we service the machine based on its measured condition. Machine learning makes this scalable, because it can watch thousands of signals across hundreds of assets.
 
-In this article you will follow the pipeline from sensor signal to work order, and meet the three model types: anomaly detection, failure classification and remaining useful life. You will also work out the annual saving for a critical pump and see the common pitfalls to avoid.
+Below you will follow the pipeline from sensor signal to work order, meet the three model types and work out the annual saving for a critical pump.
 
 <Featured src="/images/featured/predictive-maintenance-machine-learning.webp" alt="Predictive Maintenance with Machine Learning: featured diagram" />
 
@@ -57,7 +55,7 @@ In this article you will follow the pipeline from sensor signal to work order, a
 
 <ArticleVideo slug="predictive-maintenance-machine-learning" title="How predictive maintenance works" uploadDate="2026-11-23" />
 
-## The predictive maintenance pipeline
+## From accelerometer to work order
 
 <figure class="anim">
 <svg width="600" height="250" viewBox="0 0 600 250" fill="none" role="img" aria-label="Predictive maintenance pipeline: sensors on a motor and pump send data to data collection, then feature extraction, then machine learning models, then maintenance action in the CMMS, with feedback from maintenance records to the models">
@@ -82,7 +80,7 @@ In this article you will follow the pipeline from sensor signal to work order, a
 <figcaption>A typical predictive maintenance pipeline with feedback from maintenance records.</figcaption>
 </figure>
 
-### 1. Sensors and data
+### What to measure
 
 The most useful signals for rotating equipment are:
 
@@ -96,16 +94,16 @@ The most useful signals for rotating equipment are:
 
 Data also comes from the control system, historians and the maintenance management system (CMMS), which records failures and repairs. These records are the labels for supervised models.
 
-### 2. Feature extraction
+### Turning a waveform into a few numbers
 
-Raw high frequency signals are summarised into features over windows of time:
+You summarise raw high frequency signals into features over windows of time:
 
 - **Time domain:** root mean square (RMS), peak, crest factor, kurtosis and skewness.
 - **Frequency domain:** a fast Fourier transform (FFT) shows energy at shaft speed and its harmonics, at gear mesh frequencies and at bearing defect frequencies.
 - **Trends:** rate of change, rolling means and deviation from a baseline.
 - **Context:** load, speed and ambient temperature, so the model does not mistake a load change for a fault.
 
-The RMS of a vibration signal with N samples is:
+For a vibration signal with N samples, the RMS is:
 
 <FormulaCard title="RMS of a vibration signal" legend={[['x_RMS', 'root mean square value'], ['x_i', 'signal samples, for example mm/s or g'], ['N', 'number of samples']]}>
 
@@ -115,21 +113,32 @@ $$
 
 </FormulaCard>
 
-Kurtosis is particularly sensitive to the sharp impacts of early bearing damage: a healthy signal has kurtosis near 3, and values well above that suggest impulsive faults.
+Kurtosis reacts strongly to the sharp impacts of early bearing damage. A healthy signal sits near 3, and values well above that point to impulsive faults.
 
-## Machine learning approaches
+<div class="v2-ftable">
 
-### Anomaly detection
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Crest factor | CF = x_peak ÷ x_RMS | dimensionless, rises with impulsive faults |
+| Kurtosis | K = [(1/N) Σ (x_i − x̄)⁴] ÷ σ⁴ | x̄ = mean, σ = standard deviation; about 3 for a healthy random signal |
+| Cost per failure | C = t_down × c_hour + C_repair | t_down in h, c_hour = production loss per hour |
+| Annual saving | S = C_without − (C_caught + C_missed + C_monitoring) | all in currency per year |
+
+</div>
+
+## Three questions a model can answer
+
+### "Is this normal?" Anomaly detection
 
 An [unsupervised](/ai-data-engineering/supervised-vs-unsupervised-learning/) model learns what normal looks like and flags deviations. Anomaly detection needs no failure history, which makes it the usual starting point.
 
 Methods include statistical limits on features, isolation forests, one class SVMs and autoencoders. Autoencoders are [neural networks](/ai-data-engineering/how-neural-networks-work/) that reconstruct normal data well and abnormal data poorly.
 
-### Failure classification
+### "Will it fail, and how?" Classification
 
 A supervised classifier predicts whether a failure will occur within a horizon, such as 7 or 30 days, or which failure mode is developing. Gradient boosted trees and random forests work well on engineered features. The challenge is **class imbalance**: failures are rare, so careful labelling, resampling or class weighting, and precision and recall based evaluation are needed.
 
-### Remaining useful life (RUL)
+### "How long is left?" Remaining useful life (RUL)
 
 A regression model estimates the time or cycles left before failure. Approaches range from fitting degradation curves to a health indicator, to deep learning on sequences of sensor data. The NASA C-MAPSS turbofan dataset is a widely used benchmark for RUL research.
 
@@ -138,6 +147,10 @@ A regression model estimates the time or cycles left before failure. Approaches 
 | Anomaly detection | Is this behaviour abnormal? | Normal operating data | Isolation forest, autoencoder, statistical limits |
 | Failure classification | Will it fail within N days? Which fault? | Labelled failure history | Random forest, gradient boosting |
 | RUL regression | How long until failure? | Run to failure histories | Degradation models, LSTM, CNN |
+
+## Is predictive maintenance worth it for one critical pump?
+
+Before you buy sensors, run the numbers for one asset.
 
 <Example>
 <dl>
@@ -157,7 +170,7 @@ A regression model estimates the time or cycles left before failure. Approaches 
 </dl>
 </Example>
 
-## Implementing predictive maintenance
+## Rolling it out, and where it stalls
 
 <Steps>
 
@@ -171,7 +184,7 @@ A regression model estimates the time or cycles left before failure. Approaches 
 
 </Steps>
 
-## Common pitfalls
+### Four ways programmes fail
 
 <div class="v2-dont">
 
@@ -182,23 +195,9 @@ A regression model estimates the time or cycles left before failure. Approaches 
 
 </div>
 
-Predictive maintenance is one of the most proven uses of industrial AI. Combined with physics knowledge in a [digital twin](/automation-robotics/digital-twin-explained/) and the large data volumes described in [the five Vs of big data](/ai-data-engineering/big-data-five-vs/), it turns sensor data into fewer breakdowns and lower maintenance cost.
+Combined with physics knowledge in a [digital twin](/automation-robotics/digital-twin-explained/) and the data volumes described in [the five Vs of big data](/ai-data-engineering/big-data-five-vs/), predictive maintenance turns sensor data into fewer breakdowns and lower maintenance cost.
 
-## Key formulas for predictive maintenance
-
-<div class="v2-ftable">
-
-| Quantity | Formula | Symbols and units |
-| --- | --- | --- |
-| RMS value | x_RMS = √[(1/N) Σ x_i²] | x_i = signal samples (for example mm/s or g), N = number of samples |
-| Crest factor | CF = x_peak ÷ x_RMS | dimensionless, rises with impulsive faults |
-| Kurtosis | K = [(1/N) Σ (x_i − x̄)⁴] ÷ σ⁴ | x̄ = mean, σ = standard deviation; about 3 for a healthy random signal |
-| Cost per failure | C = t_down × c_hour + C_repair | t_down in h, c_hour = production loss per hour |
-| Annual saving | S = C_without − (C_caught + C_missed + C_monitoring) | all in currency per year |
-
-</div>
-
-## Predictive maintenance interview and viva questions
+## What a reliability interviewer asks
 
 <QA items={[
   {"q": "How does predictive maintenance differ from preventive maintenance?", "a": "Preventive maintenance is done at fixed intervals whatever the condition, while predictive maintenance uses measured condition to estimate when failure will occur and schedules work just before it."},

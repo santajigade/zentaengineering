@@ -1,0 +1,436 @@
+---
+import Content from '../../layouts/Content.astro';
+
+// Nine original GATE ME style heat transfer problems. Every number was checked in Python on 13 Dec 2026.
+// Relations used only from the pages in references. All property values are given inside each problem statement.
+const data = {
+  title: 'GATE ME Heat Transfer Practice Problems with Solutions',
+  description: 'Nine original GATE ME heat transfer problems on walls, lagging, Biot number, LMTD, NTU, condensers and radiation, fully worked, with a resistance builder.',
+  pubDate: new Date('2026-12-13'),
+  reviewedDate: new Date('2026-12-13'),
+  discipline: 'mechanical-engineering',
+  author: 'santaji-gadepatil',
+  faq: [
+    { q: 'Are these questions from past GATE papers?', a: 'No. All nine were written for this page in the style of GATE Mechanical Engineering MCQ and numerical answer questions. Past papers and the syllabus are published on the official website of the institute that organises GATE in a given year.' },
+    { q: 'Which heat transfer topics does the GATE ME syllabus list?', a: 'The GATE 2027 Mechanical Engineering syllabus lists modes of heat transfer, one dimensional conduction, the resistance concept and electrical analogy, fins, unsteady conduction and lumped systems, free and forced convection, boiling and condensation, LMTD and NTU methods, and radiation (Stefan Boltzmann law, Wien law, view factors and radiation networks). This set covers the conduction, lumped, exchanger and Stefan Boltzmann parts.' },
+  ],
+  references: [
+    { text: 'GATE 2027 Mechanical Engineering (ME) syllabus, IIT Madras', url: 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/ME_GATE2027_Syllabus.pdf' },
+    { text: 'MIT 16 Unified Engineering thermodynamics notes, 16.5 (conduction in cylinders, resistance per unit length)', url: 'https://web.mit.edu/16.unified/OldFiles/www/FALL/thermodynamics/notes/node119.html' },
+    { text: 'MIT 16 Unified Engineering thermodynamics notes, 17.2 Combined conduction and convection (critical radius k/h)', url: 'https://web.mit.edu/16.unified/OldFiles/www/FALL/thermodynamics/notes/node123.html' },
+    { text: 'MIT 16 Unified Engineering thermodynamics notes, 17.3 (Biot number)', url: 'https://web.mit.edu/16.unified/OldFiles/www/FALL/thermodynamics/notes/node124.html' },
+    { text: 'Lumped element model, thermal systems (conduction and convection resistances, Bi below 0.1)', url: 'https://en.wikipedia.org/wiki/Lumped-element_model' },
+    { text: 'Ansys Innovation Space, Heat exchangers lesson handout (LMTD, effectiveness NTU relations)', url: 'https://innovationspace.ansys.com/courses/wp-content/uploads/sites/5/2021/02/LT4C3-Lesson4-Handout-NT.pdf' },
+    { text: 'Stefan Boltzmann law (value of σ)', url: 'https://en.wikipedia.org/wiki/Stefan%E2%80%93Boltzmann_law' },
+  ],
+};
+const headings = [
+  { depth: 2, slug: 'network', text: 'One picture behind the first three problems' },
+  { depth: 2, slug: 'builder', text: 'Thermal resistance builder' },
+  { depth: 2, slug: 'steady', text: 'Steady conduction: walls and lagging' },
+  { depth: 3, slug: 'p1', text: 'Problem 1: heat leaking through a furnace wall' },
+  { depth: 3, slug: 'p2', text: 'Problem 2: insulation that makes a wire lose more heat' },
+  { depth: 3, slug: 'p3', text: 'Problem 3: lagging a steam main' },
+  { depth: 2, slug: 'transient', text: 'Is the body small enough to treat as one temperature?' },
+  { depth: 3, slug: 'p4', text: 'Problem 4: which part can be lumped?' },
+  { depth: 2, slug: 'exchangers', text: 'Two ways to size a heat exchanger' },
+  { depth: 3, slug: 'p5', text: 'Problem 5: oil cooler area by LMTD' },
+  { depth: 3, slug: 'p6', text: 'Problem 6: outlet temperatures by NTU' },
+  { depth: 3, slug: 'p7', text: 'Problem 7: sizing a counterflow cooler for a set effectiveness' },
+  { depth: 3, slug: 'p8', text: 'Problem 8: a steam condenser, where Cr is zero' },
+  { depth: 2, slug: 'radiation', text: 'Radiation and the fourth power' },
+  { depth: 3, slug: 'p9', text: 'Problem 9: a black surface heated from 327 °C to 927 °C' },
+  { depth: 2, slug: 'sheet', text: 'The nine results on one sheet' },
+];
+---
+<Content data={data} type="Exam Prep" headings={headings} crumbs={[['Exam Prep', '/exam-prep/'], ['GATE ME heat transfer practice']]} chips={[{ label: 'GATE ME', cls: 'chip-navy', href: '/exam-prep/#gate' }]}>
+  <p>Heat transfer questions in GATE Mechanical Engineering are short, but each one hides a choice: which resistance to include, which length to call characteristic, which temperature difference to average. Get that choice right and the arithmetic takes a minute.</p>
+  <p>Here are nine original problems, from a furnace wall to a steam condenser. Six are numerical answer type (NAT) and three are multiple choice (MCQ). Give each one about 3 minutes, then open the solution. Every solution ends with a faster route and the mistake that loses the mark.</p>
+
+  <div class="key key-sa"><b class="key-t" style="color:var(--ze-navy)">Short answer</b>
+    <p>Most GATE heat transfer problems reduce to a few tools: a series of thermal resistances for walls, pipes and insulation, a Biot number check before any lumped analysis, a heat exchanger method (LMTD when all four temperatures are known, NTU when the outlets are missing), and the fourth power law for radiation.</p>
+  </div>
+
+  <nav class="ght-jump" aria-label="Jump to a problem">
+    <a href="#p1">1 Wall</a><a href="#p2">2 Insulation</a><a href="#p3">3 Lagging</a><a href="#p4">4 Biot</a><a href="#p5">5 LMTD</a><a href="#p6">6 NTU</a><a href="#p7">7 Sizing</a><a href="#p8">8 Condenser</a><a href="#p9">9 Radiation</a>
+  </nav>
+
+  <h2 id="network">One picture behind the first three problems</h2>
+  <p>Steady heat flow through layers behaves like current through resistors in series. A plane layer has R = L/(kA), a cylindrical layer has R = ln(r₂/r₁)/(2πkL), and a fluid film has R = 1/(hA). The heat rate is the overall temperature difference divided by the sum, and the drop across any one element is q times its own R.</p>
+  <p>The figure is Problem 1 drawn to scale: layer widths match the thicknesses and the temperature line uses the solved interface temperatures. The insulating brick has the largest resistance, so the steepest drop sits there.</p>
+
+  <figure class="anim ght-fig">
+    <svg viewBox="0 0 680 400" role="img" aria-label="Three layer furnace wall drawn to scale: 200 mm firebrick, 100 mm insulating brick and 100 mm red brick, with the steady temperature profile falling from 900 °C furnace gas to 877.5, 697.7, 248.3 and 119.9 °C at the surfaces and interfaces, then to 30 °C outside air, and the equivalent series resistance network of five resistances below" xmlns="http://www.w3.org/2000/svg" font-family="Open Sans, Arial, sans-serif">
+      <rect x="170" y="50" width="150" height="220" fill="#fed7aa" stroke="#0b2545" stroke-width="1.5"/>
+      <rect x="320" y="50" width="75" height="220" fill="#fef3c7" stroke="#0b2545" stroke-width="1.5"/>
+      <rect x="395" y="50" width="75" height="220" fill="#fecaca" stroke="#0b2545" stroke-width="1.5"/>
+      <text x="245" y="290" font-size="14" text-anchor="middle" fill="#0b2545">Firebrick</text>
+      <text x="245" y="306" font-size="13" text-anchor="middle" fill="#475569">200 mm, k 1.0</text>
+      <text x="357" y="290" font-size="14" text-anchor="middle" fill="#0b2545">Insul.</text>
+      <text x="357" y="306" font-size="13" text-anchor="middle" fill="#475569">100, k 0.2</text>
+      <text x="433" y="290" font-size="14" text-anchor="middle" fill="#0b2545">Red</text>
+      <text x="433" y="306" font-size="13" text-anchor="middle" fill="#475569">100, k 0.7</text>
+      <text x="95" y="290" font-size="14" text-anchor="middle" fill="#0b2545">Gas 900 °C</text>
+      <text x="95" y="306" font-size="13" text-anchor="middle" fill="#475569">h 40</text>
+      <text x="560" y="290" font-size="14" text-anchor="middle" fill="#0b2545">Air 30 °C</text>
+      <text x="560" y="306" font-size="13" text-anchor="middle" fill="#475569">h 10</text>
+      <polyline points="70,60 170,65 320,105 395,205 470,233 590,253" fill="none" stroke="#c2410c" stroke-width="3" stroke-linejoin="round"/>
+      <g fill="#c2410c"><circle cx="170" cy="65" r="4"/><circle cx="320" cy="105" r="4"/><circle cx="395" cy="205" r="4"/><circle cx="470" cy="233" r="4"/></g>
+      <text x="178" y="92" font-size="13" fill="#7c2d12">877.5</text>
+      <text x="327" y="97" font-size="13" fill="#7c2d12">697.7</text>
+      <text x="389" y="228" font-size="13" text-anchor="end" fill="#7c2d12">248.3</text>
+      <text x="476" y="226" font-size="13" fill="#7c2d12">119.9</text>
+      <text x="70" y="50" font-size="13" fill="#7c2d12">900</text>
+      <text x="590" y="244" font-size="13" text-anchor="end" fill="#7c2d12">30</text>
+      <path d="M90 160 H600" stroke="#2a9d8f" stroke-width="3" fill="none" opacity="0.35"/>
+      <path class="anim-flow" d="M90 160 H600" stroke="#2a9d8f" stroke-width="3" fill="none"/>
+      <polygon points="610,160 596,153 596,167" fill="#2a9d8f"/>
+      <text x="610" y="182" font-size="13" text-anchor="end" fill="#0f766e">q = 898.9 W/m²</text>
+      <line x1="40" y1="350" x2="640" y2="350" stroke="#0b2545" stroke-width="1.5"/>
+      <g fill="#fff" stroke="#0b2545" stroke-width="1.5">
+        <rect x="65" y="336" width="60" height="28" rx="4"/>
+        <rect x="185" y="336" width="80" height="28" rx="4"/>
+        <rect x="317" y="336" width="80" height="28" rx="4"/>
+        <rect x="425" y="336" width="80" height="28" rx="4"/>
+        <rect x="545" y="336" width="60" height="28" rx="4"/>
+      </g>
+      <g font-size="13" text-anchor="middle" fill="#0b2545">
+        <text x="95" y="355">0.025</text><text x="225" y="355">0.200</text><text x="357" y="355">0.500</text><text x="465" y="355">0.143</text><text x="575" y="355">0.100</text>
+      </g>
+      <text x="340" y="388" font-size="13" text-anchor="middle" fill="#475569">Resistances per m² in m²K/W, total 0.968</text>
+      <text x="340" y="30" font-size="14" text-anchor="middle" fill="#0b2545">Temperature, °C (to scale)</text>
+    </svg>
+    <figcaption>Problem 1 as a resistance network. Each layer's share of the 870 °C overall drop equals its share of the total resistance.</figcaption>
+  </figure>
+
+  <h2 id="builder">Thermal resistance builder</h2>
+  <p>Add layers, pick plane wall or pipe, and the builder sums the resistances, gives the heat rate and lists the temperature at every surface. In pipe mode it also compares the outer radius with the critical radius k/h of the outermost layer. It opens on the numbers of Problem 1, so you can check your working.</p>
+  <div class="ght-tool" id="ght-tool">
+    <div class="ght-mode" role="radiogroup" aria-label="Geometry">
+      <label><input type="radio" name="ght-geo" value="plane" checked /> Plane wall (per m²)</label>
+      <label><input type="radio" name="ght-geo" value="pipe" /> Pipe (per m length)</label>
+    </div>
+    <div class="ght-grid">
+      <label>Inside fluid T, °C <input id="ght-ti" type="number" step="any" value="900" /></label>
+      <label>Inside h, W/m²K <input id="ght-hi" type="number" min="0" step="any" value="40" /></label>
+      <label>Outside fluid T, °C <input id="ght-to" type="number" step="any" value="30" /></label>
+      <label>Outside h, W/m²K <input id="ght-ho" type="number" min="0" step="any" value="10" /></label>
+      <label class="ght-ri">Inner radius r₁, mm <input id="ght-r1" type="number" min="0.1" step="any" value="5" /></label>
+    </div>
+    <div id="ght-layers"></div>
+    <div class="ght-btns"><button type="button" id="ght-add">Add layer</button><button type="button" id="ght-reset">Reset to Problem 1</button></div>
+    <div id="ght-out" aria-live="polite"></div>
+    <p class="ght-note">Enter 0 for h to leave out a fluid film (for example when a surface temperature is fixed). Layers run from inside to outside.</p>
+  </div>
+
+  <h2 id="steady">Steady conduction: walls and lagging</h2>
+
+  <h3 id="p1">Problem 1: heat leaking through a furnace wall</h3>
+  <div class="ght-q"><span class="ght-tag">NAT</span>
+    <p>A furnace wall has 200 mm of firebrick (k = 1.0 W/mK) inside, 100 mm of insulating brick (k = 0.20 W/mK) in the middle and 100 mm of red brick (k = 0.70 W/mK) outside. Furnace gas at 900 °C gives h = 40 W/m²K on the inner face. Outside air at 30 °C gives h = 10 W/m²K. Find the heat loss per square metre and the temperature at the joint between the insulating brick and the red brick.</p>
+  </div>
+  <details class="ght-sol"><summary>Open the solution</summary>
+    <ol class="ght-steps">
+      <li>Resistances per m²: gas film 1/40 = 0.025, firebrick 0.20/1.0 = 0.200, insulating brick 0.10/0.20 = 0.500, red brick 0.10/0.70 = 0.1429, air film 1/10 = 0.100 m²K/W.</li>
+      <li>Total R = 0.9679 m²K/W, so q = (900 − 30)/0.9679 = 898.9 W/m².</li>
+      <li>Walk from the outside air inwards: T = 30 + q(0.100 + 0.1429) = 30 + 898.9 × 0.2429 = 248.3 °C.</li>
+    </ol>
+    <p class="ght-ans">Answer: <strong>q = 898.9 W/m²</strong>, joint temperature <strong>248.3 °C</strong>.</p>
+    <div class="ght-pair"><div><b>Shortcut</b> The insulating brick holds 0.500/0.968 = 52 % of the resistance, so it takes 52 % of the 870 °C drop, about 449 °C. Once you have the total R, every interface needs one multiplication.</div><div><b>Trap</b> Leaving out the two fluid films gives R = 0.843 and q = 1032 W/m². The films are small, but here they are 13 % of the total.</div></div>
+  </details>
+
+  <h3 id="p2">Problem 2: insulation that makes a wire lose more heat</h3>
+  <div class="ght-q"><span class="ght-tag">MCQ</span>
+    <p>A 10 mm diameter conductor has its surface held at 60 °C in air at 20 °C, with h = 10 W/m²K. It is covered with plastic insulation (k = 0.20 W/mK) to an outer radius of 20 mm. Assume the conductor surface stays at 60 °C and h does not change. The heat loss per metre length goes from:</p>
+    <ol class="ght-opts" type="A"><li>12.6 W/m bare to 8.4 W/m insulated</li><li>12.6 W/m bare to 21.1 W/m insulated</li><li>12.6 W/m bare to 18.7 W/m insulated</li><li>25.1 W/m bare to 21.1 W/m insulated</li></ol>
+  </div>
+  <details class="ght-sol"><summary>Open the solution</summary>
+    <ol class="ght-steps">
+      <li>Bare: R = 1/(2π × 0.005 × 10) = 3.183 mK/W, so q = 40/3.183 = 12.57 W/m.</li>
+      <li>Insulated: R<sub>ins</sub> = ln(20/5)/(2π × 0.20) = 1.3863/1.2566 = 1.1032 mK/W and R<sub>conv</sub> = 1/(2π × 0.020 × 10) = 0.7958 mK/W.</li>
+      <li>Total 1.899 mK/W, so q = 40/1.899 = 21.06 W/m.</li>
+    </ol>
+    <p class="ght-ans">Answer: <strong>Option B</strong>. The loss rises by about two thirds.</p>
+    <div class="ght-pair"><div><b>Shortcut</b> Total resistance per metre is ln(r/r₁)/(2πk) + 1/(2πrh). Setting its derivative to zero gives 1/(kr) = 1/(hr²), so r<sub>c</sub> = k/h = 0.20/10 = 20 mm. The outer radius sits exactly at the critical radius, so this is the largest loss any thickness can give. Spot that and B is the only option with a rise to a maximum.</div><div><b>Trap</b> Assuming insulation always cuts heat loss gives option A. With these numbers the outer radius has to pass about 252 mm before the loss drops back to the bare value.</div></div>
+  </details>
+
+  <h3 id="p3">Problem 3: lagging a steam main</h3>
+  <div class="ght-q"><span class="ght-tag">NAT</span>
+    <p>A steam main has an outer radius of 50 mm and its surface stays at 180 °C. Air at 25 °C gives h = 10 W/m²K on whatever the outer surface is. The pipe is lagged with 40 mm of mineral wool (k = 0.05 W/mK). Find the heat loss per metre with the lagging, and the percentage saved compared with the bare pipe.</p>
+  </div>
+  <details class="ght-sol"><summary>Open the solution</summary>
+    <ol class="ght-steps">
+      <li>Critical radius first: r<sub>c</sub> = k/h = 0.05/10 = 5 mm. The pipe radius (50 mm) is already ten times larger, so every millimetre of lagging cuts the loss.</li>
+      <li>Bare pipe: q = 2π × 0.05 × 10 × (180 − 25) = 486.9 W/m.</li>
+      <li>Lagged, r₂ = 90 mm: R<sub>wool</sub> = ln(90/50)/(2π × 0.05) = 0.5878/0.3142 = 1.8710 mK/W and R<sub>air</sub> = 1/(2π × 0.09 × 10) = 0.1768 mK/W.</li>
+      <li>q = 155/(1.8710 + 0.1768) = 155/2.0478 = 75.7 W/m. Saving = 1 − 75.7/486.9 = 84.5 %. The outer surface sits at 25 + 75.7 × 0.1768 = 38.4 °C.</li>
+    </ol>
+    <p class="ght-ans">Answer: <strong>q ≈ 75.7 W/m</strong>, a saving of about <strong>84 %</strong>.</p>
+    <div class="ght-pair"><div><b>Shortcut</b> Put it straight into one line: q = 2π(T₁ − T<sub>∞</sub>)k / [k/(hr₂) + ln(r₂/r₁)] = 2π × 155 × 0.05/(0.0556 + 0.5878) = 75.7 W/m. Problem 2 and this one differ only in where r₁ sits against k/h.</div><div><b>Trap</b> Using the plane wall form L/(kA) with A at the pipe surface gives R = 0.04/(0.05 × 0.3142) = 2.546 mK/W and about 57 W/m. On a pipe the area grows with radius, so you need the logarithm.</div></div>
+  </details>
+
+  <h2 id="transient">Is the body small enough to treat as one temperature?</h2>
+  <p>A lumped analysis treats a cooling body as a single temperature that decays exponentially with time. It only works when conduction inside the body is fast compared with convection at its surface. The Biot number Bi = hL/k measures exactly that, and the usual rule is that Bi must be below about 0.1 for the lumped answer to be accurate. GATE often asks the check on its own, before any timing.</p>
+
+  <h3 id="p4">Problem 4: which part can be lumped?</h3>
+  <div class="ght-q"><span class="ght-tag">MCQ</span>
+    <p>Four parts are cooled in air or water. Take the characteristic length as volume divided by cooled surface area. Which one can <em>not</em> be treated as a lumped body (Bi &lt; 0.1)?</p>
+    <ol class="ght-opts" type="A"><li>A steel ball, D = 10 mm, k = 40 W/mK, h = 100 W/m²K</li><li>A copper plate 20 mm thick cooled on both faces, k = 385 W/mK, h = 200 W/m²K</li><li>A concrete cube of side 200 mm, k = 1.4 W/mK, h = 10 W/m²K</li><li>A long aluminium rod, D = 50 mm, k = 200 W/mK, h = 500 W/m²K</li></ol>
+  </div>
+  <details class="ght-sol"><summary>Open the solution</summary>
+    <ol class="ght-steps">
+      <li>Characteristic lengths V/A: sphere D/6 = 1.667 mm; plate cooled on both faces, half the thickness = 10 mm; cube a/6 = 33.3 mm; long rod D/4 = 12.5 mm.</li>
+      <li>Bi = hL/k: ball 100 × 0.001667/40 = 0.0042; plate 200 × 0.010/385 = 0.0052; cube 10 × 0.0333/1.4 = 0.238; rod 500 × 0.0125/200 = 0.031.</li>
+      <li>Only the concrete cube is above 0.1.</li>
+    </ol>
+    <p class="ght-ans">Answer: <strong>Option C</strong>, Bi ≈ 0.24.</p>
+    <div class="ght-pair"><div><b>Shortcut</b> Look at k first. Metals with k in the hundreds pass easily unless h is huge. A conductivity near 1 W/mK, as for concrete or brick, needs a tiny part or a very small h.</div><div><b>Trap</b> Taking the full diameter of the rod as L gives Bi = 500 × 0.05/200 = 0.125 and makes D look wrong too. For a long cylinder V/A is D/4, not D.</div></div>
+  </details>
+
+  <h2 id="exchangers">Two ways to size a heat exchanger</h2>
+  <p>Use the log mean temperature difference when all four terminal temperatures are known, or can be found from an energy balance. Use the effectiveness and NTU method when you know the exchanger (UA) but not the outlets. Both problems below take UA and heat capacity rates C = ṁc<sub>p</sub> in W/K.</p>
+
+  <h3 id="p5">Problem 5: oil cooler area by LMTD</h3>
+  <div class="ght-q"><span class="ght-tag">NAT</span>
+    <p>Oil (0.5 kg/s, c<sub>p</sub> = 2.0 kJ/kgK) is cooled from 120 °C to 60 °C by water (0.6 kg/s, c<sub>p</sub> = 4.18 kJ/kgK) entering at 20 °C. The overall coefficient is U = 300 W/m²K. Find the area needed for counterflow, and the area for parallel flow.</p>
+  </div>
+  <details class="ght-sol"><summary>Open the solution</summary>
+    <ol class="ght-steps">
+      <li>Duty: Q = 0.5 × 2000 × (120 − 60) = 60 000 W. Water outlet: 20 + 60 000/(0.6 × 4180) = 43.92 °C.</li>
+      <li>Counterflow: ΔT₁ = 120 − 43.92 = 76.08 K, ΔT₂ = 60 − 20 = 40 K. LMTD = (76.08 − 40)/ln(76.08/40) = 36.08/0.6429 = 56.12 K. A = 60 000/(300 × 56.12) = 3.56 m².</li>
+      <li>Parallel flow: ΔT₁ = 120 − 20 = 100 K, ΔT₂ = 60 − 43.92 = 16.08 K. LMTD = 83.92/ln 6.219 = 83.92/1.8278 = 45.92 K. A = 60 000/(300 × 45.92) = 4.36 m².</li>
+    </ol>
+    <p class="ght-ans">Answer: <strong>3.56 m² counterflow</strong>, <strong>4.36 m² parallel flow</strong>, about 22 % more.</p>
+    <div class="ght-pair"><div><b>Shortcut</b> When ΔT₁/ΔT₂ is below 2, the arithmetic mean is within 4 % of the LMTD. Here the counterflow ratio is 1.90, so (76.08 + 40)/2 = 58.0 K tells you the answer is near 3.4 to 3.6 m² before you take a log.</div><div><b>Trap</b> Using the arithmetic mean as the final value gives 3.45 m² and misses a tight NAT range. In parallel flow the ratio is 6.2 and the arithmetic mean is badly wrong. Our <a href="/resources/free-tools/heat-exchanger-lmtd-calculator/">free LMTD calculator</a> adds the F factor for shell and tube units.</div></div>
+  </details>
+
+  <h3 id="p6">Problem 6: outlet temperatures by NTU</h3>
+  <div class="ght-q"><span class="ght-tag">NAT</span>
+    <p>In a counterflow exchanger the hot stream has C<sub>h</sub> = 2000 W/K and enters at 150 °C. The cold stream has C<sub>c</sub> = 4000 W/K and enters at 25 °C. UA = 3000 W/K. Find the heat duty in kW and the hot outlet temperature.</p>
+  </div>
+  <details class="ght-sol"><summary>Open the solution</summary>
+    <ol class="ght-steps">
+      <li>C<sub>min</sub> = 2000 W/K, C<sub>r</sub> = 2000/4000 = 0.5, NTU = UA/C<sub>min</sub> = 1.5.</li>
+      <li>Counterflow: ε = [1 − e<sup>−NTU(1 − Cr)</sup>]/[1 − C<sub>r</sub>e<sup>−NTU(1 − Cr)</sup>]. With e<sup>−0.75</sup> = 0.4724: ε = 0.5276/0.7638 = 0.691.</li>
+      <li>Q<sub>max</sub> = C<sub>min</sub>(T<sub>h,in</sub> − T<sub>c,in</sub>) = 2000 × 125 = 250 kW, so Q = 0.691 × 250 = 172.7 kW.</li>
+      <li>T<sub>h,out</sub> = 150 − 172 700/2000 = 63.7 °C, and T<sub>c,out</sub> = 25 + 172 700/4000 = 68.2 °C.</li>
+    </ol>
+    <p class="ght-ans">Answer: <strong>Q ≈ 172.7 kW</strong>, hot outlet <strong>63.7 °C</strong>.</p>
+    <div class="ght-pair"><div><b>Shortcut</b> Q<sub>max</sub> sets the ceiling before you touch ε: any answer above 250 kW is wrong. The same exchanger piped in parallel flow has ε = 0.596 and gives 149.1 kW, a handy check on whether you used the right formula.</div><div><b>Trap</b> Dividing UA by C<sub>max</sub> gives NTU = 0.75 and a much smaller duty. NTU and Q<sub>max</sub> are always built on C<sub>min</sub>.</div></div>
+  </details>
+
+  <h3 id="p7">Problem 7: sizing a counterflow cooler for a set effectiveness</h3>
+  <div class="ght-q"><span class="ght-tag">NAT</span>
+    <p>A process needs an effectiveness of 0.75. The hot stream has C<sub>h</sub> = 1500 W/K and the cold stream C<sub>c</sub> = 3000 W/K. With U = 250 W/m²K, find the counterflow area in m². Could a parallel flow unit reach the same effectiveness?</p>
+  </div>
+  <details class="ght-sol"><summary>Open the solution</summary>
+    <ol class="ght-steps">
+      <li>C<sub>min</sub> = 1500 W/K, C<sub>r</sub> = 0.5.</li>
+      <li>Invert the counterflow relation: NTU = [1/(C<sub>r</sub> − 1)] ln[(ε − 1)/(εC<sub>r</sub> − 1)] = (1/−0.5) ln(−0.25/−0.625) = −2 ln 0.4 = 1.833.</li>
+      <li>A = NTU × C<sub>min</sub>/U = 1.833 × 1500/250 = 11.0 m².</li>
+      <li>Parallel flow: ε = [1 − e<sup>−NTU(1 + Cr)</sup>]/(1 + C<sub>r</sub>). Even with infinite NTU the top line only reaches 1, so ε can never pass 1/1.5 = 0.667. The answer is no.</li>
+    </ol>
+    <p class="ght-ans">Answer: <strong>A ≈ 11.0 m²</strong> counterflow; parallel flow <strong>cannot</strong> reach 0.75.</p>
+    <div class="ght-pair"><div><b>Shortcut</b> Check your NTU by putting it back into the forward formula: e<sup>−0.916</sup> = 0.400, and (1 − 0.400)/(1 − 0.200) = 0.75. It takes ten seconds and catches a sign slip in the log.</div><div><b>Trap</b> Plugging 1.833 into the parallel flow formula gives 0.624 and invites you to "add area". The ceiling 1/(1 + C<sub>r</sub>) is the real answer to the second question.</div></div>
+  </details>
+
+  <h3 id="p8">Problem 8: a steam condenser, where C<sub>r</sub> is zero</h3>
+  <div class="ght-q"><span class="ght-tag">NAT</span>
+    <p>Steam condenses at 50 °C on the shell side of a condenser. Cooling water enters the tubes at 20 °C at 2 kg/s (c<sub>p</sub> = 4.18 kJ/kgK). UA = 12 000 W/K. Find the water outlet temperature and the heat duty in kW.</p>
+  </div>
+  <details class="ght-sol"><summary>Open the solution</summary>
+    <ol class="ght-steps">
+      <li>The condensing steam stays at 50 °C, so its heat capacity rate is effectively infinite and C<sub>r</sub> = 0. C<sub>min</sub> is the water: 2 × 4180 = 8360 W/K.</li>
+      <li>NTU = 12 000/8360 = 1.435. For C<sub>r</sub> = 0 every exchanger type gives ε = 1 − e<sup>−NTU</sup> = 1 − 0.238 = 0.762.</li>
+      <li>Q = εC<sub>min</sub>(50 − 20) = 0.762 × 8360 × 30 = 191.1 kW. Water outlet = 20 + 0.762 × 30 = 42.9 °C.</li>
+    </ol>
+    <p class="ght-ans">Answer: <strong>42.9 °C</strong>, <strong>Q ≈ 191 kW</strong>.</p>
+    <div class="ght-pair"><div><b>Shortcut</b> With one stream at constant temperature, flow arrangement does not matter, so skip any parallel or counter question. Doubling UA here gives ε = 0.943 and only 24 % more duty: area runs into diminishing returns quickly.</div><div><b>Trap</b> Using the counterflow formula with C<sub>r</sub> = 1 or treating the steam as C<sub>min</sub>. The steam's C is the large one, not the small one.</div></div>
+  </details>
+
+  <h2 id="radiation">Radiation and the fourth power</h2>
+  <p>A black body emits energy at a rate directly proportional to the fourth power of its absolute temperature, E = σT⁴, with σ = 5.670374419 × 10⁻⁸ W/m²K⁴. Real surfaces emit less, which is why GATE problems give an emissivity. The fourth power is what makes radiation dominate at furnace temperatures and matter little near room temperature.</p>
+
+  <h3 id="p9">Problem 9: a black surface heated from 327 °C to 927 °C</h3>
+  <div class="ght-q"><span class="ght-tag">MCQ</span>
+    <p>A black surface is heated from 327 °C to 927 °C. The energy it emits per square metre is multiplied by about:</p>
+    <ol class="ght-opts" type="A"><li>2.8</li><li>4</li><li>16</li><li>65</li></ol>
+  </div>
+  <details class="ght-sol"><summary>Open the solution</summary>
+    <ol class="ght-steps">
+      <li>Convert to kelvin: 600.15 K and 1200.15 K. The absolute temperature doubles.</li>
+      <li>Ratio = (1200.15/600.15)⁴ = 2.000⁴ = 16.0.</li>
+      <li>In numbers: σT⁴ = 7.36 kW/m² at 327 °C and 117.6 kW/m² at 927 °C.</li>
+    </ol>
+    <p class="ght-ans">Answer: <strong>Option C, 16</strong>.</p>
+    <div class="ght-pair"><div><b>Shortcut</b> Add 273 and look for a simple ratio. Examiners pick temperatures whose kelvin values double or triple, so the answer is 16 or 81.</div><div><b>Trap</b> Option D is (927/327)⁴ = 64.6, the Celsius ratio raised to the fourth power. Option A is the plain Celsius ratio. Radiation always needs kelvin.</div></div>
+  </details>
+
+  <h2 id="sheet">The nine results on one sheet</h2>
+  <p>Use this table to mark yourself. A NAT answer usually has to sit inside a narrow range, so if yours differs from the result in the second significant figure, go back to the trap for that problem.</p>
+  <div class="table-wrap"><table class="ght-sheet">
+    <thead><tr><th>No.</th><th>Model</th><th>Key relation</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#p1">1</a></td><td>Plane wall, series films</td><td>q = ΔT/ΣR</td><td>898.9 W/m², 248.3 °C</td></tr>
+      <tr><td><a href="#p2">2</a></td><td>Cylinder, critical radius</td><td>r<sub>c</sub> = k/h</td><td>B: 12.6 to 21.1 W/m</td></tr>
+      <tr><td><a href="#p3">3</a></td><td>Lagged pipe</td><td>R = ln(r₂/r₁)/(2πk)</td><td>75.7 W/m, 84 % saved</td></tr>
+      <tr><td><a href="#p4">4</a></td><td>Biot number check</td><td>Bi = hL/k &lt; 0.1</td><td>C: concrete, Bi 0.24</td></tr>
+      <tr><td><a href="#p5">5</a></td><td>LMTD</td><td>Q = UA ΔT<sub>lm</sub></td><td>3.56 and 4.36 m²</td></tr>
+      <tr><td><a href="#p6">6</a></td><td>Effectiveness NTU</td><td>Q = εC<sub>min</sub>ΔT<sub>max</sub></td><td>172.7 kW, 63.7 °C</td></tr>
+      <tr><td><a href="#p7">7</a></td><td>NTU from effectiveness</td><td>A = NTU C<sub>min</sub>/U</td><td>11.0 m², parallel impossible</td></tr>
+      <tr><td><a href="#p8">8</a></td><td>Condenser, C<sub>r</sub> = 0</td><td>ε = 1 − e<sup>−NTU</sup></td><td>42.9 °C, 191 kW</td></tr>
+      <tr><td><a href="#p9">9</a></td><td>Black body emission</td><td>E = σT⁴</td><td>C: 16</td></tr>
+    </tbody>
+  </table></div>
+  <p>If the conduction problems went badly, read <a href="/mechanical-engineering/fouriers-law-of-heat-conduction/">Fourier's law of heat conduction</a> and <a href="/mechanical-engineering/modes-of-heat-transfer/">the three modes of heat transfer</a>. For the exchanger side, see <a href="/chemical-engineering/heat-exchanger-types/">heat exchanger types</a> and <a href="/chemical-engineering/shell-and-tube-heat-exchanger-design/">shell and tube heat exchanger design</a>. When you are ready to work under time pressure, take the <a href="/exam-prep/gate-mechanical-mock-test/">GATE Mechanical mock test</a>, or carry on with the <a href="/exam-prep/gate-thermodynamics-practice-solutions/">thermodynamics</a> and <a href="/exam-prep/gate-fluid-mechanics-practice-solutions/">fluid mechanics</a> sets.</p>
+
+  <script>
+    type Layer = { name: string; k: number; t: number };
+    const P1: Layer[] = [
+      { name: 'Firebrick', k: 1.0, t: 200 },
+      { name: 'Insulating brick', k: 0.2, t: 100 },
+      { name: 'Red brick', k: 0.7, t: 100 },
+    ];
+    let layers: Layer[] = P1.map((l) => ({ ...l }));
+    const box = document.getElementById('ght-layers')!;
+    const out = document.getElementById('ght-out')!;
+    const num = (id: string) => parseFloat((document.getElementById(id) as HTMLInputElement).value);
+    const geo = () => (document.querySelector('input[name="ght-geo"]:checked') as HTMLInputElement).value;
+    const f = (x: number, n = 4) => (Math.abs(x) >= 1e4 ? Math.round(x).toLocaleString('en-US') : Number(x.toPrecision(n)).toString());
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+
+    function drawLayers() {
+      box.innerHTML = layers.map((l, i) => `<div class="ght-layer" data-i="${i}">
+        <span class="ght-ln">${i + 1}</span>
+        <label>Name <input data-f="name" type="text" value="${esc(l.name)}" /></label>
+        <label>k, W/mK <input data-f="k" type="number" min="0" step="any" value="${l.k}" /></label>
+        <label>Thickness, mm <input data-f="t" type="number" min="0" step="any" value="${l.t}" /></label>
+        <button type="button" class="ght-del" aria-label="Remove layer ${i + 1}" ${layers.length < 2 ? 'disabled' : ''}>Remove</button>
+      </div>`).join('');
+    }
+
+    function calc() {
+      const pipe = geo() === 'pipe';
+      (document.querySelector('.ght-ri') as HTMLElement).style.display = pipe ? '' : 'none';
+      const Ti = num('ght-ti'), To = num('ght-to'), hi = num('ght-hi'), ho = num('ght-ho');
+      const r1 = num('ght-r1') / 1000;
+      if (![Ti, To, hi, ho].every(Number.isFinite) || hi < 0 || ho < 0 || (pipe && !(r1 > 0))) { out.innerHTML = '<p class="ght-warn">Fill every box with a valid number (h can be 0, radius must be positive).</p>'; return; }
+      if (layers.some((l) => !(l.k > 0) || !(l.t > 0))) { out.innerHTML = '<p class="ght-warn">Every layer needs k and thickness greater than zero.</p>'; return; }
+      const rows: { label: string; R: number }[] = [];
+      let r = r1;
+      if (hi > 0) rows.push({ label: 'Inside film', R: pipe ? 1 / (2 * Math.PI * r1 * hi) : 1 / hi });
+      for (const l of layers) {
+        const t = l.t / 1000;
+        if (pipe) { const r2 = r + t; rows.push({ label: l.name || 'Layer', R: Math.log(r2 / r) / (2 * Math.PI * l.k) }); r = r2; }
+        else rows.push({ label: l.name || 'Layer', R: t / l.k });
+      }
+      if (ho > 0) rows.push({ label: 'Outside film', R: pipe ? 1 / (2 * Math.PI * r * ho) : 1 / ho });
+      const Rt = rows.reduce((s, x) => s + x.R, 0);
+      const q = (Ti - To) / Rt;
+      const unitR = pipe ? 'mK/W' : 'm²K/W';
+      const unitQ = pipe ? 'W per m' : 'W/m²';
+      let T = Ti;
+      const body = rows.map((x) => {
+        T -= q * x.R;
+        const pct = (100 * x.R) / Rt;
+        return `<tr><td>${esc(x.label)}</td><td>${f(x.R)}</td><td><span class="ght-bar"><span style="width:${pct.toFixed(1)}%"></span></span>${pct.toFixed(1)} %</td><td>${T.toFixed(1)} °C</td></tr>`;
+      }).join('');
+      let crit = '';
+      if (pipe) {
+        const last = layers[layers.length - 1];
+        if (ho > 0) {
+          const rc = last.k / ho;
+          crit = `<p class="ght-crit">Critical radius of the outer layer: r<sub>c</sub> = k/h = ${f(rc * 1000)} mm. Outer radius now ${f(r * 1000)} mm, so ${Math.abs(r - rc) < 1e-4 * rc ? 'the heat loss is at its <b>maximum</b>: thicker or thinner, it falls.' : r < rc ? 'adding more of this layer would <b>increase</b> the heat loss.' : 'adding more of this layer <b>reduces</b> the heat loss.'}</p>`;
+        }
+      }
+      out.innerHTML = `<div class="ght-sum"><div><span>Total resistance</span><b>${f(Rt)} ${unitR}</b></div><div><span>Heat rate</span><b>${f(q)} ${unitQ}</b></div></div>
+        <div class="table-wrap"><table class="ght-res"><thead><tr><th>Element</th><th>R, ${unitR}</th><th>Share of R</th><th>T after it</th></tr></thead><tbody>${body}</tbody></table></div>${crit}`;
+    }
+
+    box.addEventListener('input', (e) => {
+      const el = e.target as HTMLInputElement;
+      const row = el.closest('.ght-layer') as HTMLElement | null;
+      if (!row) return;
+      const i = Number(row.dataset.i), key = el.dataset.f as keyof Layer;
+      if (key === 'name') layers[i].name = el.value; else (layers[i] as any)[key] = parseFloat(el.value);
+      calc();
+    });
+    box.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('.ght-del');
+      if (!b || layers.length < 2) return;
+      layers.splice(Number((b.closest('.ght-layer') as HTMLElement).dataset.i), 1);
+      drawLayers(); calc();
+    });
+    document.getElementById('ght-add')!.addEventListener('click', () => {
+      layers.push({ name: 'Layer ' + (layers.length + 1), k: 0.05, t: 25 });
+      drawLayers(); calc();
+    });
+    document.getElementById('ght-reset')!.addEventListener('click', () => {
+      layers = P1.map((l) => ({ ...l }));
+      (document.querySelector('input[name="ght-geo"][value="plane"]') as HTMLInputElement).checked = true;
+      const set = (id: string, v: string) => ((document.getElementById(id) as HTMLInputElement).value = v);
+      set('ght-ti', '900'); set('ght-hi', '40'); set('ght-to', '30'); set('ght-ho', '10'); set('ght-r1', '5');
+      drawLayers(); calc();
+    });
+    ['ght-ti', 'ght-hi', 'ght-to', 'ght-ho', 'ght-r1'].forEach((id) => document.getElementById(id)!.addEventListener('input', calc));
+    document.querySelectorAll('input[name="ght-geo"]').forEach((el) => el.addEventListener('change', calc));
+    drawLayers(); calc();
+  </script>
+</Content>
+
+<style is:global>
+  .ght-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 6px; }
+  .ght-jump a { font-size: 14px; font-weight: 700; text-decoration: none; color: var(--ze-navy); border: 1px solid var(--ze-line); border-radius: 999px; padding: 4px 12px; background: #f8fafc; }
+  .ght-jump a:hover { background: #e0f2f1; }
+  .ght-fig svg { width: 100%; height: auto; max-width: 680px; display: block; margin: 0 auto; }
+  .ght-q { border-left: 5px solid #c2410c; background: #fff7ed; border-radius: 0 10px 10px 0; padding: 12px 16px 4px; margin: 10px 0 8px; }
+  .ght-q p { margin: 0 0 10px; }
+  .ght-tag { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .06em; color: #7c2d12; border: 1.5px solid #c2410c; border-radius: 6px; padding: 1px 8px; margin-bottom: 8px; }
+  .ght-opts { margin: 0 0 10px; padding-left: 1.6em; }
+  .ght-sol { margin: 0 0 24px; border: 1px solid var(--ze-line); border-radius: 10px; padding: 0; }
+  .ght-sol > summary { cursor: pointer; font-weight: 700; color: var(--ze-navy); padding: 9px 14px; list-style: none; }
+  .ght-sol > summary::-webkit-details-marker { display: none; }
+  .ght-sol > summary::before { content: "+ "; color: #c2410c; font-weight: 800; }
+  .ght-sol[open] > summary::before { content: "− "; }
+  .ght-sol[open] > summary { border-bottom: 1px solid var(--ze-line); }
+  .ght-sol > :not(summary) { margin-left: 14px; margin-right: 14px; }
+  .ght-steps { padding-left: 1.4em; margin-top: 12px; }
+  .ght-steps li { margin: 6px 0; }
+  .ght-ans { background: #f0fdfa; border-radius: 8px; padding: 8px 12px; }
+  .ght-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .ght-pair > div { border-radius: 8px; padding: 10px 12px; font-size: 15px; line-height: 1.5; }
+  .ght-pair > div:first-child { background: #eff6ff; }
+  .ght-pair > div:last-child { background: #fef2f2; }
+  .ght-pair b { display: block; color: var(--ze-navy); margin-bottom: 4px; }
+  .ght-tool { border: 2px solid #c2410c; border-radius: 12px; padding: 16px; background: #fff; margin: 12px 0 22px; }
+  .ght-mode { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 12px; font-weight: 600; color: var(--ze-navy); }
+  .ght-mode label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .ght-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 14px; margin-bottom: 12px; }
+  .ght-grid label, .ght-layer label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; color: var(--ze-navy); }
+  .ght-tool input[type=number], .ght-tool input[type=text] { font: inherit; font-size: 16px; padding: 7px 9px; border: 1px solid var(--ze-line); border-radius: 8px; width: 100%; box-sizing: border-box; }
+  .ght-layer { display: grid; grid-template-columns: 30px 2fr 1fr 1fr auto; gap: 8px; align-items: end; padding: 8px 0; border-top: 1px dashed var(--ze-line); }
+  .ght-ln { width: 26px; height: 26px; border-radius: 50%; background: #c2410c; color: #fff; font-weight: 800; display: grid; place-items: center; margin-bottom: 7px; }
+  .ght-del, .ght-btns button { font: inherit; font-size: 14px; font-weight: 700; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+  .ght-del { background: #fff; color: #b91c1c; border: 1px solid #fecaca; }
+  .ght-del:disabled { opacity: .4; cursor: not-allowed; }
+  .ght-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+  .ght-btns button { background: var(--ze-navy); color: #fff; border: 0; }
+  .ght-btns button + button { background: #475569; }
+  .ght-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+  .ght-sum > div { background: #fff7ed; border-radius: 8px; padding: 10px 12px; }
+  .ght-sum span { display: block; font-size: 13px; color: #7c2d12; font-weight: 600; }
+  .ght-sum b { font-size: 20px; color: var(--ze-navy); }
+  .ght-res td, .ght-res th { font-size: 14px; white-space: nowrap; }
+  .ght-bar { display: inline-block; vertical-align: middle; width: 70px; height: 8px; background: #f1f5f9; border-radius: 4px; margin-right: 6px; overflow: hidden; }
+  .ght-bar > span { display: block; height: 100%; background: #c2410c; }
+  .ght-crit { background: #eff6ff; border-radius: 8px; padding: 8px 12px; font-size: 15px; }
+  .ght-note { font-size: 14px; color: #475569; margin: 8px 0 0; }
+  .ght-warn { color: #b91c1c; font-weight: 600; }
+  .ght-sheet td:first-child { font-weight: 700; }
+  @media (max-width: 600px) {
+    .ght-pair, .ght-sum { grid-template-columns: 1fr; }
+    .ght-layer { grid-template-columns: 30px 1fr 1fr; }
+    .ght-layer label:first-of-type { grid-column: 2 / 4; }
+    .ght-del { grid-column: 2 / 4; }
+  }
+</style>

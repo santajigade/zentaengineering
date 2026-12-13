@@ -3,7 +3,7 @@ title: "How Large Language Models Work: A Plain Explanation"
 description: "How large language models work: tokens, embeddings, transformer attention, next token prediction, pre-training, fine-tuning, RLHF, sampling and limitations."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-13
 discipline: ai-data-engineering
 subcategory: generative-ai
 focusKeyword: "how large language models work"
@@ -22,8 +22,6 @@ faq:
     a: "They build rich internal representations of language and concepts that let them reason, summarise and answer questions well, but they are trained to predict likely text, not to check facts. Whether this counts as understanding is debated. In practice, outputs should be verified for important uses, because models can state wrong information confidently."
   - q: "What is a context window?"
     a: "The context window is the maximum number of tokens the model can consider at once, including the prompt and the generated reply. Anything outside it is not seen. Modern models range from a few thousand to hundreds of thousands of tokens or more."
-  - q: "Why do LLMs hallucinate?"
-    a: "Because they generate the most plausible continuation of the text, not a looked up fact. When the training data is thin, conflicting or missing on a topic, a plausible but false answer can still be the most likely continuation. Grounding answers in retrieved documents, asking for sources and human review reduce the problem."
 references:
   - text: "A. Vaswani et al., Attention Is All You Need, NeurIPS, 2017"
   - text: "T. Brown et al., Language Models are Few-Shot Learners, NeurIPS, 2020"
@@ -59,13 +57,15 @@ In this article we will go through each stage in plain terms: tokens, the transf
 
 <ArticleVideo slug="how-large-language-models-work" title="How large language models work" uploadDate="2026-11-23" />
 
-## How large language models work, step 1: tokens
+## How large language models work on two words: "The pump"
+
+### Text becomes tokens, tokens become vectors
 
 The model does not see letters or words directly. A tokenizer splits text into **tokens**, usually subword pieces, and each token is mapped to an ID and then to an **embedding** vector. Position information is added so the model knows the order of tokens.
 
 This is covered in detail in [tokenization and embeddings](/ai-data-engineering/tokenization-and-embeddings/).
 
-## Step 2: the transformer and attention
+### Attention lets each token look back
 
 The transformer architecture, introduced by Vaswani and colleagues in 2017, is a stack of identical layers. Each layer has two main parts:
 
@@ -112,7 +112,7 @@ Many attention "heads" run in parallel, each free to track different relationshi
 <figcaption>Autoregressive generation: predict one token, append it, predict again.</figcaption>
 </figure>
 
-## Step 3: predicting the next token
+## Choosing "failed": scores, softmax and temperature
 
 After the last layer, the model produces a score for every token in its vocabulary, often 50 000 to over 200 000 entries. A **softmax** turns these scores into probabilities.
 
@@ -137,7 +137,18 @@ How the token is chosen is controlled by **sampling settings**:
 </dl>
 </Example>
 
-## Step 4: training
+The two relations used so far:
+
+<div class="v2-ftable">
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Scaled dot product attention | Attention(Q, K, V) = softmax(QKᵀ ÷ √d_k) V | Q = query, K = key, V = value matrices; d_k = key vector dimension (dimensionless) |
+| Next token probability with temperature | P_i = e^(z_i ÷ T) ÷ Σ e^(z_j ÷ T) | z_i = logit (raw score) of token i, T = temperature (dimensionless), sum over all candidate tokens |
+
+</div>
+
+## Where the billions of weights come from
 
 ### Pre-training
 
@@ -155,7 +166,9 @@ A pre-trained model continues text, but does not reliably follow instructions. F
 - **Reinforcement learning from human feedback (RLHF):** people rank alternative responses; a reward model learns their preferences, and the LLM is optimised to produce preferred answers. Related methods use AI feedback or direct preference optimisation.
 - **Safety training:** teaches the model to decline harmful requests and to be honest about uncertainty.
 
-## What LLMs can and cannot do
+## Trusting the output in engineering work
+
+### Strong at text, weak at facts it never saw
 
 **Strengths:** drafting and editing text, summarising, translation, answering questions, explaining concepts, writing and reviewing code, extracting structured data from documents.
 
@@ -171,7 +184,7 @@ A pre-trained model continues text, but does not reliably follow instructions. F
 
 </div>
 
-## Using LLMs in engineering work
+### Grounding the model in your own documents
 
 <div class="v2-do">
 
@@ -184,18 +197,7 @@ A pre-trained model continues text, but does not reliably follow instructions. F
 
 LLMs are a powerful layer on top of the [machine learning](/ai-data-engineering/supervised-vs-unsupervised-learning/) fundamentals. Knowing that they are next token predictors, trained on text and shaped by feedback, explains both their impressive abilities and their characteristic mistakes.
 
-## Key formulas for how large language models work
-
-<div class="v2-ftable">
-
-| Quantity | Formula | Symbols and units |
-| --- | --- | --- |
-| Scaled dot product attention | Attention(Q, K, V) = softmax(QKᵀ ÷ √d_k) V | Q = query, K = key, V = value matrices; d_k = key vector dimension (dimensionless) |
-| Next token probability with temperature | P_i = e^(z_i ÷ T) ÷ Σ e^(z_j ÷ T) | z_i = logit (raw score) of token i, T = temperature (dimensionless), sum over all candidate tokens |
-
-</div>
-
-## How large language models work: interview and viva questions
+### Five checks on your understanding
 
 <QA items={[
   {"q": "What does a large language model actually predict?", "a": "It predicts a probability for every token in its vocabulary as the next token. One token is chosen, appended to the text and the whole sequence is fed back in, which is called autoregressive generation."},

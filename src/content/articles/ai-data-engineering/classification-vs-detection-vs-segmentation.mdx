@@ -3,7 +3,7 @@ title: "Classification vs Detection vs Segmentation in Vision"
 description: "Classification vs detection vs segmentation in computer vision: outputs, labels, models such as ResNet, YOLO and U-Net, metrics like IoU and mAP, and use cases."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-13
 discipline: ai-data-engineering
 subcategory: computer-vision
 focusKeyword: "classification vs detection vs segmentation"
@@ -18,10 +18,6 @@ quickFacts:
   - ["Segmentation output", "pixel mask"]
 tags: [computer-vision, image-classification, object-detection, image-segmentation, deep-learning]
 faq:
-  - q: "Which computer vision task should I use for defect inspection?"
-    a: "If you only need a pass or fail decision per part, image classification is enough. If you need to know where each defect is, or count defects, use object detection. If you need the exact shape or area of a defect, for example to measure a scratch length or a corrosion area, use segmentation."
-  - q: "What is the difference between semantic and instance segmentation?"
-    a: "Semantic segmentation assigns a class to every pixel but does not separate objects of the same class, so two touching cars become one car region. Instance segmentation also separates individual objects, giving each car its own mask. Panoptic segmentation combines both for the whole image."
   - q: "Why is segmentation data more expensive to label?"
     a: "Classification needs one label per image and detection needs a box per object, which takes seconds. Segmentation needs a precise outline or pixel mask for every object, which can take minutes per image. Tools with assisted labelling reduce the effort but it remains the most costly of the three."
 references:
@@ -54,6 +50,7 @@ In this article we will look at what each task outputs, the models and metrics b
 - Detection: labelled box per object
 - Segmentation: label for every pixel
 - Labelling and compute cost rise
+- Pick the simplest one that answers your question
 
 </Key>
 
@@ -80,9 +77,11 @@ In this article we will look at what each task outputs, the models and metrics b
 
 <ArticleVideo slug="classification-vs-detection-vs-segmentation" title="How classification, detection and segmentation work" uploadDate="2026-11-22" />
 
-## Image classification
+## Three questions you can ask of one image
 
-Classification answers the question "what is in this image?" The model outputs a probability for each class, and the highest is the prediction.
+### What is in it? Image classification
+
+Classification answers one question: "what is in this image?" The model outputs a probability for each class, and the highest is the prediction.
 
 Variants include **binary** (good or defective), **multi-class** (one of 1000 categories) and **multi-label** (an image can contain both "rust" and "crack").
 
@@ -92,7 +91,7 @@ Models are usually convolutional neural networks (CNNs) such as ResNet and Effic
 - **Metrics:** accuracy, precision, recall, F1 score and confusion matrix.
 - **Uses:** sorting products, medical image screening, pass or fail inspection, plant disease identification.
 
-## Object detection
+### What, and where? Object detection
 
 Detection answers "what objects are here, and where?" For each object it predicts a class, a confidence score and a bounding box (x, y, width, height). A single image can contain many objects of many classes.
 
@@ -103,22 +102,12 @@ Two families dominate:
   { icon: '', title: 'One stage detectors', text: 'Such as YOLO, SSD and RetinaNet: predict boxes and classes in a single pass, fast enough for real time video. Transformer based detectors such as DETR are also widely used.' },
 ]} />
 
-Box quality is measured by **intersection over union (IoU)**:
-
-<FormulaCard title="Intersection over union" legend={[["Overlap", "area shared by predicted and true box, px²"], ["Union", "total area covered by both boxes, px²"], ["IoU", "dimensionless, 0 to 1"]]}>
-
-$$
-\text{IoU} = \frac{\text{Area of overlap}}{\text{Area of union}}
-$$
-
-</FormulaCard>
-
-A prediction usually counts as correct when IoU is at least 0.5 and the class matches. Overall performance is reported as **mean average precision (mAP)**, averaging precision over classes and, in the COCO benchmark, over IoU thresholds from 0.5 to 0.95.
+Box quality is judged by **intersection over union (IoU)**, worked by hand below.
 
 - **Labels needed:** a box and class for each object.
 - **Uses:** counting parts on a conveyor, pedestrian detection in vehicles, PPE compliance checks, retail shelf monitoring.
 
-## Image segmentation
+### Which pixels? Image segmentation
 
 Segmentation answers "which pixels belong to what?" The output is a mask the same size as the image.
 
@@ -133,7 +122,7 @@ Metrics include pixel accuracy, mean IoU across classes and the Dice coefficient
 - **Labels needed:** pixel masks or polygon outlines.
 - **Uses:** tumour boundaries in medical scans, drivable area for autonomous vehicles, measuring crack or corrosion area, satellite land use mapping.
 
-## Classification vs detection vs segmentation: comparison
+## Side by side: classification vs detection vs segmentation
 
 | Feature | Classification | Object detection | Segmentation |
 | --- | --- | --- | --- |
@@ -144,6 +133,19 @@ Metrics include pixel accuracy, mean IoU across classes and the Dice coefficient
 | Typical models | ResNet, EfficientNet, ViT | YOLO, Faster R-CNN, DETR | U-Net, DeepLab, Mask R-CNN |
 | Main metric | Accuracy, F1 | mAP at IoU thresholds | Mean IoU, Dice |
 | Industrial example | Good or reject part | Count and locate defects | Measure defect area |
+
+
+## Scoring a defect box by hand: is IoU above 0.5?
+
+<FormulaCard title="Intersection over union" legend={[["Overlap", "area shared by predicted and true box, px²"], ["Union", "total area covered by both boxes, px²"], ["IoU", "dimensionless, 0 to 1"]]}>
+
+$$
+\text{IoU} = \frac{\text{Area of overlap}}{\text{Area of union}}
+$$
+
+</FormulaCard>
+
+A prediction usually counts as correct when IoU is at least 0.5 and the class matches. Overall performance is reported as **mean average precision (mAP)**, averaging precision over classes and, in the COCO benchmark, over IoU thresholds from 0.5 to 0.95.
 
 <Example>
 <dl>
@@ -156,8 +158,6 @@ Metrics include pixel accuracy, mean IoU across classes and the Dice coefficient
 </dl>
 </Example>
 
-## Key formulas for classification vs detection vs segmentation
-
 <div class="v2-ftable">
 
 | Quantity | Formula | Symbols and units |
@@ -168,7 +168,7 @@ Metrics include pixel accuracy, mean IoU across classes and the Dice coefficient
 
 </div>
 
-## How to choose
+## Picking the cheapest task that answers your question
 
 <Steps>
 
@@ -181,8 +181,6 @@ Metrics include pixel accuracy, mean IoU across classes and the Dice coefficient
 
 Tasks can also be chained: a detector finds each part, then a classifier grades it, or a detector crops a region that a segmentation model measures.
 
-## Practical tips
-
 <div class="v2-do">
 
 - Use **transfer learning**: start from a model pre-trained on ImageNet or COCO and fine tune on your images. It needs far less data.
@@ -194,7 +192,7 @@ Tasks can also be chained: a detector finds each part, then a classifier grades 
 
 All three tasks are [supervised learning](/ai-data-engineering/supervised-vs-unsupervised-learning/) problems, so label quality limits model quality. A small, carefully labelled dataset often beats a large, noisy one.
 
-## Classification vs detection vs segmentation interview and viva questions
+## Five questions to test yourself
 
 <QA items={[
   {"q": "What does an image classifier output?", "a": "It outputs a probability for each class and takes the highest as the prediction, giving one label for the whole image."},

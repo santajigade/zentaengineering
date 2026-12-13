@@ -1,0 +1,219 @@
+---
+title: "Blood Pressure Measurement: Korotkoff and Oscillometric"
+description: "How blood pressure measurement works: the cuff, Korotkoff sounds, oscillometric algorithms and the arterial line, with a worked 120/80 example."
+pubDate: 2026-12-13
+reviewedDate: 2026-12-13
+discipline: biomedical-engineering
+subcategory: biomedical-sensors
+focusKeyword: "blood pressure measurement"
+image: { src: /images/featured/blood-pressure-measurement.webp, alt: "Blood Pressure Measurement: Korotkoff and Oscillometric: featured diagram" }
+format: explanation
+pillar: false
+math: true
+design: v2
+quickFacts:
+  - ["Deflation rate", "2 to 3 mmHg/s"]
+  - ["1 mmHg", "133.322 Pa"]
+  - ["MAP estimate", "(SBP + 2 DBP) / 3"]
+tags: [blood-pressure, korotkoff-sounds, oscillometric, sphygmomanometer, medical-sensors]
+references:
+  - text: "British and Irish Hypertension Society, Oscillometric measurement of blood pressure: a simplified explanation, technical note, 2019 (PMC8076036)"
+  - text: "A. Chandrasekhar et al., Formulas to Explain Popular Oscillometric Blood Pressure Estimation Algorithms, Frontiers in Physiology, 10:1415, 2019"
+  - text: "American Heart Association, Measurement of Blood Pressure in Humans: A Scientific Statement, Hypertension, 2019, DOI 10.1161/HYP.0000000000000087"
+  - text: "StatPearls, Physiology, Korotkoff Sound, NCBI Bookshelf, updated 2023"
+  - text: "StatPearls, Blood Pressure Measurement, NCBI Bookshelf, updated 2026"
+  - text: "Millimetre of mercury, definition as 133.322387415 Pa (Wikipedia, retrieved 2026)"
+---
+import Key from '../../../components/Key.astro';
+import Calculator from '../../../components/Calculator.astro';
+import Steps from '../../../components/Steps.astro';
+import Tabs from '../../../components/Tabs.astro';
+import More from '../../../components/More.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import Stats from '../../../components/v2/Stats.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+You have probably sat with your arm in a cuff while it squeezed, hissed and then printed two numbers such as 120/80. That routine is **blood pressure measurement**. The cuff stops an artery, then lets it open again, and a person or a pressure sensor notices when it does.
+
+Here we follow one deflation from start to finish. We listen to it the way a clinician does, look at it the way an automatic monitor does, compare both with a catheter inside the artery, and then work one reading through three formulas. It is written for engineering study, not as medical advice.
+
+<Featured src="/images/featured/blood-pressure-measurement.webp" alt="Blood Pressure Measurement: Korotkoff and Oscillometric: featured diagram" />
+
+<Key title="Short answer" term="blood pressure measurement" kind="noun, biomedical engineering" lead="Three methods do the job">
+
+Blood pressure measurement finds the peak (systolic) and relaxation (diastolic) pressure in an artery, usually with an arm cuff that stops blood flow and then releases it.
+
+- Auscultatory: listen for Korotkoff sounds
+- Oscillometric: sense cuff pressure oscillations
+- Invasive: a catheter inside the artery
+- Deflate at 2 to 3 mmHg per second
+
+</Key>
+
+
+<ArticleVideo slug="blood-pressure-measurement" title="How blood pressure measurement works" uploadDate="2026-12-13" />
+
+## What the cuff does during blood pressure measurement
+
+The cuff is a pressure actuator wrapped round the upper arm, the standard site named by the American Heart Association. It is inflated until the pressure it exerts stops blood flowing in the artery under it. Then a valve opens and the pressure falls slowly.
+
+While cuff pressure is above the arterial peak, the artery stays shut. Once the cuff drops below that peak, each heartbeat forces a short spurt through. Below the relaxation pressure the artery stays open for the whole cycle and the spurts stop.
+
+Every non invasive method asks the same two questions: at which cuff pressure did the flow start, and at which did it become steady? Only the sensor changes.
+
+<figure class="anim">
+<svg viewBox="0 0 640 360" width="640" height="360" fill="none" role="img" aria-label="Blood pressure measurement during cuff deflation: cuff pressure falls steadily from 160 to 60 mmHg over 40 seconds. Korotkoff sounds are heard between systolic 120 mmHg and diastolic 80 mmHg, while the cuff pressure oscillations grow to a maximum near 98 mmHg, between systolic and diastolic, and then fade.">
+<path d="M70 40 V172 H520" stroke="#0b2545" stroke-width="1.5" />
+<path d="M70 230 V300 H520" stroke="#0b2545" stroke-width="1.5" />
+<path d="M70 100.0 H520" stroke="#7b8794" stroke-width="1" stroke-dasharray="3 3" />
+<path d="M70 126.4 H520" stroke="#7b8794" stroke-width="1" stroke-dasharray="3 3" />
+<path d="M70 148.0 H520" stroke="#7b8794" stroke-width="1" stroke-dasharray="3 3" />
+<path d="M250.0 100.0 V300" stroke="#b42318" stroke-width="1" stroke-dasharray="4 3" />
+<path d="M349.0 126.4 V300" stroke="#13a89e" stroke-width="1" stroke-dasharray="4 3" />
+<path d="M430.0 148.0 V300" stroke="#b42318" stroke-width="1" stroke-dasharray="4 3" />
+<path d="M70.0 52.0 L520.0 172.0" stroke="#0b2545" stroke-width="3" />
+<path class="anim-flow-slow" d="M70.0 52.0 L520.0 172.0" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="6 6" />
+<path d="M70.0 300.0 L75.6 300.0 L81.2 300.0 L86.9 300.0 L92.5 300.0 L98.1 300.0 L103.8 300.0 L109.4 300.0 L115.0 300.0 L120.6 300.0 L126.2 300.0 L131.9 299.9 L137.5 299.9 L143.1 299.9 L148.8 299.8 L154.4 299.8 L160.0 299.7 L165.6 299.6 L171.2 299.4 L176.9 299.3 L182.5 299.0 L188.1 298.7 L193.8 298.4 L199.4 297.9 L205.0 297.4 L210.6 296.7 L216.2 296.0 L221.9 295.0 L227.5 294.0 L233.1 292.7 L238.8 291.3 L244.4 289.7 L250.0 287.9 L255.6 285.9 L261.2 283.7 L266.9 281.4 L272.5 278.9 L278.1 276.3 L283.8 273.6 L289.4 270.9 L295.0 268.1 L300.6 265.4 L306.2 262.9 L311.9 260.4 L317.5 258.2 L323.1 256.3 L328.8 254.7 L334.4 253.4 L340.0 252.5 L345.6 252.1 L351.2 252.0 L356.9 252.3 L362.5 252.9 L368.1 253.9 L373.8 255.1 L379.4 256.6 L385.0 258.3 L390.6 260.3 L396.2 262.4 L401.9 264.6 L407.5 267.0 L413.1 269.4 L418.8 271.8 L424.4 274.2 L430.0 276.6 L435.6 278.9 L441.2 281.1 L446.9 283.2 L452.5 285.1 L458.1 286.9 L463.8 288.6 L469.4 290.2 L475.0 291.5 L480.6 292.8 L486.2 293.9 L491.9 294.9 L497.5 295.7 L503.1 296.4 L508.8 297.1 L514.4 297.6 L520.0 298.0" stroke="#13a89e" stroke-width="1.2" stroke-dasharray="4 3" />
+<path d="M70.0 300.0 L70.6 300.0 L71.1 300.0 L71.7 300.0 L72.2 300.0 L72.8 300.0 L73.4 300.0 L73.9 300.0 L74.5 300.0 L75.1 300.0 L75.6 300.0 L76.2 300.0 L76.8 300.0 L77.3 300.0 L77.9 300.0 L78.4 300.0 L79.0 300.0 L79.6 300.0 L80.1 300.0 L80.7 300.0 L81.2 300.0 L81.8 300.0 L82.4 300.0 L82.9 300.0 L83.5 300.0 L84.1 300.0 L84.6 300.0 L85.2 300.0 L85.8 300.0 L86.3 300.0 L86.9 300.0 L87.4 300.0 L88.0 300.0 L88.6 300.0 L89.1 300.0 L89.7 300.0 L90.3 300.0 L90.8 300.0 L91.4 300.0 L91.9 300.0 L92.5 300.0 L93.1 300.0 L93.6 300.0 L94.2 300.0 L94.8 300.0 L95.3 300.0 L95.9 300.0 L96.4 300.0 L97.0 300.0 L97.6 300.0 L98.1 300.0 L98.7 300.0 L99.2 300.0 L99.8 300.0 L100.4 300.0 L100.9 300.0 L101.5 300.0 L102.1 300.0 L102.6 300.0 L103.2 300.0 L103.7 300.0 L104.3 300.0 L104.9 300.0 L105.4 300.0 L106.0 300.0 L106.6 300.0 L107.1 300.0 L107.7 300.0 L108.2 300.0 L108.8 300.0 L109.4 300.0 L109.9 300.0 L110.5 300.0 L111.1 300.0 L111.6 300.0 L112.2 300.0 L112.7 300.0 L113.3 300.0 L113.9 300.0 L114.4 300.0 L115.0 300.0 L115.6 300.0 L116.1 300.0 L116.7 300.0 L117.2 300.0 L117.8 300.0 L118.4 300.0 L118.9 300.0 L119.5 300.0 L120.1 300.0 L120.6 300.0 L121.2 300.0 L121.7 300.0 L122.3 300.0 L122.9 300.0 L123.4 300.0 L124.0 300.0 L124.6 300.0 L125.1 300.0 L125.7 300.0 L126.2 300.0 L126.8 300.0 L127.4 300.0 L127.9 300.0 L128.5 300.0 L129.1 300.0 L129.6 300.0 L130.2 299.9 L130.7 299.9 L131.3 299.9 L131.9 299.9 L132.4 299.9 L133.0 299.9 L133.6 299.9 L134.1 299.9 L134.7 299.9 L135.2 300.0 L135.8 300.0 L136.4 300.0 L136.9 300.0 L137.5 300.0 L138.1 300.0 L138.6 300.0 L139.2 300.0 L139.7 299.9 L140.3 299.9 L140.9 299.9 L141.4 299.9 L142.0 299.9 L142.6 299.9 L143.1 299.9 L143.7 299.9 L144.2 299.9 L144.8 299.9 L145.4 299.9 L145.9 299.9 L146.5 299.9 L147.1 299.9 L147.6 300.0 L148.2 300.0 L148.7 300.0 L149.3 300.0 L149.9 299.9 L150.4 299.9 L151.0 299.9 L151.6 299.9 L152.1 299.8 L152.7 299.8 L153.2 299.8 L153.8 299.8 L154.4 299.8 L154.9 299.8 L155.5 299.8 L156.1 299.8 L156.6 299.8 L157.2 299.8 L157.7 299.8 L158.3 299.9 L158.9 299.9 L159.4 300.0 L160.0 300.0 L160.6 299.9 L161.1 299.9 L161.7 299.8 L162.2 299.8 L162.8 299.7 L163.4 299.7 L163.9 299.7 L164.5 299.6 L165.1 299.6 L165.6 299.6 L166.2 299.6 L166.7 299.6 L167.3 299.6 L167.9 299.6 L168.4 299.7 L169.0 299.7 L169.6 299.8 L170.1 299.8 L170.7 299.9 L171.2 300.0 L171.8 299.9 L172.4 299.8 L172.9 299.7 L173.5 299.6 L174.1 299.5 L174.6 299.5 L175.2 299.4 L175.8 299.3 L176.3 299.3 L176.9 299.3 L177.4 299.2 L178.0 299.2 L178.6 299.3 L179.1 299.3 L179.7 299.4 L180.3 299.5 L180.8 299.6 L181.4 299.7 L181.9 299.9 L182.5 300.0 L183.1 299.8 L183.6 299.7 L184.2 299.5 L184.8 299.4 L185.3 299.2 L185.9 299.1 L186.4 299.0 L187.0 298.9 L187.6 298.8 L188.1 298.7 L188.7 298.7 L189.3 298.7 L189.8 298.8 L190.4 298.9 L190.9 299.0 L191.5 299.1 L192.1 299.3 L192.6 299.5 L193.2 299.8 L193.8 300.0 L194.3 299.7 L194.9 299.5 L195.4 299.2 L196.0 298.9 L196.6 298.7 L197.1 298.5 L197.7 298.3 L198.3 298.1 L198.8 298.0 L199.4 297.9 L199.9 297.9 L200.5 297.9 L201.1 298.0 L201.6 298.2 L202.2 298.4 L202.8 298.6 L203.3 298.9 L203.9 299.2 L204.4 299.6 L205.0 300.0 L205.6 299.6 L206.1 299.2 L206.7 298.7 L207.3 298.3 L207.8 297.9 L208.4 297.6 L208.9 297.3 L209.5 297.0 L210.1 296.9 L210.6 296.7 L211.2 296.7 L211.8 296.8 L212.3 296.9 L212.9 297.1 L213.4 297.4 L214.0 297.8 L214.6 298.3 L215.1 298.8 L215.7 299.4 L216.3 300.0 L216.8 299.4 L217.4 298.7 L217.9 298.0 L218.5 297.4 L219.1 296.8 L219.6 296.3 L220.2 295.8 L220.8 295.5 L221.3 295.2 L221.9 295.0 L222.4 295.0 L223.0 295.1 L223.6 295.3 L224.1 295.7 L224.7 296.1 L225.3 296.7 L225.8 297.4 L226.4 298.2 L226.9 299.1 L227.5 300.0 L228.1 299.0 L228.6 298.1 L229.2 297.1 L229.8 296.2 L230.3 295.3 L230.9 294.5 L231.4 293.9 L232.0 293.3 L232.6 292.9 L233.1 292.7 L233.7 292.7 L234.3 292.8 L234.8 293.1 L235.4 293.7 L235.9 294.4 L236.5 295.2 L237.1 296.3 L237.6 297.4 L238.2 298.7 L238.8 300.0 L239.3 298.6 L239.9 297.2 L240.4 295.8 L241.0 294.5 L241.6 293.3 L242.1 292.2 L242.7 291.3 L243.3 290.5 L243.8 290.0 L244.4 289.7 L244.9 289.6 L245.5 289.9 L246.1 290.3 L246.6 291.1 L247.2 292.1 L247.8 293.3 L248.3 294.8 L248.9 296.4 L249.4 298.1 L250.0 300.0 L250.6 298.1 L251.1 296.1 L251.7 294.2 L252.3 292.4 L252.8 290.7 L253.4 289.3 L253.9 288.0 L254.5 287.0 L255.1 286.3 L255.6 285.9 L256.2 285.9 L256.8 286.2 L257.3 286.9 L257.9 287.9 L258.4 289.3 L259.0 291.0 L259.6 292.9 L260.1 295.1 L260.7 297.5 L261.3 300.0 L261.8 297.4 L262.4 294.8 L262.9 292.3 L263.5 289.9 L264.1 287.7 L264.6 285.7 L265.2 284.1 L265.8 282.8 L266.3 281.9 L266.9 281.4 L267.4 281.4 L268.0 281.8 L268.6 282.8 L269.1 284.2 L269.7 286.0 L270.3 288.2 L270.8 290.8 L271.4 293.6 L271.9 296.7 L272.5 300.0 L273.1 296.7 L273.6 293.3 L274.2 290.1 L274.8 287.0 L275.3 284.2 L275.9 281.7 L276.4 279.6 L277.0 278.0 L277.6 276.9 L278.1 276.3 L278.7 276.3 L279.3 277.0 L279.8 278.2 L280.4 280.0 L280.9 282.3 L281.5 285.1 L282.1 288.4 L282.6 292.0 L283.2 295.9 L283.8 300.0 L284.3 295.8 L284.9 291.7 L285.4 287.6 L286.0 283.8 L286.6 280.4 L287.1 277.3 L287.7 274.8 L288.3 272.8 L288.8 271.5 L289.4 270.9 L289.9 271.0 L290.5 271.8 L291.1 273.3 L291.6 275.5 L292.2 278.4 L292.8 281.9 L293.3 285.9 L293.9 290.3 L294.4 295.1 L295.0 300.0 L295.6 295.0 L296.1 290.0 L296.7 285.2 L297.3 280.6 L297.8 276.5 L298.4 272.9 L298.9 269.9 L299.5 267.6 L300.1 266.1 L300.6 265.4 L301.2 265.6 L301.8 266.6 L302.3 268.5 L302.9 271.2 L303.4 274.6 L304.0 278.8 L304.6 283.5 L305.1 288.7 L305.7 294.2 L306.3 300.0 L306.8 294.2 L307.4 288.4 L307.9 282.8 L308.5 277.6 L309.1 272.9 L309.6 268.8 L310.2 265.4 L310.8 262.8 L311.3 261.2 L311.9 260.4 L312.4 260.7 L313.0 261.9 L313.6 264.1 L314.1 267.3 L314.7 271.2 L315.3 276.0 L315.8 281.3 L316.4 287.2 L316.9 293.5 L317.5 300.0 L318.1 293.4 L318.6 287.0 L319.2 280.8 L319.8 275.0 L320.3 269.8 L320.9 265.3 L321.4 261.6 L322.0 258.8 L322.6 257.0 L323.1 256.3 L323.7 256.7 L324.3 258.1 L324.8 260.6 L325.4 264.1 L325.9 268.5 L326.5 273.7 L327.1 279.6 L327.6 286.1 L328.2 292.9 L328.8 300.0 L329.3 292.9 L329.9 285.9 L330.4 279.2 L331.0 273.0 L331.6 267.5 L332.1 262.7 L332.7 258.8 L333.3 255.9 L333.8 254.1 L334.4 253.4 L334.9 253.9 L335.5 255.5 L336.1 258.2 L336.6 262.0 L337.2 266.7 L337.8 272.3 L338.3 278.6 L338.9 285.4 L339.4 292.6 L340.0 300.0 L340.6 292.6 L341.1 285.3 L341.7 278.4 L342.3 272.0 L342.8 266.2 L343.4 261.3 L343.9 257.4 L344.5 254.5 L345.1 252.7 L345.6 252.1 L346.2 252.6 L346.8 254.4 L347.3 257.2 L347.9 261.2 L348.4 266.1 L349.0 271.8 L349.6 278.2 L350.1 285.2 L350.7 292.5 L351.3 300.0 L351.8 292.5 L352.4 285.2 L352.9 278.2 L353.5 271.8 L354.1 266.2 L354.6 261.3 L355.2 257.4 L355.8 254.6 L356.3 252.9 L356.9 252.3 L357.4 253.0 L358.0 254.8 L358.6 257.7 L359.1 261.6 L359.7 266.5 L360.3 272.2 L360.8 278.5 L361.4 285.4 L361.9 292.6 L362.5 300.0 L363.1 292.7 L363.6 285.5 L364.2 278.8 L364.8 272.5 L365.3 267.0 L365.9 262.4 L366.4 258.6 L367.0 255.9 L367.6 254.3 L368.1 253.9 L368.7 254.6 L369.3 256.4 L369.8 259.2 L370.4 263.1 L370.9 267.8 L371.5 273.3 L372.1 279.4 L372.6 286.0 L373.2 293.0 L373.8 300.0 L374.3 293.0 L374.9 286.2 L375.4 279.8 L376.0 273.9 L376.6 268.8 L377.1 264.4 L377.7 260.9 L378.3 258.4 L378.8 257.0 L379.4 256.6 L379.9 257.3 L380.5 259.0 L381.1 261.8 L381.6 265.4 L382.2 269.9 L382.8 275.1 L383.3 280.8 L383.9 287.0 L384.4 293.5 L385.0 300.0 L385.6 293.5 L386.1 287.2 L386.7 281.3 L387.3 276.0 L387.8 271.2 L388.4 267.2 L388.9 264.1 L389.5 261.8 L390.1 260.6 L390.6 260.3 L391.2 261.0 L391.8 262.6 L392.3 265.2 L392.9 268.5 L393.4 272.7 L394.0 277.4 L394.6 282.6 L395.1 288.2 L395.7 294.1 L396.3 300.0 L396.8 294.2 L397.4 288.5 L397.9 283.2 L398.5 278.4 L399.1 274.2 L399.6 270.7 L400.2 267.9 L400.8 265.9 L401.3 264.9 L401.9 264.6 L402.4 265.3 L403.0 266.8 L403.6 269.1 L404.1 272.1 L404.7 275.8 L405.3 280.0 L405.8 284.7 L406.4 289.7 L406.9 294.8 L407.5 300.0 L408.1 294.9 L408.6 289.9 L409.2 285.3 L409.8 281.2 L410.3 277.5 L410.9 274.5 L411.4 272.1 L412.0 270.4 L412.6 269.5 L413.1 269.4 L413.7 270.0 L414.3 271.3 L414.8 273.4 L415.4 276.0 L415.9 279.2 L416.5 282.9 L417.1 286.9 L417.6 291.1 L418.2 295.6 L418.8 300.0 L419.3 295.6 L419.9 291.4 L420.4 287.5 L421.0 284.0 L421.6 280.9 L422.1 278.4 L422.7 276.4 L423.3 275.0 L423.8 274.3 L424.4 274.2 L424.9 274.8 L425.5 275.9 L426.1 277.7 L426.6 279.9 L427.2 282.6 L427.8 285.7 L428.3 289.0 L428.9 292.6 L429.4 296.3 L430.0 300.0 L430.6 296.4 L431.1 292.9 L431.7 289.7 L432.3 286.8 L432.8 284.3 L433.4 282.2 L433.9 280.6 L434.5 279.5 L435.1 278.9 L435.6 278.9 L436.2 279.4 L436.8 280.3 L437.3 281.8 L437.9 283.6 L438.4 285.8 L439.0 288.4 L439.6 291.1 L440.1 294.0 L440.7 297.0 L441.3 300.0 L441.8 297.1 L442.4 294.3 L442.9 291.7 L443.5 289.4 L444.1 287.4 L444.6 285.7 L445.2 284.5 L445.8 283.6 L446.3 283.2 L446.9 283.2 L447.4 283.6 L448.0 284.4 L448.6 285.5 L449.1 287.0 L449.7 288.8 L450.3 290.8 L450.8 293.0 L451.4 295.3 L451.9 297.6 L452.5 300.0 L453.1 297.7 L453.6 295.5 L454.2 293.5 L454.8 291.7 L455.3 290.1 L455.9 288.9 L456.4 287.9 L457.0 287.3 L457.6 286.9 L458.1 286.9 L458.7 287.3 L459.3 287.9 L459.8 288.8 L460.4 290.0 L460.9 291.4 L461.5 292.9 L462.1 294.6 L462.6 296.4 L463.2 298.2 L463.8 300.0 L464.3 298.2 L464.9 296.6 L465.4 295.1 L466.0 293.7 L466.6 292.5 L467.1 291.6 L467.7 290.8 L468.3 290.4 L468.8 290.1 L469.4 290.2 L469.9 290.4 L470.5 290.9 L471.1 291.6 L471.6 292.5 L472.2 293.5 L472.8 294.7 L473.3 296.0 L473.9 297.3 L474.4 298.7 L475.0 300.0 L475.6 298.7 L476.1 297.5 L476.7 296.3 L477.3 295.3 L477.8 294.5 L478.4 293.8 L478.9 293.3 L479.5 292.9 L480.1 292.8 L480.6 292.8 L481.2 293.0 L481.8 293.4 L482.3 293.9 L482.9 294.5 L483.4 295.3 L484.0 296.2 L484.6 297.1 L485.1 298.0 L485.7 299.0 L486.3 300.0 L486.8 299.1 L487.4 298.2 L487.9 297.4 L488.5 296.6 L489.1 296.0 L489.6 295.5 L490.2 295.2 L490.8 294.9 L491.3 294.8 L491.9 294.9 L492.4 295.0 L493.0 295.3 L493.6 295.6 L494.1 296.1 L494.7 296.7 L495.2 297.3 L495.8 297.9 L496.4 298.6 L496.9 299.3 L497.5 300.0 L498.1 299.3 L498.6 298.7 L499.2 298.2 L499.7 297.6 L500.3 297.2 L500.9 296.9 L501.4 296.6 L502.0 296.5 L502.6 296.4 L503.1 296.4 L503.7 296.5 L504.2 296.7 L504.8 297.0 L505.4 297.3 L505.9 297.7 L506.5 298.1 L507.1 298.6 L507.6 299.1 L508.2 299.5 L508.7 300.0 L509.3 299.5 L509.9 299.1 L510.4 298.7 L511.0 298.4 L511.6 298.1 L512.1 297.9 L512.7 297.7 L513.2 297.6 L513.8 297.6 L514.4 297.6 L514.9 297.7 L515.5 297.8 L516.1 298.0 L516.6 298.2 L517.2 298.5 L517.7 298.7 L518.3 299.1 L518.9 299.4 L519.4 299.7 L520.0 300.0" stroke="#13a89e" stroke-width="1.6" />
+<path d="M250.0 196 V212" stroke="#b42318" stroke-width="2" class="anim-blink anim-d1" /><path d="M261.2 196 V212" stroke="#b42318" stroke-width="2" class="anim-blink anim-d2" /><path d="M272.5 196 V212" stroke="#b42318" stroke-width="2" class="anim-blink anim-d3" /><path d="M283.8 196 V212" stroke="#b42318" stroke-width="2" class="anim-blink anim-d4" /><path d="M295.0 196 V212" stroke="#b42318" stroke-width="2" class="anim-blink anim-d5" /><path d="M306.2 196 V212" stroke="#b42318" stroke-width="2" class="anim-blink anim-d1" /><path d="M317.5 196 V212" stroke="#b42318" stroke-width="2" class="anim-blink anim-d2" /><path d="M328.8 196 V212" stroke="#b42318" stroke-width="2" class="anim-blink anim-d3" /><path d="M340.0 196 V212" stroke="#b42318" stroke-width="2" class="anim-blink anim-d4" /><path d="M351.2 196 V212" stroke="#b42318" stroke-width="2" class="anim-blink anim-d5" /><path d="M362.5 196 V212" stroke="#b42318" stroke-width="2" class="anim-blink anim-d1" /><path d="M373.8 196 V212" stroke="#b42318" stroke-width="2" class="anim-blink anim-d2" /><path d="M385.0 196 V212" stroke="#b42318" stroke-width="2" class="anim-blink anim-d3" /><path d="M396.2 196 V212" stroke="#b42318" stroke-width="2" class="anim-blink anim-d4" /><path d="M407.5 196 V212" stroke="#b42318" stroke-width="2" class="anim-blink anim-d5" /><path d="M418.8 196 V212" stroke="#b42318" stroke-width="2" class="anim-blink anim-d1" /><path d="M430.0 196 V212" stroke="#b42318" stroke-width="2" class="anim-blink anim-d2" />
+<circle class="anim-pulse" cx="349.0" cy="252" r="5" fill="#13a89e" />
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="11" fill="#0b2545">
+<text x="530" y="104.0" fill="#b42318" font-weight="700">Systolic 120</text>
+<text x="530" y="130.4" fill="#13a89e" font-weight="700">Peak 98</text>
+<text x="530" y="152.0" fill="#b42318" font-weight="700">Diastolic 80</text>
+<text x="62" y="56.0" text-anchor="end">160</text>
+<text x="62" y="104.0" text-anchor="end">120</text>
+<text x="62" y="152.0" text-anchor="end">80</text>
+<text x="62" y="176.0" text-anchor="end">60</text>
+<text x="20" y="106" text-anchor="middle" transform="rotate(-90 20 106)">Cuff pressure, mmHg</text>
+<text x="20" y="266" text-anchor="middle" transform="rotate(-90 20 266)">Oscillation</text>
+<text x="300" y="58" font-weight="700">Cuff deflates at 2.5 mmHg/s</text>
+<text x="530" y="208" fill="#b42318">Korotkoff</text>
+<text x="530" y="221" fill="#b42318">sounds heard</text>
+<text x="530" y="270" fill="#13a89e">Cuff pressure</text>
+<text x="530" y="283" fill="#13a89e">oscillations</text>
+<text x="70.0" y="316" text-anchor="middle">0</text>
+<text x="182.5" y="316" text-anchor="middle">10</text>
+<text x="295.0" y="316" text-anchor="middle">20</text>
+<text x="407.5" y="316" text-anchor="middle">30</text>
+<text x="520.0" y="316" text-anchor="middle">40</text>
+<text x="295" y="336" text-anchor="middle">Time during deflation, s</text>
+</g>
+</svg>
+<figcaption>As the cuff deflates, Korotkoff sounds span systolic to diastolic, and the oscillations peak between them, here at 98 mmHg for a 120/80 reading (assumed 60 beats per minute).</figcaption>
+</figure>
+
+## Listening with a stethoscope: the Korotkoff method
+
+Nikolai Korotkov, a Russian military surgeon, described the sounds in a 281 word report in 1905. They come from the spurting flow under the cuff. The British and Irish Hypertension Society note sums it up: the first sound approximates the systolic pressure and the last sound the diastolic.
+
+StatPearls sets out the procedure step by step.
+
+<Steps>
+
+1. Feel the radial pulse while you inflate the cuff, and note where the pulse disappears.
+2. Inflate to about 30 mmHg above that point. This guards against the auscultatory gap, a silent stretch that can hide the real systolic value.
+3. Deflate at 2 to 3 mmHg per second.
+4. Record Phase I, clear tapping for at least two consecutive beats, as systolic.
+5. Record Phase V, the complete disappearance of all sounds, as diastolic.
+
+</Steps>
+
+The deflation rate sets the resolution. At an assumed 60 beats per minute there is one beat per second, so at 2 mmHg per second the cuff moves 2 mmHg between beats. Each reading can only be as fine as that step.
+
+<More title="Where the method sits in history">
+
+The British and Irish Hypertension Society note lists Riva-Rocci (1896) among its references, and Korotkov added the listening step in 1905. Automatic devices are still validated against auscultatory readings, and the note points to a newer Universal Standard for that validation.
+
+</More>
+
+## Sensing with a transducer: how an oscillometric monitor decides
+
+An automatic monitor has no microphone. A solid state pressure transducer watches the cuff itself. Each heartbeat causes a small rise and fall in limb volume, and that shows up as a ripple in cuff pressure.
+
+The ripple is small with the artery fully shut, grows as the cuff falls through the arterial range, and fades once the artery stays open. The monitor stores this envelope, called the oscillogram, and turns it into numbers. Manufacturers use different algorithms, and three are common.
+
+<Tabs><div data-tab="Maximum amplitude">
+
+The cuff pressure at the peak of the oscillogram is taken as the mean pressure. Chandrasekhar and colleagues showed that it is really a weighted average, about 0.45 of systolic plus 0.55 of diastolic, with weights set by the widths of the arterial compliance curve.
+
+</div><div data-tab="Fixed ratio">
+
+Systolic and diastolic are read where the oscillation amplitude equals fixed fractions, Rs and Rd, of the peak. The same paper found that the ratios that would be correct change a lot, over a 0.5 to 0.6 range, so one fixed pair cannot suit every patient.
+
+</div><div data-tab="Derivative">
+
+Systolic and diastolic are taken where the oscillogram changes fastest. In the paper's analysis this gave small errors, 0.9 ± 0.4 or minus 1.4 ± 0.4 mmHg.
+
+</div></Tabs>
+
+Because the answer comes from an algorithm, the BIHS note warns that machines differ in algorithms, transducers, inflation and deflation rates, cuffs and materials. That is why each device model needs validation against auscultatory readings.
+
+## One reading, three answers for the mean
+
+A third number you will meet is the mean arterial pressure, MAP. StatPearls gives the usual estimate, which counts diastolic twice.
+
+<FormulaCard title="Mean arterial pressure estimate" legend={[['MAP', 'mean arterial pressure, mmHg'], ['SBP', 'systolic pressure, mmHg'], ['DBP', 'diastolic pressure, mmHg']]}>
+
+$$
+\mathrm{MAP} = \frac{\mathrm{SBP} + 2\,\mathrm{DBP}}{3}
+$$
+
+</FormulaCard>
+
+<WorkedExample
+  title="What does a 120/80 reading say about the mean?"
+  given="SBP = 120 mmHg, DBP = 80 mmHg; oscillogram fit values α = 11.4 mmHg and β = 13.8 mmHg from Chandrasekhar et al.; 1 mmHg = 133.322 Pa"
+  find="The MAP estimate, the cuff pressure at maximum oscillation, and both in kPa"
+  assumptions="The reading is correct; the published average α and β apply to this person"
+  steps={[
+    'MAP = (120 + 2 × 80) / 3 = 280 / 3 = 93.3 mmHg',
+    'Weights: α / (α + β) = 11.4 / 25.2 = 0.45 and β / (α + β) = 13.8 / 25.2 = 0.55',
+    'Peak cuff pressure = 0.45 × 120 + 0.55 × 80 = 54 + 44 = 98 mmHg',
+    'Difference = 98 − 93.3 = 4.7 mmHg',
+    'In kPa: 93.3 × 0.133322 = 12.44 kPa and 98 × 0.133322 = 13.07 kPa',
+  ]}
+  answer="MAP about 93 mmHg (12.4 kPa); the oscillometric peak sits near 98 mmHg (13.1 kPa), about 5 mmHg higher"
+  limitations="Both formulas are approximations. The weights depend on the arterial compliance of the individual, so the gap changes from person to person."
+/>
+
+So a number labelled mean pressure on a monitor may be an algorithm output with its own bias. You can check the textbook value here.
+
+<Calculator path="health/mean-arterial-pressure" title="Mean Arterial Pressure Calculator" />
+
+## Inside the artery: the invasive reference
+
+For the sickest patients a cuff is not enough. In invasive monitoring a catheter is placed directly into the lumen of an artery, and a pressure transducer reads the waveform beat by beat. StatPearls calls it the gold standard in intensive care settings.
+
+<Stats items={[
+  ['Deflation rate', '2 to 3 mmHg/s', 'manual cuff method'],
+  ['Inflate above pulse loss', '30 mmHg', 'avoids the gap'],
+  ['Cuff error, stiff arteries', '30 to 50 mmHg', 'StatPearls'],
+]} />
+
+The cuff method assumes the artery collapses easily under pressure. StatPearls notes that noncompliant arteries can produce errors as large as 30 to 50 mmHg, which is one reason to trust the line over the cuff when both are available.
+
+## Choosing a method, and knowing where it fails
+
+| Method | Sensor | Good at | Watch out for |
+| --- | --- | --- | --- |
+| Auscultatory | Ear and stethoscope | Reference for validation | Auscultatory gap, deflating too fast |
+| Oscillometric | Cuff pressure transducer | Automatic, repeatable readings | Atrial fibrillation, frequent extrasystoles, rates below 50 bpm |
+| Invasive line | Catheter and transducer | Beat by beat, intensive care | Needs arterial access |
+
+The BIHS note adds that small pulses are harder to detect, and accuracy may vary in obese or pregnant subjects. StatPearls records that Phase V is used for diastolic in approximately 90% or more of pregnant patients.
+
+A few questions to try before a lab or viva:
+
+<QA items={[
+  { q: 'Why inflate 30 mmHg above the point where the radial pulse disappears?', a: 'To start above any auscultatory gap, so the first Korotkoff sound you hear is the true systolic pressure.' },
+  { q: 'Which Korotkoff phases give systolic and diastolic?', a: 'Phase I, clear tapping for two consecutive beats, gives systolic. Phase V, the disappearance of all sounds, gives diastolic.' },
+  { q: 'What does an oscillometric monitor actually measure?', a: 'Small pressure oscillations in the cuff caused by limb volume changes with each beat. An algorithm converts the oscillation envelope into pressures.' },
+  { q: 'Why can atrial fibrillation upset an automatic monitor?', a: 'The BIHS note says it makes pulse detection difficult, so the oscillation envelope that the algorithm depends on becomes unreliable.' },
+  { q: 'Convert 120 mmHg to kPa.', a: '1 mmHg is 133.322 Pa, so 120 mmHg is about 16.0 kPa.' },
+]} />
+
+For related sensing ideas, see how a [pulse oximeter turns light into SpO2](/biomedical-engineering/pulse-oximeter-working-principle/), the [basics of biopotential measurement](/biomedical-engineering/biopotential-measurement-basics/) and how [medical devices are classified](/biomedical-engineering/medical-device-classification/).

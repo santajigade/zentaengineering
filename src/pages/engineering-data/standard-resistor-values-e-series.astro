@@ -1,0 +1,420 @@
+---
+import Content from '../../layouts/Content.astro';
+import series from '../../data/engineering-data/e-series-iec60063.json';
+
+// E3 to E192 official values as listed on Wikipedia, "E series of preferred numbers" (IEC 60063:2015 lists), read 13 Dec 2026.
+// Checked in Python: E48 and E96 equal 10^(i/n) rounded to 3 figures; E192 differs only at 9.20 (computed 9.19);
+// E24 differs from 10^(i/24) rounded to 2 figures at 2.7, 3.0, 3.3, 3.6, 3.9, 4.3, 4.7 and 8.2.
+// Colour code from Wikipedia "Electronic color code" (IEC 60062:2016) and TT Electronics TN004, read 13 Dec 2026.
+const data = {
+  title: 'Standard Resistor Values: E6 to E192 Series Table (IEC 60063)',
+  description: 'Every E6, E12, E24, E48, E96 and E192 resistor value with tolerances, a nearest value finder, a 4 and 5 band colour code tool and a worked divider.',
+  pubDate: new Date('2026-12-13'),
+  reviewedDate: new Date('2026-12-13'),
+  discipline: 'electronics-engineering',
+  author: 'santaji-gadepatil',
+  faq: [
+    { q: 'Is 1.4 kΩ or 4.0 kΩ a standard resistor value?', a: 'Not in E24. 1.40 is in E48, E96 and E192, so 1.4 kΩ is a 2 % or tighter part. 4.0 is in none of the series on this page; the closest E96 values are 3.92 and 4.02. Type any value into the finder above to see where it sits.' },
+    { q: 'Why does E12 contain 8.2 when 10 to the power 11/12 is about 8.25?', a: 'The official E12 and E24 lists use 8.2, not 8.3. It is one of the eight E24 values that the standard rounds away from the computed figure. Since E12 is every second E24 value, E12 inherits 2.7, 3.3, 3.9, 4.7 and 8.2.' },
+    { q: 'Can I tell the tolerance just from the number of bands?', a: 'Not always. TT Electronics shows 4 band parts with two digits, a multiplier and a tolerance band, and also 4 band parts with three digits and a multiplier but no tolerance band. Find the tolerance band by its wider spacing or width, then read from the other end.' },
+  ],
+  references: [
+    { text: 'IEC 60063:2015, Preferred number series for resistors and capacitors' },
+    { text: 'IEC 60062:2016, Marking codes for resistors and capacitors' },
+    { text: 'Wikipedia, E series of preferred numbers (official value lists, tolerances and E24 and E192 exceptions)', url: 'https://en.wikipedia.org/wiki/E_series_of_preferred_numbers' },
+    { text: 'Wikipedia, Electronic color code (resistor colour table, 4 and 5 band reading)', url: 'https://en.wikipedia.org/wiki/Electronic_color_code' },
+    { text: 'TT Electronics, Technical Note TN004, Methods for Marking Values on Resistors', url: 'https://www.ttelectronics.com/TTElectronics/media/ProductFiles/Application-Note/TN004-Methods-for-Marking-Values-on-Resistors.pdf' },
+  ],
+};
+const headings = [
+  { depth: 2, slug: 'table', text: 'Every value in a series, in the decade you need' },
+  { depth: 2, slug: 'finder', text: 'Is my value standard? The nearest value finder' },
+  { depth: 2, slug: 'decade', text: 'Why the steps are uneven' },
+  { depth: 2, slug: 'colour', text: 'Colour bands both ways: decode or encode' },
+  { depth: 2, slug: 'divider', text: 'Picking divider resistors for a 12 V to 3.3 V sense line' },
+  { depth: 2, slug: 'disagree', text: 'Where the sources differ' },
+];
+const SER = ['3', '6', '12', '24', '48', '96', '192'];
+const TOL: Record<string, string> = { '3': '40 %', '6': '20 %', '12': '10 %', '24': '5 %', '48': '2 %', '96': '1 %', '192': '0.5 % (also 0.25 % and 0.1 %)' };
+---
+<Content data={data} type="Engineering Data" headings={headings} crumbs={[['Engineering Data', '/engineering-data/'], ['Standard resistor values']]} chips={[{ label: 'Electrical data', cls: 'chip-navy', href: '/engineering-data/#electrical' }]}>
+  <div class="key key-sa"><b class="key-t" style="color:var(--ze-navy)">Short answer</b>
+    <p>Standard resistor values come from the IEC 60063 E series. E6, E12 and E24 hold 6, 12 and 24 values per decade for 20 %, 10 % and 5 % parts. E48, E96 and E192 serve 2 %, 1 % and 0.5 % parts. Each value is roughly 10<sup>i/n</sup>, rounded, repeated in every decade.</p>
+  </div>
+
+  <p>You have worked out that a circuit needs 26.36 kΩ. Nobody sells that. What you can buy is 27 kΩ, 26.1 kΩ or 26.4 kΩ, depending on which series your supplier stocks. This page holds the full official lists, finds the nearest value for any number you type, and reads or writes the colour bands.</p>
+
+  <h2 id="table">Every value in a series, in the decade you need</h2>
+  <p>Pick a series and a decade. Type in the search box to light up matching values, for example 47 or 4.7.</p>
+  <div class="rs-bar">
+    <label>Series <select id="rs-ser">{SER.map((s) => <option value={s} selected={s === '24'}>E{s}</option>)}</select></label>
+    <label>Decade <select id="rs-dec">
+      <option value="0">1 to 9.x Ω</option><option value="1">10 to 9x Ω</option><option value="2">100 to 9xx Ω</option>
+      <option value="3" selected>1 to 9.x kΩ</option><option value="4">10 to 9x kΩ</option><option value="5">100 to 9xx kΩ</option><option value="6">1 to 9.x MΩ</option>
+    </select></label>
+    <label>Search <input id="rs-q" type="search" placeholder="for example 47" /></label>
+  </div>
+  <p class="rs-cap" id="rs-cap">E24, 24 values, market tolerance 5 %</p>
+  <div class="rs-grid" id="rs-grid">
+    {series['24'].map((v: string) => <span class="rs-cell">{v} kΩ</span>)}
+  </div>
+
+  <div class="table-wrap">
+    <table class="rs-tol">
+      <thead><tr><th>Series</th><th>Values per decade</th><th>Usual tolerance</th><th>Figures</th></tr></thead>
+      <tbody>
+        {SER.map((s) => <tr><th scope="row">E{s}</th><td>{s}</td><td>{TOL[s]}</td><td>{Number(s) <= 24 ? '2' : '3'}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p class="rs-note">E3, E6 and E12 are subsets of E24, and E48 and E96 are subsets of E192. A 47 kΩ part is therefore in E3 as well as E24.</p>
+
+  <h2 id="finder">Is my value standard? The nearest value finder</h2>
+  <p>Enter the resistance your calculation gave. For each series the finder returns the standard value just below, the one just above and the closer of the two, with the percentage error.</p>
+  <div class="rs-tool">
+    <div class="rs-bar">
+      <label>Resistance <input id="nf-v" type="number" step="any" min="0" value="26.36" inputmode="decimal" /></label>
+      <label>Unit <select id="nf-u"><option value="1">Ω</option><option value="1000" selected>kΩ</option><option value="1000000">MΩ</option></select></label>
+    </div>
+    <div class="table-wrap"><table class="rs-nf">
+      <thead><tr><th>Series</th><th>Below</th><th>Above</th><th>Nearest</th><th>Error</th></tr></thead>
+      <tbody id="nf-body"></tbody>
+    </table></div>
+  </div>
+  <p>The finder only gives the nearest number. Compare its error with the tolerance your circuit can live with before you order a part.</p>
+
+  <h2 id="decade">Why the steps are uneven</h2>
+  <p>The values grow by a constant ratio, not a constant amount. In E24 each step multiplies by about 10<sup>1/24</sup> ≈ 1.10, so the gap between 1.0 and 1.1 is 0.1 while the gap between 8.2 and 9.1 is 0.9. On a logarithmic scale the points sit almost evenly.</p>
+  <p>Draw each value's tolerance band on the same scale and you see how a series fills the decade. Plot E6 with ±20 % and the bands overlap across the whole decade. E12 with ±10 % nearly does the same, but our check finds two thin gaps: 1.2 + 10 % = 1.32 while 1.5 − 10 % = 1.35, and 2.2 + 10 % = 2.42 while 2.7 − 10 % = 2.43.</p>
+  <figure class="anim rs-fig">
+<svg viewBox="0 0 740 330" role="img" aria-label="One decade from 1 to 10 on a logarithmic scale. Row one: the six E6 values with their plus or minus 20 percent tolerance bands, which overlap and cover the whole decade. Row two: the twelve E12 values with plus or minus 10 percent bands, leaving two small uncovered gaps near 1.33 and 2.42. Row three: the 24 E24 values, with the eight values that differ from the computed series marked in orange." xmlns="http://www.w3.org/2000/svg">
+<rect width="740" height="330" fill="#fff" />
+<line x1="130" y1="292" x2="710" y2="292" stroke="#0b2545" stroke-width="1.5" />
+<line x1="130.0" y1="292" x2="130.0" y2="298" stroke="#0b2545" stroke-width="1.2" />
+<text x="130.0" y="314" font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545" text-anchor="middle">1</text>
+<line x1="304.6" y1="292" x2="304.6" y2="298" stroke="#0b2545" stroke-width="1.2" />
+<text x="304.6" y="314" font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545" text-anchor="middle">2</text>
+<line x1="406.7" y1="292" x2="406.7" y2="298" stroke="#0b2545" stroke-width="1.2" />
+<text x="406.7" y="314" font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545" text-anchor="middle">3</text>
+<line x1="479.2" y1="292" x2="479.2" y2="298" stroke="#0b2545" stroke-width="1.2" />
+<text x="479.2" y="314" font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545" text-anchor="middle">4</text>
+<line x1="535.4" y1="292" x2="535.4" y2="298" stroke="#0b2545" stroke-width="1.2" />
+<text x="535.4" y="314" font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545" text-anchor="middle">5</text>
+<line x1="581.3" y1="292" x2="581.3" y2="298" stroke="#0b2545" stroke-width="1.2" />
+<text x="581.3" y="314" font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545" text-anchor="middle">6</text>
+<line x1="620.2" y1="292" x2="620.2" y2="298" stroke="#0b2545" stroke-width="1.2" />
+<text x="620.2" y="314" font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545" text-anchor="middle">7</text>
+<line x1="653.8" y1="292" x2="653.8" y2="298" stroke="#0b2545" stroke-width="1.2" />
+<text x="653.8" y="314" font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545" text-anchor="middle">8</text>
+<line x1="683.5" y1="292" x2="683.5" y2="298" stroke="#0b2545" stroke-width="1.2" />
+<text x="683.5" y="314" font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545" text-anchor="middle">9</text>
+<line x1="710.0" y1="292" x2="710.0" y2="298" stroke="#0b2545" stroke-width="1.2" />
+<text x="710.0" y="314" font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545" text-anchor="middle">10</text>
+<text x="20" y="314" font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#334155">log scale</text>
+<text x="20" y="75" font-family="Open Sans Variable, Arial, sans-serif" font-size="14" font-weight="700" fill="#0b2545">E6</text>
+<text x="20" y="92" font-family="Open Sans Variable, Arial, sans-serif" font-size="11" fill="#334155">±20%</text>
+<rect x="118.0" y="59" width="57.9" height="8" rx="3" fill="#93c5fd" opacity="0.75" />
+<rect x="175.9" y="65" width="102.1" height="8" rx="3" fill="#5eead4" opacity="0.75" />
+<rect x="272.4" y="59" width="102.1" height="8" rx="3" fill="#93c5fd" opacity="0.75" />
+<rect x="374.5" y="65" width="102.1" height="8" rx="3" fill="#5eead4" opacity="0.75" />
+<rect x="463.6" y="59" width="102.1" height="8" rx="3" fill="#93c5fd" opacity="0.75" />
+<rect x="556.6" y="65" width="102.1" height="8" rx="3" fill="#5eead4" opacity="0.75" />
+<circle cx="130.0" cy="70" r="4" fill="#0b2545" />
+<circle cx="232.1" cy="70" r="4" fill="#0b2545" />
+<circle cx="328.6" cy="70" r="4" fill="#0b2545" />
+<circle cx="430.7" cy="70" r="4" fill="#0b2545" />
+<circle cx="519.8" cy="70" r="4" fill="#0b2545" />
+<circle cx="612.9" cy="70" r="4" fill="#0b2545" />
+<text x="130" y="40" font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545">Bands overlap: every value in the decade is within 20 % of an E6 value</text>
+<text x="20" y="155" font-family="Open Sans Variable, Arial, sans-serif" font-size="14" font-weight="700" fill="#0b2545">E12</text>
+<text x="20" y="172" font-family="Open Sans Variable, Arial, sans-serif" font-size="11" fill="#334155">±10%</text>
+<rect x="118.0" y="139" width="36.0" height="8" rx="3" fill="#93c5fd" opacity="0.75" />
+<rect x="149.4" y="145" width="50.5" height="8" rx="3" fill="#5eead4" opacity="0.75" />
+<rect x="205.6" y="139" width="50.5" height="8" rx="3" fill="#93c5fd" opacity="0.75" />
+<rect x="251.5" y="145" width="50.5" height="8" rx="3" fill="#5eead4" opacity="0.75" />
+<rect x="302.1" y="139" width="50.5" height="8" rx="3" fill="#93c5fd" opacity="0.75" />
+<rect x="353.7" y="145" width="50.5" height="8" rx="3" fill="#5eead4" opacity="0.75" />
+<rect x="404.2" y="139" width="50.5" height="8" rx="3" fill="#93c5fd" opacity="0.75" />
+<rect x="446.3" y="145" width="50.5" height="8" rx="3" fill="#5eead4" opacity="0.75" />
+<rect x="493.3" y="139" width="50.5" height="8" rx="3" fill="#93c5fd" opacity="0.75" />
+<rect x="537.4" y="145" width="50.5" height="8" rx="3" fill="#5eead4" opacity="0.75" />
+<rect x="586.3" y="139" width="50.5" height="8" rx="3" fill="#93c5fd" opacity="0.75" />
+<rect x="633.5" y="145" width="50.5" height="8" rx="3" fill="#5eead4" opacity="0.75" />
+<circle cx="130.0" cy="150" r="4" fill="#0b2545" />
+<circle cx="175.9" cy="150" r="4" fill="#0b2545" />
+<circle cx="232.1" cy="150" r="4" fill="#0b2545" />
+<circle cx="278.1" cy="150" r="4" fill="#0b2545" />
+<circle cx="328.6" cy="150" r="4" fill="#0b2545" />
+<circle cx="380.2" cy="150" r="4" fill="#0b2545" />
+<circle cx="430.7" cy="150" r="4" fill="#0b2545" />
+<circle cx="472.8" cy="150" r="4" fill="#0b2545" />
+<circle cx="519.8" cy="150" r="4" fill="#0b2545" />
+<circle cx="563.9" cy="150" r="4" fill="#0b2545" />
+<circle cx="612.9" cy="150" r="4" fill="#0b2545" />
+<circle cx="660.0" cy="150" r="4" fill="#0b2545" />
+<g class="anim-pulse"><circle cx="202.8" cy="150" r="9" fill="none" stroke="#dc2626" stroke-width="2" /></g>
+<g class="anim-pulse"><circle cx="353.1" cy="150" r="9" fill="none" stroke="#dc2626" stroke-width="2" /></g>
+<text x="130" y="120" font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545">Two narrow gaps (red rings) near 1.33 and 2.42 fall outside every ±10 % band</text>
+<text x="20" y="237" font-family="Open Sans Variable, Arial, sans-serif" font-size="14" font-weight="700" fill="#0b2545">E24</text>
+<text x="20" y="254" font-family="Open Sans Variable, Arial, sans-serif" font-size="11" fill="#334155">±5%</text>
+<line x1="130.0" y1="222" x2="130.0" y2="242" stroke="#0b2545" stroke-width="2" />
+<line x1="154.0" y1="222" x2="154.0" y2="242" stroke="#0b2545" stroke-width="2" />
+<line x1="175.9" y1="222" x2="175.9" y2="242" stroke="#0b2545" stroke-width="2" />
+<line x1="196.1" y1="222" x2="196.1" y2="242" stroke="#0b2545" stroke-width="2" />
+<line x1="232.1" y1="222" x2="232.1" y2="242" stroke="#0b2545" stroke-width="2" />
+<line x1="248.4" y1="222" x2="248.4" y2="242" stroke="#0b2545" stroke-width="2" />
+<line x1="278.1" y1="222" x2="278.1" y2="242" stroke="#0b2545" stroke-width="2" />
+<line x1="304.6" y1="222" x2="304.6" y2="242" stroke="#0b2545" stroke-width="2" />
+<line x1="328.6" y1="222" x2="328.6" y2="242" stroke="#0b2545" stroke-width="2" />
+<line x1="350.5" y1="222" x2="350.5" y2="242" stroke="#0b2545" stroke-width="2" />
+<line x1="380.2" y1="222" x2="380.2" y2="242" stroke="#ea580c" stroke-width="3" />
+<line x1="406.7" y1="222" x2="406.7" y2="242" stroke="#ea580c" stroke-width="3" />
+<line x1="430.7" y1="222" x2="430.7" y2="242" stroke="#ea580c" stroke-width="3" />
+<line x1="452.7" y1="222" x2="452.7" y2="242" stroke="#ea580c" stroke-width="3" />
+<line x1="472.8" y1="222" x2="472.8" y2="242" stroke="#ea580c" stroke-width="3" />
+<line x1="497.4" y1="222" x2="497.4" y2="242" stroke="#ea580c" stroke-width="3" />
+<line x1="519.8" y1="222" x2="519.8" y2="242" stroke="#ea580c" stroke-width="3" />
+<line x1="540.4" y1="222" x2="540.4" y2="242" stroke="#0b2545" stroke-width="2" />
+<line x1="563.9" y1="222" x2="563.9" y2="242" stroke="#0b2545" stroke-width="2" />
+<line x1="589.6" y1="222" x2="589.6" y2="242" stroke="#0b2545" stroke-width="2" />
+<line x1="612.9" y1="222" x2="612.9" y2="242" stroke="#0b2545" stroke-width="2" />
+<line x1="637.5" y1="222" x2="637.5" y2="242" stroke="#0b2545" stroke-width="2" />
+<line x1="660.0" y1="222" x2="660.0" y2="242" stroke="#ea580c" stroke-width="3" />
+<line x1="686.2" y1="222" x2="686.2" y2="242" stroke="#0b2545" stroke-width="2" />
+<text x="130" y="204" font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545">Orange: 2.7, 3.0, 3.3, 3.6, 3.9, 4.3, 4.7 and 8.2 differ from 10<tspan dy="-5" font-size="10">i/24</tspan><tspan dy="5"> rounded</tspan></text>
+</svg>
+    <figcaption>One decade on a log scale. E6 bands at ±20 % cover it completely; E12 at ±10 % leaves two narrow gaps. The orange E24 values are the eight that the official list rounds away from the computed value.</figcaption>
+  </figure>
+  <div class="rs-cards">
+    <div><b>Rounding rule</b><span>E3 to E24 are rounded to 2 significant figures, E48 to E192 to 3.</span></div>
+    <div><b>E24 exceptions</b><span>Computed 2.6, 2.9, 3.2, 3.5, 3.8, 4.2, 4.6, 8.3 are listed as 2.7, 3.0, 3.3, 3.6, 3.9, 4.3, 4.7, 8.2.</span></div>
+    <div><b>E48 and E96</b><span>All values match the computed figures. We confirmed this for all 144 values.</span></div>
+    <div><b>E192 exception</b><span>One value: 9.20 where the computed value is 9.19.</span></div>
+  </div>
+  <p>Because E3, E6 and E12 are taken from E24, they carry the same exceptions. That is why the familiar 4.7 appears in E3, E6, E12 and E24 even though 10<sup>16/24</sup> rounds to 4.6.</p>
+
+  <h2 id="colour">Colour bands both ways: decode or encode</h2>
+  <p>Through-hole resistors carry their value as colour bands defined in IEC 60062. Read from the end away from the tolerance band, which is set wider apart or made wider. A 4 band part has two digits and a multiplier; a 5 band part has three digits and a multiplier. The last band is the tolerance.</p>
+  <div class="rs-tool">
+    <div class="rs-bar">
+      <label>Bands <select id="cc-n"><option value="4" selected>4 bands</option><option value="5">5 bands</option></select></label>
+      <label>Set from a value, Ω <input id="cc-set" type="number" step="any" min="0" placeholder="for example 4700" inputmode="decimal" /></label>
+    </div>
+    <div class="rs-bar" id="cc-sel"></div>
+    <svg id="cc-svg" viewBox="0 0 420 90" role="img" aria-label="Resistor body with the selected colour bands" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="cc-out" class="rs-out" aria-live="polite"></div>
+  </div>
+  <div class="table-wrap">
+    <table class="rs-ctab">
+      <thead><tr><th>Colour</th><th>Digit</th><th>Multiplier</th><th>Tolerance</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><i style="background:#000"></i>Black</th><td>0</td><td>×1</td><td></td></tr>
+        <tr><th scope="row"><i style="background:#7c3f00"></i>Brown</th><td>1</td><td>×10</td><td>±1 % (F)</td></tr>
+        <tr><th scope="row"><i style="background:#dc2626"></i>Red</th><td>2</td><td>×100</td><td>±2 % (G)</td></tr>
+        <tr><th scope="row"><i style="background:#f97316"></i>Orange</th><td>3</td><td>×1 k</td><td>see notes</td></tr>
+        <tr><th scope="row"><i style="background:#facc15"></i>Yellow</th><td>4</td><td>×10 k</td><td>see notes</td></tr>
+        <tr><th scope="row"><i style="background:#16a34a"></i>Green</th><td>5</td><td>×100 k</td><td>±0.5 % (D)</td></tr>
+        <tr><th scope="row"><i style="background:#2563eb"></i>Blue</th><td>6</td><td>×1 M</td><td>±0.25 % (C)</td></tr>
+        <tr><th scope="row"><i style="background:#7c3aed"></i>Violet</th><td>7</td><td>×10 M</td><td>±0.1 % (B)</td></tr>
+        <tr><th scope="row"><i style="background:#9ca3af"></i>Grey</th><td>8</td><td>×100 M</td><td>see notes</td></tr>
+        <tr><th scope="row"><i style="background:#fff"></i>White</th><td>9</td><td>×1 G</td><td></td></tr>
+        <tr><th scope="row"><i style="background:#d4a017"></i>Gold</th><td></td><td>×0.1</td><td>±5 % (J)</td></tr>
+        <tr><th scope="row"><i style="background:#c0c0c0"></i>Silver</th><td></td><td>×0.01</td><td>±10 % (K)</td></tr>
+        <tr><th scope="row"><i class="rs-none"></i>No band</th><td></td><td></td><td>±20 % (M)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Check the tool with the example from the colour code reference: red, violet, green, gold reads 2, 7, ×100 000, which is 2 700 000 Ω or 2.7 MΩ at ±5 %. A single black band marks a zero ohm link.</p>
+
+  <h2 id="divider">Picking divider resistors for a 12 V to 3.3 V sense line</h2>
+  <div class="example"><div class="label">Worked example</div>
+    <dl>
+      <dt>Given</dt><dd>A 12 V rail must be scaled to about 3.3 V for an ADC input. The bottom resistor R2 is 10 kΩ, a value found in every series.</dd>
+      <dt>Find</dt><dd>The top resistor R1 from E24, E96 and E192, and the output each gives.</dd>
+      <dt>Assumptions</dt><dd>The ADC input draws no current. Nominal values first, then the worst case with both resistors at opposite tolerance limits.</dd>
+      <dt>Solution</dt><dd>Vout = Vin × R2 / (R1 + R2), so R1 = R2 × (Vin / Vout − 1) = 10 × (12 / 3.3 − 1) = 26.36 kΩ.<br />
+        E24: 27 kΩ (+2.41 %). Vout = 12 × 10 / 37 = 3.243 V.<br />
+        E96: 26.1 kΩ (−1.00 %). Vout = 12 × 10 / 36.1 = 3.324 V.<br />
+        E192: 26.4 kΩ (+0.14 %). Vout = 12 × 10 / 36.4 = 3.297 V.<br />
+        Worst case E24 at ±5 %: R1 = 25.65 kΩ with R2 = 10.5 kΩ gives 3.486 V; R1 = 28.35 kΩ with R2 = 9.5 kΩ gives 3.012 V.<br />
+        Worst case E96 at ±1 %: 3.276 V to 3.372 V. E192 at ±0.5 %: 3.273 V to 3.321 V.</dd>
+      <dt>Answer</dt><dd>E24 gives 3.24 V nominal but can reach 3.49 V. A 1 % E96 pair (26.1 kΩ and 10 kΩ) keeps the output between 3.28 V and 3.37 V.</dd>
+      <dt>Limitations</dt><dd>If the ADC's absolute maximum is 3.3 V, none of these pairs leaves margin at the top; aim lower or add clamping. Temperature drift and ADC input current are ignored.</dd>
+    </dl>
+  </div>
+  <p>Type 26.36 kΩ into the finder above and you get the same three choices. For the circuit laws behind the divider, see <a href="/electrical-engineering/ohms-law-kirchhoffs-laws/">Ohm's law and Kirchhoff's laws</a>.</p>
+
+  <h2 id="disagree">Where the sources differ</h2>
+  <details class="zmore" open><summary>Grey as a tolerance band</summary><div class="zmore-b">
+    <p>Wikipedia's colour code table gives grey as ±0.01 % (letter L, with A in brackets). TT Electronics TN004 gives grey as 0.05 % with letter A. Orange (±0.05 %) and yellow (±0.02 %) appear only in the Wikipedia table. The tool above leaves these three colours out of the tolerance list; check the maker's data sheet for any part marked with them.</p>
+  </div></details>
+  <details class="zmore"><summary>Band count and tolerance</summary><div class="zmore-b">
+    <p>TN004 shows 5 band parts (three digits, multiplier, tolerance), 4 band parts with two digits and a tolerance band, and 4 band parts with three digits and no tolerance band. So four bands do not always mean two digits. If one end band is set apart from the rest, that is the tolerance band.</p>
+  </div></details>
+  <details class="zmore"><summary>Tolerance per series</summary><div class="zmore-b">
+    <p>The tolerances in the table are the usual market tolerances listed for each series. The series is a list of preferred values, not a tolerance rating: the table shows the tolerance each series was built for, and E192 values are also used for 0.25 % and 0.1 % parts. Always read the tolerance off the part or data sheet.</p>
+  </div></details>
+  <p>For more tables in this section, go to the <a href="/engineering-data/">Engineering Data hub</a>, or size the cables feeding your board with the <a href="/engineering-data/copper-cable-current-rating-table/">copper cable current rating table</a>.</p>
+
+  <script type="application/json" id="rs-data" set:html={JSON.stringify(series)}></script>
+</Content>
+
+<style is:global>
+  .rs-bar { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0; }
+  .rs-bar label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; flex: 1 1 150px; min-width: 0; }
+  .rs-bar input, .rs-bar select { font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid var(--ze-line); border-radius: 8px; background: #fff; min-width: 0; max-width: 100%; }
+  .rs-cap, .rs-note { font-size: 14px; color: #475569; }
+  .rs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; margin: 8px 0 16px; }
+  .rs-cell { border: 1px solid var(--ze-line); border-radius: 6px; padding: 6px 8px; text-align: center; font-variant-numeric: tabular-nums; font-size: 14px; background: #fff; }
+  .rs-cell.rs-hit { background: #fef3c7; border-color: #d97706; font-weight: 700; }
+  .rs-cell.rs-dim { opacity: 0.35; }
+  .rs-tol, .rs-nf, .rs-ctab { font-size: 14px; font-variant-numeric: tabular-nums; }
+  .rs-nf td, .rs-nf th { white-space: nowrap; }
+  .rs-nf td.rs-best { font-weight: 800; color: var(--ze-navy); }
+  .rs-ctab th[scope="row"] { white-space: nowrap; }
+  .rs-ctab i { display: inline-block; width: 14px; height: 14px; border: 1px solid #64748b; border-radius: 3px; margin-right: 8px; vertical-align: -2px; }
+  .rs-ctab i.rs-none { background: repeating-linear-gradient(45deg, #fff, #fff 3px, #cbd5e1 3px, #cbd5e1 5px); }
+  .rs-tool { border: 1px solid var(--ze-line); border-left: 4px solid var(--ze-navy); border-radius: 8px; padding: 12px 16px; background: #f8fafc; margin: 12px 0; }
+  .rs-tool #cc-svg { width: 100%; max-width: 420px; display: block; margin: 6px auto; }
+  .rs-out { border-top: 1px solid var(--ze-line); padding-top: 10px; font-size: 15px; }
+  .rs-out p { margin: 4px 0; }
+  .rs-out .rs-big { font-size: 22px; font-weight: 800; color: var(--ze-navy); }
+  .rs-out .rs-warn { color: #b45309; font-weight: 600; }
+  .rs-fig { overflow-x: auto; }
+  @media (max-width: 640px) { .rs-fig svg { min-width: 600px; } }
+  .rs-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 12px 0; }
+  .rs-cards div { border: 1px solid var(--ze-line); border-radius: 10px; padding: 10px 12px; background: #fff; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+  .rs-cards b { color: var(--ze-navy); font-size: 15px; }
+</style>
+
+<script>
+  const S: Record<string, string[]> = JSON.parse(document.getElementById('rs-data')!.textContent!);
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const TOL: Record<string, string> = { '3': '40 %', '6': '20 %', '12': '10 %', '24': '5 %', '48': '2 %', '96': '1 %', '192': '0.5 %' };
+  const SER = ['3', '6', '12', '24', '48', '96', '192'];
+  const fmt = (ohm: number) => {
+    const r = (x: number) => String(parseFloat(x.toPrecision(3)));
+    if (ohm >= 1e9) return r(ohm / 1e9) + ' GΩ';
+    if (ohm >= 1e6) return r(ohm / 1e6) + ' MΩ';
+    if (ohm >= 1e3) return r(ohm / 1e3) + ' kΩ';
+    return r(ohm) + ' Ω';
+  };
+
+  // table
+  const ser = $<HTMLSelectElement>('rs-ser'), dec = $<HTMLSelectElement>('rs-dec'), q = $<HTMLInputElement>('rs-q');
+  const table = () => {
+    const d = Number(dec.value), list = S[ser.value];
+    const qs = q.value.trim().replace(',', '.');
+    const cells = list.map((v) => {
+      const txt = fmt(parseFloat(v) * 10 ** d);
+      const digits = txt.replace(/[^0-9]/g, '').replace(/^0+/, '');
+      const hit = qs !== '' && (txt.startsWith(qs) || digits.startsWith(qs.replace(/[^0-9]/g, '').replace(/^0+/, '') || '#'));
+      return `<span class="rs-cell${qs === '' ? '' : hit ? ' rs-hit' : ' rs-dim'}">${txt}</span>`;
+    });
+    $('rs-grid').innerHTML = cells.join('');
+    $('rs-cap').textContent = `E${ser.value}, ${list.length} values, market tolerance ${TOL[ser.value]}`;
+  };
+  [ser, dec].forEach((e) => e.addEventListener('change', table));
+  q.addEventListener('input', table);
+
+  // nearest value finder
+  const nv = $<HTMLInputElement>('nf-v'), nu = $<HTMLSelectElement>('nf-u');
+  const near = (x: number, n: string) => {
+    const e = Math.floor(Math.log10(x));
+    const cand: number[] = [];
+    for (const k of [e - 1, e, e + 1]) for (const v of S[n]) cand.push(parseFloat(v) * 10 ** k);
+    cand.sort((a, b) => a - b);
+    let lo = cand[0], hi = cand[cand.length - 1];
+    for (const c of cand) { if (c <= x * (1 + 1e-12)) lo = c; }
+    for (let i = cand.length - 1; i >= 0; i--) { if (cand[i] >= x * (1 - 1e-12)) hi = cand[i]; }
+    const best = Math.abs(lo - x) / x <= Math.abs(hi - x) / x ? lo : hi;
+    return { lo, hi, best, err: ((best - x) / x) * 100 };
+  };
+  const finder = () => {
+    const x = parseFloat(nv.value) * Number(nu.value);
+    const body = $('nf-body');
+    if (!(x > 0) || !isFinite(x)) { body.innerHTML = '<tr><td colspan="5">Enter a resistance above zero.</td></tr>'; return; }
+    body.innerHTML = SER.map((n) => {
+      const r = near(x, n);
+      const exact = Math.abs(r.err) < 1e-9;
+      return `<tr><th scope="row">E${n}</th><td>${fmt(r.lo)}</td><td>${fmt(r.hi)}</td><td class="rs-best">${fmt(r.best)}</td><td>${exact ? 'exact' : (r.err > 0 ? '+' : '') + r.err.toFixed(2) + ' %'}</td></tr>`;
+    }).join('');
+  };
+  [nv].forEach((e) => e.addEventListener('input', finder));
+  nu.addEventListener('change', finder);
+
+  // colour code
+  const COL = [
+    { n: 'Black', c: '#000000' }, { n: 'Brown', c: '#7c3f00' }, { n: 'Red', c: '#dc2626' }, { n: 'Orange', c: '#f97316' }, { n: 'Yellow', c: '#facc15' },
+    { n: 'Green', c: '#16a34a' }, { n: 'Blue', c: '#2563eb' }, { n: 'Violet', c: '#7c3aed' }, { n: 'Grey', c: '#9ca3af' }, { n: 'White', c: '#ffffff' },
+  ];
+  const MUL = [...COL.map((c, i) => ({ ...c, m: 10 ** i })), { n: 'Gold', c: '#d4a017', m: 0.1 }, { n: 'Silver', c: '#c0c0c0', m: 0.01 }];
+  const TB = [
+    { n: 'Brown', c: '#7c3f00', t: '±1 %' }, { n: 'Red', c: '#dc2626', t: '±2 %' }, { n: 'Green', c: '#16a34a', t: '±0.5 %' }, { n: 'Blue', c: '#2563eb', t: '±0.25 %' },
+    { n: 'Violet', c: '#7c3aed', t: '±0.1 %' }, { n: 'Gold', c: '#d4a017', t: '±5 %' }, { n: 'Silver', c: '#c0c0c0', t: '±10 %' }, { n: 'None', c: '', t: '±20 %' },
+  ];
+  const ccn = $<HTMLSelectElement>('cc-n'), ccset = $<HTMLInputElement>('cc-set');
+  let state = { d: [4, 7, 0], m: 2, t: 5 };
+  const sel = (id: string, label: string, opts: { n: string }[], v: number) =>
+    `<label>${label}<select id="${id}">${opts.map((o, i) => `<option value="${i}"${i === v ? ' selected' : ''}>${o.n}</option>`).join('')}</select></label>`;
+  const build = () => {
+    const n = Number(ccn.value), nd = n - 2;
+    let h = '';
+    for (let i = 0; i < nd; i++) h += sel('cc-d' + i, `Digit ${i + 1}`, COL, state.d[i]);
+    h += sel('cc-m', 'Multiplier', MUL, state.m) + sel('cc-t', 'Tolerance', TB, state.t);
+    $('cc-sel').innerHTML = h;
+    for (let i = 0; i < nd; i++) $<HTMLSelectElement>('cc-d' + i).addEventListener('change', (e) => { state.d[i] = Number((e.target as HTMLSelectElement).value); draw(); });
+    $<HTMLSelectElement>('cc-m').addEventListener('change', (e) => { state.m = Number((e.target as HTMLSelectElement).value); draw(); });
+    $<HTMLSelectElement>('cc-t').addEventListener('change', (e) => { state.t = Number((e.target as HTMLSelectElement).value); draw(); });
+    draw();
+  };
+  const inSeries = (ohm: number) => {
+    const out: string[] = [];
+    for (const n of SER) {
+      for (const v of S[n]) {
+        const ratio = ohm / parseFloat(v), k = Math.round(Math.log10(ratio));
+        if (Math.abs(ratio / 10 ** k - 1) < 1e-9) { out.push('E' + n); break; }
+      }
+    }
+    return out;
+  };
+  const draw = () => {
+    const nd = Number(ccn.value) - 2;
+    const digits = state.d.slice(0, nd);
+    const sig = Number(digits.join(''));
+    const ohm = sig * MUL[state.m].m;
+    const val = Number(ohm.toPrecision(12));
+    const bands = [...digits.map((d) => COL[d].c), MUL[state.m].c];
+    const tb = TB[state.t];
+    let svg = '<line x1="0" y1="45" x2="420" y2="45" stroke="#64748b" stroke-width="4"/>';
+    svg += '<rect x="80" y="18" width="260" height="54" rx="22" fill="#e7d3a8" stroke="#8b6d3d" stroke-width="2"/>';
+    const xs = nd === 2 ? [118, 146, 174] : [112, 136, 160, 184];
+    bands.forEach((c, i) => { svg += `<rect x="${xs[i]}" y="18" width="14" height="54" fill="${c}" stroke="#334155" stroke-width="0.8"/>`; });
+    if (tb.c) svg += `<rect x="286" y="18" width="14" height="54" fill="${tb.c}" stroke="#334155" stroke-width="0.8"/>`;
+    $('cc-svg').innerHTML = svg;
+    const ser = val > 0 ? inSeries(val) : [];
+    const lead = digits[0] === 0 && val !== 0 ? '<p class="rs-warn">The first digit is black (0). Check which end you are reading from.</p>' : '';
+    $('cc-out').innerHTML = `<p>${digits.join(', ')} × ${MUL[state.m].m >= 1 ? MUL[state.m].m.toLocaleString('en-US') : MUL[state.m].m} = <span class="rs-big">${val === 0 ? '0 Ω' : fmt(val)}</span> ${tb.t}</p>
+      <p>${val.toLocaleString('en-US', { maximumFractionDigits: 3 })} Ω. ${ser.length ? 'Standard value in ' + ser.join(', ') + '.' : 'Not a value in any E series on this page.'}</p>${lead}`;
+  };
+  const encode = () => {
+    const x = parseFloat(ccset.value);
+    if (!(x > 0)) return;
+    const nd = Number(ccn.value) - 2;
+    const e = Math.floor(Math.log10(x)) - (nd - 1);
+    const mIdx = MUL.findIndex((m) => Math.abs(Math.log10(m.m) - e) < 1e-9);
+    const sig = Math.round(x / 10 ** e);
+    if (mIdx < 0 || sig >= 10 ** nd) { $('cc-out').innerHTML = '<p class="rs-warn">That value is outside the range the colour code can show with this many bands.</p>'; return; }
+    const ds = String(sig).padStart(nd, '0').split('').map(Number);
+    state.d = [...ds, 0, 0].slice(0, 3);
+    state.m = mIdx;
+    build();
+    if (Math.abs(sig * 10 ** e - x) / x > 1e-9) $('cc-out').innerHTML += `<p class="rs-warn">${fmt(x)} needs more than ${nd} significant digits, so it was rounded to ${fmt(sig * 10 ** e)}.</p>`;
+  };
+  const current = () => Number((Number(state.d.slice(0, Number(ccn.dataset.prev || '4') - 2).join('')) * MUL[state.m].m).toPrecision(12));
+  ccn.dataset.prev = ccn.value;
+  ccn.addEventListener('change', () => { const v = current(); ccn.dataset.prev = ccn.value; if (v > 0) { ccset.value = String(v); encode(); } else build(); });
+  ccset.addEventListener('input', encode);
+
+  table(); finder(); build();
+</script>
