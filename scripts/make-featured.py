@@ -155,7 +155,7 @@ files = args or sorted(glob.glob(os.path.join(ROOT, 'src/content/articles/*/*.md
 for f in files:
     s = open(f).read()
     fm = s.split('---', 2)[1]
-    slug = os.path.basename(f)[:-4]
+    slug = os.path.splitext(os.path.basename(f))[0]
     if os.path.exists(f'{OUT}/{slug}.webp') and not force and 'image:' in fm:
         continue
     title = re.search(r'^title: "(.*)"$', fm, re.M).group(1)
