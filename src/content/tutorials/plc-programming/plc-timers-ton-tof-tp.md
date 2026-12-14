@@ -9,6 +9,7 @@ series: plc-programming
 order: 4
 difficulty: beginner
 focusKeyword: "PLC timers"
+image: { src: /images/featured/plc-timers-ton-tof-tp.webp, alt: "PLC Timers: TON, TOF and TP on a Real Conveyor: featured diagram" }
 tags: [plc, plc-timers, ton, tof, tp, ladder-logic, plc-basics]
 references:
   - text: "IEC 61131-3:2013 Programmable controllers, Part 3: Programming languages"

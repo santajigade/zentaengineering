@@ -9,6 +9,7 @@ series: plc-programming
 order: 2
 difficulty: beginner
 focusKeyword: "PLC inputs and outputs"
+image: { src: /images/featured/plc-inputs-and-outputs.webp, alt: "PLC Inputs and Outputs: Digital and Analog I/O Explained: featured diagram" }
 tags: [plc, plc-io, analog-input, digital-input, 4-20-ma, plc-basics]
 faq:
   - q: "Can I connect a 2-wire proximity sensor to any 24 V DC PLC input?"

@@ -9,6 +9,7 @@ series: plc-programming
 order: 1
 difficulty: beginner
 focusKeyword: "what is a PLC"
+image: { src: /images/featured/what-is-a-plc.webp, alt: "What Is a PLC? Parts and the Scan Cycle Explained: featured diagram" }
 tags: [plc, scan-cycle, iec-61131-3, plc-basics, industrial-automation]
 faq:
   - q: "Can a PLC miss an input signal?"

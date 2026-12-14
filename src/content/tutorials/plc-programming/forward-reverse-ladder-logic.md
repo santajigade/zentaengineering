@@ -9,6 +9,7 @@ series: plc-programming
 order: 3
 difficulty: beginner
 focusKeyword: "forward reverse ladder logic"
+image: { src: /images/featured/forward-reverse-ladder-logic.webp, alt: "Forward and Reverse Ladder Logic: Your First Interlock: featured diagram" }
 tags: [plc, ladder-logic, interlock, motor-control, seal-in, plc-basics]
 references:
   - text: "IEC 61131-3:2013 Programmable controllers, Part 3: Programming languages"
