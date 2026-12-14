@@ -3,7 +3,7 @@ title: "PLC Hardware Selection: CPU, I/O Modules and Power Supply"
 description: "PLC hardware selection step by step: I/O count, digital and analog modules, CPU sizing, communication, power supply, environment, spares and a worked example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-14
 discipline: automation-robotics
 subcategory: plc
 focusKeyword: "PLC hardware selection"
@@ -17,13 +17,6 @@ quickFacts:
   - ["Power supply margin", "20 to 30 percent"]
   - ["Analog resolution", "12 to 16 bits"]
 tags: [plc, io-modules, plc-cpu, power-supply, industrial-automation]
-faq:
-  - q: "How much spare I/O should be allowed when selecting a PLC?"
-    a: "A common practice is to allow 10 to 20 percent spare installed I/O, plus spare slots or space for future modules. Project specifications often state the exact figure. Spare capacity avoids costly panel changes when small additions are made during commissioning or later."
-  - q: "What is the difference between sinking and sourcing inputs?"
-    a: "They describe the direction of current. A sourcing device supplies current to the load (PNP sensors are sourcing), while a sinking device provides the path to 0 V (NPN sensors are sinking). A sourcing sensor must be wired to a sinking input card and vice versa, so the sensor type decides which input module is suitable."
-  - q: "Should I choose a compact or a modular PLC?"
-    a: "Compact PLCs with built-in I/O suit small machines with a fixed, modest I/O count. Modular PLCs, with a separate CPU and plug-in modules on a rack or rail, suit larger systems, mixed signal types, remote I/O and plants that will grow. The cost per I/O point usually favours modular systems as size increases."
 references:
   - text: "IEC 61131-2:2017 Programmable controllers, Part 2: Equipment requirements and tests"
   - text: "IEC 61131-3:2013 Programmable controllers, Part 3: Programming languages"
@@ -39,9 +32,9 @@ import QA from '../../../components/v2/QA.astro';
 import Cards from '../../../components/v2/Cards.astro';
 import Tabs from '../../../components/Tabs.astro';
 
-Inside most machine control panels you will find a programmable logic controller (PLC), an industrial computer that reads sensors, runs a program and drives actuators. **PLC hardware selection** is one of the first decisions in an automation project. Mistakes are expensive, because an undersized CPU, the wrong input type or a missing port can force a redesign of panels and wiring.
+Open most machine control panels and you find a programmable logic controller (PLC), an industrial computer that reads sensors, runs a program and drives actuators. **PLC hardware selection** is one of the first decisions in an automation project. Mistakes are expensive: an undersized CPU, the wrong input type or a missing port can force a panel and wiring redesign.
 
-In this article we follow a structured selection method in five steps, from the I/O list to the environment. You will count the modules for a real pump station and finish with the checks to make before ordering.
+Here we work through it in the order a project really goes: I/O list, modules, CPU, power and environment. You will count the modules for a pump station and finish with the checks to make before ordering.
 
 <Featured src="/images/featured/plc-hardware-selection.webp" alt="PLC Hardware Selection: CPU, I/O Modules and Power Supply: featured diagram" />
 
@@ -59,7 +52,7 @@ In this article we follow a structured selection method in five steps, from the 
 
 <ArticleVideo slug="plc-hardware-selection" title="How PLC hardware selection works" uploadDate="2026-11-24" />
 
-## Parts of a PLC system
+## What sits on the rack
 
 <figure class="anim">
 <svg width="580" height="250" viewBox="0 0 580 250" fill="none" role="img" aria-label="Modular PLC on a rack: power supply module, CPU module with communication ports, digital input, digital output, analog input and analog output modules, connected to field sensors and actuators below and to an HMI or SCADA network above">
@@ -81,15 +74,17 @@ In this article we follow a structured selection method in five steps, from the 
 </figure>
 
 <Cards items={[
-  { icon: '', title: 'Power supply module (PSU)', text: 'Converts mains to the internal bus voltage and often supplies 24 V DC for field devices.' },
+  { icon: '', title: 'Power supply module (PSU)', text: 'Feeds the internal bus and often 24 V DC field devices.' },
   { icon: '', title: 'CPU (processor module)', text: 'Runs the program, stores data and handles communication.' },
   { icon: '', title: 'I/O modules', text: 'Digital inputs and outputs, analog inputs and outputs, and special modules such as high speed counters, motion and weighing.' },
   { icon: '', title: 'Rack, backplane or DIN rail bus', text: 'Connects modules to the CPU.' },
   { icon: '', title: 'Communication modules', text: 'Ethernet based networks, PROFIBUS, Modbus serial, IO-Link masters and others.' },
-  { icon: '', title: 'Remote I/O', text: 'I/O stations placed near the process, linked to the CPU by a network, cutting field cabling.' },
+  { icon: '', title: 'Remote I/O', text: 'I/O stations near the process, networked to the CPU, cutting field cabling.' },
 ]} />
 
-## Step 1: Build the I/O list
+A compact PLC has its I/O built in and suits a small machine with a fixed, modest I/O count. A modular PLC, with a separate CPU and plug-in modules on a rack or rail, suits larger systems, mixed signals, remote I/O and plants that will grow; its cost per I/O point usually wins as size grows.
+
+## PLC hardware selection starts with the field device list
 
 List every field device with its tag, signal type and range. The basic signal categories are explained in [AI, AO, DI and DO signals](https://www.instrumentationblog.in/signals-in-instrumentation-ai-ao-di-do/) on InstrumentationBlog.in.
 
@@ -98,13 +93,13 @@ List every field device with its tag, signal type and range. The basic signal ca
 - **Analog inputs (AI):** 4 to 20 mA transmitters, 0 to 10 V signals, RTDs, thermocouples, load cells.
 - **Analog outputs (AO):** control valve positioners, variable frequency drive speed references.
 
-Group the totals by type and voltage, then add spare capacity, typically 10 to 20 percent, plus empty slots for growth.
+Group the totals by type and voltage, then add spare capacity, typically 10 to 20 percent, plus empty slots for growth. Specifications often fix the figure; the spare saves panel changes when additions turn up in commissioning.
 
-## Step 2: Choose I/O module types
+### Matching each signal to a module
 
 <Tabs><div data-tab="Digital inputs">
 
-**Digital inputs:** match the voltage (24 V DC is most common, 120 or 230 V AC in some plants), the sensor wiring (sinking or sourcing to suit PNP or NPN sensors) and the response time. High speed counters or encoder inputs are needed for fast pulses.
+**Digital inputs:** match the voltage (24 V DC is most common, 120 or 230 V AC in some plants), the sensor wiring (a PNP sensor sources current and needs a sinking card; an NPN sensor sinks it and needs a sourcing card) and the response time. High speed counters or encoder inputs are needed for fast pulses.
 
 </div><div data-tab="Digital outputs">
 
@@ -128,24 +123,7 @@ Check the current rating per point and per common group, and whether outputs are
 
 </div></Tabs>
 
-## Step 3: Size the CPU
-
-- **Program and data memory:** estimate from the I/O count and the complexity of logic, PID loops, recipes and data logging, with generous spare.
-- **Scan time and speed:** fast machines need short, deterministic scan times; process plants are usually less demanding.
-- **Functions:** PID, motion control, safety, high speed counting, math and data handling.
-- **Communication:** number and type of ports for HMI, SCADA, drives, remote I/O and other PLCs. Ethernet based protocols are now standard; Modbus remains widely used, as explained in [Modbus RTU vs Modbus TCP](/automation-robotics/modbus-rtu-vs-tcp/).
-- **Programming:** support for IEC 61131-3 languages and the software licence costs.
-- **Redundancy:** hot standby CPUs and redundant networks for critical processes.
-
-## Step 4: Size the power supply
-
-Add the backplane current of the CPU and every module, then add the 24 V DC current drawn by sensors, transmitters and output loads if they are fed from the same supply.
-
-Select a supply with margin, commonly 20 to 30 percent, and consider separate supplies for field devices so that a field short circuit does not stop the CPU. Redundant supplies with diode or decoupling modules are used where downtime is costly.
-
-## Step 5: Environment and certification
-
-Check operating temperature, humidity, vibration and electrical noise against the module specifications and IEC 61131-2. Hazardous areas may need intrinsically safe barriers or certified remote I/O. Marine, railway and safety applications need specific approvals. Panel heat load, enclosure rating and cooling must also be checked.
+### Counting modules for a pump station
 
 <Example>
 <dl>
@@ -171,26 +149,43 @@ Once installed, each analog input must be scaled from raw counts to engineering 
 
 <Calculator path="engineering/plc-analog-scaling" title="PLC Analog Scaling Calculator" />
 
-## PLC hardware selection: final checks before ordering
+## The CPU: memory, scan time and ports
+
+- **Memory:** estimate from the I/O count and the complexity of logic, PID loops, recipes and data logging, with generous spare.
+- **Scan time and speed:** fast machines need short, deterministic scan times; process plants are usually less demanding.
+- **Functions:** PID, motion control, safety, high speed counting, math and data handling.
+- **Communication:** number and type of ports for HMI, SCADA, drives, remote I/O and other PLCs. Ethernet based protocols are now standard; Modbus remains widely used, as explained in [Modbus RTU vs Modbus TCP](/automation-robotics/modbus-rtu-vs-tcp/).
+- **Programming:** support for IEC 61131-3 languages and the software licence costs.
+- **Redundancy:** hot standby CPUs and redundant networks for critical processes.
+
+## Power, heat and the room the PLC lives in
+
+Add the backplane current of the CPU and every module, plus the 24 V DC drawn by sensors, transmitters and output loads on the same supply.
+
+Give it a margin, commonly 20 to 30 percent, and consider a separate field supply so a field short circuit does not stop the CPU. Redundant supplies with diode or decoupling modules are used where downtime is costly.
+
+Check temperature, humidity, vibration and electrical noise against the module data and IEC 61131-2. Hazardous areas may need intrinsically safe barriers or certified remote I/O. Marine, railway and safety applications need specific approvals. Check panel heat load, enclosure rating and cooling too.
+
+## Before the purchase order goes out
 
 <div class="v2-do">
 
-- **Field devices:** confirm all field device types and voltages with the instrument and electrical lists.
-- **Panel:** check panel space, heat dissipation and cable entry for the chosen modules.
-- **One family:** standardise on one product family across the plant to reduce spares and training.
+- **Field devices:** confirm types and voltages against the instrument and electrical lists.
+- **Panel:** space, heat dissipation and cable entry.
+- **One family:** one product family across the plant means fewer spares and less training.
 - **Lifecycle status:** avoid products near end of life.
 - **Spares:** order at least one of each module type and a spare CPU for critical systems.
 
 </div>
 
-## PLC hardware selection interview and viva questions
+### Questions an interviewer asks about PLC hardware
 
 <QA items={[
-  {"q": "What is the first step in PLC hardware selection?", "a": "Build the I/O list: every field device with its tag, signal type and range, grouped by type and voltage. Spare capacity of 10 to 20 percent is then added before modules are chosen."},
-  {"q": "When would you choose a transistor output instead of a relay output?", "a": "For DC loads such as 24 V solenoids and for fast pulses, because transistor outputs are fast and have long life. Relay outputs suit mixed AC or DC voltages but have limited switching life and speed."},
-  {"q": "Which sensor type needs a sinking input module?", "a": "A PNP sensor is sourcing, so it must be wired to a sinking input card. An NPN sensor is sinking and needs a sourcing input card."},
-  {"q": "How is the PLC power supply sized?", "a": "Add the backplane current of the CPU and all modules, plus any 24 V DC field loads fed from the same supply, then select a unit with about 20 to 30 percent margin."},
-  {"q": "Why are separate power supplies often used for field devices?", "a": "So that a short circuit in field wiring does not pull down the supply feeding the CPU and stop the whole controller."},
+  {"q": "What is the first step in PLC hardware selection?", "a": "Build the I/O list with every field device, its tag, signal type and range, then add 10 to 20 percent spare."},
+  {"q": "When would you choose a transistor output instead of a relay output?", "a": "For DC loads such as 24 V solenoids and for fast pulses. Transistors are fast and long lived; relays suit mixed voltages but wear."},
+  {"q": "Which sensor type needs a sinking input module?", "a": "A PNP (sourcing) sensor. An NPN sensor needs a sourcing card."},
+  {"q": "How is the PLC power supply sized?", "a": "Backplane current of every module plus 24 V field loads on the same supply, then 20 to 30 percent margin."},
+  {"q": "Why are separate power supplies often used for field devices?", "a": "So a field wiring short cannot stop the CPU."},
 ]} />
 
 The PLC is usually supervised by an HMI or a [SCADA system](/automation-robotics/scada-system-architecture/), while large continuous processes may use a [DCS](/automation-robotics/dcs-architecture/) instead. The electronics inside the CPU are related to a [microcontroller](/electronics-engineering/microcontroller-vs-microprocessor/).

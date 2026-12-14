@@ -3,7 +3,7 @@ title: "Servo Motor vs Stepper Motor: Differences Explained"
 description: "Servo motor vs stepper motor compared: how each works, open and closed loop control, torque and speed, accuracy, cost and how to choose for an application."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-14
 discipline: automation-robotics
 subcategory: motion-control
 focusKeyword: "servo motor vs stepper motor"
@@ -17,13 +17,6 @@ quickFacts:
   - ["Servo peak torque", "2 to 3 times rated"]
   - ["Servo speed", "Often 3000 to 6000 rpm"]
 tags: [servo-motor, stepper-motor, motion-control, encoder, microstepping]
-faq:
-  - q: "Why do stepper motors lose steps?"
-    a: "A stepper in open loop assumes it moved every time it received a pulse. If the load torque or the acceleration demand exceeds the torque the motor can produce at that speed, the rotor slips behind the field and steps are missed without the controller knowing. Proper sizing, gentler acceleration or closed loop steppers prevent it."
-  - q: "Can a servo motor hold position at standstill?"
-    a: "Yes. The servo drive continuously corrects any position error using encoder feedback, so it holds position actively. When power is removed it cannot, so vertical axes use a holding brake."
-  - q: "What is microstepping?"
-    a: "Microstepping divides each full step into smaller increments by driving the two phase currents with sine and cosine shaped values. It gives smoother motion and less resonance. It increases resolution, but the actual positional accuracy of each microstep is lower than the resolution suggests, especially under load."
 references:
   - text: "T. Kenjo and A. Sugawara, Stepping Motors and Their Microprocessor Controls, 2nd ed., Oxford University Press"
   - text: "G. Ellis, Control System Design Guide, 4th ed., Butterworth-Heinemann"
@@ -41,7 +34,7 @@ import Tabs from '../../../components/Tabs.astro';
 
 Look inside a 3D printer, a CNC machine or a pick and place system and you will find precise motion axes. Two motor technologies dominate small and medium axes, so the **servo motor vs stepper motor** choice comes up on almost every design. It affects machine speed, accuracy, reliability and cost.
 
-In this article we see how each motor works, compare them side by side, and work out the power and pulse rate for two real axes. You will finish with clear rules for choosing and sizing either one.
+We look at how each motor works, compare them side by side, and work out the power and pulse rate for two real axes. You will finish with clear rules for choosing and sizing either one.
 
 <Featured src="/images/featured/servo-vs-stepper-motor.webp" alt="Servo Motor vs Stepper Motor: Differences Explained: featured diagram" />
 
@@ -58,27 +51,27 @@ In this article we see how each motor works, compare them side by side, and work
 
 <ArticleVideo slug="servo-vs-stepper-motor" title="Servo motor vs stepper motor: how each one works" uploadDate="2026-11-25" />
 
-## How a stepper motor works
+## Counting pulses: what happens inside a stepper
 
 A stepper motor has a toothed rotor (permanent magnet or hybrid) and a stator with several windings. The driver energises the windings in sequence; each change pulls the rotor to the next stable position, one step.
 
 A typical hybrid stepper has 200 full steps per revolution (1.8° per step). Speed is set by the pulse frequency, and position by counting pulses, so no feedback is needed in basic systems.
 
-**Microstepping** drivers control the phase currents in finer increments, for example 16 microsteps per full step, which smooths motion and reduces resonance.
+**Microstepping** drivers shape the two phase currents as sine and cosine values in finer increments, for example 16 microsteps per full step, which smooths motion and reduces resonance.
 
 Key characteristics:
 
 - **High torque at low speed** and strong **holding torque** at standstill.
 - **Torque falls as speed rises,** because winding inductance limits how fast current can build up at each step.
-- **Open loop:** if the load demands more torque than available, the motor **loses steps** and the controller does not know.
+- **Open loop:** if load torque or acceleration demands more than the motor gives at that speed, it **loses steps** and the controller does not know. Proper sizing, gentler ramps or a closed loop stepper prevent it.
 - **Resonance** at certain speeds can cause vibration and step loss.
 - Draws current even when stationary, so runs warm.
 
-## How a servo motor works
+## Closing the loop: what a servo drive adds
 
 An industrial servo system has three parts: a motor (usually a permanent magnet synchronous AC motor), a **feedback device** (encoder or resolver) and a **servo drive**. The drive compares the commanded position and speed with the feedback and adjusts motor current in nested control loops: current (torque), velocity and position.
 
-Any error, from load changes or disturbances, is corrected within milliseconds.
+Errors from load changes or disturbances are corrected within milliseconds.
 
 <figure class="anim">
 <svg width="580" height="260" viewBox="0 0 580 260" fill="none" role="img" aria-label="Top: open loop stepper system where a controller sends step and direction pulses to a driver that powers the stepper motor with no feedback. Bottom: closed loop servo system where a controller sends a command to a servo drive that powers the motor, and an encoder on the motor feeds position back to the drive">
@@ -112,7 +105,7 @@ Key characteristics:
 - Draws current in proportion to load, so runs cooler at light load.
 - Requires **tuning** of control loop gains for the mechanical load.
 
-## Servo motor vs stepper motor: comparison
+## Servo motor vs stepper motor, feature by feature
 
 | Feature | Stepper motor | Servo motor |
 | --- | --- | --- |
@@ -127,7 +120,7 @@ Key characteristics:
 | Holding at standstill | Holding torque, current always on | Active holding; brake for vertical loads |
 | Cost | Lower | Higher |
 
-## Torque, speed and power
+## Sizing two axes: 628 W and 32 kHz
 
 The mechanical power of a motor is torque times angular speed:
 
@@ -161,7 +154,7 @@ with T in N·m, N in rpm and P in watts. Because stepper torque falls with speed
 
 Gearboxes let a smaller motor run at higher speed with more output torque, matching either motor type to the load.
 
-## Key formulas for servo and stepper motors
+The four relations used above, in one place:
 
 <div class="v2-ftable">
 
@@ -174,7 +167,20 @@ Gearboxes let a smaller motor run at higher speed with more output torque, match
 
 </div>
 
-## How to choose
+### Checks a catalogue rating will not do for you
+
+Accurate sizing prevents both overheating and wasted cost.
+
+<div class="v2-do">
+
+- Calculate the load inertia reflected to the motor, including gearbox ratio, and keep the load to motor inertia ratio within the drive maker's guidance for good stability.
+- Size for the peak torque during acceleration and the RMS torque over the duty cycle.
+- Check speed against the motor's torque speed curve, not just its rated values.
+- Add a brake for vertical axes.
+
+</div>
+
+## Which motor belongs on your axis
 
 <Tabs><div data-tab="Choose a stepper">
 
@@ -197,27 +203,14 @@ Gearboxes let a smaller motor run at higher speed with more output torque, match
 
 **Closed loop steppers** (steppers with an encoder) are a middle option: they prevent lost steps and reduce heating at modest extra cost.
 
-## Sizing tips
-
-Accurate sizing prevents both overheating and wasted cost.
-
-<div class="v2-do">
-
-- Calculate the load inertia reflected to the motor, including gearbox ratio, and keep the load to motor inertia ratio within the drive maker's guidance for good stability.
-- Size for the peak torque during acceleration and the RMS torque over the duty cycle.
-- Check speed against the motor's torque speed curve, not just its rated values.
-- Add a brake for vertical axes.
-
-</div>
-
-## Servo motor vs stepper motor interview and viva questions
+### Viva questions on steppers and servos
 
 <QA items={[
-  {"q": "Why does stepper torque fall as speed rises?", "a": "Winding inductance limits how quickly the current can build up at each step, so at higher step rates the current, and therefore the torque, is lower."},
-  {"q": "What happens when an open loop stepper is overloaded?", "a": "It loses steps: the rotor slips behind the field, and the controller does not know because there is no feedback."},
+  {"q": "Why does stepper torque fall as speed rises?", "a": "Winding inductance limits how fast current builds at each step, so at higher step rates current and torque are lower."},
+  {"q": "What happens when an open loop stepper is overloaded?", "a": "It loses steps: the rotor slips behind the field and, with no feedback, the controller never knows."},
   {"q": "What are the three nested control loops in a servo drive?", "a": "The current (torque) loop inside, the velocity loop around it and the position loop outermost, all closed using the encoder or resolver feedback."},
-  {"q": "What does microstepping improve, and what does it not?", "a": "It smooths motion and reduces resonance by driving the phase currents in finer increments, but the positional accuracy of each microstep under load is lower than the resolution suggests."},
-  {"q": "Why do vertical servo axes need a holding brake?", "a": "A servo holds position actively only while powered, so when power is removed a brake is needed to stop the load from falling."},
+  {"q": "What does microstepping improve, and what does it not?", "a": "It smooths motion and cuts resonance, but each microstep is less accurate under load than the resolution suggests."},
+  {"q": "Why do vertical servo axes need a holding brake?", "a": "A servo holds position only while powered, so a brake stops the load falling when power goes."},
 ]} />
 
 Both motors are controlled by a PLC or motion controller; see [PLC hardware selection](/automation-robotics/plc-hardware-selection/). They are core elements of every [mechatronic system](/automation-robotics/mechatronic-system-elements/). The electromagnetic principles behind them are shared with the [induction motor](/electrical-engineering/induction-motor-working-principle/), and motor nameplate data is explained in [motor nameplate details](https://www.instrumentationblog.in/motor-nameplate-details-explained/) on InstrumentationBlog.in.

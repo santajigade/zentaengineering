@@ -3,7 +3,7 @@ title: "Modbus RTU vs Modbus TCP Explained"
 description: "Modbus RTU vs Modbus TCP compared: physical layer, frame format, addressing, CRC and MBAP header, speed, distance, topology and when to use each, with examples."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-14
 discipline: automation-robotics
 subcategory: industrial-networks
 focusKeyword: "Modbus RTU vs Modbus TCP"
@@ -17,13 +17,6 @@ quickFacts:
   - ["Modbus TCP port", "502"]
   - ["RS-485 distance", "About 1200 m"]
 tags: [modbus, modbus-rtu, modbus-tcp, rs485, industrial-networks]
-faq:
-  - q: "Can Modbus RTU and Modbus TCP devices talk to each other?"
-    a: "Yes, through a Modbus gateway. The gateway receives Modbus TCP requests on Ethernet, uses the Unit Identifier to select the serial slave, sends the equivalent RTU frame on RS-485, and returns the reply as a TCP message. The function codes and data model are the same."
-  - q: "How many devices can be connected on a Modbus RTU network?"
-    a: "Modbus allows slave addresses 1 to 247. The electrical limit of a standard RS-485 segment is 32 unit loads, so more devices need repeaters or transceivers rated at a fraction of a unit load. Practical limits also come from polling time, since only one device can talk at a time."
-  - q: "What port does Modbus TCP use?"
-    a: "TCP port 502 by default. The secure variant, Modbus/TCP Security, uses TLS on port 802."
 references:
   - text: "Modbus Application Protocol Specification V1.1b3, Modbus Organization"
   - text: "Modbus over Serial Line Specification and Implementation Guide V1.02, Modbus Organization"
@@ -39,7 +32,7 @@ import Tabs from '../../../components/Tabs.astro';
 
 The meters, drives, PLCs and transmitters you meet on site, from almost every manufacturer, speak Modbus. Introduced by Modicon in 1979 for its PLCs, it is one of the oldest and most widely supported industrial protocols. **Modbus RTU vs Modbus TCP** matters because the two forms are often found in the same plant, so you need to understand both.
 
-In this article we start from the common data model, then look at the RTU serial frame and the TCP packet with its MBAP header. You will build the same request in both forms, time it on the wire, and see when to use each and how to troubleshoot them.
+We start from the common data model, then look at the RTU serial frame and the TCP packet with its MBAP header. You will build one request in both forms, time it on the wire, then see when to use each and how to troubleshoot them.
 
 <Featured src="/images/featured/modbus-rtu-vs-tcp.webp" alt="Modbus RTU vs Modbus TCP Explained: featured diagram" />
 
@@ -56,9 +49,9 @@ In this article we start from the common data model, then look at the RTU serial
 
 <ArticleVideo slug="modbus-rtu-vs-tcp" title="How Modbus RTU and TCP work" uploadDate="2026-11-24" />
 
-## The common Modbus data model
+## Four tables every Modbus device shares
 
-Both variants access the same four data tables:
+RTU and TCP read and write exactly the same four data tables:
 
 | Table | Access | Size | Typical use |
 | --- | --- | --- | --- |
@@ -69,18 +62,18 @@ Both variants access the same four data tables:
 
 Common function codes are 01 Read Coils, 02 Read Discrete Inputs, 03 Read Holding Registers, 04 Read Input Registers, 05 Write Single Coil, 06 Write Single Register, 15 Write Multiple Coils and 16 Write Multiple Registers. Values larger than 16 bits, such as 32-bit floating point numbers, use two registers, and the word order must be agreed between devices.
 
-## Modbus RTU
+## On the RS-485 line: slave address, CRC and silence
 
 Modbus RTU runs on a serial line, nearly always **RS-485** two-wire (half duplex) multidrop, sometimes RS-232 for a single device.
 
-- **Master and slave:** one master (often the PLC or SCADA) sends requests; slaves (addresses 1 to 247) reply only when addressed. Address 0 is broadcast.
+- **Master and slave:** one master (often the PLC or SCADA) sends requests; slaves (addresses 1 to 247) reply only when addressed. Address 0 is broadcast. Only one device talks at a time, so polling time also limits the device count.
 - **Frame:** slave address (1 byte), function code (1 byte), data (variable) and a **CRC-16** (2 bytes). Frames are separated by a silence of at least 3.5 character times.
 - **Character format:** 1 start bit, 8 data bits, parity or second stop bit, 1 stop bit, so 11 bits per byte.
 - **Speed:** commonly 9600 or 19200 bit/s; up to 115.2 kbit/s on short links.
 - **Distance:** RS-485 reaches up to about 1200 m at lower bit rates.
 - **Wiring:** a daisy chained twisted pair with 120 Ω termination at both ends and bias resistors; see [RS-485 termination and biasing resistors](https://www.instrumentationblog.in/rs485-termination-biasing-resistors/).
 
-## Modbus TCP
+## On Ethernet: the 7 byte MBAP header and port 502
 
 Modbus TCP wraps the Modbus request in a TCP/IP packet on Ethernet.
 
@@ -113,6 +106,8 @@ Modbus TCP wraps the Modbus request in a TCP/IP packet on Ethernet.
 <figcaption>The same request in Modbus RTU and Modbus TCP form.</figcaption>
 </figure>
 
+### Reading two registers from slave 1, both ways
+
 <Example>
 <dl>
 <dt>Given</dt><dd>A master reads 2 holding registers starting at address 0 from slave 1, over RTU at 9600 bit/s and over TCP.</dd>
@@ -131,7 +126,7 @@ Modbus TCP wraps the Modbus request in a TCP/IP packet on Ethernet.
 </dl>
 </Example>
 
-## Modbus RTU vs Modbus TCP: comparison
+## Modbus RTU vs Modbus TCP side by side
 
 | Feature | Modbus RTU | Modbus TCP |
 | --- | --- | --- |
@@ -145,7 +140,7 @@ Modbus TCP wraps the Modbus request in a TCP/IP packet on Ethernet.
 | Cost and simplicity | Very low cost, simple | Needs switches and IP configuration |
 | Diagnostics | Basic | Standard network tools, managed switches |
 
-## When to use each
+### Which one belongs in your panel
 
 <Tabs><div data-tab="Use Modbus RTU">
 
@@ -155,15 +150,15 @@ Modbus TCP wraps the Modbus request in a TCP/IP packet on Ethernet.
 
 **Use Modbus TCP** for plant wide networks, SCADA connections, many devices, faster updates and integration with IT systems.
 
-A [SCADA system](/automation-robotics/scada-system-architecture/) or [DCS](/automation-robotics/dcs-architecture/) often polls hundreds of Modbus TCP devices, and gateways connect older RTU equipment to them.
+A [SCADA system](/automation-robotics/scada-system-architecture/) or [DCS](/automation-robotics/dcs-architecture/) often polls hundreds of Modbus TCP devices, and gateways connect older RTU equipment to them. The gateway takes the TCP request, uses the Unit Identifier to pick the serial slave, sends the equivalent RTU frame on RS-485 and returns the reply as a TCP message.
 
 </div></Tabs>
 
-## Security note
+## When a Modbus link goes quiet, or stays too open
 
-Classic Modbus has no authentication or encryption: any device on the network can read or write registers. Keep Modbus networks segmented behind firewalls, restrict which hosts may connect to port 502, and use Modbus/TCP Security (TLS) where devices support it.
+Classic Modbus has no authentication or encryption: any device on the network can read or write registers. Keep Modbus networks segmented behind firewalls, restrict which hosts may connect to port 502, and use Modbus/TCP Security where devices support it. It runs over TLS on port 802.
 
-## Troubleshooting tips
+### Checks before you blame the device
 
 <Tabs><div data-tab="RTU checks">
 
@@ -191,7 +186,7 @@ Classic Modbus has no authentication or encryption: any device on the network ca
 
 The serial bit framing used by RTU is the same idea as UART communication, and choosing PLC communication ports is covered in [PLC hardware selection](/automation-robotics/plc-hardware-selection/).
 
-## Modbus RTU vs Modbus TCP interview and viva questions
+### What an examiner asks about Modbus
 
 <QA items={[
   {"q": "What is the main difference between Modbus RTU and Modbus TCP?", "a": "Both use the same data model and function codes, but RTU sends binary frames over a serial line such as RS-485 with a CRC, while TCP carries the messages inside TCP/IP packets on Ethernet with an MBAP header."},
