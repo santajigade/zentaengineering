@@ -3,7 +3,7 @@ title: "ECG Electrodes and Biopotential Measurement Basics"
 description: "Biopotential measurement basics: ECG, EEG and EMG signals, electrodes, skin interface, instrumentation amplifiers, CMRR, filtering, safety and a gain example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-15
 discipline: biomedical-engineering
 subcategory: biomedical-sensors
 focusKeyword: "biopotential measurement"
@@ -19,10 +19,6 @@ quickFacts:
   - ["Safety standard", "IEC 60601-1"]
 tags: [ecg, biopotential, electrodes, instrumentation-amplifier, biomedical-instrumentation]
 faq:
-  - q: "What is the difference between wet and dry electrodes?"
-    a: "Wet electrodes, usually silver/silver chloride with conductive gel, give low, stable skin contact impedance and low noise, so they are standard for clinical ECG. Dry electrodes make direct contact without gel, which is convenient for wearables and long term monitoring, but they have higher and more variable impedance and are more sensitive to motion artefacts."
-  - q: "Why is a high common mode rejection ratio important?"
-    a: "The body picks up large mains interference (50 or 60 Hz) that appears almost equally on all electrodes as a common mode voltage, often much larger than the millivolt ECG signal. An amplifier with high CMRR, typically above 100 dB, amplifies only the difference between electrodes and rejects the common interference."
   - q: "What are the 12 leads of an ECG?"
     a: "A standard 12 lead ECG uses 10 electrodes: four on the limbs and six on the chest. They produce three bipolar limb leads (I, II, III), three augmented limb leads (aVR, aVL, aVF) and six precordial chest leads (V1 to V6), each viewing the heart's electrical activity from a different direction."
 references:
@@ -61,7 +57,7 @@ The engineering challenge is to capture very small signals reliably and safely. 
 
 <ArticleVideo slug="biopotential-measurement-basics" title="How biopotential measurement works" uploadDate="2026-11-25" />
 
-## Where biopotentials come from
+## From cell membrane to skin surface
 
 Nerve and muscle cells maintain a resting potential of about −70 to −90 mV across their membranes. When they fire, ion channels open and the membrane depolarises in an **action potential**. The coordinated activity of many cells produces electric fields that spread through body tissues and can be measured at the skin surface.
 
@@ -72,7 +68,7 @@ Nerve and muscle cells maintain a resting potential of about −70 to −90 mV a
 | EMG (surface) | Skeletal muscle | 0.1 to 5 mV | 10 to 500 Hz |
 | EOG | Eye movement | 50 to 3500 µV | DC to 50 Hz |
 
-## Electrodes and the skin interface
+## Biopotential measurement starts at the electrode: ionic current into copper
 
 Current in the body is carried by ions; current in wires by electrons. The **electrode electrolyte interface** converts between them through chemical reactions.
 
@@ -109,9 +105,9 @@ Current in the body is carried by ions; current in wires by electrons. The **ele
 <figcaption>A typical ECG front end: electrodes, instrumentation amplifier with right leg drive, filters, isolation and digitisation.</figcaption>
 </figure>
 
-## The amplifier
+## Amplifying 1 mV over a volt of mains hum
 
-### Instrumentation amplifier
+### The instrumentation amplifier
 
 A **differential instrumentation amplifier** amplifies the difference between two electrodes while rejecting voltages common to both. Requirements:
 
@@ -132,7 +128,7 @@ $$
 
 <Calculator path="electronics/instrumentation-amplifier-gain" title="Instrumentation Amplifier Gain Calculator" />
 
-### CMRR
+### Common mode rejection ratio
 
 $$
 CMRR_{dB} = 20\log_{10}\frac{A_d}{A_{cm}}
@@ -142,7 +138,7 @@ $$
 
 A **driven right leg** circuit senses the common mode voltage and feeds an inverted version back to the body through a third electrode, actively reducing interference further.
 
-## Filtering and digitisation
+## Cleaning up the trace and sizing the gain
 
 <Steps>
 
@@ -157,7 +153,7 @@ Digital processing then detects QRS complexes, calculates heart rate and classif
 
 <Example>
 <dl>
-<dt>Given</dt><dd>An ECG front end must map a 1 mV ECG to about 1 V for a ±2.5 V ADC input. Electrode offset can reach ±300 mV. Mains common mode interference at the body is 1 V peak; the amplifier CMRR is 100 dB.</dd>
+<dt>Given</dt><dd>Sizing a two stage ECG front end. The front end must map a 1 mV ECG to about 1 V for a ±2.5 V ADC input. Electrode offset can reach ±300 mV. Mains common mode interference at the body is 1 V peak; the amplifier CMRR is 100 dB.</dd>
 <dt>Find</dt><dd>A suitable gain strategy and the residual interference at the output relative to the ECG.</dd>
 <dt>Assumptions</dt><dd>Two stage design: in-amp first stage, then high pass filter and second gain stage.</dd>
 <dt>Solution</dt><dd>Total gain needed = 1 V ÷ 1 mV = 1000<br />If the first stage had gain 1000, ±300 mV offset would become ±300 V and saturate, so the first stage gain must be small, for example G₁ = 10 (offset becomes ±3 V, still too large for a single 5 V supply, so G₁ = 5 gives ±1.5 V)<br />Use G₁ = 5, then a 0.05 Hz high pass filter to remove DC, then G₂ = 200: total gain 1000<br />Common mode gain = A_d ÷ 10^(100/20) = 5 ÷ 100 000 = 5 × 10⁻⁵ in the first stage; interference after stage 1 = 1 V × 5 × 10⁻⁵ = 50 µV, versus 5 mV ECG: ratio 1:100</dd>
@@ -166,29 +162,7 @@ Digital processing then detects QRS complexes, calculates heart rate and classif
 </dl>
 </Example>
 
-## Key formulas for biopotential measurement
-
-<div class="v2-ftable">
-
-| Quantity | Formula | Symbols and units |
-| --- | --- | --- |
-| Three op-amp in-amp gain | G = 1 + 2R_1 ÷ R_G | R_1 = matched first stage resistors, R_G = gain setting resistor, both in Ω |
-| Common mode rejection ratio | CMRR_dB = 20 log10(A_d ÷ A_cm) | A_d = differential gain, A_cm = common mode gain (dimensionless) |
-| Common mode gain | A_cm = A_d ÷ 10^(CMRR_dB ÷ 20) | CMRR_dB in dB |
-| Required total gain | G = V_out ÷ V_in | V_out = target ADC level in V, V_in = signal amplitude in V |
-| Two stage gain | G = G_1 × G_2 | G_1 = in-amp stage gain, G_2 = second stage gain after the high pass filter |
-
-</div>
-
-## Patient safety
-
-Electrodes create a direct path into the body, so medical equipment must limit leakage current to microamp levels under **IEC 60601-1**.
-
-Measures include **isolated power supplies** and **isolation amplifiers or digital isolators** between the patient side and mains powered parts, **defibrillation protection** so the input survives shocks of several kV.
-
-They also include classification of applied parts (B, BF and CF, with CF for direct cardiac contact having the strictest limits). Good [electrical earthing](/electrical-engineering/electrical-earthing/) practice in hospitals adds further protection.
-
-## Biopotential measurement interview and viva questions
+## Five questions examiners ask about ECG front ends
 
 <QA items={[
   {"q": "Why are Ag/AgCl electrodes standard for ECG?", "a": "They are almost non-polarisable, passing current with a small, stable half-cell potential and low noise."},
@@ -198,7 +172,9 @@ They also include classification of applied parts (B, BF and CF, with CF for dir
   {"q": "What is a CF applied part?", "a": "It is the IEC 60601-1 classification for applied parts in direct cardiac contact, which have the strictest leakage current limits."},
 ]} />
 
-## Common problems and solutions in biopotential measurement
+## When the trace looks wrong, or the patient is at risk
+
+### Fixing a noisy trace
 
 <div class="v2-dont">
 
@@ -208,5 +184,13 @@ They also include classification of applied parts (B, BF and CF, with CF for dir
 - **EMG noise on ECG:** keep the patient relaxed and warm, use low pass filtering.
 
 </div>
+
+### Protecting the patient
+
+Electrodes create a direct path into the body, so medical equipment must limit leakage current to microamp levels under **IEC 60601-1**.
+
+Measures include **isolated power supplies** and **isolation amplifiers or digital isolators** between the patient side and mains powered parts, and **defibrillation protection** so the input survives shocks of several kV.
+
+They also include classification of applied parts (B, BF and CF, with CF for direct cardiac contact having the strictest limits). Good [electrical earthing](/electrical-engineering/electrical-earthing/) practice in hospitals adds further protection.
 
 Biopotential measurement links physiology with electronics, and the same front end principles apply in wearables, sleep labs, brain computer interfaces and the myoelectric [prosthetic limbs](/biomedical-engineering/prosthetic-limbs/) that use EMG to control motors.

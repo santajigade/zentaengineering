@@ -1,0 +1,215 @@
+---
+title: "Partial Discharge Testing Explained: Circuit, pC and Limits"
+description: "Partial discharge testing explained: the IEC 60270 loop of Ct, Ck and Zdet, apparent charge in pC, detection bandwidths and real pass limits for cables."
+pubDate: 2026-12-15
+reviewedDate: 2026-12-15
+discipline: electrical-engineering
+subcategory: high-voltage
+focusKeyword: "partial discharge"
+image: { src: /images/featured/partial-discharge-testing.webp, alt: "Partial Discharge Testing Explained: Circuit, pC and Limits: featured diagram" }
+format: explanation
+pillar: false
+design: v2
+math: true
+quickFacts:
+  - ["Type test sensitivity", "5 pC or better"]
+  - ["Routine test sensitivity", "10 pC or better"]
+  - ["Cable acceptance voltage", "1.73 U0"]
+  - ["Calibrator accuracy", "5% or 1 pC"]
+tags: [partial-discharge, high-voltage, iec-60270, insulation-testing, cables, apparent-charge]
+references:
+  - text: "BASEC, Medium voltage type test technical insights: partial discharge, September 2025"
+    url: "https://www.basec.org.uk/news/2025/9/2/medium-voltage-type-test-technical-insights-partial-discharge/"
+  - text: "HVPD, Introduction to partial discharge, IEEE Houston Section seminar slides, October 2014"
+    url: "https://r5.ieee.org/houston/wp-content/uploads/sites/32/2016/01/1-HVPD-Night-1-Introduction-to-PD-Oct.14.pdf"
+  - text: "N. Taylor, Review of partial discharge measurement, literature review, KTH Royal Institute of Technology, 2009"
+    url: "https://gnu.eecs.kth.se/nt/dspdproj/general_reports/review_pd_measurement.pdf"
+  - text: "IEC 60502-2, partial discharge test for medium voltage cables (test voltage, sensitivity, acceptance), as summarised by BASEC"
+---
+import Key from '../../../components/Key.astro';
+import Tabs from '../../../components/Tabs.astro';
+import More from '../../../components/More.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+A medium voltage cable can pass every insulation resistance check and still be failing from the inside. Tiny sparks in a void, far too small to trip anything, slowly eat the insulation. Finding those sparks before they grow is what **partial discharge** testing is for.
+
+We will build the measuring circuit, see why the answer comes out in picocoulombs, compare the sensors, and finish with the pass limits printed on real test reports.
+
+<Featured src="/images/featured/partial-discharge-testing.webp" alt="Partial discharge testing circuit: high voltage supply, filter, test object Ct, coupling capacitor Ck and measuring impedance Zdet" />
+
+<Key title="Short answer" term="partial discharge" kind="noun, high voltage engineering" lead="Four things to remember">
+
+A **partial discharge** is a localised electrical discharge that only partially bridges the insulation between conductors.
+
+- It starts in voids, on surfaces or at sharp points
+- It is measured as apparent charge, in pC
+- IEC 60270 sets the measuring circuit
+- Cable type tests need 5 pC sensitivity
+
+</Key>
+
+
+<ArticleVideo slug="partial-discharge-testing" title="How partial discharge testing works" uploadDate="2026-12-15" />
+
+## Where a partial discharge hides inside insulation
+
+That definition comes from IEC 60270, as quoted in the HVPD seminar slides. BASEC adds that it happens within an insulating material under high voltage stress and does not completely bridge the space between conductors.
+
+HVPD calls partial discharge activity the best early warning indicator of deterioration in high voltage insulation. The KTH review describes it as both a symptom and a cause of deterioration in solid dielectrics.
+
+<Tabs><div data-tab="Internal">
+
+Inside the insulation, at voids, impurities or defects. BASEC calls it a silent defect: no ozone, no sound, nothing visible. The KTH review names void discharge probably the most technologically important source, and HVPD notes that electrical trees form from these voids.
+
+</div><div data-tab="Surface">
+
+Tracking across the surface of the insulation. BASEC notes it produces a small amount of ozone. The HVPD slides show surface discharge on a 24 kV elbow connector.
+
+</div><div data-tab="Corona">
+
+Discharge from an electrode into gas, often audible in humid switchyards. BASEC says corona at sharp points in open air is usually not harmful.
+
+</div></Tabs>
+
+HVPD also lists floating metalwork near conductors and induced voltages on earthed sharp points as external sources. One trap is treeing: the KTH review notes it usually gives no easily detectable signal until close to failure.
+
+## The IEC 60270 loop: Ct, Ck and Zdet
+
+The conventional test uses three parts on the high voltage side. Ct is the test object. Ck is a coupling capacitor in parallel with it. Zdet, the detection impedance, sits in the earth leg of Ck and hands the signal to the measuring instrument.
+
+<figure class="anim">
+<svg width="720" height="400" viewBox="0 0 720 400" fill="none" role="img" aria-label="Partial discharge test circuit to IEC 60270: an AC high voltage supply feeds through a filter to the test object Ct and to a coupling capacitor Ck; the detection impedance Zdet in the earth leg of Ck feeds the measuring instrument, and the discharge current loop runs from Ck through Ct, earth and Zdet">
+<g stroke="#0e3a5c" stroke-width="3">
+<path d="M70 170V80H140M220 80H500" />
+<path d="M70 230V330H500" />
+<path d="M320 80V140M320 240V330" />
+<path d="M500 80V150M500 166V220M500 270V330" />
+<path d="M540 245H585" />
+</g>
+<circle cx="70" cy="200" r="30" stroke="#0e3a5c" stroke-width="3" fill="#f4f8fb" />
+<path d="M52 200Q61 182 70 200T88 200" stroke="#0e3a5c" stroke-width="2.5" />
+<rect x="140" y="62" width="80" height="36" rx="4" stroke="#0e3a5c" stroke-width="2.5" fill="#e8f6f5" />
+<rect x="280" y="140" width="80" height="100" rx="6" stroke="#0e3a5c" stroke-width="2.5" fill="#f4f8fb" />
+<ellipse class="anim-pulse" cx="320" cy="190" rx="12" ry="7" fill="#f08c00" />
+<g stroke="#13a89e" stroke-width="5"><path d="M476 150H524M476 166H524" /></g>
+<rect x="460" y="220" width="80" height="50" rx="4" stroke="#0e3a5c" stroke-width="2.5" fill="#e8f6f5" />
+<rect x="585" y="215" width="115" height="60" rx="6" stroke="#0e3a5c" stroke-width="2.5" fill="#f4f8fb" />
+<path d="M480 330H520M488 340H512M495 350H505" stroke="#0e3a5c" stroke-width="3" />
+<g stroke="#fff" stroke-width="2.5">
+<path class="anim-flow" d="M500 150V80H320V140" />
+<path class="anim-flow" d="M320 240V330H500V270" />
+</g>
+<g font-family="Arial, sans-serif" font-size="15" fill="#0e3a5c" font-weight="bold">
+<text x="20" y="258">HV supply</text>
+<text x="158" y="85">Filter</text>
+<text x="370" y="170">Ct</text>
+<text x="370" y="190">test object</text>
+<text x="303" y="225">Void</text>
+<text x="536" y="155">Ck</text>
+<text x="536" y="175">coupling</text>
+<text x="476" y="250">Zdet</text>
+<text x="600" y="243">Measuring</text>
+<text x="600" y="262">instrument</text>
+<text x="330" y="60">HV lead</text>
+<text x="200" y="370">Earth return: discharge loop through Ct, earth and Zdet</text>
+</g>
+</svg>
+<figcaption>When the void discharges, Ck quickly resupplies charge to Ct. That current loop closes through earth and Zdet, which turns it into the pulse the instrument reads.</figcaption>
+</figure>
+
+The KTH review explains this with the three capacitor "abc" model of a void in a solid. The instrument cannot see the charge inside the void. It sees the charge the circuit must deliver to hold the test object's voltage, called the apparent charge.
+
+<FormulaCard title="Apparent charge and coupling loss" legend={[['q', 'apparent charge, pC'], ['b', 'capacitance of the healthy insulation in series with the void'], ['ΔV', 'voltage change across the void when it discharges'], ['Ck, Ct', 'coupling and test object capacitance']]}>
+
+$$q = b\,\Delta V \qquad \text{signal fraction} \approx \frac{C_k}{C_k + C_t}$$
+
+</FormulaCard>
+
+The true local charge is larger: KTH gives qi = (1 + c/b)q and notes the two can differ by an order of magnitude or more. So a pC figure compares defects; it does not weigh the spark itself.
+
+<More title="How the reading is calibrated">
+
+KTH quotes the classic method: voltage steps across a well known capacitance give well known charges, with a generator rise time of not more than 60 ns. Under IEC 60270 (2000 edition) the calibrator must be accurate within the greater of 5% or 1 pC, and accredited laboratory checks were found within about 3%.
+
+</More>
+
+## Sizing the reading on an 11 kV cable test
+
+<WorkedExample
+  title="Test voltages and signal loss for an 11 kV cable"
+  given="Cable for an 11 kV system, U0 taken as the phase to earth voltage. Test object capacitance Ct = 2 nF. Two coupling capacitors available: 1 nF and 10 nF. A defect with 5 pC apparent charge."
+  find="The 2 U0 and 1.73 U0 test voltages, and the fraction of the 5 pC signal each coupling capacitor delivers"
+  assumptions="U0 = 11 / √3 kV. Ct value chosen for illustration. The Ck/(Ck + Ct) fraction is the approximate reduction from the KTH review, before calibration."
+  steps={[
+    'U0 = 11 / 1.732 = 6.35 kV',
+    'Hold voltage 2 U0 = 2 × 6.35 = 12.70 kV for 10 s',
+    'Measuring voltage 1.73 U0 = 1.73 × 6.35 = 10.99 kV',
+    'Ck = 1 nF: fraction = 1 / (1 + 2) = 0.33, so 5 pC shows as 1.67 pC uncorrected',
+    'Ck = 10 nF: fraction = 10 / (10 + 2) = 0.83, so 5 pC shows as 4.17 pC uncorrected',
+  ]}
+  answer="Raise to 12.70 kV, measure at 10.99 kV, and use the 10 nF coupling capacitor, which keeps 83% of the signal instead of 33%"
+  limitations="Real cable capacitance depends on length and design. Background noise, not only coupling loss, sets the smallest charge you can actually detect."
+/>
+
+This is why KTH says Ck should be much greater than Ct. A small Ck throws most of the signal away before the instrument even sees it.
+
+## What each detection band actually hears
+
+IEC 60270 instruments integrate the pulse in a defined frequency band. Unconventional sensors listen much higher, or not electrically at all. The figures below come from the KTH review and the HVPD slides.
+
+| Method | Frequency band | Notes |
+| --- | --- | --- |
+| IEC 60270 wideband | 30 to 100 kHz lower limit, upper limit up to 500 kHz, width 100 to 400 kHz | Resolution time about 10 µs |
+| IEC 60270 narrowband | Width 9 to 30 kHz, centre 50 kHz to 1 MHz | Resolution time 80 µs or more |
+| HFCT on cables | 100 kHz to 20 MHz | Reads pC through its transfer impedance |
+| TEV sensor | Above 5 MHz | Local readings in dB |
+| Acoustic, airborne | 10 kHz to 1.2 MHz, about 40 kHz common | Needs line of sight |
+| Ultra wideband for GIS | Up to about 1 GHz | KTH: past about 10 MHz is pointless for cables |
+
+Sensitivity varies widely. KTH quotes optical detection at about 1 pC for surface discharge, and sonic detection at 5 to 50 pC in fortunate conditions.
+
+<More title="Online or offline?">
+
+HVPD sets them side by side. Online testing happens in service: it is quick, needs no high voltage supply and allows continuous monitoring. Offline testing energises the plant from an external supply, usually through a coupling capacitor. It isolates easily, offers better sensitivity and can test at raised voltage, so it suits factory and commissioning work.
+
+</More>
+
+HVPD notes that phase resolved (PRPD) patterns, magnitude plotted against phase over the power cycle, indicate the defect type. KTH gives two clues: corona tends to be asymmetric and centred on the voltage peak, while small cavities give symmetrical pulses in both half cycles.
+
+## Pass limits printed on real test reports
+
+Most specifications ask for no detectable discharge above a declared sensitivity, not a fixed value. These are the figures quoted in the sources.
+
+| Equipment and test | Test voltage | Pass level |
+| --- | --- | --- |
+| MV cable, IEC 60502-2 routine test | 2 U0 for 10 s, then 1.73 U0 | Nothing above sensitivity of 10 pC or better |
+| MV cable, IEC 60502-2 type test | Same sequence | Nothing above sensitivity of 5 pC or better |
+| HV cable commissioning (HVPD) | 1.7 U0 | Below 5 pC, PD free |
+| MV cable, conventional systems (HVPD) | Not stated | Below 10 pC |
+| Transformer specification quoted by KTH | 150% rated voltage for 1 hour | 500 pC or less, or 100 µV or less |
+
+In commissioning work HVPD records inception and extinction voltages as well. One 11 kV switchgear test it shows logged an inception voltage of 12.58 kV during a 1.1 U0 test. PD testing is one check among several. The [insulation resistance test](/electrical-engineering/insulation-resistance-test/) catches bulk moisture and contamination, while [cable sizing](/electrical-engineering/cable-sizing/) and [transformer working principle](/electrical-engineering/transformer-working-principle/) cover the equipment these limits protect.
+
+Before you sign off a report, run through this list.
+
+<div class="v2-do">
+
+- **Sensitivity first:** the declared pC sensitivity must beat the limit, or "no PD" means nothing.
+- **Calibration logged:** a known charge was injected and the scale recorded.
+- **Voltage sequence:** 2 U0 held, then measured at 1.73 U0 for MV cable.
+- **Pattern saved:** a PRPD plot helps separate corona from internal voids.
+- **Silent defects:** BASEC warns internal PD gives no outside sign, so plan monitoring in service.
+
+</div>
+
+<QA items={[
+  { q: 'Why is partial discharge measured in pC and not in volts?', a: 'The instrument integrates the current pulse that resupplies the test object. Its area is charge, the apparent charge q = bΔV.' },
+  { q: 'Why must Ck be much larger than Ct?', a: 'The signal reaching the detector is reduced to about Ck/(Ck + Ct). A small Ck loses most of it.' },
+  { q: 'Which PD type gives no outside warning?', a: 'Internal discharge in voids. BASEC calls it a silent defect: no ozone, sound or visible sign.' },
+  { q: 'What is the routine test sensitivity for MV cable?', a: '10 pC or better, measured at 1.73 U0 after holding 2 U0 for 10 seconds.' },
+  { q: 'Why go offline for commissioning?', a: 'HVPD lists better sensitivity, easy isolation and the option to test at raised voltage.' },
+]} />

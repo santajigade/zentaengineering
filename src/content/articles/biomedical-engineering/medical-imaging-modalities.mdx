@@ -3,7 +3,7 @@ title: "Medical Imaging Modalities: X-Ray, CT, MRI and Ultrasound"
 description: "Medical imaging modalities compared: X-ray, CT, MRI, ultrasound and nuclear imaging, physical principles, uses, radiation dose, resolution, cost and an example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-15
 discipline: biomedical-engineering
 subcategory: medical-imaging
 focusKeyword: "medical imaging modalities"
@@ -46,18 +46,21 @@ Choosing the right modality depends on what needs to be seen (bone, soft tissue,
 
 <Key title="Short answer" term="Medical imaging modalities" kind="noun, biomedical engineering" lead="Four physical principles">
 
-**Medical imaging modalities** are the main ways of seeing inside the body: X-ray radiography, CT, MRI, ultrasound and nuclear medicine (SPECT and PET).
+**Medical imaging modalities** are the main ways of seeing inside the body without surgery: X-ray radiography, CT, MRI, ultrasound and nuclear medicine (SPECT and PET).
 
 - X-ray and CT: X-ray attenuation
-- MRI: magnetic fields, radio waves
-- Ultrasound: sound echoes
+- MRI: magnetic fields and radio waves
+- Ultrasound: timed sound echoes
 - Nuclear medicine: radioactive tracers
+- Only MRI and ultrasound avoid ionising radiation
 
 </Key>
 
 <ArticleVideo slug="medical-imaging-modalities" title="How medical imaging works" uploadDate="2026-11-30" />
 
-## X-ray radiography
+## X-rays: one shadow, or hundreds of them
+
+### Projection radiography
 
 X-rays are produced in an **X-ray tube** when electrons accelerated by tens of kilovolts strike a tungsten target. As X-rays pass through the body, they are absorbed more by dense, high atomic number tissues (bone, contrast agents) than by soft tissue and air. The transmitted intensity follows exponential attenuation:
 
@@ -69,13 +72,13 @@ $$
 
 </FormulaCard>
 
-where μ is the linear attenuation coefficient and x the thickness. A digital detector records the transmitted pattern as a 2D projection image.
+A digital detector records the transmitted pattern as a 2D projection image.
 
 - **Uses:** fractures, chest imaging, dental imaging, mammography, fluoroscopy for real time guidance.
 - **Strengths:** fast, cheap, widely available, excellent for bone and lungs.
 - **Limits:** overlapping structures in 2D, poor soft tissue contrast, ionising radiation (low dose for a chest X-ray, about 0.02 to 0.1 mSv).
 
-## Computed tomography (CT)
+### Computed tomography (CT)
 
 An X-ray tube and detector array rotate around the patient while the table moves (helical scanning). Hundreds of projections from different angles are mathematically reconstructed, using filtered back projection or iterative methods, into cross-sectional slices and 3D volumes.
 
@@ -85,7 +88,7 @@ Pixel values are expressed in **Hounsfield units** (water = 0, air = −1000, bo
 - **Strengths:** fast (whole body in seconds), 3D, good for bone, lungs and bleeding.
 - **Limits:** higher radiation dose (a few to about 10 mSv), soft tissue contrast lower than MRI, iodine contrast agent risks.
 
-## Magnetic resonance imaging (MRI)
+## MRI: listening to hydrogen in a magnet
 
 The patient lies in a strong static magnetic field, typically **1.5 or 3 tesla**, which aligns hydrogen nuclei (protons) in water and fat. Radiofrequency pulses at the **Larmor frequency** tip the protons; as they relax, they emit signals detected by receiver coils.
 
@@ -99,13 +102,13 @@ $$
 
 </FormulaCard>
 
-where γ for hydrogen is about 42.58 MHz per tesla.
-
 - **Uses:** brain, spinal cord, joints, muscles, liver, prostate, heart, tumours.
 - **Strengths:** excellent soft tissue contrast, no ionising radiation, functional imaging.
 - **Limits:** slow (tens of minutes), expensive, noisy, claustrophobic for some, contraindicated for some implants; strict safety zones because the magnet is always on.
 
-## Ultrasound
+## Echoes and tracers: ultrasound and nuclear medicine
+
+### Ultrasound
 
 A **transducer** with piezoelectric elements sends short pulses of high frequency sound (typically 2 to 15 MHz) into the body and receives echoes from tissue boundaries. The time delay gives depth (using about 1540 m/s in soft tissue), and echo strength gives brightness (B-mode).
 
@@ -115,7 +118,7 @@ A **transducer** with piezoelectric elements sends short pulses of high frequenc
 - **Strengths:** real time, portable, no ionising radiation, low cost.
 - **Limits:** cannot see through bone or gas, operator dependent, limited depth at high frequency.
 
-## Nuclear medicine: SPECT and PET
+### SPECT and PET
 
 A radioactive tracer is injected, swallowed or inhaled and accumulates in tissues according to their function. **Gamma cameras** (planar and SPECT) detect single gamma photons; **PET** detects pairs of 511 keV photons from positron annihilation, often using fluorodeoxyglucose (FDG) to show glucose metabolism. PET is usually combined with CT (PET/CT) or MRI for anatomical reference.
 
@@ -157,7 +160,7 @@ A radioactive tracer is injected, swallowed or inhaled and accumulates in tissue
 <figcaption>Simplified principles of four major imaging modalities.</figcaption>
 </figure>
 
-## Medical imaging modalities compared
+## Five medical imaging modalities side by side
 
 | Feature | X-ray | CT | MRI | Ultrasound | PET |
 | --- | --- | --- | --- | --- | --- |
@@ -168,6 +171,22 @@ A radioactive tracer is injected, swallowed or inhaled and accumulates in tissue
 | Spatial resolution | High (about 0.1 mm) | About 0.5 mm | About 1 mm | 0.2 to 2 mm | 4 to 6 mm |
 | Relative cost | Low | Medium | High | Low | High |
 | Portability | Mobile units | Fixed | Fixed | Handheld possible | Fixed |
+
+All modalities trade off three things: spatial resolution (smallest detail), contrast (difference between tissues) and noise. Reducing dose or scan time usually raises noise, so engineers develop better detectors and reconstruction to keep images diagnostic at lower dose.
+
+Three relations carry most of the numbers on this page:
+
+<div class="v2-ftable">
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| X-ray attenuation | I = I₀ e^(−μx) | I₀ = incident intensity, μ = linear attenuation coefficient in 1/cm, x = thickness in cm |
+| Larmor frequency | f = γ B₀ | γ = 42.58 MHz/T for hydrogen, B₀ = static field in T, f in MHz |
+| Ultrasound echo depth | d = c t ÷ 2 | c = about 1540 m/s in soft tissue, t = echo return time in s, d in m |
+
+</div>
+
+## Timing an echo and tuning a 3 T scanner
 
 <Example>
 <dl>
@@ -180,29 +199,11 @@ A radioactive tracer is injected, swallowed or inhaled and accumulates in tissue
 </dl>
 </Example>
 
-## Key formulas for medical imaging modalities
-
-<div class="v2-ftable">
-
-| Quantity | Formula | Symbols and units |
-| --- | --- | --- |
-| X-ray attenuation | I = I₀ e^(−μx) | I₀ = incident intensity, μ = linear attenuation coefficient in 1/cm, x = thickness in cm |
-| Larmor frequency | f = γ B₀ | γ = 42.58 MHz/T for hydrogen, B₀ = static field in T, f in MHz |
-| Ultrasound echo depth | d = c t ÷ 2 | c = about 1540 m/s in soft tissue, t = echo return time in s, d in m |
-
-</div>
-
-## Image quality basics
-
-All modalities trade off three things: spatial resolution (smallest detail), contrast (difference between tissues) and noise. Reducing dose or scan time usually raises noise, so engineers develop better detectors and reconstruction to keep images diagnostic at lower dose.
-
-## Choosing among medical imaging modalities
+## Picking the first test, and what examiners ask
 
 Clinicians follow appropriateness guidelines: start with the safest, cheapest test that answers the question, such as X-ray for a suspected fracture or ultrasound for gallstones, and escalate to CT or MRI when needed. Radiation protection follows the **ALARA** principle (as low as reasonably achievable).
 
-Engineers contribute through detector physics, image reconstruction, AI image analysis ([classification, detection and segmentation](/ai-data-engineering/classification-vs-detection-vs-segmentation/)), quality assurance, equipment safety under [medical device regulation](/biomedical-engineering/medical-device-classification/), and maintenance. Together, these medical imaging modalities form the backbone of modern diagnosis.
-
-## Medical imaging modalities interview and viva questions
+Engineers contribute through detector physics, image reconstruction, AI image analysis ([classification, detection and segmentation](/ai-data-engineering/classification-vs-detection-vs-segmentation/)), quality assurance, equipment safety under [medical device regulation](/biomedical-engineering/medical-device-classification/), and maintenance.
 
 <QA items={[
   {"q": "Which medical imaging modalities avoid ionising radiation?", "a": "MRI and ultrasound do not use ionising radiation. X-ray radiography, CT and nuclear medicine all involve ionising radiation."},
