@@ -145,7 +145,7 @@ Read the diagram in three parts. On the left, the LDR from +12 V and the trimmer
 
 On the right, pin 3 drives the relay coil, and the relay's normally open (NO) contact switches 12 V to the lamp.
 
-RESET (pin 4) goes to +12 V. The TI datasheet says a low on RESET overrides every other input, so it must be tied to VCC when you do not use it. DISCH (pin 7) is left open because nothing has to be timed here.
+RESET (pin 4) goes to +12 V. The [TI NE555 datasheet](https://www.ti.com/lit/ds/symlink/ne555.pdf) says a low on RESET overrides every other input, so it must be tied to VCC when you do not use it. DISCH (pin 7) is left open because nothing has to be timed here.
 
 ## Why two pins on one node give a clean switch
 
@@ -177,7 +177,7 @@ So the LDR resistance has to fall by a factor of 4 between switch-on and switch-
 
 ## Choosing the divider from the GL5528 datasheet
 
-The GL5528 datasheet gives three numbers that matter here: a resistance of 3 to 20 kΩ at 10 lux, a dark resistance of at least 1.0 MΩ, and a gamma of 0.7 (±0.1) between 10 and 100 lux. Gamma links resistance to light:
+The [GL5528 datasheet](https://www.digikey.sg/htmldatasheets/production/2014143/0/0/1/gl5528.html) gives three numbers that matter here: a resistance of 3 to 20 kΩ at 10 lux, a dark resistance of at least 1.0 MΩ, and a gamma of 0.7 (±0.1) between 10 and 100 lux. Gamma links resistance to light:
 
 γ = log(R<sub>10</sub>/R<sub>100</sub>) / log(100/10)
 
@@ -262,7 +262,7 @@ Finally, connect the lamp, take the board outdoors or to a window at dusk, and t
 
 ## Safety on the bench and beyond
 
-- Keep this build at 12 V DC. The relay contacts carry mains ratings in the Songle datasheet, but switching a mains lamp needs an enclosed board, proper creepage, a fuse and a qualified person. That is not a student bench job.
+- Keep this build at 12 V DC. The relay contacts carry mains ratings in the [Songle SRD datasheet](https://cdn.shopify.com/s/files/1/0695/1347/8453/files/SRDsongle.pdf), but switching a mains lamp needs an enclosed board, proper creepage, a fuse and a qualified person. That is not a student bench job.
 - Keep the lamp current at 1 A or less. The relay datasheet gives its contact resistance as 100 mΩ, measured at 1 A and 6 V DC, so the contact drop stays near 0.1 V at that current.
 - Use a regulated 12 V adapter. An unregulated one can rise well above its label at light load, and the NE555 is recommended for no more than 16 V.
 - Put a fuse rated just above the lamp current in the +12 V lead so a shorted lamp wire cannot overheat the wiring.
