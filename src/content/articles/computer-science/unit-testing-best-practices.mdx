@@ -1,0 +1,239 @@
+---
+title: "Unit Testing Best Practices: A Worked Python Example"
+description: "Unit testing best practices from one Python function: arrange, act, assert, small tests, boundary inputs, branch coverage and tests that do not break."
+pubDate: 2026-12-16
+reviewedDate: 2026-12-16
+discipline: computer-science
+subcategory: software-testing
+focusKeyword: "unit testing"
+image: { src: /images/featured/unit-testing-best-practices.webp, alt: "Unit Testing Best Practices: A Worked Python Example: featured diagram" }
+format: explanation
+pillar: false
+math: false
+design: v2
+quickFacts:
+  - ["Test steps", "Arrange, Act, Assert, Cleanup"]
+  - ["Google test mix", "80% unit, 15% integration, 5% end to end"]
+  - ["Flaky tests lose value near", "1%"]
+  - ["Worked example coverage", "67% to 100%"]
+tags: [unit-testing, pytest, unittest, code-coverage, software-testing]
+references:
+  - text: "T. Winters, T. Manshreck and H. Wright (eds.), Software Engineering at Google, O'Reilly, 2020, Chapter 11 Testing Overview"
+    url: "https://abseil.io/resources/swe-book/html/ch11.html"
+  - text: "T. Winters, T. Manshreck and H. Wright (eds.), Software Engineering at Google, O'Reilly, 2020, Chapter 12 Unit Testing"
+    url: "https://abseil.io/resources/swe-book/html/ch12.html"
+  - text: "pytest documentation, Anatomy of a test; Good Integration Practices; How to parametrize fixtures and test functions"
+    url: "https://docs.pytest.org/en/stable/explanation/anatomy.html"
+  - text: "Python Software Foundation, unittest: Unit testing framework, Python 3 documentation"
+    url: "https://docs.python.org/3/library/unittest.html"
+  - text: "coverage.py documentation, Branch coverage measurement"
+    url: "https://coverage.readthedocs.io/en/latest/branch.html"
+---
+import Key from '../../../components/Key.astro';
+import Steps from '../../../components/Steps.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import Stats from '../../../components/v2/Stats.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Say you have just written a short Python function that turns a 4 to 20 mA transmitter signal into percent of range. You add one test, it goes green, and you move on. **Unit testing** is the habit that tells you whether that one green tick means anything.
+
+We will take that function from one weak test to a small suite you can trust. You will measure branch coverage yourself, see why Google keeps most tests small, and end with a checklist for your next pull request.
+
+<Featured src="/images/featured/unit-testing-best-practices.webp" alt="Unit Testing Best Practices: A Worked Python Example: featured diagram" />
+
+<Key title="Short answer" term="unit testing" kind="noun, software engineering" lead="Good unit tests share five habits">
+
+Unit testing is checking one small piece of code, such as a function or class, with automated tests that run fast and give the same result every time.
+
+- Arrange, Act, Assert, Cleanup
+- Test behaviour through the public API
+- Cover boundary inputs
+- No logic inside tests
+- Fix flaky tests quickly
+
+</Key>
+
+
+<ArticleVideo slug="unit-testing-best-practices" title="How unit testing works" uploadDate="2026-12-16" />
+
+## One green tick, and a bug still hiding
+
+Here is the function. It rejects any current outside 4 to 20 mA and scales the rest linearly, so 4 mA is 0 % and 20 mA is 100 %. The same scaling turns up in [PLC analog inputs](/tutorials/plc-programming/plc-inputs-and-outputs/) and in [sensor loops](/automation-robotics/sensors-and-actuators/).
+
+```python
+def ma_to_percent(current_ma):
+    if current_ma < 4.0 or current_ma > 20.0:
+        raise ValueError("signal out of range")
+    return (current_ma - 4.0) / 16.0 * 100.0
+```
+
+The first test checks the middle of the range only. It asserts that 12 mA gives 50 %, and it passes. The `raise` line has never run, though. If that line were wrong, nothing would tell you.
+
+coverage.py makes that visible. Run it with the `--branch` flag and it records which way each `if` actually jumped, as well as which lines ran. A line that could go two ways but only ever went one way gets flagged as a partial branch.
+
+## What makes unit testing different from other tests
+
+A unit test is narrow in scope: it checks one function or class, not the whole system. *Software Engineering at Google* adds a second property, **size**, which describes where a test runs and what it may touch.
+
+<Tabs><div data-tab="Small">
+
+Small tests run in a single process. They may not sleep, do I/O or make other blocking calls, so no network and no disk. That rule removes the main sources of slowness and nondeterminism.
+
+</div><div data-tab="Medium">
+
+Medium tests can span several processes, use threads and make blocking calls, including network calls, but only to localhost.
+
+</div><div data-tab="Large">
+
+Large tests drop the localhost restriction, so the test and the system being tested can run across several machines.
+
+</div></Tabs>
+
+Google suggests writing small tests wherever you can, whatever the scope, because that keeps the whole suite fast and reliable.
+
+As a rough guide it aims for about 80 % narrow unit tests, 15 % integration tests and 5 % end to end tests, counted by number of test cases. That is its version of Mike Cohn's test pyramid. For the full set of test levels, see [types of software testing](/computer-science/types-of-software-testing/).
+
+<figure class="anim">
+<svg width="600" height="270" viewBox="0 0 600 270" fill="none" role="img" aria-label="Unit testing diagram: the four steps of a test, Arrange, Act, Assert and Cleanup, run in order from left to right, and below them Google's test pyramid with about 80 percent unit tests at the base, 15 percent integration tests in the middle and 5 percent end to end tests at the top">
+<path d="M82 55H527" stroke="#7b8794" stroke-width="2" />
+<path class="anim-flow" stroke-dasharray="6 10" d="M82 55H527" stroke="#13a89e" stroke-width="2" />
+<g stroke="#0b2545" stroke-width="1.5">
+<rect class="anim-blink anim-d1" x="22" y="30" width="120" height="50" rx="8" fill="#e6f4f3" />
+<rect class="anim-blink anim-d2" x="164" y="30" width="120" height="50" rx="8" fill="#13a89e" />
+<rect class="anim-blink anim-d3" x="306" y="30" width="120" height="50" rx="8" fill="#e6f4f3" />
+<rect class="anim-blink anim-d4" x="448" y="30" width="120" height="50" rx="8" fill="#f2f4f7" />
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle">
+<text x="82" y="60" fill="#0b2545">1 Arrange</text>
+<text x="224" y="60" fill="#ffffff">2 Act</text>
+<text x="366" y="60" fill="#0b2545">3 Assert</text>
+<text x="508" y="60" fill="#0b2545">4 Cleanup</text>
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#3e4c59" text-anchor="middle">
+<text x="82" y="100">set up inputs</text>
+<text x="224" y="100">one call to the code</text>
+<text x="366" y="100">check the result</text>
+<text x="508" y="100">undo any changes</text>
+</g>
+<path d="M170 128L300 258H40Z" fill="#f2f4f7" stroke="#0b2545" stroke-width="1.5" />
+<path d="M170 128L201 159H139Z" fill="#7fb8e0" />
+<path d="M139 159H201L240 198H100Z" fill="#a8dcd7" />
+<path class="anim-pulse" d="M100 198H240L300 258H40Z" fill="#13a89e" />
+<path d="M170 128L300 258H40Z" stroke="#0b2545" stroke-width="1.5" />
+<path d="M139 159H201M100 198H240" stroke="#0b2545" stroke-width="1.5" />
+<text x="170" y="236" font-family="Open Sans Variable, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">Unit</text>
+<g stroke="#7b8794" stroke-width="1">
+<path d="M188 146H318M222 182H318M262 228H318" />
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545">
+<text x="324" y="150">5 % end to end: the entire system</text>
+<text x="324" y="186">15 % integration: two or more components</text>
+<text x="324" y="232">80 % unit: most of the business logic</text>
+</g>
+</svg>
+<figcaption>Each test runs four steps in order; across the suite, Google aims for roughly 80 % unit, 15 % integration and 5 % end to end tests by count.</figcaption>
+</figure>
+
+The pytest docs split every test into four steps. The single call in step 2 is where the behaviour you care about happens.
+
+<Steps>
+
+1. **Arrange:** prepare everything except the action, such as objects, records or a URL to query.
+2. **Act:** make the one state-changing call that starts the behaviour, usually a function or method call.
+3. **Assert:** look at the resulting state and check it against what you expected.
+4. **Cleanup:** tidy up afterwards so the test cannot influence other tests.
+
+</Steps>
+
+Python's built-in `unittest` calls the preparation and cleanup a **test fixture**, and its `setUp` and `tearDown` run once for each test. pytest finds tests by name: files called `test_*.py` or `*_test.py`, and functions whose names start with `test`.
+
+## Five inputs that finish the job
+
+<WorkedExample
+  title="Raising branch coverage on ma_to_percent"
+  given="ma_to_percent with 4 statements and 2 branch destinations on its if line; one existing test at 12 mA"
+  find="Statement, branch and total coverage before and after adding boundary tests"
+  assumptions="coverage.py run with --branch under pytest; total coverage = executions divided by execution opportunities (statements plus branch destinations)"
+  steps={[
+    'One test (12 mA): 3 of 4 statements run, so statement coverage = 3 / 4 = 75 %',
+    'The if only ever jumped one way: branch coverage = 1 / 2 = 50 %',
+    'Total = (3 + 1) / (4 + 2) = 4 / 6 = 67 %, which matches the coverage.py report',
+    'Add tests at 4 mA (expect 0), 20 mA (expect 100), 3.9 mA and 20.1 mA (both expect ValueError)',
+    'Now all 4 statements and both branch destinations run: (4 + 2) / (4 + 2) = 100 %',
+  ]}
+  answer="Coverage rises from 67 % (75 % statements, 50 % branches) to 100 % with five tests, and all five pass"
+  limitations="The 20.1 mA test adds no coverage, because 3.9 mA already takes the raise branch. It is still needed: if the upper limit were mistyped as 20.5, only that test would fail."
+/>
+
+Five cases in one function would be messy, so `@pytest.mark.parametrize` feeds several argument sets into the same test:
+
+```python
+import pytest
+from scaling import ma_to_percent
+
+@pytest.mark.parametrize("current, expected", [(4.0, 0.0), (12.0, 50.0), (20.0, 100.0)])
+def test_in_range_values_scale_linearly(current, expected):
+    assert ma_to_percent(current) == expected
+
+@pytest.mark.parametrize("current", [3.9, 20.1])
+def test_out_of_range_signal_is_rejected(current):
+    with pytest.raises(ValueError):
+        ma_to_percent(current)
+```
+
+Look at that limitation again. Coverage counts which lines and jumps ran. It does not tell you whether each limit was actually checked, so you still have to pick inputs at both edges.
+
+<Stats items={[
+  ['One test', '67 %', 'total coverage'],
+  ['Five tests', '100 %', 'statements and branches'],
+  ['Extra test that adds no coverage', '20.1 mA', 'but guards the upper limit'],
+]} />
+
+## Why a coverage target can backfire
+
+Many teams set a bar such as 80 % coverage. Google found that engineers then treat 80 % as a ceiling, not a floor, and changes start landing with no more than that. It recommends measuring coverage from small tests only, because larger tests inflate it.
+
+Then there are brittle tests. A **brittle test** fails after a harmless change that introduced no bug. The ideal test is unchanging: once written, it only needs to change when the requirements change. Four habits get you there:
+
+<div class="v2-do">
+
+- **Test through the public API.** Then you can refactor internals freely, and a failing test means a real user would break too.
+- **Check state, not interactions.** Verifying how a result was reached, for example every database call on a mock, breaks more easily than checking the result itself.
+- **Name tests after behaviour,** in given, when, then terms: given an empty account, when you withdraw, then the transaction is rejected.
+- **Keep tests DAMP, not DRY.** Descriptive And Meaningful Phrases matter more than removing every repeated line, and loops or conditionals in a test hide bugs.
+
+</div>
+
+Flaky tests waste time in a different way. If each test fails wrongly 1 % of the time and you run 10,000 tests a day, you investigate about 10 flakes a day. Google says tests start to lose value as flakiness approaches 1 %.
+
+## Questions a reviewer may ask about your tests
+
+<QA items={[
+  { q: 'Is a unit test the same as a small test?', a: 'No. Unit describes scope, one function or class. Small describes size, a single process with no sleep, I/O or blocking calls. A narrow test of one method can still be medium sized if it needs a localhost server.' },
+  { q: 'Why did 100 % coverage need five tests instead of four?', a: 'It did not. Four tests reach 100 % here. The fifth, 20.1 mA, checks the upper limit, which coverage cannot see because 3.9 mA already took the raise branch.' },
+  { q: 'What is a partial branch?', a: 'A line that could jump to more than one next line but has only ever jumped to some of them, such as an if that was never false. coverage.py flags it when run with --branch.' },
+  { q: 'When should I use a real object instead of a mock?', a: 'Google prefers real objects when they are fast and deterministic, because mocks push you towards brittle interaction tests.' },
+  { q: 'What belongs in a test fixture?', a: 'The preparation needed for one or more tests and the matching cleanup, for example a temporary database, a directory or a started server process.' },
+]} />
+
+## Before you push your next change
+
+Keep the test file open next to the code and go down this list.
+
+<div class="v2-chips">
+
+- One Act per test, with Arrange and Assert around it
+- Inputs at each limit and just outside it
+- Coverage run with --branch, read as a floor
+- Assertions on returned state, not on calls made
+- Names that read as given, when, then
+- No loops or ifs inside the test body
+- Small tests by default: no sleep, disk or network
+- Flaky tests tracked down, not ignored
+
+</div>
+
+For the design side of testable code, [SOLID principles](/computer-science/solid-principles/) and [design patterns](/computer-science/design-patterns/) show how to keep units small enough to test this way.

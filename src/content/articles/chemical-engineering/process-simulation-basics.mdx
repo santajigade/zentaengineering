@@ -1,0 +1,217 @@
+---
+title: "Process Simulation Basics: Solvers, Thermo and Recycles"
+description: "How process simulation software solves a flowsheet: sequential modular and equation oriented solvers, property packages, tear streams and Wegstein."
+pubDate: 2026-12-16
+reviewedDate: 2026-12-16
+discipline: chemical-engineering
+subcategory: process-optimization
+focusKeyword: "process simulation"
+image: { src: /images/featured/process-simulation-basics.webp, alt: "Process Simulation Basics: Solvers, Thermo and Recycles: featured diagram" }
+format: fundamentals
+pillar: false
+design: v2
+quickFacts:
+  - ["DWSIM solver", "Sequential modular"]
+  - ["IDAES solver", "Equation oriented"]
+  - ["Pyomo tear default", "Direct, 40 iterations"]
+  - ["Wegstein q limits", "-5 to 0 (Pyomo)"]
+tags: [process-simulation, flowsheet, recycle, tear-stream, wegstein, property-package]
+references:
+  - text: "D. W. O. de Medeiros, DWSIM Open Source Chemical Process Simulator User Guide, version 9.0.2, April 2025"
+    url: "https://github.com/DanWBR/dwsim/blob/master/PlatformFiles/Common/docs/User_Guide.pdf"
+  - text: "DWSIM source code, Recycle logical block (DWSIM.UnitOperations/LogicalBlocks/Recycle.vb)"
+    url: "https://github.com/DanWBR/dwsim/blob/master/DWSIM.UnitOperations/LogicalBlocks/Recycle.vb"
+  - text: "Pyomo 6.x documentation, Pyomo Network: Sequential Decomposition, and pyomo.network source (decomposition.py, foqus_graph.py)"
+    url: "https://github.com/Pyomo/pyomo/blob/main/doc/OnlineDocs/explanation/modeling/network.rst"
+  - text: "IDAES Process Systems Engineering Framework documentation: Why IDAES, and General Workflow"
+    url: "https://github.com/IDAES/idaes-pse/tree/main/docs"
+  - text: "BioSTEAM source code, System class defaults (biosteam/_system.py)"
+    url: "https://github.com/BioSTEAMDevelopmentGroup/biosteam/blob/master/biosteam/_system.py"
+---
+import Key from '../../../components/Key.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Steps from '../../../components/Steps.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import Stats from '../../../components/v2/Stats.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+You have probably done a material balance on paper: draw boxes for the units, label the streams, write one equation per component and solve. **Process simulation** software does the same job on a computer, with real thermodynamics behind every stream, so a flowsheet with dozens of units can be solved in seconds.
+
+The results are only as good as your choices, though. We will look at what the solver does when you press Run, how to pick the thermodynamic model, and why a recycle loop needs a guess. Then you will converge a recycle by hand, first the slow way and then with Wegstein.
+
+<Featured src="/images/featured/process-simulation-basics.webp" alt="Process simulation flowsheet with mixer, reactor, separator, purge and a recycle tear block" />
+
+<Key title="Short answer" term="process simulation" kind="noun, chemical engineering" lead="Three choices decide the result">
+
+Process simulation is the computer solution of a flowsheet's mass and energy balances, with phase equilibrium and physical properties supplied by a chosen thermodynamic model.
+
+- Solver: sequential modular or equation oriented
+- A property package that fits the chemicals
+- Tear streams converged within a tolerance
+
+</Key>
+
+
+<ArticleVideo slug="process-simulation-basics" title="How process simulation works" uploadDate="2026-12-16" />
+
+## What process simulation software does when you press Run
+
+There are two ways to organise the calculation, and most commercial and open source tools use one of them as their main engine.
+
+<Tabs><div data-tab="Sequential modular">
+
+DWSIM is a sequential modular simulator: all calculations are made unit by unit, following the connections. The calculator checks whether an object has all its properties defined. If it has, it calculates that object and passes the data to the next one downstream, until it reaches an object with nothing connected after it.
+
+BioSTEAM works the same way. Its default algorithm is "Sequential modular", and its default convergence method for that algorithm is Aitken.
+
+</div><div data-tab="Equation oriented">
+
+IDAES takes the other route. It builds one large set of equations in Pyomo, an algebraic modelling environment, and solves them all at the same time. That gives access to efficient derivative based solvers, and to steady state and dynamic optimisation.
+
+The model has to be fully specified first. IDAES says to bring it to zero degrees of freedom before initialisation, and it has a tool that counts them for you.
+
+</div></Tabs>
+
+The practical difference shows up in recycles. A sequential modular program cannot finish a loop in one pass, because the first unit in the loop needs a stream that has not been calculated yet. An equation oriented program has no such order. It still needs good starting values, which is why IDAES models come with their own initialisation methods.
+
+## Choose the property package before you draw a single block
+
+A property package is the set of methods and models that calculate physical and thermodynamic properties and phase equilibrium. Pick the wrong one and every stream on the flowsheet is wrong, however neatly it converges. The DWSIM user guide gives a short selection table, condensed here.
+
+| System | Suggested package (DWSIM guide) |
+| --- | --- |
+| Non-polar gases below 10 atm | Raoult's Law (both phases ideal) |
+| Non-polar gases above 10 atm | Peng-Robinson, Soave-Redlich-Kwong or PRSV2 |
+| Polar gases above 10 atm | PRSV2, falling back to PR or SRK if parameters are missing |
+| High hydrogen content | Chao-Seader, Grayson-Streed or Lee-Kesler-Plöcker |
+| Air separation, refrigeration | CoolProp |
+| Steam and water | Steam Tables |
+| Polar chemicals | NRTL or UNIQUAC; Modified UNIFAC (NIST) if no interaction parameters |
+| Salt and water | Seawater |
+
+Most of these models rely on binary interaction parameters fitted to experimental data. The guide's advice is plain: check that parameters exist for your component pairs, and compare predictions with experimental data whenever you can. Lee-Kesler-Plöcker, for example, is slow and very sensitive to the interaction parameters used.
+
+<div class="v2-dont">
+
+- **Ideal model on polar mixtures:** water and alcohol mixtures need an activity coefficient model, not Raoult's Law.
+- **Missing parameters:** a package with no interaction parameters for a pair quietly treats it as ideal.
+
+</div>
+
+## Why a recycle loop needs a guess
+
+The flowsheet below has one loop. Unreacted feed leaves the separator, part of it is purged, and the rest goes back to the mixer. To calculate the mixer, the solver needs the recycle stream. To get the recycle stream, it needs the mixer. The way out is to tear the loop.
+
+<figure class="anim">
+<svg width="680" height="222" viewBox="0 78 680 222" fill="none" role="img" aria-label="Process simulation flowsheet: fresh feed enters a mixer, then a reactor and a separator; product leaves the separator, unreacted feed goes to a splitter that purges 10 percent and returns 90 percent through a recycle tear block to the mixer; numbered badges show the calculation order from the tear block to the splitter">
+<g font-family="Arial, sans-serif" font-size="12" font-weight="700" text-anchor="middle">
+<g stroke="#0b2545" stroke-width="3">
+<path d="M20 150H108M152 150H210M310 150H370M460 130H620M415 200V236M429 250H620M401 250H300M240 250H130V172" />
+</g>
+<g stroke="#f5b800" stroke-width="2">
+<path class="anim-flow" d="M20 150H108" />
+<path class="anim-flow" d="M152 150H210" />
+<path class="anim-flow" d="M310 150H370" />
+<path class="anim-flow" d="M460 130H620" />
+<path class="anim-flow" d="M415 200V236" />
+<path class="anim-flow" d="M429 250H620" />
+<path class="anim-flow" d="M401 250H300" />
+<path class="anim-flow" d="M240 250H130V172" />
+</g>
+<text x="62" y="138" fill="#0b2545">Fresh feed</text>
+<circle cx="130" cy="150" r="22" fill="#d9f2ef" stroke="#13a89e" stroke-width="2" />
+<text x="130" y="154" fill="#0b2545" font-size="11">Mix</text>
+<text x="130" y="116" fill="#0b2545">Mixer</text>
+<rect x="210" y="115" width="100" height="70" rx="6" fill="#eef1f6" stroke="#0b2545" stroke-width="2" />
+<text x="260" y="146" fill="#0b2545">Reactor</text>
+<text x="260" y="163" fill="#13a89e" font-size="11">50 % per pass</text>
+<rect x="370" y="100" width="90" height="100" rx="8" fill="#eef1f6" stroke="#0b2545" stroke-width="2" />
+<text x="415" y="154" fill="#0b2545">Separator</text>
+<text x="545" y="120" fill="#0b2545">Product (B)</text>
+<path d="M415 236L429 250L415 264L401 250Z" fill="#d9f2ef" stroke="#13a89e" stroke-width="2" />
+<text x="530" y="240" fill="#0b2545">Purge, 10 %</text>
+<text x="490" y="276" fill="#13a89e" font-size="11">Splitter</text>
+<rect x="240" y="232" width="60" height="36" rx="4" fill="#fde8d7" stroke="#c0392b" stroke-width="2" stroke-dasharray="5 3" />
+<text x="270" y="247" fill="#c0392b" font-size="11">Recycle</text>
+<text x="270" y="261" fill="#c0392b" font-size="11">(tear)</text>
+<text x="270" y="290" fill="#0b2545" font-size="11">Recycle R, 90 % of unreacted A</text>
+<g fill="#13a89e">
+<circle class="anim-blink" cx="270" cy="216" r="9" />
+<circle class="anim-blink anim-d1" cx="160" cy="124" r="9" />
+<circle class="anim-blink anim-d2" cx="326" cy="110" r="9" />
+<circle class="anim-blink anim-d3" cx="474" cy="94" r="9" />
+<circle class="anim-blink anim-d4" cx="446" cy="270" r="9" />
+</g>
+<g fill="#ffffff" font-size="11">
+<text x="270" y="220">1</text>
+<text x="160" y="128">2</text>
+<text x="326" y="114">3</text>
+<text x="474" y="98">4</text>
+<text x="446" y="274">5</text>
+</g>
+</g>
+</svg>
+<figcaption>One recycle loop torn at the recycle block. The numbers show the sequential modular calculation order; dashes show the direction of flow.</figcaption>
+</figure>
+
+<Steps>
+
+1. **Pick the tear.** Pyomo's sequential decomposition chooses tear streams so every loop is torn, first keeping the number of tears on any one loop low, then the total number of tears.
+2. **Guess the torn stream.** The solver starts from an estimate of its flow, temperature and pressure.
+3. **Calculate around the loop.** Units are solved in order until the stream arrives back at the tear.
+4. **Compare.** The recycle block checks the difference between what came in and what was guessed. DWSIM lets you set tolerances for temperature, pressure and mass flow; smaller tolerances take longer.
+5. **Update and repeat.** A new guess is made from the comparison until the difference is inside the tolerance.
+
+</Steps>
+
+Default limits differ between programs. Pyomo's tear loop stops after 40 iterations with a tolerance of 1.0E-5, and uses direct substitution unless you ask for Wegstein. BioSTEAM allows 200 iterations, with a molar tolerance of 1 kmol/h per component and a temperature tolerance of 0.10 K.
+
+<Stats items={[
+  ['Pyomo iteration limit', '40', 'tear loop default'],
+  ['BioSTEAM iteration limit', '200', 'system default'],
+  ['BioSTEAM T tolerance', '0.10 K', 'default'],
+]} />
+
+## Converging a 90 percent recycle by hand
+
+Direct substitution simply feeds the calculated recycle back as the next guess. DWSIM's notes say successive substitution is slow but convergence is guaranteed. Wegstein speeds it up using the slope between two passes.
+
+In Pyomo's code the slope s gives a factor q = s ÷ (s − 1), clipped between −5 and 0, and the new guess is x = q·x(previous) + (1 − q)·g(previous). DWSIM's own Wegstein defaults use a wider band, from −20 to 0.
+
+<WorkedExample
+  title="Recycle flow for a reactor with 50 percent conversion per pass"
+  given="Fresh feed 100 kmol/h of A; 50 percent of A converts per pass; separator sends all unreacted A to a splitter; 90 percent recycled, 10 percent purged"
+  find="Recycle flow R, the passes needed by direct substitution to a 0.01 kmol/h change, and the result with one Wegstein step"
+  assumptions="Steady state; perfect separation of A from product B; tear on the recycle stream; first guess R = 0"
+  steps={[
+    'One pass around the loop gives g(R) = 0.9 × 0.5 × (100 + R) = 0.45 × (100 + R)',
+    'Exact answer: R = 45 + 0.45R, so R = 45 ÷ 0.55 = 81.82 kmol/h',
+    'Direct substitution from R = 0: 45.00, 65.25, 74.36, 78.46, 80.31 ... each change is 0.45 times the last',
+    'The change first drops below 0.01 kmol/h on pass 12 (81.8056 to 81.8125)',
+    'Wegstein: s = (65.25 − 45.00) ÷ (45.00 − 0) = 0.45, so q = 0.45 ÷ (0.45 − 1) = −0.818',
+    'New guess x = −0.818 × 45.00 + 1.818 × 65.25 = 81.82 kmol/h, and g(81.82) = 81.82',
+    'Check: reactor feed 181.82, A reacted 90.91, purge 9.09; 90.91 + 9.09 = 100 kmol/h of fresh A',
+  ]}
+  answer="R = 81.82 kmol/h; direct substitution needs 12 passes, Wegstein lands on it after one accelerated step; overall conversion 90.9 percent"
+  limitations="The loop here is linear, so the slope never changes and Wegstein is exact in one step. Real loops are non-linear, the slope drifts, and several accelerated steps are needed."
+/>
+
+Notice what decided the speed: the factor 0.45, which is the fraction of A that survives one trip around the loop. A loop that returns more material, with less purge or lower conversion, has a factor closer to 1 and direct substitution crawls. That is where acceleration helps most.
+
+If a loop oscillates instead, DWSIM's smoothing factor, from 0.1 to 1.0, blends each new value with the old one.
+
+## Questions a design reviewer might put to you
+
+<QA items={[
+  { q: 'Why does DWSIM need a Recycle block at all?', a: 'Because it calculates unit by unit. Where downstream material joins somewhere upstream, the Recycle block holds the guessed stream, checks it against the calculated one and applies acceleration until they agree.' },
+  { q: 'When would you prefer the dominant eigenvalue method over Wegstein in DWSIM?', a: 'DWSIM says Wegstein should be used when there is no significant interaction between the converged variables. Where there is strong interaction, the dominant eigenvalue method can be used, and it needs no extra parameters.' },
+  { q: 'What does zero degrees of freedom mean for an IDAES model?', a: 'The number of unknowns equals the number of independent equations, so the problem is square. IDAES asks for this before initialisation and unfixes variables later to create decision variables for optimisation.' },
+  { q: 'A recycle converged, but the stream compositions look odd. What do you check first?', a: 'The property package. Convergence only means the loop agrees with itself. Check that the model suits the chemicals and that interaction parameters exist for each pair.' },
+  { q: 'What does a smoothing factor of 0.7 do in a DWSIM recycle?', a: 'Each new temperature, pressure and flow is written as 70 percent of the newly calculated value plus 30 percent of the existing one. It damps oscillation at the cost of slower progress.' },
+]} />
+
+For the paper version of the same loop, read our [material balance guide](/chemical-engineering/material-balance/) and the [energy balance guide](/chemical-engineering/energy-balance/).
+
+The reactor block in a real flowsheet is often one of the ideal types in [CSTR vs PFR](/chemical-engineering/cstr-vs-pfr/), and a separator block may stand for a whole [distillation column](/chemical-engineering/distillation-column-working-principle/). Once the simulation is right, its streams feed the [PFD](/chemical-engineering/pfd-vs-pid/).

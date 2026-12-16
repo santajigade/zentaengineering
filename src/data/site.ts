@@ -147,7 +147,7 @@ export const MAIN_NAV: NavItem[] = [
   { label: 'Interview Questions', href: '/interview-questions/' },
   { label: 'Engineering Data', href: '/engineering-data/', isNew: true, children: [
     { label: 'Materials', href: '/engineering-data/#materials', sub: 'Metals, plastics, fluids, steam' },
-    { label: 'Electrical', href: '/engineering-data/#electrical', sub: 'Cable ratings, resistor E series' },
+    { label: 'Electrical', href: '/engineering-data/#electrical', sub: 'Cable ratings, resistor E series, AWG wire gauges' },
     { label: 'Mechanical', href: '/engineering-data/#mechanical', sub: 'Metric bolts, proof loads, torque' },
     { label: 'Units and Constants', href: '/engineering-data/#units', sub: 'Conversions, physical constants' },
     { label: 'Symbols', href: '/engineering-data/#symbols', sub: 'ISA tag letters, P&ID and electrical' },

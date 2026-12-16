@@ -1,0 +1,280 @@
+---
+import Content from '../../layouts/Content.astro';
+import rows from '../../data/engineering-data/awg-astm-b258.json';
+
+// AWG 0000 to 40, generated from d = 0.005 in x 92^((36 - n)/39) and rounded per ASTM B258 (4 significant figures, never closer than 0.1 mil;
+// areas with the same significant figures, at least 3; mm2 = cmil x 5.067e-4). Spot checked against ASTM B258-02 Table values.
+// Copper resistance at 20 °C = 1 / (58.0 MS/m x exact area), spot checked against Wikipedia. Read 16 Dec 2026.
+const data = {
+  title: 'AWG Wire Gauge Table: Diameter, Area and Resistance',
+  description: 'AWG 0000 to 40 per ASTM B258: diameter in mils and mm, area in cmil and mm², copper resistance per km, with a gauge finder and voltage drop tool.',
+  pubDate: new Date('2026-12-16'),
+  reviewedDate: new Date('2026-12-16'),
+  discipline: 'electrical-engineering',
+  author: 'santaji-gadepatil',
+  faq: [
+    { q: 'Why is 0000 the biggest gauge and 40 one of the smallest?', a: 'AWG numbers count down as the wire gets thicker. Sizes thicker than 0 are written 00, 000 and 0000, and the formula treats them as n = −1, −2 and −3. So 0000 sits three steps beyond 0 on the thick side.' },
+    { q: 'Can I use the resistance column for aluminium wire?', a: 'No. The resistance column is worked out for copper with a conductivity of 58.0 MS/m at 20 °C. The diameters and areas hold for any solid round wire of that gauge, but the resistance does not.' },
+    { q: 'Why does the mm column not always match the ASTM metric table to the last digit?', a: 'This table converts the rounded ASTM mil value with 1 mil = 0.0254 mm and shows it to 3 decimal places, or 3 significant figures below 1 mm. ASTM rounds its own metric column separately, so a few sizes differ in the last digit, for example 2.588 mm here against 2.59 mm in ASTM for 10 AWG.' },
+  ],
+  references: [
+    { text: 'ASTM B258-02, Standard Specification for Standard Nominal Diameters and Cross-Sectional Areas of AWG Sizes of Solid Round Wires Used as Electrical Conductors', url: 'https://cdn.standards.iteh.ai/samples/959/0248539ea2744b1b909bfde58d575ab1/ASTM-B258-02.pdf' },
+    { text: 'Wikipedia, American wire gauge (formula, gauge rules and copper resistance at 20 °C)', url: 'https://en.wikipedia.org/wiki/American_wire_gauge' },
+  ],
+};
+const headings = [
+  { depth: 2, slug: 'table', text: 'AWG 0000 to 40, searchable' },
+  { depth: 2, slug: 'formula', text: 'One formula, 39 steps' },
+  { depth: 2, slug: 'shortcuts', text: 'Three shortcuts the table proves' },
+  { depth: 2, slug: 'finder', text: 'Which gauge is this wire?' },
+  { depth: 2, slug: 'drop', text: 'What a 20 m run of 14 AWG loses at 10 A' },
+  { depth: 2, slug: 'reading', text: 'Before you trust a number from this table' },
+];
+type Row = { g: string; n: number; mil: string; cmil: number; csf: number; mm: number; mm2: number; R: number };
+const R = rows as Row[];
+const sf = (x: number, n: number) => Number(x.toPrecision(n)).toString();
+const fmm = (x: number) => (x >= 1 ? x.toFixed(3) : Number(x.toPrecision(3)).toString());
+---
+<Content data={data} type="Engineering Data" headings={headings} crumbs={[['Engineering Data', '/engineering-data/'], ['AWG wire gauge table']]} chips={[{ label: 'Electrical data', cls: 'chip-navy', href: '/engineering-data/#electrical' }]}>
+  <div class="key key-sa"><b class="key-t" style="color:var(--ze-navy)">Short answer</b>
+    <p>American Wire Gauge (AWG) sizes solid round wire on a fixed geometric scale. 36 AWG is 0.005 in and 0000 is 0.46 in, with 39 equal steps between them, so each step changes the diameter by the 39th root of 92, about 1.1229. Go 3 gauges lower and the area doubles. Go 6 lower and the diameter doubles.</p>
+  </div>
+
+  <p>The chart below lists every size from 0000 to 40. Diameters and areas are rounded the way ASTM B258 rounds them, and the copper resistance is given at 20 °C. Under the chart you'll find a finder that names the gauge of a wire you've measured, and a voltage drop check for a two wire run.</p>
+
+  <h2 id="table">AWG 0000 to 40, searchable</h2>
+  <p>Type a gauge to jump to it, narrow the list to a range, and switch between metric and inch units. Area and resistance switch with the length unit.</p>
+  <div class="awg-bar">
+    <label>Gauge <input id="awg-q" type="search" placeholder="for example 14 or 4/0" /></label>
+    <label>Range
+      <select id="awg-r"><option value="all">All, 0000 to 40</option><option value="-3,10">0000 to 10</option><option value="11,20">11 to 20</option><option value="21,30">21 to 30</option><option value="31,40">31 to 40</option></select>
+    </label>
+    <label>Units <select id="awg-u"><option value="si">Metric (mm, mm², Ω/km)</option><option value="us">Inch (mil, cmil, Ω/1000 ft)</option></select></label>
+  </div>
+  <p class="muted awg-cap" id="awg-cap">44 sizes, metric units</p>
+  <div class="table-wrap awg-wrap">
+    <table class="awg-table">
+      <thead id="awg-head"><tr><th>AWG</th><th>Diameter, mm</th><th>Diameter, mil</th><th>Area, mm²</th><th>Area, cmil</th><th>Cu resistance, Ω/km</th></tr></thead>
+      <tbody id="awg-body">
+        {R.map((r) => <tr><th scope="row">{r.n < 0 ? `${r.g} (${-r.n + 1}/0)` : r.g}</th><td>{fmm(r.mm)}</td><td>{r.mil}</td><td>{sf(r.mm2, Math.max(3, r.csf))}</td><td>{sf(r.cmil, r.csf)}</td><td>{sf(r.R, 4)}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted awg-note">Solid round wire. Diameter in mils is the ASTM B258 rounded value (1 mil = 0.001 in = 0.0254 mm). Area in cmil is the square of the diameter in mils, and mm² = cmil × 5.067 × 10⁻⁴. Resistance is for copper at 58.0 MS/m and 20 °C; 1 Ω/km = 0.3048 Ω per 1000 ft.</p>
+
+  <h2 id="formula">One formula, 39 steps</h2>
+  <p>AWG is set by its two end sizes. 36 AWG is 0.005 in by definition and 0000 is 0.46 in. That is a diameter ratio of 92 spread over 39 steps (40 sizes), so every gauge has the same step ratio, the 39th root of 92, which is 1.1229. For gauges thicker than 0, put n = −1 for 00, −2 for 000 and −3 for 0000.</p>
+  <div class="awg-eq">d<sub>n</sub> = 0.005 in × 92<sup>(36 − n)/39</sup> = 0.127 mm × 92<sup>(36 − n)/39</sup></div>
+  <p>ASTM B258 rounds the result to no more than 4 significant figures for 4/0 to 44 AWG, and never closer than 0.1 mil. That is why 14 AWG is listed as 64.1 mil rather than 64.08. The area in circular mils is just the diameter in mils squared: a circular mil is the area of a wire 1 mil across, and 1 kcmil = 0.5067 mm².</p>
+  <figure class="awg-fig">
+    <svg viewBox="0 0 760 290" role="img" aria-label="Cross sections of solid round wires drawn to the same scale, 12 pixels per millimetre: 0000 AWG 11.684 mm, 0 AWG 8.252 mm, 4 AWG 5.189 mm, 10 AWG 2.588 mm, 14 AWG 1.628 mm and 20 AWG 0.813 mm, with a 10 mm scale bar and a note that each gauge step multiplies the diameter by 1.1229 and the area by about 1.261" xmlns="http://www.w3.org/2000/svg">
+      <rect width="760" height="290" fill="#fff" />
+      <line x1="16" y1="120" x2="640" y2="120" stroke="#94a3b8" stroke-width="1" stroke-dasharray="6 4" />
+      <g fill="#d97706" stroke="#7c2d12" stroke-width="2">
+        <circle cx="90" cy="120" r="70.1" />
+        <circle cx="232" cy="120" r="49.5" />
+        <circle cx="346" cy="120" r="31.1" />
+        <circle cx="436" cy="120" r="15.5" />
+        <circle cx="512" cy="120" r="9.8" />
+        <circle cx="584" cy="120" r="4.9" stroke-width="1.5" />
+      </g>
+      <g font-family="Open Sans Variable, Arial, sans-serif" font-size="14" fill="#0b2545" text-anchor="middle" font-weight="700">
+        <text x="90" y="216">0000</text><text x="232" y="216">0</text><text x="346" y="216">4</text><text x="436" y="216">10</text><text x="512" y="216">14</text><text x="584" y="216">20</text>
+      </g>
+      <g font-family="Open Sans Variable, Arial, sans-serif" font-size="12.5" fill="#334155" text-anchor="middle">
+        <text x="90" y="236">11.684 mm</text><text x="232" y="236">8.252 mm</text><text x="346" y="236">5.189 mm</text><text x="436" y="236">2.588 mm</text><text x="512" y="236">1.628 mm</text><text x="584" y="236">0.813 mm</text>
+      </g>
+      <!-- scale bar 10 mm = 120 px -->
+      <g stroke="#0b2545" stroke-width="2"><line x1="30" y1="266" x2="150" y2="266" /><line x1="30" y1="259" x2="30" y2="273" /><line x1="150" y1="259" x2="150" y2="273" /></g>
+      <text x="162" y="271" font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545">10 mm, all circles to this scale</text>
+      <g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545">
+        <text x="648" y="70" font-weight="700">Each step</text>
+        <text x="648" y="92">diameter</text>
+        <text x="648" y="110" font-weight="700" fill="#b45309">× 1.1229</text>
+        <text x="648" y="136">area</text>
+        <text x="648" y="154" font-weight="700" fill="#b45309">× 1.261</text>
+        <text x="648" y="20" font-size="12" fill="#334155">Larger gauge</text>
+        <text x="648" y="36" font-size="12" fill="#334155">number = thinner</text>
+      </g>
+      <g stroke="#0b2545" stroke-width="1.5" fill="none"><line x1="40" y1="20" x2="620" y2="20" /><path d="M612 15 L622 20 L612 25" /></g>
+      <text x="40" y="38" font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#334155">Gauge number rises from left to right</text>
+    </svg>
+    <figcaption>Six gauges drawn to one scale. From 0 to 4 is four steps, so the diameter falls by 1.1229⁴ ≈ 1.590 (8.252 ÷ 5.189 = 1.590).</figcaption>
+  </figure>
+
+  <h2 id="shortcuts">Three shortcuts the table proves</h2>
+  <p>Because each step is the same ratio, a few rules of thumb fall straight out of the formula. You can check each of them against the table above.</p>
+  <div class="awg-rules">
+    <div><b>3 gauges lower, double the area</b><span>10 AWG is 5.261 mm² and 13 AWG is 2.63 mm². Ratio 2.000.</span></div>
+    <div><b>6 gauges lower, double the diameter</b><span>10 AWG is 2.588 mm and 16 AWG is 1.290 mm. Ratio 2.006.</span></div>
+    <div><b>10 gauges lower, about 10 times the area</b><span>10 AWG is 5.261 mm² and 20 AWG is 0.519 mm². Ratio 10.14.</span></div>
+  </div>
+  <p>The same ratios hold for resistance, only upside down. Drop 3 gauges and the copper resistance halves: 13 AWG is 6.571 Ω/km and 10 AWG is 3.277 Ω/km.</p>
+
+  <h2 id="finder">Which gauge is this wire?</h2>
+  <p>Measure a stripped solid conductor with a micrometer, or start from the copper area your calculation asks for. The diameter mode inverts the formula and rounds to the nearest gauge. The area mode returns the smallest gauge whose tabulated area is at least the value you enter.</p>
+  <div class="awg-tool">
+    <div class="awg-bar">
+      <label>Find from <select id="fd-m"><option value="d">Measured diameter</option><option value="a">Required area</option></select></label>
+      <label>Value <input id="fd-v" type="number" step="any" min="0" value="1.63" inputmode="decimal" /></label>
+      <label>Unit <select id="fd-u"></select></label>
+    </div>
+    <div id="fd-out" class="awg-out" aria-live="polite"></div>
+  </div>
+
+  <h2 id="drop">What a 20 m run of 14 AWG loses at 10 A</h2>
+  <div class="example"><div class="label">Worked example</div>
+    <dl>
+      <dt>Given</dt><dd>A two wire copper circuit in 14 AWG solid wire, 20 m from the supply to the load, carrying 10 A from a 230 V supply.</dd>
+      <dt>Find</dt><dd>The loop resistance, the voltage drop and the power lost in the wire.</dd>
+      <dt>Assumptions</dt><dd>Conductor at 20 °C, resistive load, current flows out on one conductor and back on the other, so the loop is 2 × 20 = 40 m.</dd>
+      <dt>Solution</dt><dd>Resistance of 14 AWG copper from the table: 8.286 Ω/km = 0.008286 Ω/m.<br />
+        Loop resistance: R = 0.008286 × 40 = 0.3314 Ω.<br />
+        Voltage drop: V = I × R = 10 × 0.3314 = 3.31 V, which is 3.31 ÷ 230 = 1.44 % of the supply.<br />
+        Power lost: P = I² × R = 10² × 0.3314 = 33.1 W.</dd>
+      <dt>Answer</dt><dd>0.331 Ω, 3.31 V (1.44 %) and 33.1 W.</dd>
+      <dt>Limitations</dt><dd>A wire carrying current runs warmer than 20 °C, and its resistance rises with temperature, so the real drop is a little higher. This check says nothing about whether 10 A is a safe current for 14 AWG in your installation; that depends on insulation, installation method and local wiring rules.</dd>
+    </dl>
+  </div>
+  <p>The tool below opens with these inputs. Change the gauge to 12 and the drop falls to 2.08 V, because 12 AWG is two steps thicker.</p>
+  <div class="awg-tool">
+    <div class="awg-bar">
+      <label>Gauge <select id="vd-g">{R.map((r) => <option value={r.g} selected={r.g === '14'}>{r.g} AWG</option>)}</select></label>
+      <label>One way length <input id="vd-l" type="number" step="any" min="0" value="20" inputmode="decimal" /></label>
+      <label>Length unit <select id="vd-lu"><option value="m">m</option><option value="ft">ft</option></select></label>
+    </div>
+    <div class="awg-bar">
+      <label>Current, A <input id="vd-i" type="number" step="any" min="0" value="10" inputmode="decimal" /></label>
+      <label>Supply voltage, V <input id="vd-v" type="number" step="any" min="0" value="230" inputmode="decimal" /></label>
+    </div>
+    <div id="vd-out" class="awg-out" aria-live="polite"></div>
+  </div>
+  <p>For full cable selection with current ratings, derating and short circuit checks, read <a href="/electrical-engineering/cable-sizing/">cable sizing</a> and the <a href="/engineering-data/copper-cable-current-rating-table/">copper cable current rating table</a>, or download the free <a href="/resources/free-tools/cable-sizing-voltage-drop-calculator/">cable sizing and voltage drop calculator</a>. The V = I × R step itself is covered in <a href="/electrical-engineering/ohms-law-kirchhoffs-laws/">Ohm's law and Kirchhoff's laws</a>.</p>
+
+  <h2 id="reading">Before you trust a number from this table</h2>
+  <div class="awg-notes">
+    <details class="zmore" open><summary>Where each column comes from</summary><div class="zmore-b">
+      <p>The mil and cmil columns follow the ASTM B258 rounding rules, applied to the formula. We checked them against the ASTM B258-02 table for 4/0, 10, 14, 20, 30, 36 and 40 AWG, and all of them match. The mm and mm² columns are converted from those mil values, and shown to 3 decimal places (3 significant figures below 1 mm), so they agree with the ASTM metric column to within 0.3 %.</p>
+    </div></details>
+    <details class="zmore"><summary>How the resistance was worked out</summary><div class="zmore-b">
+      <p>R = 1 ÷ (58.0 × 10⁶ S/m × area), using the exact area from the formula rather than the rounded one. The results match the values Wikipedia gives at 20 °C for 10, 12, 14, 18 and 22 AWG (3.277, 5.211, 8.286, 20.95 and 52.96 mΩ/m) to 4 significant figures.</p>
+    </div></details>
+    <details class="zmore"><summary>Solid wire only</summary><div class="zmore-b">
+      <p>ASTM B258 covers solid round wires. A stranded conductor sold under the same gauge has air between its strands, so its overall diameter is larger than the value here. Check the maker's datasheet for stranded cable.</p>
+    </div></details>
+  </div>
+  <p>For other reference tables in this section, see the <a href="/engineering-data/">Engineering Data hub</a>.</p>
+
+  <script type="application/json" id="awg-data" set:html={JSON.stringify(rows)}></script>
+</Content>
+
+<style is:global>
+  .awg-bar { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0; }
+  .awg-bar label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; flex: 1 1 170px; min-width: 0; }
+  .awg-bar input, .awg-bar select { font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid var(--ze-line); border-radius: 8px; background: #fff; min-width: 0; max-width: 100%; }
+  .awg-cap, .awg-note { font-size: 14px; }
+  .awg-wrap { max-height: 620px; overflow: auto; }
+  .awg-table { font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .awg-table thead th { position: sticky; top: 0; background: var(--ze-teal-100, #e6f4f3); z-index: 1; }
+  .awg-table td, .awg-table th { text-align: right; padding: 6px 10px; }
+  .awg-table th[scope="row"] { text-align: left; }
+  .awg-table tr.awg-hl th, .awg-table tr.awg-hl td { background: #fef3c7; font-weight: 700; }
+  .awg-eq { font-size: 18px; font-weight: 700; color: var(--ze-navy); background: #f8fafc; border: 1px solid var(--ze-line); border-radius: 8px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; }
+  .awg-fig { overflow-x: auto; }
+  @media (max-width: 640px) { .awg-fig svg { min-width: 600px; } }
+  .awg-rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 12px 0; }
+  .awg-rules div { border: 1px solid var(--ze-line); border-top: 4px solid #d97706; border-radius: 10px; padding: 10px 12px; background: #fff; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+  .awg-rules b { color: var(--ze-navy); font-size: 15px; }
+  .awg-tool { border: 1px solid var(--ze-line); border-left: 4px solid #d97706; border-radius: 8px; padding: 12px 16px; background: #fffbeb; margin: 12px 0; }
+  .awg-out { border-top: 1px solid var(--ze-line); padding-top: 10px; font-size: 15px; }
+  .awg-out p { margin: 4px 0; }
+  .awg-out .awg-big { font-size: 22px; font-weight: 800; color: var(--ze-navy); }
+  .awg-out .awg-bad { color: #b91c1c; font-weight: 700; }
+  .awg-out .awg-sub { color: #475569; font-size: 14px; }
+</style>
+
+<script>
+  type Row = { g: string; n: number; mil: string; cmil: number; csf: number; mm: number; mm2: number; R: number };
+  const R: Row[] = JSON.parse(document.getElementById('awg-data')!.textContent!);
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const sf = (x: number, n: number) => Number(x.toPrecision(n)).toString();
+  const FT = 0.3048;
+  const fmm = (x: number) => (x >= 1 ? x.toFixed(3) : Number(x.toPrecision(3)).toString());
+  const label = (r: Row) => (r.n < 0 ? `${r.g} (${-r.n + 1}/0)` : r.g);
+  const norm = (s: string) => {
+    s = s.trim().toLowerCase().replace(/\s*awg\s*/, '');
+    const m = s.match(/^(\d)\/0$/);
+    if (m) return '0'.repeat(Number(m[1]));
+    return s;
+  };
+
+  // table
+  const q = $<HTMLInputElement>('awg-q'), rg = $<HTMLSelectElement>('awg-r'), un = $<HTMLSelectElement>('awg-u');
+  const table = () => {
+    const us = un.value === 'us', k = norm(q.value);
+    let list = R;
+    if (rg.value !== 'all') { const [a, b] = rg.value.split(',').map(Number); list = list.filter((r) => r.n >= a && r.n <= b); }
+    $('awg-head').innerHTML = us
+      ? '<tr><th>AWG</th><th>Diameter, in</th><th>Diameter, mil</th><th>Area, cmil</th><th>Area, kcmil</th><th>Cu resistance, Ω/1000 ft</th></tr>'
+      : '<tr><th>AWG</th><th>Diameter, mm</th><th>Diameter, mil</th><th>Area, mm²</th><th>Area, cmil</th><th>Cu resistance, Ω/km</th></tr>';
+    const body = list.map((r) => {
+      const hl = k !== '' && r.g === k ? ' class="awg-hl"' : '';
+      const c = sf(r.cmil, r.csf);
+      return us
+        ? `<tr${hl}><th scope="row">${label(r)}</th><td>${(Number(r.mil) / 1000).toFixed(4)}</td><td>${r.mil}</td><td>${c}</td><td>${sf(r.cmil / 1000, r.csf)}</td><td>${sf(r.R * FT, 4)}</td></tr>`
+        : `<tr${hl}><th scope="row">${label(r)}</th><td>${fmm(r.mm)}</td><td>${r.mil}</td><td>${sf(r.mm2, Math.max(3, r.csf))}</td><td>${c}</td><td>${sf(r.R, 4)}</td></tr>`;
+    }).join('');
+    $('awg-body').innerHTML = body || '<tr><td colspan="6" style="text-align:left">No gauge in this range.</td></tr>';
+    const hit = list.some((r) => r.g === k);
+    $('awg-cap').textContent = `${list.length} sizes, ${us ? 'inch' : 'metric'} units` + (k ? (hit ? `, ${q.value.trim()} highlighted` : `, no gauge "${q.value.trim()}" in this range`) : '');
+    if (hit) { const row = $('awg-body').querySelector('.awg-hl') as HTMLElement | null; const w = document.querySelector('.awg-wrap') as HTMLElement; if (row && w) w.scrollTop = row.offsetTop - 40; }
+  };
+  q.addEventListener('input', table);
+  [rg, un].forEach((e) => e.addEventListener('change', table));
+
+  // finder
+  const fm = $<HTMLSelectElement>('fd-m'), fv = $<HTMLInputElement>('fd-v'), fu = $<HTMLSelectElement>('fd-u');
+  const setUnits = () => {
+    fu.innerHTML = fm.value === 'd' ? '<option value="mm">mm</option><option value="in">in</option>' : '<option value="mm2">mm²</option><option value="kcmil">kcmil</option>';
+  };
+  const finder = () => {
+    const v = parseFloat(fv.value), out = $('fd-out');
+    if (!(v > 0)) { out.innerHTML = '<p class="awg-bad">Enter a value above 0.</p>'; return; }
+    if (fm.value === 'd') {
+      const mm = fu.value === 'in' ? v * 25.4 : v;
+      const n = 36 - 39 * Math.log(mm / 0.127) / Math.log(92);
+      if (n < -3.5 || n > 40.5) { out.innerHTML = `<p class="awg-bad">${sf(mm, 4)} mm is outside 0000 to 40 AWG (11.684 to 0.0787 mm).</p>`; return; }
+      const r = R.find((x) => x.n === Math.min(40, Math.max(-3, Math.round(n))))!;
+      out.innerHTML = `<p>Gauge number from the formula: n = 36 − 39 × log(${sf(mm, 4)} ÷ 0.127) ÷ log 92 = ${n.toFixed(2)}</p>
+        <p>Nearest size: <span class="awg-big">${label(r)} AWG</span>, ${fmm(r.mm)} mm (${r.mil} mil)</p>
+        <p class="awg-sub">Difference from your value: ${((mm / r.mm - 1) * 100).toFixed(1)} %. Insulation and stranding make a cable thicker than its conductor, so measure bare solid wire.</p>`;
+    } else {
+      const a = fu.value === 'kcmil' ? v * 0.5067 : v;
+      const ok = [...R].reverse().find((x) => x.mm2 >= a);
+      if (!ok) { out.innerHTML = `<p class="awg-bad">${sf(a, 4)} mm² is more than 0000 AWG (107.2 mm²) can give.</p>`; return; }
+      const thinner = R.find((x) => x.n === ok.n + 1);
+      out.innerHTML = `<p>Required area: ${sf(a, 4)} mm²</p>
+        <p>Smallest gauge that meets it: <span class="awg-big">${label(ok)} AWG</span>, ${sf(ok.mm2, Math.max(3, ok.csf))} mm² (${sf(ok.cmil, ok.csf)} cmil)</p>
+        ${thinner ? `<p class="awg-sub">${label(thinner)} AWG gives only ${sf(thinner.mm2, Math.max(3, thinner.csf))} mm².</p>` : ''}`;
+    }
+  };
+  fm.addEventListener('change', () => { setUnits(); fv.value = fm.value === 'd' ? '1.63' : '4'; finder(); });
+  fv.addEventListener('input', finder);
+  fu.addEventListener('change', finder);
+  setUnits();
+
+  // voltage drop
+  const vg = $<HTMLSelectElement>('vd-g'), vl = $<HTMLInputElement>('vd-l'), vlu = $<HTMLSelectElement>('vd-lu'), vi = $<HTMLInputElement>('vd-i'), vv = $<HTMLInputElement>('vd-v');
+  const drop = () => {
+    const r = R.find((x) => x.g === vg.value)!, L = parseFloat(vl.value), I = parseFloat(vi.value), V = parseFloat(vv.value), out = $('vd-out');
+    if (!(L > 0) || !(I >= 0) || !(V > 0)) { out.innerHTML = '<p class="awg-bad">Enter a length above 0, a current of 0 or more and a supply voltage above 0.</p>'; return; }
+    const Lm = vlu.value === 'ft' ? L * FT : L, loop = 2 * Lm, Rl = (r.R / 1000) * loop, Vd = I * Rl;
+    out.innerHTML = `<p>${label(r)} AWG copper: ${sf(r.R, 4)} Ω/km. Loop length 2 × ${sf(Lm, 4)} m = ${sf(loop, 4)} m</p>
+      <p>Loop resistance ${Rl.toFixed(4)} Ω. Voltage drop <span class="awg-big">${Vd.toFixed(2)} V</span>, ${((Vd / V) * 100).toFixed(2)} % of ${V} V</p>
+      <p>Power lost in the wire: ${(I * I * Rl).toFixed(1)} W</p>`;
+  };
+  [vg, vlu].forEach((e) => e.addEventListener('change', drop));
+  [vl, vi, vv].forEach((e) => e.addEventListener('input', drop));
+
+  table(); finder(); drop();
+</script>

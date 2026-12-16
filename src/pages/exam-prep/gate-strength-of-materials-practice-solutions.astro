@@ -1,0 +1,439 @@
+---
+import Content from '../../layouts/Content.astro';
+
+// Ten original GATE ME style strength of materials problems. Every number was checked in Python on 16 Dec 2026.
+// All material and load values are given inside each problem statement.
+const data = {
+  title: 'GATE ME Strength of Materials Practice Problems with Solutions',
+  description: 'Ten original GATE ME strength of materials problems on Mohr circle, failure theories, beam deflection, Euler columns, strain energy and thermal stress, fully worked.',
+  pubDate: new Date('2026-12-16'),
+  reviewedDate: new Date('2026-12-16'),
+  discipline: 'mechanical-engineering',
+  author: 'santaji-gadepatil',
+  faq: [
+    { q: 'Are these questions from past GATE papers?', a: 'No. All ten were written for this page in the style of GATE Mechanical Engineering MCQ and numerical answer questions. Past papers, answer keys and the syllabus are published on the official website of the institute that organises GATE in a given year.' },
+    { q: 'Which sign convention does the Mohr circle checker use?', a: 'Tension is positive. The checker plots the x face at (σx, τxy) and the y face at (σy, minus τxy), and gives the angle from the x axis to the σ1 direction from tan 2θp = 2τxy/(σx minus σy), measured counterclockwise on the element. Textbooks differ on whether shear is plotted up or down, so check the convention your coaching notes use; the principal stresses come out the same either way.' },
+  ],
+  references: [
+    { text: 'IIT Madras, GATE 2027 syllabus for Mechanical Engineering (ME), Engineering Mechanics and Mechanics of Materials', url: 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/ME_GATE2027_Syllabus.pdf' },
+    { text: 'Purdue University ME 323, Mohr\'s circle for plane stress (lecture notes)', url: 'https://purdue.edu/freeform/me323/wp-content/uploads/sites/2/2024/04/week8mohrscircle.pdf' },
+    { text: 'Engineering LibreTexts, Strength of Materials, Chapter 15: Columns (Euler load and effective length)', url: 'https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Strength_of_Materials/15%3A_Columns' },
+    { text: 'Purdue University CE 270, Column Buckling (lecture notes): effective lengths 1.0L, 2.0L, 0.5L and 0.7L', url: 'https://engineering.purdue.edu/~aprakas/CE270/Ch8-Columns.pdf' },
+    { text: 'Engineering LibreTexts, Strength of Materials, 16.2 Slope and Deflection Tables', url: 'https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Strength_of_Materials/16%3A_Appendices/16.02%3A_Slope_and_Deflection_Tables' },
+    { text: 'University of Western Australia, Design notes: shafts under combined bending and torsion', url: 'https://danotes.mech.uwa.edu.au/SSS/shafts/shafts.html' },
+  ],
+};
+const headings = [
+  { depth: 2, slug: 'map', text: 'Ten problems, five ideas' },
+  { depth: 2, slug: 'point', text: 'What does the stress at one point look like?' },
+  { depth: 3, slug: 'p1', text: 'Problem 1: principal stresses in a bracket web' },
+  { depth: 3, slug: 'p2', text: 'Problem 2: the shear stress Mohr\'s circle hides' },
+  { depth: 2, slug: 'checker', text: 'Mohr circle checker' },
+  { depth: 2, slug: 'shaft', text: 'When does a shaft yield? Two theories, two answers' },
+  { depth: 3, slug: 'p3', text: 'Problem 3: a pulley shaft with bending and torque' },
+  { depth: 2, slug: 'beams', text: 'How far does the beam sag?' },
+  { depth: 3, slug: 'p4', text: 'Problem 4: a floor beam under uniform load' },
+  { depth: 3, slug: 'p5', text: 'Problem 5: doubling the length and the depth' },
+  { depth: 3, slug: 'p6', text: 'Problem 6: a cantilever with two loads at once' },
+  { depth: 2, slug: 'columns', text: 'Columns fail by shape, not by strength' },
+  { depth: 3, slug: 'p7', text: 'Problem 7: a pinned steel strut' },
+  { depth: 3, slug: 'p8', text: 'Problem 8: same column, different ends' },
+  { depth: 2, slug: 'energy', text: 'Energy and temperature, the marks people skip' },
+  { depth: 3, slug: 'p9', text: 'Problem 9: a stepped bar storing energy' },
+  { depth: 3, slug: 'p10', text: 'Problem 10: a rail held between two walls' },
+  { depth: 2, slug: 'memory', text: 'Write these on the rough sheet before you start' },
+];
+---
+<Content data={data} type="Exam Prep" headings={headings} crumbs={[['Exam Prep', '/exam-prep/'], ['GATE ME strength of materials practice']]} chips={[{ label: 'GATE ME', cls: 'chip-navy', href: '/exam-prep/#gate' }]}>
+  <p>In GATE Mechanical Engineering, strength of materials questions look friendly. The numbers are round and the formulas are short. Marks still slip away, because the question turns on one detail: which shear stress is the maximum, which end condition the column has, or whether the thick part of a bar helps or hurts.</p>
+  <p>This set has ten original problems, six numerical answer type (NAT) and four multiple choice (MCQ). Try each one for about three minutes before you open the working. Every solution shows a faster route and the slip that costs the mark. A Mohr circle checker sits in the middle of the page, so you can test your own stress states too.</p>
+
+  <div class="key key-sa"><b class="key-t" style="color:var(--ze-navy)">Short answer</b>
+    <p>GATE strength of materials problems mostly use five tools: Mohr's circle for principal stresses and maximum shear, the Tresca and von Mises theories for combined bending and torsion, standard deflection formulas added by superposition, Euler's load with the right effective length, and energy or thermal strain for bars.</p>
+  </div>
+
+  <h2 id="map">Ten problems, five ideas</h2>
+  <p>Pick a row to jump to it. The minutes column is a rough target for exam pace, not a rule.</p>
+  <div class="table-wrap"><table class="gsm-map">
+    <thead><tr><th>No.</th><th>Idea tested</th><th>Type</th><th>Target</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#p1">1</a></td><td>Principal stresses and angle</td><td>NAT</td><td>3 min</td></tr>
+      <tr><td><a href="#p2">2</a></td><td>In-plane versus absolute maximum shear</td><td>MCQ</td><td>2 min</td></tr>
+      <tr><td><a href="#p3">3</a></td><td>Tresca and von Mises on a shaft</td><td>NAT</td><td>4 min</td></tr>
+      <tr><td><a href="#p4">4</a></td><td>Simply supported beam deflection</td><td>NAT</td><td>2 min</td></tr>
+      <tr><td><a href="#p5">5</a></td><td>Deflection scaling with L and depth</td><td>MCQ</td><td>1 min</td></tr>
+      <tr><td><a href="#p6">6</a></td><td>Superposition on a cantilever</td><td>NAT</td><td>3 min</td></tr>
+      <tr><td><a href="#p7">7</a></td><td>Euler load and critical stress</td><td>NAT</td><td>3 min</td></tr>
+      <tr><td><a href="#p8">8</a></td><td>Effective length ratios</td><td>MCQ</td><td>1 min</td></tr>
+      <tr><td><a href="#p9">9</a></td><td>Strain energy in a stepped bar</td><td>NAT</td><td>3 min</td></tr>
+      <tr><td><a href="#p10">10</a></td><td>Thermal stress in a restrained bar</td><td>MCQ</td><td>1 min</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="point">What does the stress at one point look like?</h2>
+  <p>A small square cut from a loaded part carries a normal stress on each pair of faces and a shear stress along them. Turn the square and those values change. Mohr's circle collects every orientation on one circle: its centre is the average normal stress (σx + σy)/2, and its radius is R = √[((σx − σy)/2)² + τxy²].</p>
+  <p>The figure is Problem 1 drawn to scale. The two ends of the horizontal diameter are the principal stresses, where the shear is zero. The top and bottom of the circle give the largest in-plane shear, equal to R.</p>
+
+  <figure class="anim gsm-fig">
+    <svg viewBox="0 0 745 470" role="img" aria-label="Mohr's circle for a plane stress state with sigma x 80 MPa, sigma y minus 40 MPa and tau xy 30 MPa, drawn to scale: centre at 20 MPa, radius 67.08 MPa, principal stresses 87.08 and minus 47.08 MPa, and twice the principal angle of 26.6 degrees, with the stress element shown on the right" xmlns="http://www.w3.org/2000/svg" font-family="Open Sans, Arial, sans-serif">
+      <line x1="30" y1="235" x2="548" y2="235" stroke="#64748b" stroke-width="1.5"/>
+      <polygon points="548,235 538,230 538,240" fill="#64748b"/>
+      <text x="536" y="224" font-size="15" fill="#334155">σ</text>
+      <line x1="260" y1="455" x2="260" y2="18" stroke="#64748b" stroke-width="1.5"/>
+      <polygon points="260,14 255,24 265,24" fill="#64748b"/>
+      <text x="268" y="26" font-size="15" fill="#334155">τ</text>
+      <circle cx="320" cy="235" r="201.2" fill="#e0f2f1" fill-opacity=".5" stroke="#0f766e" stroke-width="2.5"/>
+      <line x1="140" y1="325" x2="500" y2="145" stroke="#0b2545" stroke-width="2"/>
+      <path d="M 380 235 A 60 60 0 0 0 373.7 208.2" fill="none" stroke="#c2410c" stroke-width="2"/>
+      <text x="390" y="222" font-size="14" fill="#c2410c" font-weight="700">2θp = 26.6°</text>
+      <circle cx="500" cy="145" r="6" fill="#0b2545"/>
+      <text x="508" y="132" font-size="14" fill="#0b2545" font-weight="700">X (80, 30)</text>
+      <circle cx="140" cy="325" r="6" fill="#0b2545"/>
+      <text x="40" y="350" font-size="14" fill="#0b2545" font-weight="700">Y (−40, −30)</text>
+      <circle cx="320" cy="235" r="4" fill="#0f766e"/>
+      <text x="300" y="258" font-size="13" fill="#0f766e">C = 20</text>
+      <circle class="anim-pulse" cx="521.2" cy="235" r="7" fill="#c2410c"/>
+      <circle class="anim-pulse anim-d1" cx="118.8" cy="235" r="7" fill="#c2410c"/>
+      <text x="505" y="262" font-size="14" text-anchor="end" fill="#7c2d12" font-weight="700">σ1 = 87.08</text>
+      <text x="26" y="212" font-size="14" fill="#7c2d12" font-weight="700">σ2 = −47.08</text>
+      <circle cx="320" cy="33.8" r="5" fill="#1d4ed8"/>
+      <text x="334" y="24" font-size="14" fill="#1d4ed8" font-weight="700">τmax = R = 67.08</text>
+      <line x1="320" y1="235" x2="320" y2="33.8" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="30" y="440" font-size="12" fill="#475569">Scale 3 px per MPa. Tension positive.</text>
+      <g transform="translate(650,235)">
+        <rect x="-38" y="-38" width="76" height="76" fill="#fff" stroke="#0b2545" stroke-width="2"/>
+        <g stroke="#c2410c" stroke-width="2.5" fill="#c2410c">
+          <line x1="42" y1="0" x2="80" y2="0"/><polygon points="88,0 78,-5 78,5"/>
+          <line x1="-42" y1="0" x2="-80" y2="0"/><polygon points="-88,0 -78,-5 -78,5"/>
+          <line x1="0" y1="-80" x2="0" y2="-50"/><polygon points="0,-42 -5,-52 5,-52"/>
+          <line x1="0" y1="80" x2="0" y2="50"/><polygon points="0,42 -5,52 5,52"/>
+        </g>
+        <g stroke="#1d4ed8" stroke-width="2" fill="#1d4ed8">
+          <line x1="46" y1="22" x2="46" y2="-16"/><polygon points="46,-24 41,-14 51,-14"/>
+          <line x1="-46" y1="-22" x2="-46" y2="16"/><polygon points="-46,24 -51,14 -41,14"/>
+          <line x1="-22" y1="-46" x2="16" y2="-46"/><polygon points="24,-46 14,-51 14,-41"/>
+          <line x1="22" y1="46" x2="-16" y2="46"/><polygon points="-24,46 -14,41 -14,51"/>
+        </g>
+        <text x="0" y="-100" font-size="13" text-anchor="middle" fill="#7c2d12" font-weight="700">σy = −40</text>
+        <text x="0" y="118" font-size="13" text-anchor="middle" fill="#1d4ed8" font-weight="700">τxy = 30</text>
+        <text x="0" y="5" font-size="13" text-anchor="middle" fill="#0b2545" font-weight="700">σx = 80</text>
+      </g>
+    </svg>
+    <figcaption>Problem 1 on Mohr's circle, to scale. The x face plots at X, the y face at Y, and the principal stresses sit where the circle crosses the σ axis.</figcaption>
+  </figure>
+
+  <h3 id="p1">Problem 1: principal stresses in a bracket web</h3>
+  <div class="gsm-q"><span class="gsm-no">1</span><span class="gsm-tag">NAT</span>
+    <p>A point in the web of a steel bracket is in plane stress with σx = 80 MPa (tension), σy = 40 MPa (compression) and τxy = 30 MPa. Find the major principal stress, the minor principal stress, the maximum in-plane shear stress and the angle from the x axis to the major principal plane.</p>
+  </div>
+  <details class="gsm-sol"><summary>Show the working</summary>
+    <ol class="gsm-steps">
+      <li>Take σy = −40 MPa. Centre C = (80 + (−40))/2 = 20 MPa.</li>
+      <li>Radius R = √(60² + 30²) = √4500 = 67.08 MPa.</li>
+      <li>σ1 = C + R = 87.08 MPa and σ2 = C − R = −47.08 MPa. Maximum in-plane shear = R = 67.08 MPa.</li>
+      <li>tan 2θp = 2τxy/(σx − σy) = 60/120 = 0.5, so 2θp = 26.57° and θp = 13.28°.</li>
+    </ol>
+    <p class="gsm-ans">Answer: <strong>σ1 = 87.1 MPa</strong>, <strong>σ2 = −47.1 MPa</strong>, <strong>τmax = 67.1 MPa</strong>, <strong>θp = 13.3°</strong>.</p>
+    <dl class="gsm-rows"><dt>Faster</dt><dd>Check with the invariant: σ1 + σ2 must equal σx + σy. Here 87.08 − 47.08 = 40, and 80 − 40 = 40. That catches most sign errors in ten seconds.</dd><dt>Watch out</dt><dd>Typing σy as +40 gives C = 60, R = 33.5 and σ1 = 93.5 MPa. "Compression" in the wording is a minus sign in the formula.</dd></dl>
+  </details>
+
+  <h3 id="p2">Problem 2: the shear stress Mohr's circle hides</h3>
+  <div class="gsm-q"><span class="gsm-no">2</span><span class="gsm-tag">MCQ</span>
+    <p>The outer surface of a thin walled pressure vessel is in plane stress with principal stresses σ1 = 100 MPa and σ2 = 40 MPa, both tensile. The stress normal to the free surface is zero. The absolute maximum shear stress at this point is:</p>
+    <ol class="gsm-opts" type="A"><li>30 MPa</li><li>50 MPa</li><li>70 MPa</li><li>20 MPa</li></ol>
+  </div>
+  <details class="gsm-sol"><summary>Show the working</summary>
+    <ol class="gsm-steps">
+      <li>The three principal stresses are 100, 40 and 0 MPa.</li>
+      <li>Each pair gives a circle with radius half their difference: (100 − 40)/2 = 30, (40 − 0)/2 = 20 and (100 − 0)/2 = 50 MPa.</li>
+      <li>The largest of the three is the absolute maximum.</li>
+    </ol>
+    <p class="gsm-ans">Answer: <strong>Option B, 50 MPa</strong>, on a plane at 45° out of the surface.</p>
+    <dl class="gsm-rows"><dt>Faster</dt><dd>When σ1 and σ2 have the same sign, the answer is half the larger one. When they have opposite signs, the in-plane value (σ1 − σ2)/2 is already the largest.</dd><dt>Watch out</dt><dd>Option A is the in-plane maximum. It is the answer to a different question, and GATE likes to offer it.</dd></dl>
+  </details>
+
+  <h2 id="checker">Mohr circle checker</h2>
+  <p>Type any plane stress state to get the circle, the principal stresses, both maximum shear values and the equivalent stresses used in Problem 3. It loads with Problem 1. Tension is positive.</p>
+  <div class="gsm-tool">
+    <div class="gsm-in">
+      <label>σx, MPa <input id="gsm-sx" type="number" step="any" value="80" /></label>
+      <label>σy, MPa <input id="gsm-sy" type="number" step="any" value="-40" /></label>
+      <label>τxy, MPa <input id="gsm-t" type="number" step="any" value="30" /></label>
+      <label>Yield strength, MPa <input id="gsm-sy2" type="number" step="any" min="0" value="250" /></label>
+    </div>
+    <div class="gsm-presets" role="group" aria-label="Load a problem">
+      <button type="button" data-p="80,-40,30">Problem 1</button>
+      <button type="button" data-p="100,40,0">Problem 2</button>
+      <button type="button" data-p="97.78,0,65.19">Problem 3 surface</button>
+      <button type="button" data-p="0,0,50">Pure shear</button>
+    </div>
+    <div class="gsm-outwrap">
+      <svg id="gsm-plot" viewBox="0 0 360 300" role="img" aria-label="Mohr's circle for the stresses entered"></svg>
+      <div id="gsm-out" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <h2 id="shaft">When does a shaft yield? Two theories, two answers</h2>
+  <p>A shaft carrying a pulley sees bending stress σ = 32M/(πd³) on its surface and torsional shear τ = 16T/(πd³) at the same point. Neither alone tells you whether the steel yields, so you need a failure theory.</p>
+  <p>The maximum shear stress (Tresca) theory compares τmax = √((σ/2)² + τ²) with half the yield strength. The distortion energy (von Mises) theory compares √(σ² + 3τ²) with the yield strength. For a ductile steel, von Mises is the less conservative of the two.</p>
+
+  <h3 id="p3">Problem 3: a pulley shaft with bending and torque</h3>
+  <div class="gsm-q"><span class="gsm-no">3</span><span class="gsm-tag">NAT</span>
+    <p>A 50 mm solid steel shaft carries a bending moment of 1.2 kN·m and a torque of 1.6 kN·m at the same section. The yield strength is 300 MPa. Find the maximum shear stress, the von Mises equivalent stress, and the factor of safety by each theory.</p>
+  </div>
+  <details class="gsm-sol"><summary>Show the working</summary>
+    <ol class="gsm-steps">
+      <li>πd³ = π × 0.05³ = 3.927 × 10⁻⁴ m³.</li>
+      <li>σ = 32 × 1200/3.927 × 10⁻⁴ = 97.78 MPa and τ = 16 × 1600/3.927 × 10⁻⁴ = 65.19 MPa.</li>
+      <li>τmax = √(48.89² + 65.19²) = 81.49 MPa. Tresca factor of safety = 300/(2 × 81.49) = 1.84.</li>
+      <li>von Mises: √(97.78² + 3 × 65.19²) = 149.37 MPa. Factor of safety = 300/149.37 = 2.01.</li>
+    </ol>
+    <p class="gsm-ans">Answer: <strong>τmax = 81.5 MPa</strong>, <strong>σe = 149.4 MPa</strong>, factor of safety <strong>1.84</strong> (Tresca) and <strong>2.01</strong> (von Mises).</p>
+    <dl class="gsm-rows"><dt>Faster</dt><dd>Use the equivalent torque: τmax = 16√(M² + T²)/(πd³). Here √(1.2² + 1.6²) = 2.0 kN·m, a 3, 4, 5 triangle, so τmax = 16 × 2000/3.927 × 10⁻⁴ = 81.5 MPa in one line.</dd><dt>Watch out</dt><dd>Dividing 300 by 81.49 gives 3.68, twice the real Tresca factor. The shear limit in Tresca is half the yield strength, 150 MPa.</dd></dl>
+  </details>
+
+  <h2 id="beams">How far does the beam sag?</h2>
+  <p>GATE rarely asks you to integrate the elastic curve. It gives a standard case and checks that you remember the coefficient, or it combines two standard cases. Four results cover most questions:</p>
+  <div class="table-wrap"><table class="gsm-defl">
+    <thead><tr><th>Beam and load</th><th>Maximum deflection</th><th>Where</th></tr></thead>
+    <tbody>
+      <tr><td>Cantilever, end load P</td><td>PL³/(3EI)</td><td>Free end</td></tr>
+      <tr><td>Cantilever, uniform load w</td><td>wL⁴/(8EI)</td><td>Free end</td></tr>
+      <tr><td>Simply supported, central load P</td><td>PL³/(48EI)</td><td>Mid span</td></tr>
+      <tr><td>Simply supported, uniform load w</td><td>5wL⁴/(384EI)</td><td>Mid span</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="p4">Problem 4: a floor beam under uniform load</h3>
+  <div class="gsm-q"><span class="gsm-no">4</span><span class="gsm-tag">NAT</span>
+    <p>A simply supported steel beam spans 4 m and carries 10 kN/m over its full length. E = 200 GPa and I = 8 × 10⁶ mm⁴. Find the mid span deflection in mm.</p>
+  </div>
+  <details class="gsm-sol"><summary>Show the working</summary>
+    <ol class="gsm-steps">
+      <li>Work in N and m: w = 10 000 N/m, L⁴ = 256 m⁴, EI = 200 × 10⁹ × 8 × 10⁻⁶ = 1.6 × 10⁶ N·m².</li>
+      <li>δ = 5 × 10 000 × 256/(384 × 1.6 × 10⁶) = 12.8 × 10⁶/614.4 × 10⁶ = 0.02083 m.</li>
+    </ol>
+    <p class="gsm-ans">Answer: <strong>δ = 20.8 mm</strong>.</p>
+    <dl class="gsm-rows"><dt>Faster</dt><dd>Convert I once: 1 mm⁴ = 10⁻¹² m⁴, so 8 × 10⁶ mm⁴ = 8 × 10⁻⁶ m⁴. Then keep everything in N and m.</dd><dt>Watch out</dt><dd>Mixing kN/m for w with E in N/m² gives 0.0208 mm, a thousand times too small. Nothing looks wrong with the formula, only the units.</dd></dl>
+  </details>
+
+  <h3 id="p5">Problem 5: doubling the length and the depth</h3>
+  <div class="gsm-q"><span class="gsm-no">5</span><span class="gsm-tag">MCQ</span>
+    <p>A rectangular cantilever with an end load deflects 4 mm. The length and the section depth are both doubled; the width, the material and the load stay the same. The new tip deflection is:</p>
+    <ol class="gsm-opts" type="A"><li>1 mm</li><li>4 mm</li><li>8 mm</li><li>16 mm</li></ol>
+  </div>
+  <details class="gsm-sol"><summary>Show the working</summary>
+    <ol class="gsm-steps">
+      <li>δ = PL³/(3EI), and for a rectangle I = bh³/12, so δ is proportional to L³/h³.</li>
+      <li>Doubling L multiplies δ by 2³ = 8. Doubling h multiplies I by 8 and so divides δ by 8.</li>
+      <li>The two effects cancel.</li>
+    </ol>
+    <p class="gsm-ans">Answer: <strong>Option B, 4 mm</strong>.</p>
+    <dl class="gsm-rows"><dt>Faster</dt><dd>Write the ratio before any numbers: δ₂/δ₁ = (L₂/L₁)³ × (h₁/h₂)³ = 8 × 1/8 = 1.</dd><dt>Watch out</dt><dd>Treating depth like width (I proportional to h) gives 4 × 8/2 = 16 mm, option D.</dd></dl>
+  </details>
+
+  <h3 id="p6">Problem 6: a cantilever with two loads at once</h3>
+  <div class="gsm-q"><span class="gsm-no">6</span><span class="gsm-tag">NAT</span>
+    <p>A 2 m cantilever carries a uniform load of 2 kN/m over its whole length and a point load of 5 kN at the free end. EI = 2000 kN·m². Find the tip deflection in mm.</p>
+  </div>
+  <details class="gsm-sol"><summary>Show the working</summary>
+    <ol class="gsm-steps">
+      <li>Point load: PL³/(3EI) = 5000 × 8/(3 × 2 × 10⁶) = 0.006667 m.</li>
+      <li>Uniform load: wL⁴/(8EI) = 2000 × 16/(8 × 2 × 10⁶) = 0.002000 m.</li>
+      <li>The beam is linear elastic, so the two add: 0.008667 m.</li>
+    </ol>
+    <p class="gsm-ans">Answer: <strong>δ = 8.67 mm</strong>.</p>
+    <dl class="gsm-rows"><dt>Faster</dt><dd>Keep kN and m together: 5 × 8/6000 + 2 × 16/16 000 = 0.00667 + 0.00200 m. No powers of ten to track.</dd><dt>Watch out</dt><dd>Converting the uniform load to a 4 kN point load at the tip gives 4 × 8/6000 = 5.33 mm for that part instead of 2 mm. A spread load is not the same as its resultant at the end.</dd></dl>
+  </details>
+
+  <h2 id="columns">Columns fail by shape, not by strength</h2>
+  <p>A long slender strut buckles sideways at a load that depends on its stiffness EI and its effective length, not on the yield strength. Euler's load is P<sub>cr</sub> = π²EI/L<sub>e</sub>², where L<sub>e</sub> = KL depends on the end supports.</p>
+  <div class="gsm-ends">
+    <div><b>Pinned, pinned</b><span>L<sub>e</sub> = L</span></div>
+    <div><b>Fixed, free</b><span>L<sub>e</sub> = 2L</span></div>
+    <div><b>Fixed, pinned</b><span>L<sub>e</sub> ≈ 0.7L</span></div>
+    <div><b>Fixed, fixed</b><span>L<sub>e</sub> = 0.5L</span></div>
+  </div>
+
+  <h3 id="p7">Problem 7: a pinned steel strut</h3>
+  <div class="gsm-q"><span class="gsm-no">7</span><span class="gsm-tag">NAT</span>
+    <p>A solid round steel strut, 40 mm in diameter and 2 m long, is pinned at both ends. E = 200 GPa and the yield strength is 250 MPa. Find the Euler buckling load in kN and check that Euler's formula applies.</p>
+  </div>
+  <details class="gsm-sol"><summary>Show the working</summary>
+    <ol class="gsm-steps">
+      <li>I = πd⁴/64 = π × 0.04⁴/64 = 1.2566 × 10⁻⁷ m⁴.</li>
+      <li>P<sub>cr</sub> = π² × 200 × 10⁹ × 1.2566 × 10⁻⁷/2² = 62 013 N = 62.0 kN.</li>
+      <li>Area = π × 0.02² = 1.2566 × 10⁻³ m², so the stress at buckling is 62 013/1.2566 × 10⁻³ = 49.3 MPa.</li>
+      <li>49.3 MPa is far below 250 MPa, so the strut buckles while still elastic and Euler applies. Radius of gyration k = d/4 = 10 mm, slenderness L/k = 200.</li>
+    </ol>
+    <p class="gsm-ans">Answer: <strong>P<sub>cr</sub> ≈ 62.0 kN</strong>.</p>
+    <dl class="gsm-rows"><dt>Faster</dt><dd>Use σ<sub>cr</sub> = π²E/(L<sub>e</sub>/k)² = 9.87 × 200 000/200² = 49.3 MPa, then multiply by the area.</dd><dt>Watch out</dt><dd>Using d³ instead of d⁴ in I, or πd⁴/32 (the polar moment), gives twice the true load. Buckling uses the second moment about a diameter.</dd></dl>
+  </details>
+
+  <h3 id="p8">Problem 8: same column, different ends</h3>
+  <div class="gsm-q"><span class="gsm-no">8</span><span class="gsm-tag">MCQ</span>
+    <p>Two identical columns are loaded axially. One is fixed at both ends; the other is fixed at the base and free at the top. The ratio of their Euler buckling loads, fixed and fixed to fixed and free, is:</p>
+    <ol class="gsm-opts" type="A"><li>4</li><li>8</li><li>16</li><li>2</li></ol>
+  </div>
+  <details class="gsm-sol"><summary>Show the working</summary>
+    <ol class="gsm-steps">
+      <li>Effective lengths: 0.5L for fixed and fixed, 2L for fixed and free.</li>
+      <li>P<sub>cr</sub> is proportional to 1/L<sub>e</sub>², so the ratio is (2L/0.5L)² = 4² = 16.</li>
+    </ol>
+    <p class="gsm-ans">Answer: <strong>Option C, 16</strong>.</p>
+    <dl class="gsm-rows"><dt>Faster</dt><dd>Take pinned and pinned as 1. Then fixed and fixed is 4 times stronger and fixed and free is 1/4. The ratio is 4 ÷ 1/4 = 16.</dd><dt>Watch out</dt><dd>Forgetting the square gives 4, option A. The length enters Euler's formula squared.</dd></dl>
+  </details>
+
+  <h2 id="energy">Energy and temperature, the marks people skip</h2>
+  <p>An axial bar stores strain energy U = P²L/(2AE) in each segment. Under the same load, a thin segment stores more energy per unit length than a thick one. A bar heated while both ends are held cannot expand, so it carries a stress of EαΔT whatever its area.</p>
+
+  <h3 id="p9">Problem 9: a stepped bar storing energy</h3>
+  <div class="gsm-q"><span class="gsm-no">9</span><span class="gsm-tag">NAT</span>
+    <p>A steel bar has two segments, each 300 mm long: one 20 mm in diameter and one 40 mm in diameter. It carries an axial pull of 50 kN. E = 200 GPa. Find the strain energy stored, in joules. Then compare it with a bar 20 mm in diameter over the whole 600 mm.</p>
+  </div>
+  <details class="gsm-sol"><summary>Show the working</summary>
+    <ol class="gsm-steps">
+      <li>Areas: A₁ = π × 10² = 314.16 mm² and A₂ = π × 20² = 1256.6 mm². E = 2 × 10⁵ N/mm².</li>
+      <li>P²/(2E) = (50 000)²/(4 × 10⁵) = 6250 N·mm per (mm/mm²).</li>
+      <li>U = 6250 × (300/314.16 + 300/1256.6) = 6250 × (0.9549 + 0.2387) = 7460 N·mm = 7.46 J.</li>
+      <li>Uniform 20 mm bar: U = 6250 × 600/314.16 = 11 937 N·mm = 11.94 J.</li>
+    </ol>
+    <p class="gsm-ans">Answer: <strong>U = 7.46 J</strong> for the stepped bar, against <strong>11.94 J</strong> for the uniform thin bar.</p>
+    <dl class="gsm-rows"><dt>Faster</dt><dd>The 40 mm segment has four times the area, so it stores a quarter of what the thin segment does: 4.77 + 1.19 J. Add them.</dd><dt>Watch out</dt><dd>Using the average diameter of 30 mm over 600 mm gives 5.31 J. Energy has to be found segment by segment, because it depends on 1/A, not on A.</dd></dl>
+  </details>
+
+  <h3 id="p10">Problem 10: a rail held between two walls</h3>
+  <div class="gsm-q"><span class="gsm-no">10</span><span class="gsm-tag">MCQ</span>
+    <p>A steel bar of cross section 2000 mm² fits exactly between two rigid walls at 20 °C. It is heated to 70 °C. α = 12 × 10⁻⁶ per °C and E = 200 GPa. The stress in the bar is:</p>
+    <ol class="gsm-opts" type="A"><li>60 MPa tensile</li><li>120 MPa compressive</li><li>120 MPa tensile</li><li>240 MPa compressive</li></ol>
+  </div>
+  <details class="gsm-sol"><summary>Show the working</summary>
+    <ol class="gsm-steps">
+      <li>Free thermal strain = αΔT = 12 × 10⁻⁶ × 50 = 6 × 10⁻⁴.</li>
+      <li>The walls push it back to zero length change, so σ = EαΔT = 200 000 × 6 × 10⁻⁴ = 120 MPa.</li>
+      <li>The bar wants to grow and is stopped, so the stress is compressive.</li>
+    </ol>
+    <p class="gsm-ans">Answer: <strong>Option B, 120 MPa compressive</strong>. The force is 120 × 2000 = 240 kN.</p>
+    <dl class="gsm-rows"><dt>Faster</dt><dd>The area and length are distractors. Stress in a fully restrained bar is EαΔT, nothing else.</dd><dt>Watch out</dt><dd>Option D is 240, the force in kN, dressed up as a stress. Read the units in the options.</dd></dl>
+  </details>
+
+  <h2 id="memory">Write these on the rough sheet before you start</h2>
+  <p>Every answer above came from these few lines. Writing them out from memory before the paper starts takes two minutes and saves hunting later.</p>
+  <ul class="gsm-sheet">
+    <li>Mohr's circle: C = (σx + σy)/2, R = √[((σx − σy)/2)² + τxy²], σ1,2 = C ± R, tan 2θp = 2τxy/(σx − σy).</li>
+    <li>Absolute maximum shear: the largest of |σ1 − σ2|/2, |σ2 − σ3|/2, |σ1 − σ3|/2.</li>
+    <li>Shaft: σ = 32M/(πd³), τ = 16T/(πd³), τmax = 16√(M² + T²)/(πd³), σe = √(σ² + 3τ²).</li>
+    <li>Deflection coefficients: 1/3 and 1/8 for cantilevers, 1/48 and 5/384 for simply supported beams.</li>
+    <li>Euler: P<sub>cr</sub> = π²EI/L<sub>e</sub>², with L<sub>e</sub> = L, 2L, 0.7L or 0.5L.</li>
+    <li>Bars: U = P²L/(2AE) per segment, thermal stress EαΔT when fully held.</li>
+  </ul>
+  <p>For the theory behind these lines, read <a href="/mechanical-engineering/stress-and-strain/">stress and strain</a>, <a href="/mechanical-engineering/poissons-ratio/">Poisson's ratio</a>, <a href="/mechanical-engineering/factor-of-safety/">factor of safety</a>, <a href="/civil-engineering/shear-force-and-bending-moment/">shear force and bending moment</a> and <a href="/civil-engineering/types-of-beams/">types of beams</a>. If the basics need another pass, the <a href="/exam-prep/diploma-strength-of-materials-question-bank/">diploma strength of materials question bank</a> starts from simple stress. When you want to practise against the clock, take the <a href="/exam-prep/gate-mechanical-mock-test/">GATE Mechanical mock test</a>. The official syllabus and past papers are on the <a href="https://gate2027.iitm.ac.in/" rel="noopener">GATE 2027 website of IIT Madras</a>.</p>
+
+  <script>
+    const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+    const out = document.getElementById('gsm-out')!;
+    const plot = document.getElementById('gsm-plot')!;
+    const f = (x: number) => (Math.abs(x) < 0.005 ? '0' : x.toFixed(2));
+
+    function calc() {
+      const sx = parseFloat($('gsm-sx').value), sy = parseFloat($('gsm-sy').value), t = parseFloat($('gsm-t').value), fy = parseFloat($('gsm-sy2').value);
+      if (![sx, sy, t].every(Number.isFinite)) { out.innerHTML = '<p class="gsm-warn">Enter numbers for σx, σy and τxy.</p>'; plot.innerHTML = ''; return; }
+      const c = (sx + sy) / 2, R = Math.hypot((sx - sy) / 2, t);
+      const s1 = c + R, s2 = c - R;
+      const thp = (0.5 * Math.atan2(2 * t, sx - sy) * 180) / Math.PI;
+      const tabs = Math.max(R, Math.abs(s1) / 2, Math.abs(s2) / 2);
+      const vm = Math.sqrt(s1 * s1 - s1 * s2 + s2 * s2);
+      let fos = '';
+      if (Number.isFinite(fy) && fy > 0) {
+        fos = vm > 0 && tabs > 0
+          ? `<tr><td>Factor of safety, Tresca</td><td>${(fy / (2 * tabs)).toFixed(2)}</td></tr><tr><td>Factor of safety, von Mises</td><td>${(fy / vm).toFixed(2)}</td></tr>`
+          : '';
+      }
+      out.innerHTML = `<table class="gsm-res"><tbody>
+        <tr><td>Centre C</td><td>${f(c)} MPa</td></tr>
+        <tr><td>Radius R</td><td>${f(R)} MPa</td></tr>
+        <tr><td>σ1</td><td><b>${f(s1)} MPa</b></td></tr>
+        <tr><td>σ2</td><td><b>${f(s2)} MPa</b></td></tr>
+        <tr><td>θp (x axis to σ1, counterclockwise)</td><td>${R > 0 ? f(thp) + '°' : 'any'}</td></tr>
+        <tr><td>Max in-plane shear</td><td>${f(R)} MPa</td></tr>
+        <tr><td>Absolute max shear (σ3 = 0)</td><td>${f(tabs)} MPa${tabs > R + 1e-9 ? ' <span class="gsm-flag">out of plane</span>' : ''}</td></tr>
+        <tr><td>von Mises equivalent</td><td>${f(vm)} MPa</td></tr>${fos}
+      </tbody></table>`;
+      // Draw: fit σ from min(s2,0) to max(s1,0), τ from −R to R
+      const lo = Math.min(s2, 0), hi = Math.max(s1, 0);
+      const span = Math.max(hi - lo, 2 * R, 1e-6);
+      const W = 360, H = 300, pad = 34;
+      const k = Math.min((W - 2 * pad) / span, (H - 2 * pad) / Math.max(2 * R, 1e-6));
+      const x0 = pad + ((W - 2 * pad) - (hi - lo) * k) / 2 - lo * k;
+      const X = (s: number) => x0 + s * k, Y = (tt: number) => H / 2 - tt * k;
+      const px = X(sx), py = Y(t), qx = X(sy), qy = Y(-t);
+      plot.innerHTML = `
+        <line x1="8" y1="${H / 2}" x2="${W - 8}" y2="${H / 2}" stroke="#64748b" stroke-width="1.2"/>
+        <line x1="${X(0)}" y1="8" x2="${X(0)}" y2="${H - 8}" stroke="#64748b" stroke-width="1.2"/>
+        <text x="${W - 18}" y="${H / 2 - 6}" font-size="13" fill="#334155">σ</text>
+        <text x="${X(0) + 5}" y="18" font-size="13" fill="#334155">τ</text>
+        <circle cx="${X(c)}" cy="${H / 2}" r="${R * k}" fill="#e0f2f1" fill-opacity=".55" stroke="#0f766e" stroke-width="2"/>
+        <line x1="${px}" y1="${py}" x2="${qx}" y2="${qy}" stroke="#0b2545" stroke-width="1.6"/>
+        <circle cx="${px}" cy="${py}" r="4.5" fill="#0b2545"/><circle cx="${qx}" cy="${qy}" r="4.5" fill="#0b2545"/>
+        <text x="${px + 7}" y="${py - 6}" font-size="12" fill="#0b2545" font-weight="700">X</text>
+        <text x="${qx + 7}" y="${qy + 14}" font-size="12" fill="#0b2545" font-weight="700">Y</text>
+        <circle cx="${X(s1)}" cy="${H / 2}" r="5" fill="#c2410c"/><circle cx="${X(s2)}" cy="${H / 2}" r="5" fill="#c2410c"/>
+        <text x="${X(s1)}" y="${H / 2 + 20}" font-size="12" text-anchor="middle" fill="#7c2d12" font-weight="700">σ1</text>
+        <text x="${X(s2)}" y="${H / 2 + 20}" font-size="12" text-anchor="middle" fill="#7c2d12" font-weight="700">σ2</text>`;
+    }
+    ['gsm-sx', 'gsm-sy', 'gsm-t', 'gsm-sy2'].forEach((id) => $(id).addEventListener('input', calc));
+    document.querySelectorAll('.gsm-presets button').forEach((b) => b.addEventListener('click', () => {
+      const [a, bb, c] = (b as HTMLElement).dataset.p!.split(',');
+      $('gsm-sx').value = a; $('gsm-sy').value = bb; $('gsm-t').value = c;
+      calc();
+    }));
+    calc();
+  </script>
+</Content>
+
+<style is:global>
+  .gsm-fig svg { width: 100%; height: auto; max-width: 745px; display: block; margin: 0 auto; }
+  .gsm-map td:first-child a { font-weight: 800; }
+  .gsm-q { position: relative; border: 2px solid #0f766e; border-radius: 12px; padding: 14px 16px 4px 58px; margin: 12px 0 8px; background: #f0fdfa; }
+  .gsm-q p { margin: 0 0 10px; }
+  .gsm-no { position: absolute; left: 12px; top: 12px; width: 34px; height: 34px; border-radius: 8px; background: #0f766e; color: #fff; font-weight: 800; display: grid; place-items: center; }
+  .gsm-tag { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .06em; color: #0f766e; background: #fff; border: 1.5px solid #0f766e; border-radius: 999px; padding: 1px 10px; margin-bottom: 8px; }
+  .gsm-opts { margin: 0 0 10px; padding-left: 1.6em; }
+  .gsm-sol { margin: 0 0 26px; border-left: 4px solid #0b2545; background: #f8fafc; border-radius: 0 10px 10px 0; }
+  .gsm-sol > summary { cursor: pointer; font-weight: 700; color: var(--ze-navy); padding: 9px 14px; }
+  .gsm-sol > :not(summary) { margin-left: 14px; margin-right: 14px; }
+  .gsm-steps { padding-left: 1.4em; margin-top: 6px; }
+  .gsm-steps li { margin: 6px 0; }
+  .gsm-ans { border: 1px dashed #0f766e; border-radius: 8px; padding: 8px 12px; background: #fff; }
+  .gsm-rows { display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; margin: 0 0 14px; font-size: 15px; line-height: 1.5; }
+  .gsm-rows dt { font-weight: 800; color: #fff; background: #1d4ed8; border-radius: 6px; padding: 4px 8px; align-self: start; text-align: center; }
+  .gsm-rows dt:nth-of-type(2) { background: #b91c1c; }
+  .gsm-rows dd { margin: 0; }
+  .gsm-tool { border: 2px solid #0b2545; border-radius: 12px; padding: 16px; background: #fff; margin: 12px 0 24px; }
+  .gsm-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px 14px; }
+  .gsm-in label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; color: var(--ze-navy); }
+  .gsm-in input { font: inherit; font-size: 16px; padding: 7px 9px; border: 1px solid var(--ze-line); border-radius: 8px; width: 100%; box-sizing: border-box; }
+  .gsm-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .gsm-presets button { font: inherit; font-size: 14px; font-weight: 700; border: 1px solid #0f766e; color: #0f766e; background: #f0fdfa; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  .gsm-presets button:hover { background: #ccfbf1; }
+  .gsm-outwrap { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  #gsm-plot { width: 100%; height: auto; background: #f8fafc; border-radius: 10px; }
+  .gsm-res { width: 100%; margin: 0; }
+  .gsm-res td { font-size: 14px; padding: 5px 8px; }
+  .gsm-res td:last-child { text-align: right; white-space: nowrap; }
+  .gsm-flag { display: inline-block; font-size: 11px; font-weight: 700; color: #b91c1c; border: 1px solid #fecaca; border-radius: 6px; padding: 0 5px; margin-left: 4px; }
+  .gsm-warn { color: #b91c1c; font-weight: 600; }
+  .gsm-defl td:nth-child(2) { font-weight: 700; white-space: nowrap; }
+  .gsm-ends { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0 18px; }
+  .gsm-ends > div { border: 1px solid var(--ze-line); border-top: 4px solid #0f766e; border-radius: 8px; padding: 10px; text-align: center; background: #fff; }
+  .gsm-ends b { display: block; color: var(--ze-navy); font-size: 15px; }
+  .gsm-ends span { font-size: 18px; font-weight: 700; color: #0f766e; }
+  .gsm-sheet { border: 2px dashed #0b2545; border-radius: 12px; padding: 12px 16px 12px 34px; background: #fffbeb; }
+  .gsm-sheet li { margin: 6px 0; }
+  @media (max-width: 640px) {
+    .gsm-outwrap { grid-template-columns: 1fr; }
+    .gsm-ends { grid-template-columns: 1fr 1fr; }
+    .gsm-rows { grid-template-columns: 1fr; }
+    .gsm-q { padding-left: 16px; padding-top: 54px; }
+  }
+</style>

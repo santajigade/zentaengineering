@@ -3,7 +3,7 @@ title: "Heat Exchanger Types and How They Work"
 description: "Heat exchanger types explained: shell and tube, double pipe, plate, air cooled and spiral, flow arrangements, LMTD, fouling and a sizing example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-16
 discipline: chemical-engineering
 subcategory: heat-exchangers
 focusKeyword: "heat exchanger types"
@@ -20,8 +20,6 @@ tags: [heat-exchanger, shell-and-tube, plate-heat-exchanger, lmtd, fouling]
 faq:
   - q: "Which heat exchanger type is most common in process plants?"
     a: "The shell and tube exchanger. It handles high pressures and temperatures, a wide range of fluids and duties, and can be cleaned and repaired. TEMA standards cover its mechanical design, which makes it the default choice unless another type offers clear advantages."
-  - q: "Why is counterflow more effective than parallel flow?"
-    a: "In counterflow the hot fluid meets the coldest part of the cold stream at each end, so the temperature difference stays more even along the exchanger and the cold outlet can approach or exceed the hot outlet temperature. This gives a larger mean temperature difference and needs less area for the same duty."
   - q: "What is fouling and how is it allowed for?"
     a: "Fouling is the build-up of scale, sludge, biological growth, corrosion products or polymers on heat transfer surfaces. It adds thermal resistance and pressure drop. Designers add fouling resistances to the overall heat transfer coefficient, which increases the required area, and provide for cleaning."
 references:
@@ -37,11 +35,12 @@ import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
 import Cards from '../../../components/v2/Cards.astro';
 import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Tabs from '../../../components/Tabs.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 
 Walk around any process plant and you will see heat exchangers preheating feed, cooling products, condensing vapours, boiling liquids in reboilers and recovering waste heat. Choosing among **heat exchanger types** is a balance of thermal performance, pressure drop, materials, maintenance and cost.
 
-In this article we will see how each main type works and how they are all sized with the same equation. You will then work out the LMTD and area for an oil cooler and compare the types side by side.
+Below you will compare the main types, see the one equation that sizes them all and how each is built, then work out the LMTD and area for an oil cooler.
 
 <Featured src="/images/featured/heat-exchanger-types.webp" alt="Heat Exchanger Types and How They Work: featured diagram" />
 
@@ -60,7 +59,17 @@ In this article we will see how each main type works and how they are all sized 
 
 <ArticleVideo slug="heat-exchanger-types" title="How a heat exchanger works" uploadDate="2026-12-10" />
 
-## How a heat exchanger works
+## Heat exchanger types at a glance: which suits which job
+
+| Type | Strengths | Limits |
+| --- | --- | --- |
+| Shell and tube | High pressure and temperature, versatile, cleanable | Large and heavy for the duty |
+| Double pipe | Simple, true counterflow, high pressure | Small duties only |
+| Plate (gasketed) | Very compact, high U, close approach, expandable | Gasket limits on pressure and temperature |
+| Air cooled | No cooling water | Large footprint, depends on ambient temperature |
+| Spiral | Handles fouling fluids and slurries | Harder to repair |
+
+## One equation sizes every one of them
 
 Heat flows from the hot fluid to the wall by convection, through the wall by conduction and from the wall to the cold fluid by convection, the same [modes of heat transfer](/mechanical-engineering/modes-of-heat-transfer/) that govern any thermal system.
 
@@ -80,9 +89,31 @@ $$
 
 </FormulaCard>
 
-## Main heat exchanger types
+### Counterflow, parallel flow and the F factor
 
-### Shell and tube heat exchangers
+For counterflow, with ΔT₁ and ΔT₂ the temperature differences at the two ends:
+
+$$
+\Delta T_{lm} = \frac{\Delta T_1 - \Delta T_2}{\ln(\Delta T_1 / \Delta T_2)}
+$$
+
+Counterflow gives the largest ΔTlm and is preferred. Parallel flow gives a smaller ΔTlm and the cold outlet can never exceed the hot outlet temperature. Cross flow and multipass designs fall between and use the F factor.
+
+### Sizing formulas in one table
+
+<div class="v2-ftable">
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Overall coefficient (thin flat wall) | 1/U = 1/h_h + R_f,h + t_w/k_w + R_f,c + 1/h_c | U, h in W/m²K; R_f in m²K/W; t_w in m; k_w in W/mK |
+| Heat duty | Q = U A ΔTlm F | Q in W, A in m², ΔTlm in K, F = correction factor (1 for pure counter or parallel flow) |
+| End temperature differences (counterflow) | ΔT₁ = T_h,in − T_c,out; ΔT₂ = T_h,out − T_c,in | Temperatures in °C, differences in K |
+| Log mean temperature difference | ΔTlm = (ΔT₁ − ΔT₂) / ln(ΔT₁/ΔT₂) | K |
+| Required area | A = Q / (U ΔTlm F) | m² |
+
+</div>
+
+## Shell and tube, the workhorse of process plants
 
 A bundle of tubes sits inside a cylindrical shell. One fluid flows through the tubes, the other through the shell around them.
 
@@ -122,39 +153,35 @@ TEMA classifies the front head, shell and rear head with three letters. Common d
 
 Shell and tube exchangers suit high pressures and temperatures, large duties and dirty or hazardous fluids. Tube side is normally given the higher pressure, more corrosive or more fouling fluid.
 
-### Double pipe (hairpin) heat exchangers
+## Pipes, plates, fans and spirals
 
-One pipe inside another; one fluid flows in the inner pipe, the other in the annulus, usually in true counterflow. Simple and suitable for small duties, high pressures and for fluids that need true counterflow. Several hairpins can be connected for larger area.
+<Tabs><div data-tab="Double pipe">
 
-### Plate heat exchangers
+One pipe inside another: one fluid in the inner pipe, the other in the annulus, usually in true counterflow. Simple, and suited to small duties and high pressures. Connect several hairpins for more area.
+
+</div><div data-tab="Plate">
 
 Thin corrugated metal plates are clamped together in a frame with gaskets, forming alternate channels for the hot and cold fluids. The corrugations create high turbulence, so heat transfer coefficients are high and the unit is very compact.
 
-Close temperature approaches of a few kelvin are possible. Plates can be added to increase capacity and opened for cleaning.
+Approaches of a few kelvin are possible. Add plates for capacity, or open the pack for cleaning.
 
 Gaskets limit pressure and temperature, so brazed and welded plate designs are used for harsher duties. Common in food, dairy, HVAC and water systems.
 
-### Air cooled heat exchangers
+</div><div data-tab="Air cooled">
 
-Process fluid flows inside finned tubes while fans blow ambient air across them. They avoid the need for cooling water, which is valuable in dry regions, but take more plot space and are limited by ambient air temperature.
+Process fluid flows inside finned tubes while fans blow ambient air across them. No cooling water is needed, which matters in dry regions, but they take more plot space and are limited by ambient air temperature.
 
-### Spiral heat exchangers
+</div><div data-tab="Spiral">
 
 Two long metal sheets are rolled into a spiral, giving single channels for each fluid. The curved flow path resists fouling and suits slurries and viscous or sludge-like fluids.
 
-### Other types
+</div><div data-tab="Others">
 
 Finned tube and compact exchangers for gases, scraped surface exchangers for viscous foods, and direct contact devices such as cooling towers and barometric condensers, where the fluids do mix.
 
-## Flow arrangements and LMTD
+</div></Tabs>
 
-For counterflow, with ΔT₁ and ΔT₂ the temperature differences at the two ends:
-
-$$
-\Delta T_{lm} = \frac{\Delta T_1 - \Delta T_2}{\ln(\Delta T_1 / \Delta T_2)}
-$$
-
-Counterflow gives the largest ΔTlm and is preferred. Parallel flow gives a smaller ΔTlm and the cold outlet can never exceed the hot outlet temperature. Cross flow and multipass designs fall between and use the F factor.
+## Sizing a 500 kW oil cooler
 
 <Example>
 <dl>
@@ -171,39 +198,15 @@ Counterflow gives the largest ΔTlm and is preferred. Parallel flow gives a smal
 
 To compare counterflow, parallel flow and a 1-2 shell for your own temperatures, download the free [heat exchanger LMTD calculator](/resources/free-tools/heat-exchanger-lmtd-calculator/) (Excel). It also checks the energy balance and works out F.
 
-## Key formulas for heat exchanger types
+## Reading an exchanger once it is running
 
-<div class="v2-ftable">
+Inlet and outlet temperatures, flows and pressure drops tell you the exchanger's condition. A falling U at constant flow or a rising pressure drop means fouling, so reliable [temperature measurement](https://www.instrumentationblog.in/category/process-instrumentation/temperature-measurements/) matters.
 
-| Quantity | Formula | Symbols and units |
-| --- | --- | --- |
-| Overall coefficient (thin flat wall) | 1/U = 1/h_h + R_f,h + t_w/k_w + R_f,c + 1/h_c | U, h in W/m²K; R_f in m²K/W; t_w in m; k_w in W/mK |
-| Heat duty | Q = U A ΔTlm F | Q in W, A in m², ΔTlm in K, F = correction factor (1 for pure counter or parallel flow) |
-| End temperature differences (counterflow) | ΔT₁ = T_h,in − T_c,out; ΔT₂ = T_h,out − T_c,in | Temperatures in °C, differences in K |
-| Log mean temperature difference | ΔTlm = (ΔT₁ − ΔT₂) / ln(ΔT₁/ΔT₂) | K |
-| Required area | A = Q / (U ΔTlm F) | m² |
-
-</div>
-
-## Selecting among heat exchanger types
-
-| Type | Strengths | Limits |
-| --- | --- | --- |
-| Shell and tube | High pressure and temperature, versatile, cleanable | Large and heavy for the duty |
-| Double pipe | Simple, true counterflow, high pressure | Small duties only |
-| Plate (gasketed) | Very compact, high U, close approach, expandable | Gasket limits on pressure and temperature |
-| Air cooled | No cooling water | Large footprint, depends on ambient temperature |
-| Spiral | Handles fouling fluids and slurries | Harder to repair |
-
-## Operation and monitoring
-
-Inlet and outlet temperatures, flows and pressure drops reveal the condition of an exchanger. A falling U at constant flow or a rising pressure drop indicates fouling. Reliable [temperature measurement](https://www.instrumentationblog.in/category/process-instrumentation/temperature-measurements/) is therefore important.
-
-In a whole plant, exchangers are arranged to recover heat between process streams, which is the subject of [pinch analysis](/chemical-engineering/pinch-analysis/).
+Across a whole plant, exchangers recover heat between process streams, the subject of [pinch analysis](/chemical-engineering/pinch-analysis/).
 
 Exchanger duties come from the plant [material balance](/chemical-engineering/material-balance/) and [energy balance](/chemical-engineering/energy-balance/), and reboilers and condensers are essential parts of every [distillation column](/chemical-engineering/distillation-column-working-principle/).
 
-## Heat exchanger types interview and viva questions
+### Questions to check your understanding
 
 <QA items={[
   {"q": "What resistances make up the overall heat transfer coefficient U?", "a": "Convection on the hot side, conduction through the wall, convection on the cold side and the fouling layers on each side, all acting in series."},

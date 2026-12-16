@@ -3,7 +3,7 @@ title: "Pinch Analysis for Heat Recovery Explained"
 description: "Pinch analysis explained: composite curves, minimum approach temperature, problem table method, utility targets and the three pinch rules."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-16
 discipline: chemical-engineering
 subcategory: process-optimization
 focusKeyword: "pinch analysis"
@@ -19,12 +19,8 @@ quickFacts:
   - ["Developed", "Late 1970s"]
 tags: [pinch-analysis, heat-integration, energy-efficiency, composite-curves, process-optimization]
 faq:
-  - q: "What is the pinch point?"
-    a: "The pinch is the point where the hot and cold composite curves come closest together, separated by exactly the minimum allowed temperature difference. It divides the process into a region above the pinch that needs only hot utility and a region below that needs only cold utility."
   - q: "How is the minimum approach temperature chosen?"
     a: "By trading energy cost against heat exchanger capital cost. A smaller value recovers more heat but needs much more exchanger area. Typical values depend on the industry and fluids, often in the range of about 10 to 40 K for many chemical and refinery processes and lower for refrigerated or low temperature processes."
-  - q: "Is pinch analysis only for heat exchangers?"
-    a: "It started with heat exchanger networks but the same ideas apply to placing heat engines and heat pumps, integrating distillation columns, total site utility systems and even water and hydrogen networks, where concentration takes the place of temperature."
 references:
   - text: "B. Linnhoff et al., A User Guide on Process Integration for the Efficient Use of Energy, IChemE"
   - text: "I. C. Kemp, Pinch Analysis and Process Integration, 2nd ed., Butterworth-Heinemann"
@@ -40,13 +36,13 @@ import ArticleVideo from '../../../components/ArticleVideo.astro';
 
 Most process plants you will work on heat some streams and cool others. Heating a feed with steam while cooling water cools a product at a similar temperature wastes energy and money. **Pinch analysis**, developed by Bodo Linnhoff and colleagues in the late 1970s, finds how much heat can be recovered between streams and sets energy targets.
 
-It has saved large amounts of energy in refineries, chemical plants, food processing and paper mills. In this article we will build composite curves, run the problem table method on a four stream example, and learn the three golden rules for designing the exchanger network.
+It has saved large amounts of energy in refineries, chemical plants, food processing and paper mills. Here we run the problem table on a four stream example, read the same targets off composite curves, and then learn the three rules for designing the exchanger network.
 
 <Featured src="/images/featured/pinch-analysis.webp" alt="Pinch Analysis for Heat Recovery Explained: featured diagram" />
 
 <Key title="Short answer" term="Pinch analysis" kind="noun, chemical engineering" lead="Five things to remember">
 
-**Pinch analysis** is a systematic method for setting energy targets in a process by combining hot and cold streams into composite curves.
+**Pinch analysis** is a systematic method for setting a process's energy targets by combining its hot and cold streams into composite curves.
 
 - Pinch: curves closest, ΔTmin apart
 - Gives minimum hot utility
@@ -59,20 +55,57 @@ It has saved large amounts of energy in refineries, chemical plants, food proces
 
 <ArticleVideo slug="pinch-analysis" title="How pinch analysis works" uploadDate="2026-12-07" />
 
-## Basic data: hot and cold streams
+## What the stream data has to tell you
 
 The analysis starts from the heat and [material balance](/chemical-engineering/material-balance/). Each stream that changes temperature is listed with:
 
 - **Supply temperature** (where it starts) and **target temperature** (where it must end).
 - **Heat capacity flow rate** CP = mass flow × specific heat, in kW/K. The heat load is CP × ΔT.
 
-**Hot streams** must be cooled; **cold streams** must be heated. Hot utility (steam, fired heaters) and cold utility (cooling water, refrigeration) supply what heat recovery cannot.
+**Hot streams** must be cooled; **cold streams** must be heated. Hot utility (steam, fired heaters) and cold utility (cooling water, refrigeration) cover the rest.
 
-## Composite curves and the pinch
+## Cascading the heat for four streams at ΔTmin = 10 K
 
-All hot streams are combined into a single **hot composite curve** on a temperature versus enthalpy (heat load) plot, by adding their CP values over each temperature interval.
+Composite curves give insight, but the targets themselves come from the **problem table algorithm**. It is five steps of arithmetic:
 
-The same is done for the cold streams. The cold composite is then slid horizontally until, at its closest point, it is exactly ΔTmin below the hot composite.
+<Steps>
+
+1. **Shift temperatures:** subtract ΔTmin/2 from hot stream temperatures and add ΔTmin/2 to cold stream temperatures, so that any feasible heat transfer becomes possible on a single shifted scale.
+2. **Form intervals** between all the shifted supply and target temperatures.
+3. **Calculate the surplus or deficit** in each interval: (ΣCP of hot streams − ΣCP of cold streams) × interval width.
+4. **Cascade the heat** from the hottest interval downwards, assuming zero hot utility at the top.
+5. **Find the largest negative value** in the cascade. Adding that amount as hot utility at the top makes every value zero or positive. That amount is QH,min, the bottom of the cascade is QC,min, and the point where the cascade reaches zero is the pinch.
+
+</Steps>
+
+<Example>
+<dl>
+<dt>Given</dt><dd>Four streams with ΔTmin = 10 K. Hot H1: 180 to 60 °C, CP 2 kW/K. Hot H2: 150 to 30 °C, CP 4 kW/K. Cold C1: 20 to 135 °C, CP 3 kW/K. Cold C2: 80 to 140 °C, CP 5 kW/K.</dd>
+<dt>Find</dt><dd>Minimum hot and cold utility and the pinch temperature.</dd>
+<dt>Assumptions</dt><dd>Constant CP; no phase change; single ΔTmin for all matches.</dd>
+<dt>Solution</dt><dd>Shifted temperatures: H1 175 to 55, H2 145 to 25, C1 25 to 140, C2 85 to 145<br />Intervals and net surplus (hot CP − cold CP) × ΔT: 175 to 145: 2 × 30 = +60; 145 to 140: 1 × 5 = +5; 140 to 85: −2 × 55 = −110; 85 to 55: 3 × 30 = +90; 55 to 25: 1 × 30 = +30<br />Cascade from zero: 60, 65, −45, 45, 75. Largest deficit −45, so QH,min = 45 kW<br />Corrected cascade: 45, 105, 110, 0, 90, 120, so QC,min = 120 kW and the pinch is at shifted 85 °C</dd>
+<dt>Answer</dt><dd><strong>Minimum hot utility 45 kW, minimum cold utility 120 kW; pinch at 90 °C on the hot side and 80 °C on the cold side</strong></dd>
+<dt>Limitations</dt><dd>Without any heat recovery the process would need 645 kW of heating and 720 kW of cooling. The check QC,min − QH,min = 720 − 645 = 75 kW confirms the energy balance.</dd>
+</dl>
+</Example>
+
+Every number in that cascade comes from these relations:
+
+<div class="v2-ftable">
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Heat capacity flow rate | CP = m × cp | m = mass flow in kg/s, cp = specific heat in kJ/(kg K), CP in kW/K |
+| Stream heat load | Q = CP × (T_supply − T_target) | Q in kW, temperatures in °C or K (magnitude of the change) |
+| Shifted temperatures | Hot: T* = T − ΔTmin/2; cold: T* = T + ΔTmin/2 | T* = shifted temperature, ΔTmin in K |
+| Interval surplus or deficit | ΔH_i = (ΣCP_hot − ΣCP_cold) × ΔT_i | ΔH_i in kW, ΔT_i = shifted interval width in K |
+| Overall energy balance | QC,min − QH,min = ΣQ_hot − ΣQ_cold | Q values in kW |
+
+</div>
+
+## Seeing the same targets on composite curves
+
+Add the CP values of all hot streams over each temperature interval and you get one **hot composite curve** on a temperature versus enthalpy plot. Do the same for the cold streams, then slide the cold composite sideways until its closest point sits exactly ΔTmin below the hot one.
 
 <figure class="anim">
 <svg width="560" height="320" viewBox="0 0 560 320" fill="none" role="img" aria-label="Temperature against enthalpy plot with a hot composite curve above a cold composite curve; they overlap in the middle where heat is recovered, approach most closely at the pinch separated by delta T min, the cold curve extends beyond the hot curve on the right showing minimum hot utility, and the hot curve extends beyond the cold curve on the left showing minimum cold utility">
@@ -103,36 +136,11 @@ The plot shows three targets at a glance:
 - The part of the cold composite that extends beyond the hot composite at the top is the **minimum hot utility**, QH,min.
 - The part of the hot composite that extends beyond the cold composite at the bottom is the **minimum cold utility**, QC,min.
 
-A larger ΔTmin moves the curves apart, raising both utility targets but needing less exchanger area. A smaller ΔTmin saves energy at the cost of more area. The best value minimises total cost.
+A larger ΔTmin raises both utility targets but needs less exchanger area; a smaller one saves energy at the cost of area. The best value minimises total cost.
 
-## The problem table method
+## Three pinch analysis rules that keep a network on target
 
-Composite curves are good for insight, but targets are calculated numerically with the **problem table algorithm**:
-
-<Steps>
-
-1. **Shift temperatures:** subtract ΔTmin/2 from hot stream temperatures and add ΔTmin/2 to cold stream temperatures, so that any feasible heat transfer becomes possible on a single shifted scale.
-2. **Form intervals** between all the shifted supply and target temperatures.
-3. **Calculate the surplus or deficit** in each interval: (ΣCP of hot streams − ΣCP of cold streams) × interval width.
-4. **Cascade the heat** from the hottest interval downwards, assuming zero hot utility at the top.
-5. **Find the largest negative value** in the cascade. Adding that amount as hot utility at the top makes every value zero or positive. That amount is QH,min, the bottom of the cascade is QC,min, and the point where the cascade reaches zero is the pinch.
-
-</Steps>
-
-<Example>
-<dl>
-<dt>Given</dt><dd>Four streams with ΔTmin = 10 K. Hot H1: 180 to 60 °C, CP 2 kW/K. Hot H2: 150 to 30 °C, CP 4 kW/K. Cold C1: 20 to 135 °C, CP 3 kW/K. Cold C2: 80 to 140 °C, CP 5 kW/K.</dd>
-<dt>Find</dt><dd>Minimum hot and cold utility and the pinch temperature.</dd>
-<dt>Assumptions</dt><dd>Constant CP; no phase change; single ΔTmin for all matches.</dd>
-<dt>Solution</dt><dd>Shifted temperatures: H1 175 to 55, H2 145 to 25, C1 25 to 140, C2 85 to 145<br />Intervals and net surplus (hot CP − cold CP) × ΔT: 175 to 145: 2 × 30 = +60; 145 to 140: 1 × 5 = +5; 140 to 85: −2 × 55 = −110; 85 to 55: 3 × 30 = +90; 55 to 25: 1 × 30 = +30<br />Cascade from zero: 60, 65, −45, 45, 75. Largest deficit −45, so QH,min = 45 kW<br />Corrected cascade: 45, 105, 110, 0, 90, 120, so QC,min = 120 kW and the pinch is at shifted 85 °C</dd>
-<dt>Answer</dt><dd><strong>Minimum hot utility 45 kW, minimum cold utility 120 kW; pinch at 90 °C on the hot side and 80 °C on the cold side</strong></dd>
-<dt>Limitations</dt><dd>Without any heat recovery the process would need 645 kW of heating and 720 kW of cooling. The check QC,min − QH,min = 720 − 645 = 75 kW confirms the energy balance.</dd>
-</dl>
-</Example>
-
-## The three golden rules of pinch analysis
-
-To achieve the minimum utility targets, a heat exchanger network must obey:
+To hit the minimum utility targets, the exchanger network must obey:
 
 <Cards items={[
   { icon: '', title: '1. Do not transfer heat across the pinch', text: 'Every kilowatt moved from above to below the pinch adds a kilowatt to both hot and cold utility.' },
@@ -144,22 +152,7 @@ Designers then build the network starting at the pinch, where matches are most c
 
 Each match becomes an exchanger chosen from the available [heat exchanger types](/chemical-engineering/heat-exchanger-types/).
 
-## Key formulas for pinch analysis
-
-<div class="v2-ftable">
-
-| Quantity | Formula | Symbols and units |
-| --- | --- | --- |
-| Heat capacity flow rate | CP = m × cp | m = mass flow in kg/s, cp = specific heat in kJ/(kg K), CP in kW/K |
-| Stream heat load | Q = CP × (T_supply − T_target) | Q in kW, temperatures in °C or K (magnitude of the change) |
-| Shifted hot temperature | T* = T − ΔTmin/2 | T* = shifted temperature, ΔTmin in K |
-| Shifted cold temperature | T* = T + ΔTmin/2 | T* = shifted temperature, ΔTmin in K |
-| Interval surplus or deficit | ΔH_i = (ΣCP_hot − ΣCP_cold) × ΔT_i | ΔH_i in kW, ΔT_i = shifted interval width in K |
-| Overall energy balance | QC,min − QH,min = ΣQ_hot − ΣQ_cold | Q values in kW |
-
-</div>
-
-## Applications and extensions
+The same targeting ideas are used for:
 
 - **Heat exchanger network design** for new plants and retrofits of existing plants.
 - **Placement of utilities:** steam levels, furnaces, heat pumps (should work across the pinch) and heat engines (should not).
@@ -169,14 +162,13 @@ Each match becomes an exchanger chosen from the available [heat exchanger types]
 
 Large plants such as the [Haber-Bosch ammonia process](/chemical-engineering/haber-bosch-ammonia-process/) are highly heat integrated in this way.
 
-Pinch analysis rests on the energy balance from the [laws of thermodynamics](/mechanical-engineering/laws-of-thermodynamics/), and reliable temperature measurement is needed to collect good stream data from operating plants.
+The method rests on the energy balance from the [laws of thermodynamics](/mechanical-engineering/laws-of-thermodynamics/).
 
-## Pinch analysis interview and viva questions
+## Four questions on the pinch you should be able to answer
 
 <QA items={[
   {"q": "What is the pinch in pinch analysis?", "a": "It is the point where the hot and cold composite curves come closest, separated by exactly ΔTmin. It divides the process into a heat sink above and a heat source below."},
   {"q": "Why are stream temperatures shifted in the problem table method?", "a": "Subtracting ΔTmin/2 from hot streams and adding ΔTmin/2 to cold streams places them on one scale, so any interval where hot is above cold allows feasible heat transfer."},
   {"q": "What happens if heat is transferred across the pinch?", "a": "Every kilowatt moved from above to below the pinch adds a kilowatt to both the hot utility and the cold utility."},
-  {"q": "How does ΔTmin affect the design?", "a": "A larger ΔTmin raises both utility targets but needs less exchanger area, while a smaller ΔTmin saves energy but needs more area, so the best value minimises total cost."},
   {"q": "Where should a heat pump be placed relative to the pinch?", "a": "A heat pump should work across the pinch, taking heat from below and delivering it above, while a heat engine should not cross the pinch."},
 ]} />

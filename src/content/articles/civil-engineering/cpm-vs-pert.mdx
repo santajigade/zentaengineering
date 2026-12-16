@@ -1,0 +1,227 @@
+---
+title: "CPM vs PERT: One Network, Two Project Schedules"
+description: "CPM vs PERT on one foundation job: forward and backward pass, slack, three time estimates, variance and the chance of finishing on time, all worked."
+pubDate: 2026-12-16
+reviewedDate: 2026-12-16
+discipline: civil-engineering
+subcategory: estimation-construction-management
+focusKeyword: "cpm vs pert"
+image: { src: /images/featured/cpm-vs-pert.webp, alt: "CPM vs PERT: One Network, Two Project Schedules: featured diagram" }
+format: comparison
+pillar: false
+design: v2
+math: true
+quickFacts:
+  - ["CPM developed", "Dec 1956 to Feb 1959"]
+  - ["PERT activity time", "(O + 4M + P)/6"]
+  - ["Critical path slack", "0"]
+  - ["Chance of finishing by TE", "50%"]
+tags: [cpm, pert, critical-path, project-scheduling, construction-management, network-analysis]
+references:
+  - text: "J. E. Kelley and M. R. Walker, The Origins of CPM: A Personal History, PM Network, 1989, Project Management Institute"
+    url: "https://www.pmi.org/learning/library/origins-cpm-personal-history-3762"
+  - text: "King Saud University, GE 402 Lecture 8: Scheduling Networks, PERT"
+    url: "https://faculty.ksu.edu.sa/sites/default/files/GE%20402-Lecture-8%28Scheduling%20Networks-PERT%29.pdf"
+  - text: "J. E. Beasley, OR-Notes: Network analysis, PERT, Brunel University"
+    url: "https://people.brunel.ac.uk/~mastjjb/jeb/or/netpert.html"
+  - text: "Inflibnet e-PG Pathshala, Operations Management, Chapter 39: Project Planning, Critical Path Method (CPM)"
+    url: "https://ebooks.inflibnet.ac.in/mgmtp04/chapter/project-planning-critical-path-method-cpm/"
+---
+import Key from '../../../components/Key.astro';
+import Tabs from '../../../components/Tabs.astro';
+import More from '../../../components/More.astro';
+import Steps from '../../../components/Steps.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import Stats from '../../../components/v2/Stats.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Ask two site planners how long a small foundation job will take and you may get two honest answers. One says 12 days. The other says 14 days, with an 85% chance of finishing inside 16. The difference is usually **CPM vs PERT**: the first planner used one time per activity, the second used three.
+
+Here we take one six-activity foundation job and schedule it both ways. You will run the forward and backward pass, find the slack, then add PERT's three estimates and work out the odds of hitting a deadline. At the end there is a short table to help you pick a method for your own schedule.
+
+<Featured src="/images/featured/cpm-vs-pert.webp" alt="CPM vs PERT: an activity-on-node network for a six-activity foundation job with the critical path A, B, D, F highlighted" />
+
+<Key title="Short answer" term="cpm vs pert" kind="noun, construction management" lead="Remember these points">
+
+**CPM vs PERT** compares two network scheduling methods: CPM uses one fixed duration per activity, while PERT uses three estimates to give a mean and a variance.
+
+- CPM is deterministic, PERT is probabilistic
+- CPM suits known work like construction
+- PERT suits new work like R&D
+- Both find the critical path with zero slack
+
+</Key>
+
+
+<ArticleVideo slug="cpm-vs-pert" title="How CPM and PERT schedule a job" uploadDate="2026-12-16" />
+
+## Two planners, one foundation job
+
+Here is the job. Six activities, each with an optimistic (O), most likely (M) and pessimistic (P) duration in days. The numbers are our own example, made up for teaching.
+
+| Activity | What it is | Follows | O | M | P |
+| --- | --- | --- | --- | --- | --- |
+| A | Survey and clear site | none | 2 | 3 | 4 |
+| B | Excavate footings | A | 3 | 4 | 11 |
+| C | Cut and bend rebar | none | 4 | 6 | 8 |
+| D | Fix rebar and formwork | B, C | 2 | 3 | 10 |
+| E | Lay footing drains | B | 1 | 2 | 3 |
+| F | Pour footing concrete | D, E | 1 | 2 | 3 |
+
+Excavation and formwork have long pessimistic tails. Rain, a soft pocket of soil or a late inspection can stretch them, which is why P sits far above M. Before the pour, you would also check the [type of foundation](/civil-engineering/types-of-foundations/) and the [concrete mix](/civil-engineering/concrete-mix-design/), but those do not change the logic.
+
+<figure class="anim">
+<svg width="760" height="330" viewBox="0 0 760 330" fill="none" role="img" aria-label="Activity-on-node network for a six-activity foundation job: A clear site leads to B excavate, B leads to D rebar and formwork and to E drains, C bend rebar also leads to D, and D and E lead to F pour; the critical path A, B, D, F has zero slack and takes 14 days with PERT times, while C and E each have 2 days of slack">
+<defs>
+<marker id="cpa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#c2185b" /></marker>
+<marker id="cpg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#6b7d8f" /></marker>
+</defs>
+<g stroke-width="3">
+<path d="M150 77H213" stroke="#c2185b" stroke-width="5" marker-end="url(#cpa)" />
+<path d="M345 105L408 238" stroke="#c2185b" stroke-width="5" marker-end="url(#cpa)" />
+<path d="M540 253L603 186" stroke="#c2185b" stroke-width="5" marker-end="url(#cpa)" />
+<path d="M345 77H408" stroke="#6b7d8f" marker-end="url(#cpg)" />
+<path d="M150 253H408" stroke="#6b7d8f" marker-end="url(#cpg)" />
+<path d="M540 90L603 146" stroke="#6b7d8f" marker-end="url(#cpg)" />
+</g>
+<g stroke="#fff" stroke-width="1.6">
+<path class="anim-flow" d="M150 77H205" />
+<path class="anim-flow" d="M345 105L404 230" />
+<path class="anim-flow" d="M540 253L598 192" />
+</g>
+<g stroke-width="2.5">
+<rect x="20" y="40" width="130" height="74" rx="8" fill="#fde7ef" stroke="#c2185b" />
+<rect x="215" y="40" width="130" height="74" rx="8" fill="#fde7ef" stroke="#c2185b" />
+<rect x="410" y="216" width="130" height="74" rx="8" fill="#fde7ef" stroke="#c2185b" />
+<rect x="605" y="128" width="130" height="74" rx="8" fill="#fde7ef" stroke="#c2185b" />
+<rect x="20" y="216" width="130" height="74" rx="8" fill="#e8f6f5" stroke="#13a89e" />
+<rect x="410" y="40" width="130" height="74" rx="8" fill="#e8f6f5" stroke="#13a89e" />
+</g>
+<g font-family="Arial, sans-serif" font-size="15" fill="#0e3a5c" text-anchor="middle">
+<text x="85" y="64" font-weight="700">A Clear site</text><text x="85" y="85">TE 3 d</text><text x="85" y="105">slack 0</text>
+<text x="280" y="64" font-weight="700">B Excavate</text><text x="280" y="85">TE 5 d</text><text x="280" y="105">slack 0</text>
+<text x="475" y="64" font-weight="700">E Drains</text><text x="475" y="85">TE 2 d</text><text x="475" y="105">slack 2</text>
+<text x="85" y="240" font-weight="700">C Bend rebar</text><text x="85" y="261">TE 6 d</text><text x="85" y="281">slack 2</text>
+<text x="475" y="240" font-weight="700">D Rebar, forms</text><text x="475" y="261">TE 4 d</text><text x="475" y="281">slack 0</text>
+<text x="670" y="152" font-weight="700">F Pour</text><text x="670" y="173">TE 2 d</text><text x="670" y="193">slack 0</text>
+</g>
+<g font-family="Arial, sans-serif" font-size="14" fill="#0e3a5c">
+<rect x="20" y="10" width="14" height="5" fill="#c2185b" /><text x="42" y="17">Critical path A, B, D, F: 14 days</text>
+<rect x="330" y="10" width="14" height="5" fill="#6b7d8f" /><text x="352" y="17">Path with slack</text>
+</g>
+</svg>
+<figcaption>The foundation job drawn activity-on-node with PERT times. The red path A, B, D, F has zero slack and sets the 14 day finish.</figcaption>
+</figure>
+
+## The single-number schedule
+
+The CPM planner takes the most likely time M for each activity and runs two passes, as set out in the [Inflibnet operations management chapter](https://ebooks.inflibnet.ac.in/mgmtp04/chapter/project-planning-critical-path-method-cpm/).
+
+<Steps>
+
+1. Forward pass: an activity's earliest start (EST) is the largest earliest finish (EFT) of its immediate predecessors, and EFT = EST + duration.
+2. Backward pass: an activity's latest finish (LFT) is the smallest latest start (LST) of its immediate successors, and LST = LFT minus duration.
+3. Slack = LST minus EST, which is the same as LFT minus EFT. It is how long an activity can slip without moving the project end.
+4. Activities with zero slack form the critical path.
+
+</Steps>
+
+With M values the job finishes on day 12. A, B, D and F have zero slack. C and E each have 1 day of slack, because D cannot start until B ends on day 7, while C ends on day 6.
+
+Kelley, one of CPM's two developers, said that drawing the network and computing early times, late times and float gives "90% of the value". But the 12 on its own tells you nothing about how likely 12 is.
+
+## What three estimates change
+
+PERT replaces each single time with a weighted mean and a spread. The [KSU GE 402 lecture](https://faculty.ksu.edu.sa/sites/default/files/GE%20402-Lecture-8%28Scheduling%20Networks-PERT%29.pdf) gives the two formulas.
+
+<FormulaCard title="PERT activity time and variance" legend={[['TE', 'expected activity time'], ['O', 'optimistic time'], ['M', 'most likely time'], ['P', 'pessimistic time'], ['σ²', 'activity variance']]}>
+
+$$
+T_E = \frac{O + 4M + P}{6} \qquad \sigma^2 = \left(\frac{P - O}{6}\right)^2
+$$
+
+</FormulaCard>
+
+Run them on our table and B jumps from 4 to 5 days, D from 3 to 4. Their long pessimistic tails pull the mean up. A, C, E and F stay put because their estimates are symmetric.
+
+The project mean is the sum of TE along the critical path, and the project variance is the sum of the variances along it. Beasley's [OR-Notes](https://people.brunel.ac.uk/~mastjjb/jeb/or/netpert.html) explain the reasoning: each activity is modelled with a beta distribution, and the Central Limit Theorem makes the project total roughly normal.
+
+<Stats items={[
+  ['CPM finish, M times', '12 days', 'one fixed time'],
+  ['PERT mean finish', '14 days', 'A, B, D, F'],
+  ['Project σ', '1.94 days', 'from σ² = 3.78'],
+]} />
+
+## How likely is day 12, or day 16?
+
+Now the second planner can put a probability on any deadline Ts, using z = (Ts minus TE)/σ and P(T ≤ Ts) = Φ(z).
+
+<WorkedExample
+  title="Odds of pouring the footings by day 12 and by day 16"
+  given="The six-activity foundation job above, with O, M and P for every activity"
+  find="PERT critical path, project mean and σ, and the probability of finishing by day 12 and by day 16"
+  assumptions="Activities independent, project time normally distributed, one critical path"
+  steps={[
+    'TE: A = (2 + 12 + 4)/6 = 3, B = (3 + 16 + 11)/6 = 5, C = 6, D = (2 + 12 + 10)/6 = 4, E = 2, F = 2 days',
+    'Forward pass: B ends day 8, C ends day 6, so D runs day 8 to 12; E ends day 10; F runs day 12 to 14',
+    'Backward pass: slack is 0 for A, B, D, F and 2 days for C and E',
+    'Variances on A, B, D, F: 1/9 + 16/9 + 16/9 + 1/9 = 34/9 = 3.78, so σ = 1.94 days',
+    'Day 12: z = (12 minus 14)/1.94 = minus 1.03, Φ = 0.152',
+    'Day 16: z = (16 minus 14)/1.94 = 1.03, Φ = 0.848',
+  ]}
+  answer="Mean finish 14 days. About a 15% chance of meeting the 12 day CPM date and about 85% for 16 days."
+  limitations="Only the critical path is counted. C and E have 2 days of slack, and if they run long, their path can become critical."
+/>
+
+The CPM date, then, is optimistic. Promise 12 days to a client and you have only about a 15% chance of keeping it.
+
+<More title="Why the PERT figures are not exact">
+
+Beasley warns that PERT probabilities "may be inaccurate" and should be checked with simulation. Critical paths are assumed independent, and with only a few activities the normal assumption may not hold. Even the mean is no promise: the chance of finishing within the expected time is only 50%.
+
+</More>
+
+## Where the two methods came from
+
+The two methods grew up separately in the late 1950s. Kelley and Walker's own account, published by [PMI](https://www.pmi.org/learning/library/origins-cpm-personal-history-3762), tells the CPM side.
+
+<Tabs><div data-tab="CPM">
+
+Morgan R. Walker of du Pont's Engineering Department and James E. Kelley Jr. of Remington Rand Univac developed CPM over 27 months, December 1956 to February 1959. Their test network had 61 jobs, 8 timing restraints and 16 dummies. The first live test, at the Repauno Works, used an 846 arrow network and cut average turnaround downtime by some 25%.
+
+The original CPM also modelled normal and crash durations with their direct cost, a time-cost trade-off. Walker was the first to recognise the different kinds of float.
+
+</div><div data-tab="PERT">
+
+PERT came from the US Navy, Booz-Allen Hamilton and Lockheed, independently of CPM. It was built for new or unfamiliar work, such as research and development, where nobody has a reliable single duration and meeting the time target matters more than cost.
+
+</div></Tabs>
+
+The original CPM drew activities as arrows, with events as nodes. Fondahl, Wiest and Levy later proposed activity-on-node, which the CPM authors call mathematically equivalent. The diagram above uses activity-on-node.
+
+### Five questions a site planner gets asked
+
+<QA items={[
+  { q: 'Is CPM deterministic or probabilistic?', a: 'Deterministic. Each activity has one known duration, so the schedule gives one finish date. PERT is the probabilistic one: three estimates per activity give a mean and a variance.' },
+  { q: 'What does zero slack mean?', a: 'The activity cannot slip at all without delaying the project. Slack is LST minus EST, and every activity on the critical path has slack of zero.' },
+  { q: 'Why is M weighted by 4 in the PERT formula?', a: 'PERT models each activity time with a beta distribution. In the mean (O + 4M + P)/6 the most likely time carries most of the weight, while a long pessimistic tail still pulls the mean up.' },
+  { q: 'How do you shorten a CPM schedule?', a: 'Crash it. Work out the cost slope, change in cost over change in time, and crash the critical activity with the lowest slope first. Stop when all paths are critical or total cost starts to rise.' },
+  { q: 'If PERT gives a mean of 14 days, can you promise 14?', a: 'No. The chance of finishing within the expected time is only 50%. Quote a date with a higher z value, such as 16 days for about 85% in our example.' },
+]} />
+
+## CPM vs PERT: picking one for your next schedule
+
+Use this table as a starting point. The KSU notes place known work such as construction under CPM and new work such as R&D under PERT, but one project can hold both kinds of activity.
+
+| If your project... | Lean toward | Why |
+| --- | --- | --- |
+| Repeats familiar site work with good past durations | CPM | One time per activity is enough, and cost control matters most |
+| Includes new or untested work with no track record | PERT | Three estimates capture the uncertainty |
+| Has a fixed handover date written into the contract | PERT | It gives the probability of meeting that date |
+| Needs to be shortened at least cost | CPM | Crashing uses the cost slope of critical activities |
+| Has many parallel paths of similar length | PERT plus simulation | Path independence and the normal assumption may fail |
+
+Pair whichever you pick with careful [quantity estimates](/civil-engineering/quantity-estimation-methods/), because durations come from quantities. If you work in factories as well as on sites, the same precedence logic appears in [assembly line balancing](/manufacturing-engineering/line-balancing/).
