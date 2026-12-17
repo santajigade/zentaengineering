@@ -1,0 +1,194 @@
+---
+title: "Python vs C++ for Engineers: Speed, Memory and Effort"
+description: "Python vs C++ for engineering work, measured on one RMS calculation: loop time, NumPy, memory per value, the GIL, RAII, MicroPython and when to pick each."
+pubDate: 2026-12-17
+reviewedDate: 2026-12-17
+discipline: computer-science
+subcategory: programming-languages
+focusKeyword: "python vs c++"
+image: { src: /images/featured/python-vs-cpp.webp, alt: "Python vs C++ for Engineers: Speed, Memory and Effort: featured diagram" }
+format: comparison
+pillar: false
+math: true
+design: v2
+quickFacts:
+  - ["Pure Python loop, 1 million samples", "48.7 ms"]
+  - ["NumPy, same job", "0.80 ms"]
+  - ["C++ compiled with g++ -O2", "0.59 ms"]
+  - ["Memory per value", "about 32 bytes vs 8 bytes"]
+tags: [python, cpp, numpy, performance, embedded, programming-languages]
+references:
+  - text: "NumPy Developers, What is NumPy?, NumPy User Guide"
+    url: "https://numpy.org/doc/stable/user/whatisnumpy.html"
+  - text: "Python Software Foundation, Glossary: global interpreter lock, CPU-bound, Python 3 documentation"
+    url: "https://docs.python.org/3/glossary.html"
+  - text: "Python Software Foundation, Design and History FAQ: Can Python be compiled to machine code?"
+    url: "https://docs.python.org/3/faq/design.html"
+  - text: "B. Stroustrup and H. Sutter (eds.), C++ Core Guidelines, R.1 and Per.6, June 2026"
+    url: "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+  - text: "MicroPython project, README and MicroPython on microcontrollers (constrained reference)"
+    url: "https://docs.micropython.org/en/latest/reference/constrained.html"
+  - text: "pybind11 project, Seamless operability between C++11 and Python, README"
+    url: "https://github.com/pybind/pybind11"
+---
+import Key from '../../../components/Key.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import Stats from '../../../components/v2/Stats.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+You have a data logger file with one million current samples and you need the RMS value. The **Python vs C++** argument usually starts here, with someone saying Python is slow and someone else saying it does not matter.
+
+Rather than repeat that argument, we timed the same calculation three ways on one machine in this run. You will see where the time goes and what C++ asks of you in return. A decision table at the end helps you pick a language for your next project.
+
+<Featured src="/images/featured/python-vs-cpp.webp" alt="Python vs C++ for Engineers: Speed, Memory and Effort: featured diagram" />
+
+<Key title="Short answer" term="python vs c++" kind="noun phrase, software engineering" lead="Pick by where the time goes">
+
+Python vs C++ is a choice between quick-to-write interpreted code and compiled code that runs close to the hardware.
+
+- Pure Python loops are slow
+- NumPy runs loops in compiled C
+- C++ needs a build step
+- C++ RAII handles cleanup
+- MicroPython fits microcontrollers
+
+</Key>
+
+
+<ArticleVideo slug="python-vs-cpp" title="How Python and C++ run the same job" uploadDate="2026-12-17" />
+
+## A million current samples, timed three ways
+
+The test signal is a 50 Hz sine of 10 A peak, sampled at 10 kHz. One million samples cover 100 s, so the record holds exactly 5,000 full cycles. Each version squares every sample, takes the mean and then the square root.
+
+$$
+I_{\text{rms}} = \sqrt{\frac{1}{N}\sum_{i=1}^{N} i_i^{2}} = \frac{I_{\text{peak}}}{\sqrt{2}}
+$$
+
+<figure class="anim">
+<svg width="600" height="250" viewBox="0 0 600 250" fill="none" role="img" aria-label="Python vs C++ timing diagram: a pure Python loop sends each of one million samples through the interpreter and took 48.7 ms, NumPy makes one call into a compiled C loop and took 0.80 ms, and C++ compiled with g++ -O2 runs as machine code and took 0.59 ms">
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545" text-anchor="middle">
+<text x="300" y="18" font-size="12" fill="#0e7f78">Same RMS job on 1,000,000 samples, best of three runs</text>
+<rect x="10" y="40" width="140" height="44" rx="8" fill="#eef1f6" stroke="#0b2545" stroke-width="2" /><text x="80" y="60">Python loop</text><text x="80" y="76" font-size="11">for v in x</text>
+<rect x="190" y="40" width="220" height="44" rx="8" fill="#fff7e0" stroke="#f5b800" stroke-width="2" /><text x="300" y="60">Interpreter</text><text x="300" y="76" font-size="11">bytecode for every sample</text>
+<rect x="450" y="40" width="70" height="44" rx="8" fill="#0b2545" /><text x="485" y="67" fill="#ffffff">CPU</text>
+<text x="562" y="67" font-weight="700">48.7 ms</text>
+<rect x="10" y="110" width="140" height="44" rx="8" fill="#eef1f6" stroke="#0b2545" stroke-width="2" /><text x="80" y="130">NumPy</text><text x="80" y="146" font-size="11">np.mean(x*x)</text>
+<rect x="190" y="110" width="220" height="44" rx="8" fill="#e6f6f4" stroke="#13a89e" stroke-width="2" /><text x="300" y="130">One call</text><text x="300" y="146" font-size="11">pre-compiled C loop inside</text>
+<rect x="450" y="110" width="70" height="44" rx="8" fill="#0b2545" /><text x="485" y="137" fill="#ffffff">CPU</text>
+<text x="562" y="137" font-weight="700">0.80 ms</text>
+<rect x="10" y="180" width="140" height="44" rx="8" fill="#eef1f6" stroke="#0b2545" stroke-width="2" /><text x="80" y="200">C++</text><text x="80" y="216" font-size="11">for (double v : x)</text>
+<rect x="190" y="180" width="220" height="44" rx="8" fill="#e6f6f4" stroke="#13a89e" stroke-width="2" /><text x="300" y="200">g++ -O2</text><text x="300" y="216" font-size="11">machine code built before run</text>
+<rect x="450" y="180" width="70" height="44" rx="8" fill="#0b2545" /><text x="485" y="207" fill="#ffffff">CPU</text>
+<text x="562" y="207" font-weight="700">0.59 ms</text>
+</g>
+<g stroke="#0b2545" stroke-width="2"><path d="M150 62H188M410 62H448M150 132H188M410 132H448M150 202H188M410 202H448" /></g>
+<g stroke="#ffffff" stroke-width="2" stroke-dasharray="4 6" fill="none"><path class="anim-flow-slow" d="M150 62H180M410 62H440" /><path class="anim-flow" d="M150 132H180M410 132H440" /><path class="anim-flow" d="M150 202H180M410 202H440" /></g>
+<g stroke="#0b2545" stroke-width="2" fill="none"><path d="M180 56L189 62L180 68M440 56L449 62L440 68M180 126L189 132L180 138M440 126L449 132L440 138M180 196L189 202L180 208M440 196L449 202L440 208" /></g>
+<rect class="anim-blink anim-d1" x="196" y="46" width="12" height="12" rx="2" fill="#f5b800" />
+<rect class="anim-blink anim-d2" x="214" y="46" width="12" height="12" rx="2" fill="#f5b800" />
+<rect class="anim-blink anim-d3" x="232" y="46" width="12" height="12" rx="2" fill="#f5b800" />
+</svg>
+<figcaption>Three routes for the same calculation. The slow dashes on the top row stand for the interpreter handling one sample at a time; the lower rows hand the whole array to compiled code. Times are our own measurements on one Xeon core at 2.1 GHz.</figcaption>
+</figure>
+
+<WorkedExample
+  title="RMS of a logged 50 Hz current"
+  given="1,000,000 samples of i = 10 sin(2π·50·t) A, taken every 0.1 ms"
+  find="RMS current, and the run time of each language"
+  assumptions="Python 3.13, NumPy 2.5, g++ 13.3 with -O2, data already in memory, best of three runs"
+  steps={[
+    "Record length = 1,000,000 × 0.1 ms = 100 s, which is 100 × 50 = 5,000 whole cycles",
+    "Theory: RMS = 10 / √2 = 7.0711 A",
+    "All three programs returned 7.071068 A",
+    "Speed ratio, loop to C++: 48.7 / 0.59 = 82.5",
+    "Speed ratio, NumPy to C++: 0.80 / 0.59 = 1.36"
+  ]}
+  answer="7.071 A; C++ about 82 times faster than the pure Python loop, NumPy within 1.4 times of C++"
+  limitations="One machine, one kernel. Repeated runs of the Python loop ranged from 48.7 to 67.3 ms. Times change with CPU, compiler flags and data size."
+/>
+
+C++ is fastest, but the 82 times gap shrinks to 1.36 times once the Python version hands its loop to NumPy.
+
+## Where a Python loop spends its time
+
+The NumPy user guide explains the gap with this very example. A Python loop over two lists works, but "if a and b each contain millions of numbers, we will pay the price for the inefficiencies of looping in Python". The C loop avoids "all the overhead involved in interpreting the Python code and manipulating Python objects".
+
+NumPy keeps Python on the outside and C on the inside. In NumPy the element-by-element work "is speedily executed by pre-compiled C code", and `c = a * b` runs "at near-C speeds". The guide calls this vectorization: no explicit loop or indexing in your code. It adds that vectorized code reads closer to the mathematics and needs fewer lines, so it tends to have fewer bugs.
+
+### Memory per value
+
+Objects cost memory too, which we measured in the same run:
+
+| Storage for 1,000,000 doubles | Measured size | Per value |
+| --- | --- | --- |
+| Python list of float objects | 32.4 MB | about 32 bytes (24 byte object plus an 8 byte pointer) |
+| NumPy float64 array | 8.0 MB | 8 bytes |
+| C++ `std::vector` of double | 8.0 MB | 8 bytes |
+
+NumPy can pack values this tightly because every element of an `ndarray` has the same data type and the array size is fixed when it is created. A Python list can grow and can hold mixed objects, and that flexibility costs four times the memory here.
+
+### Threads will not rescue a slow loop
+
+CPython has a global interpreter lock (GIL), which lets only one thread run Python bytecode at a time. The Python glossary says plainly that threads in one interpreter "do not speed up CPU-bound Python code".
+
+Extension modules can release the GIL during heavy work such as compression or hashing, and the GIL is always released during I/O. Since Python 3.13, a free-threaded build can turn it off. See [process vs thread](/computer-science/process-vs-thread/) for the operating system side of this.
+
+## The price C++ charges for speed
+
+C++ code is compiled to machine code before it runs, as explained in [compiled vs interpreted languages](/computer-science/compiled-vs-interpreted-languages/). That means a build step, declared types and more lines for the same job. The Core Guidelines, edited by Bjarne Stroustrup and Herb Sutter, aim for the zero-overhead principle: "what you don't use, you don't pay for".
+
+Memory and other resources are the second cost. Rule R.1 of the guidelines asks you to manage resources with handles and RAII (Resource Acquisition Is Initialization). You acquire a file, lock or block of memory in a constructor and release it in the destructor, so cleanup cannot be forgotten. Rules R.10 and R.11 go further and say to avoid `malloc()`, `free()` and explicit `new` and `delete`.
+
+Guideline Per.6 says it bluntly: "Don't make claims about performance without measurements." Our benchmark shows why: the loop version and the NumPy version of the same Python program differ by a factor of about 61 (48.7 / 0.80).
+
+## Mixing the two in one engineering code
+
+Most numerical Python libraries already follow this mixed pattern. The Python FAQ points to Cython, which compiles a modified version of Python to C extensions. pybind11 is a header-only library that "exposes C++ types in Python and vice versa", mainly to wrap existing C++ code. Its core headers are about 4,000 lines.
+
+<Tabs><div data-tab="Python with NumPy">
+
+Write the whole tool in Python and keep every heavy loop inside NumPy calls. This suits test data analysis, report generation and scripts you change often. Profile first, then optimise only the slow part.
+
+</div><div data-tab="C++ core, Python shell">
+
+Put the hot loop, such as a solver or filter, in C++ and expose it to Python with pybind11. Engineers then call it from a notebook or script without touching the build.
+
+</div><div data-tab="C++ only">
+
+Use plain C++ where there is no interpreter at all, where timing must be predictable, or where memory is counted in kilobytes.
+
+</div></Tabs>
+
+### What happens on a microcontroller
+
+MicroPython implements Python 3.4 syntax for microcontrollers, with a subset of the standard library. It adds modules for GPIO, timers, ADC, DAC, PWM, SPI, I2C and CAN. Code is compiled to bytecode on import and that bytecode sits in RAM, which is why its documentation suggests freezing modules into the firmware.
+
+Objects come from a fixed-size heap that a garbage collector reclaims. In a long-running program that heap can fragment, so the docs advise you to avoid creating and destroying objects repeatedly. Firmware written in C++ has no interpreter and no collector, which matters for tight loops on small chips. Our [microcontroller vs microprocessor](/electronics-engineering/microcontroller-vs-microprocessor/) guide covers the hardware side.
+
+<QA items={[
+  { q: "Why is a pure Python loop slow on large arrays?", a: "Each element goes through the interpreter as a Python object. NumPy and C++ run the same loop as compiled code without that overhead." },
+  { q: "Does adding threads speed up a CPU-bound Python loop?", a: "No. In standard CPython the GIL lets only one thread run Python bytecode at a time. Use NumPy, processes or compiled code instead." },
+  { q: "What does RAII mean in C++?", a: "Resource Acquisition Is Initialization: a resource is acquired in an object's constructor and released in its destructor, so cleanup happens automatically." },
+  { q: "Why does a NumPy array use less memory than a list?", a: "All elements share one data type and fixed size, so a float64 array stores 8 bytes per value. A list stores pointers to separate float objects." },
+  { q: "What should you do before rewriting Python code in C++?", a: "Measure. Guideline Per.6 warns against performance claims without measurements, and vectorizing with NumPy may close most of the gap." }
+]} />
+
+## Python vs C++: a decision table for your next project
+
+Run this table against your project, then confirm with a quick timing test like the one above.
+
+| Your situation | Lean towards | Reason from this article |
+| --- | --- | --- |
+| Analysing test data, plotting, reports | Python with NumPy | Vectorized code ran within 1.4 times of C++ here |
+| Loop logic that cannot be vectorized, millions of steps | C++ | The pure Python loop was about 82 times slower |
+| Fast inner solver used by a team of analysts | C++ core with pybind11 | Speed stays in C++, use stays in Python |
+| CPU-bound work split across threads | C++, or Python processes | The GIL runs one Python thread at a time |
+| Large arrays near the memory limit | NumPy or C++ | 8 bytes per double against about 32 in a list |
+| Quick prototype on a microcontroller board | MicroPython | Python syntax plus GPIO, ADC and PWM modules |
+| Firmware with tight timing or very little RAM | C++ | No interpreter, heap collector or fragmentation risk |
+
+If two rows fit, start in Python and move only the measured bottleneck into C++. Writing [unit tests](/computer-science/unit-testing-best-practices/) before that move gives you proof that the C++ version returns the same answer. For the growth-rate side of speed, read [Big O notation](/computer-science/big-o-notation/).

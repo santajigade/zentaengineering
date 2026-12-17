@@ -1,0 +1,214 @@
+---
+title: "IIoT Explained: Architecture and Use Cases"
+description: "IIoT explained layer by layer: ISA-95 levels, edge sensors, gateways and cloud analysis, MQTT and OPC UA, a 120 sensor traffic sum and a checklist."
+pubDate: 2026-12-17
+reviewedDate: 2026-12-17
+discipline: automation-robotics
+subcategory: industry-4-0
+focusKeyword: "iiot"
+image: { src: /images/featured/iiot-explained.webp, alt: "IIoT Explained: Architecture and Use Cases: featured diagram" }
+format: explanation
+pillar: false
+design: v2
+quickFacts:
+  - ["IIoT parts", "Edge, gateway, data management"]
+  - ["ISA-95 levels", "0 to 4, field to ERP"]
+  - ["MQTT ports", "1883, and 8883 with TLS"]
+  - ["MQTT QoS", "0, 1 and 2"]
+tags: [iiot, industry-4-0, isa-95, mqtt, opc-ua, edge-gateway]
+references:
+  - text: "D. McFarlane, Industrial Internet of Things: Applying IoT in the Industrial Context, Institute for Manufacturing, University of Cambridge (Connected Everything report)"
+    url: "https://www.ifm.eng.cam.ac.uk/uploads/DIAL/industrial-internet-of-things-report.pdf"
+  - text: "International Society of Automation, ISA-95 Series of Standards: Enterprise-Control System Integration (ANSI/ISA-95, IEC 62264)"
+    url: "https://www.isa.org/standards/isa-95-series-of-standards"
+  - text: "W. van Lammeren and D. Ariens, ISA-95 and the Purdue model explained, IT/OT Insider, 27 Aug 2023"
+    url: "https://itotinsider.substack.com/p/isa-95-and-the-purdue-model-explained"
+  - text: "OASIS, MQTT Version 5.0, OASIS Standard, 7 March 2019"
+    url: "https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html"
+  - text: "OPC Foundation, OPC 10000-1 OPC Unified Architecture Part 1: Overview and Concepts, v1.05.06"
+    url: "https://reference.opcfoundation.org/specs/OPC-10000-1/4"
+---
+import Key from '../../../components/Key.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Steps from '../../../components/Steps.astro';
+import More from '../../../components/More.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import Cards from '../../../components/v2/Cards.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Walk past any modern pump skid and you will see a PLC, a few transmitters and maybe an HMI. That is automation. The industrial internet of things, or **IIoT**, starts when the data from those sensors leaves the machine and is used somewhere else: for maintenance, for quality, for the energy bill.
+
+In this article we climb the plant from the shop floor up to the business systems, one layer at a time. You will see where IIoT data enters, how it travels, what it costs in network traffic, and what to check before you connect your first sensor.
+
+<Featured src="/images/featured/iiot-explained.webp" alt="IIoT architecture: ISA-95 levels 0 to 4 with sensor data going through an edge gateway to cloud analysis" />
+
+<Key title="Short answer" term="IIoT" kind="noun, industrial automation" lead="IoT applied to industry">
+
+IIoT is the application of Internet of Things developments to create value for industrial processes, supply chains, products and services.
+
+- Edge: sensors and actuators on machines
+- Gateway: moves data to and from the edge
+- Data management: collection and analysis, often in the cloud
+- Common protocols: MQTT and OPC UA
+
+</Key>
+
+
+<ArticleVideo slug="iiot-explained" title="How IIoT data moves from sensor to cloud" uploadDate="2026-12-17" />
+
+## The plant as five ISA-95 levels
+
+Before adding anything new, map what the plant already has. ISA-95, also published as IEC 62264, describes an enterprise as five levels. ISA built it on the Purdue model, so that business systems and manufacturing control systems can exchange information.
+
+| Level | What lives there | Time scale |
+| --- | --- | --- |
+| 0 | The physical production process: machines and assets on the floor | Not stated |
+| 1 | Sensing and manipulating: sensors, smart devices, valves | Milliseconds |
+| 2 | Monitoring and supervisory control: PLCs, DCS, SCADA | Seconds |
+| 3 | Manufacturing operations management: MES, historians, lab systems | Minutes |
+| 4 | Business planning and logistics: ERP, inventory, supply chain | Hours to days |
+
+The time scales come from the IT/OT Insider explainer, not from the standard. ISA notes that the standard deals mainly with the interface between levels 3 and 4.
+
+The classic rule is to never skip a level. As that explainer puts it, you do not connect a motor straight to your ERP. Each level talks only to its neighbours, and that keeps the plant easy to reason about.
+
+<figure class="anim">
+<svg width="760" height="330" viewBox="0 0 760 330" fill="none" role="img" aria-label="IIoT architecture diagram: ISA-95 levels 0 to 4 stacked from the physical process at the bottom to business planning and ERP at the top. On the left a classic data path climbs one level at a time. On the right, sensor data from level 1 goes sideways to an edge gateway and then up to a cloud data management and analysis block.">
+<g font-family="Inter, Arial, sans-serif" font-size="12" fill="#0b2545">
+<g stroke="#0b2545" stroke-width="1.2">
+<rect x="70" y="30" width="300" height="48" rx="6" fill="#e8eef7" />
+<rect x="70" y="88" width="300" height="48" rx="6" fill="#e8eef7" />
+<rect x="70" y="146" width="300" height="48" rx="6" fill="#e8eef7" />
+<rect x="70" y="204" width="300" height="48" rx="6" fill="#d8f1ee" />
+<rect x="70" y="262" width="300" height="48" rx="6" fill="#e8eef7" />
+</g>
+<text x="84" y="50" font-weight="700">Level 4: Business planning, ERP</text>
+<text x="84" y="68" fill="#5a6478">hours to days</text>
+<text x="84" y="108" font-weight="700">Level 3: Operations management, MES</text>
+<text x="84" y="126" fill="#5a6478">minutes</text>
+<text x="84" y="166" font-weight="700">Level 2: Supervisory control, PLC, DCS</text>
+<text x="84" y="184" fill="#5a6478">seconds</text>
+<text x="84" y="224" font-weight="700">Level 1: Sensors, smart devices, valves</text>
+<text x="84" y="242" fill="#5a6478">milliseconds</text>
+<text x="84" y="282" font-weight="700">Level 0: Physical process, machines</text>
+<text x="84" y="300" fill="#5a6478">pumps, motors, lines</text>
+<path d="M48 300V44" stroke="#8a94a6" stroke-width="3" />
+<path class="anim-flow-slow" d="M48 300V44" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="6 8" />
+<path d="M40 52L48 38L56 52Z" fill="#8a94a6" />
+<text x="24" y="170" transform="rotate(-90 24 170)" text-anchor="middle" fill="#5a6478">Classic path, one level at a time</text>
+<path d="M370 228H462" stroke="#0e7f78" stroke-width="3" />
+<path class="anim-flow" d="M370 228H462" stroke="#bff0ea" stroke-width="1.5" stroke-dasharray="6 8" />
+<path d="M456 221L470 228L456 235Z" fill="#0e7f78" />
+<rect x="470" y="204" width="150" height="48" rx="6" fill="#0e7f78" />
+<text x="545" y="224" text-anchor="middle" fill="#ffffff" font-weight="700">Edge gateway</text>
+<text x="545" y="241" text-anchor="middle" fill="#ffffff">receives and sends</text>
+<path d="M545 204V112" stroke="#0e7f78" stroke-width="3" />
+<path class="anim-flow" d="M545 204V112" stroke="#bff0ea" stroke-width="1.5" stroke-dasharray="6 8" />
+<path d="M538 118L545 104L552 118Z" fill="#0e7f78" />
+<text x="556" y="162" fill="#0e7f78" font-weight="700">MQTT or</text>
+<text x="556" y="178" fill="#0e7f78" font-weight="700">OPC UA PubSub</text>
+<rect x="450" y="30" width="270" height="74" rx="10" fill="#0b2545" />
+<text x="585" y="58" text-anchor="middle" fill="#ffffff" font-weight="700">Data management and analysis</text>
+<text x="585" y="78" text-anchor="middle" fill="#bcd3f0">cloud servers: collect, link, analyse</text>
+<path d="M450 54H382" stroke="#8a94a6" stroke-width="1.5" stroke-dasharray="4 4" />
+<text x="416" y="46" text-anchor="middle" fill="#5a6478">results</text>
+<text x="545" y="280" text-anchor="middle" fill="#0e7f78">IIoT path</text>
+</g>
+</svg>
+<figcaption>IIoT data leaves at level 1 or 2, passes an edge gateway and reaches cloud analysis, instead of climbing every ISA-95 level in turn.</figcaption>
+</figure>
+
+## Where IIoT bends the pyramid
+
+The IT/OT Insider authors point out a weakness in the pyramid picture: it implies the world stops at level 4 and that IT is only a small part of the work. They argue the model has to adapt to OT data lakes, cloud and IIoT.
+
+The Cambridge Institute for Manufacturing report gives a simple working model of an IIoT system in three parts:
+
+<Cards items={[
+  { icon: 'none', title: 'Edge functionality', text: 'Sensors and actuators connected to physical objects and machines.' },
+  { icon: 'none', title: 'Data gateways', text: 'Receive sensed data from edge devices and send data back to them.' },
+  { icon: 'none', title: 'Data management and analysis', text: 'Server based, often cloud, collection, linking, analysis and use of the data.' },
+]} />
+
+Put that on top of the ISA-95 table and you get the diagram above. The control loop still runs at levels 1 and 2 in milliseconds and seconds. A copy of the data takes a side road through the gateway to where analysts and models can use it. Classic SCADA, covered in our [SCADA system architecture](/automation-robotics/scada-system-architecture/) article, keeps doing its job.
+
+## Two protocols that carry the data
+
+Most IIoT gateways you meet will speak one or both of these.
+
+<Tabs><div data-tab="MQTT">
+
+MQTT is a client server publish and subscribe messaging protocol. The OASIS standard calls it light weight, open and simple. Version 5.0 became an OASIS Standard on 7 March 2019.
+
+- Runs over TCP/IP. Port 1883 is registered with IANA for plain MQTT and 8883 for MQTT over TLS.
+- Three QoS levels: 0 at most once, 1 at least once, 2 exactly once.
+- Topic wildcards: `+` matches one level, `#` matches that level and everything below it and must come last.
+- A Will message is published by the broker if a client's connection drops without a DISCONNECT, which tells you a gateway went offline.
+
+</div><div data-tab="OPC UA">
+
+OPC UA is a platform independent standard that lets systems and devices communicate securely and reliably. Part 1 of the specification lists the IIoT in its scope, from device level communication to enterprise and cloud integration.
+
+- ClientServer model: a server offers services, a client calls them.
+- PubSub model: publishers send to subscribers over UDP or over brokers such as AMQP 1.0 or MQTT 5.0.
+- Security covers authentication of clients, servers and users, integrity and confidentiality of messages, and auditing.
+- Data sits in an AddressSpace of Nodes linked by References, so a pump object can carry its variables, events and methods.
+
+</div></Tabs>
+
+So the two meet: OPC UA can describe a machine's data model and still use an MQTT broker to move it. For older fieldbus links between levels 1 and 2, see [Modbus RTU vs TCP](/automation-robotics/modbus-rtu-vs-tcp/).
+
+## How much traffic do 120 sensors make?
+
+A common early question is whether the plant network can carry IIoT data. Here is our own example, with stated assumptions, to show how fast the numbers grow.
+
+<WorkedExample
+  title="Daily MQTT messages from a 120 sensor retrofit"
+  given="120 sensors on one production line; each value published as its own MQTT message"
+  find="Messages and payload bytes per day at a 10 second rate, and with one minute averages made at the gateway"
+  assumptions="Example figures, not from a real plant: 80 byte payload per message; MQTT header and TCP overhead not counted; 86,400 seconds per day"
+  steps={[
+    'Messages per sensor at 10 s: 86,400 / 10 = 8,640 per day',
+    'All sensors: 120 × 8,640 = 1,036,800 messages per day',
+    'Payload: 1,036,800 × 80 B = 82,944,000 B, about 82.9 MB per day',
+    'With one minute averages: 86,400 / 60 = 1,440 per sensor, 120 × 1,440 = 172,800 messages',
+    'Payload: 172,800 × 80 B = 13,824,000 B, about 13.8 MB per day, six times less',
+  ]}
+  answer="About 1.04 million messages and 82.9 MB of payload a day at 10 s; 172,800 messages and 13.8 MB with one minute averages"
+  limitations="Real totals are higher once protocol headers, TLS and QoS 1 or 2 acknowledgements are added. A one minute average hides fast events, so keep raw data at the edge for those signals."
+/>
+
+The gateway is where you choose the rate, so set it from the decision the data feeds. A level 3 report that changes every few minutes does not need data every second.
+
+<More title="Use cases named in the Cambridge report">
+
+The report groups IIoT uses under equipment monitoring, maintenance, quality control, energy management, productivity and safety. Its examples come from gas turbines, aircraft, wind turbines, beverages, rail transport and oilfield production. Vendor offerings focus most on monitoring, maintenance and asset management, which links IIoT to [predictive maintenance with machine learning](/ai-data-engineering/predictive-maintenance-machine-learning/) and [anomaly detection in sensor data](/ai-data-engineering/anomaly-detection-industrial/).
+
+</More>
+
+## Questions to test your IIoT design
+
+<QA items={[
+  {"q": "How is IIoT different from the PLC and SCADA a plant already has?", "a": "PLC and SCADA control the process at levels 1 and 2. IIoT takes data from the edge through a gateway to data management and analysis, so it can be used for maintenance, quality or energy decisions."},
+  {"q": "Which MQTT QoS would you pick for a one minute energy total?", "a": "QoS 0 is at most once, so a total could be lost. QoS 1 is at least once, so the total arrives but may arrive twice and the receiver must ignore repeats. QoS 2 is exactly once."},
+  {"q": "Why does ISA-95 say never skip a level?", "a": "Each level has its own job and time scale. Wiring a motor straight to the ERP mixes millisecond data with business data and breaks the isolation between levels."},
+  {"q": "What does a subscription to plant1/+/temperature receive?", "a": "Temperature topics one level below plant1, for example plant1/pump3/temperature. The + wildcard matches exactly one level."},
+  {"q": "Name two challenges the Cambridge report raises.", "a": "Integration and standardisation are two of its six research areas. It also notes that the spread of different cloud data environments creates interoperability problems, and that security, trust, privacy and safety come up across all areas."},
+]} />
+
+## Checklist before you connect the first sensor
+
+<div class="v2-do">
+
+- **Map the plant to ISA-95 levels 0 to 4** and mark which level each new data stream comes from and goes to.
+- **Keep control where it is:** the IIoT path reads a copy of the data, it does not replace the PLC or DCS loop.
+- **Choose the gateway rate from the decision,** then work out messages and bytes per day as in the example above.
+- **Pick the protocol:** MQTT for light publish and subscribe, OPC UA when the data model and built in security matter, or OPC UA PubSub over MQTT for both.
+- **Use TLS on port 8883,** set a Will message on every gateway, and pick QoS per topic.
+- **Plan for integration and interoperability early,** because the report lists sensors, communications, infrastructure, integration, standardisation and economics as open challenges.
+
+</div>
+
+Next, see how a model can use this data in the [digital twin explained](/automation-robotics/digital-twin-explained/) article.
