@@ -39,18 +39,20 @@ Forward reverse ladder logic drives two contactors from two seal-in rungs, and e
 
 A short belt conveyor is driven by a three-phase motor through two contactors. KM1 runs it forward and KM2 runs it in reverse by swapping two phases. The operator panel has three push buttons and the motor has an overload relay.
 
-The control rules, written as plain sentences first:
+Write the control rules as plain sentences first:
 
-1. FWD starts the belt forward. REV starts it in reverse. Both are momentary buttons.
-2. Once started, the belt keeps running after the button is released.
-3. STOP or an overload trip stops the belt in either direction.
-4. While the belt runs one way, the other button does nothing. To reverse, the operator presses STOP first.
+| Rule | What it says |
+| --- | --- |
+| 1 | FWD starts the belt forward, REV starts it in reverse. Both are momentary buttons. |
+| 2 | Once started, the belt keeps running after the button is released. |
+| 3 | STOP or an overload trip stops the belt in either direction. |
+| 4 | While the belt runs one way, the other button does nothing. To reverse, the operator presses STOP first. |
 
 Each sentence will become one condition on a rung.
 
 ## Build the I/O list before drawing a rung
 
-Every field device gets an address and a descriptive tag. The addresses below use the I0.0 and Q0.0 style found on several PLC families. Your software may use tag names only, which is fine.
+Every field device gets an address and a descriptive tag. The addresses use the I0.0 and Q0.0 style found on several PLC families; tag names only are fine too.
 
 | Tag | Address | Device | Field contact | Bit is 1 when |
 | --- | --- | --- | --- | --- |
@@ -61,20 +63,43 @@ Every field device gets an address and a descriptive tag. The addresses below us
 | KM1_FWD | Q0.0 | Forward contactor coil | Output | Running forward |
 | KM2_REV | Q0.1 | Reverse contactor coil | Output | Running reverse |
 
-Look hard at the last column for STOP_PB and OL. Both are normally closed in the field, so their input bits sit at 1 while everything is healthy. If a stop wire breaks, the bit drops to 0 exactly as if STOP had been pressed, and the motor stops. A broken wire fails safe.
+Look hard at the last column for STOP_PB and OL. Their bits sit at 1 while everything is healthy, so a broken wire fails safe.
 
-This is also why the program examines those bits with a normally open contact. A contact in ladder logic is a test on a bit, not a picture of the switch. The normally open contact on STOP_PB asks "is this bit 1?", and the answer is yes while nobody is pressing STOP.
+<details class="zmore"><summary>Why does a broken stop wire stop the motor?</summary><div class="zmore-b">
+
+STOP_PB and OL are normally closed in the field, so their input bits sit at 1 while everything is healthy. If a stop wire breaks, the bit drops to 0 exactly as if STOP had been pressed, and the motor stops.
+
+</div></details>
+
+<details class="zmore"><summary>Why is a normally closed button tested with a normally open contact?</summary><div class="zmore-b">
+
+A contact in ladder logic is a test on a bit, not a picture of the switch. The normally open contact on STOP_PB asks "is this bit 1?", and the answer is yes while nobody is pressing STOP.
+
+</div></details>
 
 ## Writing the two rungs
 
-Draw them one condition at a time and check each against the rules above.
+Draw them one condition at a time and check each against the rules above. The finished rungs are in the diagram below the steps.
 
-1. Put a normally open contact for FWD_PB on the left and the KM1_FWD coil on the right. This rung only runs the motor while the button is held.
-2. Put a normally open contact of KM1_FWD in parallel with FWD_PB. When the coil turns on, its own contact holds the rung true after the button is released. That covers rule 2.
-3. Put normally open contacts for STOP_PB and OL after the parallel branch. If either bit goes to 0, the series path opens, the coil drops, and the seal-in contact opens with it. That covers rule 3.
-4. Put a normally closed contact of KM2_REV in series, just before the coil. Forward can now only energise while reverse is off. That covers rule 4 for one direction.
-5. Rung 2 uses REV_PB, a KM2_REV seal-in contact, the same STOP_PB and OL contacts, and a normally closed KM1_FWD contact before the KM2_REV coil.
-6. KM1_FWD and KM2_REV are each written by one rung only. Their contacts can be used as often as you like.
+<div class="zsteps">
+
+1. **Start contact:** normally open FWD_PB on the left, KM1_FWD coil on the right.
+2. **Seal-in (rule 2):** normally open KM1_FWD contact in parallel with FWD_PB.
+3. **Stop and overload (rule 3):** normally open STOP_PB and OL contacts after the parallel branch.
+4. **Interlock (rule 4):** normally closed KM2_REV contact in series, just before the coil.
+5. **Rung 2:** REV_PB, KM2_REV seal-in, the same STOP_PB and OL, and a normally closed KM1_FWD contact before the KM2_REV coil.
+6. **One rung per coil:** KM1_FWD and KM2_REV are each written by one rung only. Their contacts can be used as often as you like.
+
+</div>
+
+<details class="zmore"><summary>Why each contact is there</summary><div class="zmore-b">
+
+- **Step 1 alone** only runs the motor while the button is held.
+- **Seal-in:** when the coil turns on, its own contact holds the rung true after the button is released.
+- **Stop and overload:** if either bit goes to 0, the series path opens, the coil drops, and the seal-in contact opens with it.
+- **Interlock:** forward can now only energise while reverse is off. That covers rule 4 for one direction, and rung 2 covers the other.
+
+</div></details>
 
 <figure class="anim">
 <svg width="820" height="470" viewBox="0 0 820 470" fill="none" role="img" aria-label="Forward and reverse motor ladder logic, two rungs. Rung 1: FWD push button I0.0 in parallel with a KM1 seal-in contact Q0.0, in series with STOP_PB I0.2, overload OL I0.3 and a normally closed KM2 contact Q0.1, driving coil KM1 Q0.0. Rung 2: REV push button I0.1 in parallel with a KM2 seal-in contact Q0.1, in series with STOP_PB, OL and a normally closed KM1 contact, driving coil KM2 Q0.1. Rung 1 is shown true, with power flowing through the seal-in branch to the KM1 coil while the motor runs forward." font-family="'Open Sans Variable', 'Open Sans', Arial, sans-serif">
@@ -113,7 +138,7 @@ Draw them one condition at a time and check each against the rules above.
 
 ## Tracing the program scan by scan
 
-The PLC reads all inputs, solves the rungs from top to bottom, then writes the outputs. Tracing that order by hand lets you prove the logic before it meets a real motor. In the table, 1 means the bit is on. STOP_PB and OL stay at 1 unless the row says otherwise.
+The PLC reads all inputs, solves the rungs from top to bottom, then writes the outputs. Tracing that order by hand proves the logic before it meets a real motor. In the table 1 means the bit is on; STOP_PB and OL stay at 1 unless the row says otherwise.
 
 | Event | FWD_PB | REV_PB | STOP_PB | Rung 1 result KM1 | Rung 2 result KM2 |
 | --- | --- | --- | --- | --- | --- |
@@ -124,23 +149,35 @@ The PLC reads all inputs, solves the rungs from top to bottom, then writes the o
 | STOP pressed | 0 | 0 | 0 | 0 | 0 |
 | REV pressed | 0 | 1 | 1 | 0 (blocked by KM2) | 1 |
 
-Notice the fourth row. REV is on, but the normally closed KM1_FWD contact in rung 2 is false, so the reverse coil cannot energise. The operator has to stop first, which is what rule 4 asked for.
+Notice the fourth row. REV is on, but the normally closed KM1_FWD contact in rung 2 is false, so reverse cannot energise until the operator stops first (rule 4).
 
-In the last row rung 1 is solved first, while KM2_REV is still 0 from the scan before, so the forward interlock is still true. Rung 1 stays off only because FWD_PB is 0 and the seal-in contact is open. Rung 2 then turns KM2_REV on, and from the next scan the normally closed KM2 contact in rung 1 also blocks forward.
+<details class="zmore"><summary>What happens in the last row, scan by scan?</summary><div class="zmore-b">
+
+Rung 1 is solved first, while KM2_REV is still 0 from the scan before, so the forward interlock is still true. Rung 1 stays off only because FWD_PB is 0 and the seal-in contact is open.
+
+Rung 2 then turns KM2_REV on, and from the next scan the normally closed KM2 contact in rung 1 also blocks forward.
+
+</div></details>
 
 ### When both buttons land in the same scan
 
-Suppose the operator presses FWD and REV together, and both bits read 1 in the same input scan. Rung 1 is solved first. KM2_REV is 0, so the interlock is true and KM1_FWD turns on. Rung 2 is solved next, and it sees KM1_FWD already at 1 because rungs below read the new value straight away. Reverse is blocked.
+If FWD and REV both read 1 in the same input scan, **forward wins**, purely because its rung sits higher in the program. That is safe, since only one contactor turns on, but it is not obvious to the operator.
 
-So forward wins, purely because its rung sits higher in the program. That is safe, since only one contactor turns on, but it is not obvious to the operator. If you want neither to start, add a normally closed REV_PB contact to rung 1 and a normally closed FWD_PB contact to rung 2. With this push button interlock in place, pressing both together starts neither direction.
+<details class="zmore"><summary>Why forward wins, and how to make neither start</summary><div class="zmore-b">
+
+Rung 1 is solved first. KM2_REV is 0, so the interlock is true and KM1_FWD turns on. Rung 2 is solved next, and it sees KM1_FWD already at 1 because rungs below read the new value straight away. Reverse is blocked.
+
+If you want neither to start, add a normally closed REV_PB contact to rung 1 and a normally closed FWD_PB contact to rung 2. With this push button interlock in place, pressing both together starts neither direction.
+
+</div></details>
 
 ## Why the program is not the whole interlock
 
-The software interlock only checks bits in memory. In this program there is no input that reports what the contactor actually did, so the PLC cannot tell whether the main contacts really opened when it turned a coil off.
+Before this program drives a real motor, check these points:
 
-For this reason, opposing outputs such as forward and reverse contactors are interlocked both in the program and in hardware. The hardware interlock sits in the contactor circuit itself, so it keeps working whatever the program does.
-
-Emergency stop is a separate matter. IEC 60204-1 sets stop categories and asks for safety related control built with suitably rated hardware or a safety PLC. The STOP button in this lesson is an ordinary operational stop, not an emergency stop.
+- [ ] **Hardware interlock fitted.** The software interlock only checks bits in memory. No input here reports what the contactor did, so the PLC cannot tell whether the main contacts really opened. Opposing outputs such as forward and reverse contactors are interlocked in the program and in hardware.
+- [ ] **Hardware interlock in the contactor circuit.** It sits in the contactor circuit itself, so it keeps working whatever the program does.
+- [ ] **Emergency stop handled separately.** The STOP button in this lesson is an ordinary operational stop. IEC 60204-1 sets stop categories and asks for safety related control built with suitably rated hardware or a safety PLC.
 
 ## Practice task: add a run lamp and find the bug
 
@@ -150,11 +187,13 @@ Use the program from this lesson and answer three questions.
 2. A colleague adds a third rung at the bottom: a normally open STOP_PB contact driving KM1_FWD, meant as a test. What happens to forward running, and why?
 3. The OL wire comes loose from its input terminal while the belt runs in reverse. What does the program do?
 
-**Answer**
+<details class="zmore"><summary>Show the answers</summary><div class="zmore-b">
 
 1. Two normally open contacts in parallel, one for KM1_FWD and one for KM2_REV, driving the lamp coil Q0.2. Parallel contacts make an OR, so the lamp is on if either contactor bit is 1.
-2. KM1_FWD is now written by two rungs, and the last rung solved in each scan decides the output. STOP_PB is 1 while the stop button is not pressed, so the bottom rung turns KM1_FWD on every scan. The forward contactor runs with no button pressed and the interlock in rung 2 then blocks reverse. This is the duplicate coil mistake from step 6. Delete the test rung.
+2. KM1_FWD is now written by two rungs, and the last rung solved in each scan decides the output. STOP_PB is 1 while the stop button is not pressed, so the bottom rung turns KM1_FWD on every scan. The forward contactor runs with no button pressed, the interlock in rung 2 then blocks reverse, and this is the duplicate coil mistake from step 6: delete the test rung.
 3. The OL bit drops to 0, the same as an overload trip. The series path in rung 2 opens, KM2_REV turns off, and its seal-in contact opens. The belt stops and stays stopped, which is the fail safe result the normally closed wiring was chosen for.
+
+</div></details>
 
 ## Where to go next
 

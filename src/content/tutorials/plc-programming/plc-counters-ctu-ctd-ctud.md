@@ -86,7 +86,9 @@ Four things follow from those five lines.
 
 CTD mirrors CTU. Its inputs are CD and LD instead of CU and R. LD loads CV with PV, a rising edge on CD subtracts one while CV is above 0, and Q is CV <= 0.
 
-CTUD has all four inputs: CU, CD, R and LD. R wins over LD, and LD wins over counting. It has two outputs, QU = (CV >= PV) and QD = (CV <= 0). In the plain blocks PV and CV are of type INT. The same library also offers CTU_DINT, CTU_LINT, CTU_UDINT and CTU_ULINT, with matching CTD and CTUD versions, for bigger counts.
+CTUD has all four inputs: CU, CD, R and LD. R wins over LD, and LD wins over counting.
+
+It has two outputs, QU = (CV >= PV) and QD = (CV <= 0). In the plain blocks PV and CV are of type INT. The same library also offers CTU_DINT, CTU_LINT, CTU_UDINT and CTU_ULINT, with matching CTD and CTUD versions, for bigger counts.
 
 The timing chart shows a CTU with PV = 4 doing exactly what the code says.
 
@@ -117,15 +119,138 @@ The timing chart shows a CTU with PV = 4 doing exactly what the code says.
 
 ## Building the carton station rungs
 
-Open your lesson 4 program and add the counters below. Give each one its own instance name, because the instance holds CV and the edge memory of R_TRIG.
+Open your lesson 4 program and add three counters. Each one gets its own instance name, because the instance holds CV and the edge memory of R_TRIG.
 
-1. **Box counter with CTU.** Put a normally open BOX_EYE contact on the CU input of a CTU instance named C_BOX, with PV = 12. Wire a normally open CARTON_AWAY contact to its R input.
-2. **Stop the infeed when the carton is full.** Add a normally closed C_BOX.Q contact in the series part of the forward motor rung from lesson 3, next to STOP_PB and OL. At the twelfth box Q turns on, the series path opens and the seal-in drops.
-3. **Let the reset clear the stop.** When the operator pushes the carton away, CARTON_AWAY goes to 1, C_BOX is held at CV = 0 and Q drops. The belt does not restart by itself, because its seal-in opened. The operator presses FWD for the next carton.
-4. **Magazine counter with CTD.** Feed a pulse that marks "carton taken from magazine" into the CD input of a CTD instance named C_MAG, with PV = 50. Put a "magazine refilled" push button on LD. Drive a MAG_EMPTY lamp from C_MAG.Q.
-5. **Buffer counter with CTUD.** Instance C_BUF, PV = 8. Connect the buffer entry eye to CU and BUF_OUT to CD. Use C_BUF.QU to stop the belt that feeds the buffer, and drive a BUFFER_EMPTY lamp from C_BUF.QD.
-6. **Load the magazine counter at power up.** A CTD starts at CV = 0, so Q is already on before any carton has been taken. Press the refill button once after commissioning, or the lamp will claim an empty magazine.
-7. **Check each instance appears once.** C_BOX, C_MAG and C_BUF each sit in one rung only. Two rungs calling the same instance would give it two different CU signals in one scan, the counter version of the duplicate coil from lesson 3.
+| Instance | Block | PV | Count input | Reset or load | Output used |
+| --- | --- | --- | --- | --- | --- |
+| C_BOX | CTU | 12 | BOX_EYE on CU | CARTON_AWAY on R | Q stops the infeed |
+| C_MAG | CTD | 50 | "carton taken from magazine" pulse on CD | "magazine refilled" push button on LD | Q drives MAG_EMPTY |
+| C_BUF | CTUD | 8 | Buffer entry eye on CU, BUF_OUT on CD | none | QU stops the feeding belt, QD drives BUFFER_EMPTY |
+
+<figure>
+<svg width="820" height="600" viewBox="0 0 820 600" fill="none" role="img" aria-label="Ladder diagram of the carton station. Rung 1: BOX_EYE on the CU input and CARTON_AWAY on the R input of CTU counter C_BOX with PV 12. Rung 2: a carton taken pulse on CD and a refill button on LD of CTD counter C_MAG with PV 50, whose Q drives the MAG_EMPTY lamp. Rung 3: the buffer entry eye on CU and BUF_OUT on CD of CTUD counter C_BUF with PV 8; QU stops the buffer feed belt and QD drives the BUFFER_EMPTY lamp. Rung 4: the forward motor rung with FWD_PB and its KM1_FWD seal-in, STOP_PB, OL and a new normally closed C_BOX.Q contact before the KM1_FWD coil." font-family="'Open Sans Variable', 'Open Sans', Arial, sans-serif">
+<rect x="0" y="0" width="820" height="600" fill="#fff"/>
+<text x="410" y="24" font-size="15" fill="#0b2545" text-anchor="middle" font-weight="700">Carton station: three counter rungs and the forward motor rung</text>
+<path d="M40 40L40 560" stroke="#0b2545" stroke-width="3"/>
+<path d="M780 40L780 560" stroke="#0b2545" stroke-width="3"/>
+<path d="M40 95H124" stroke="#0b2545" stroke-width="2"/>
+<path d="M124 84V106M136 84V106" stroke="#0b2545" stroke-width="2.4"/>
+<text x="130" y="78" font-size="11" fill="#0b2545" text-anchor="middle" font-weight="700">BOX_EYE</text>
+<path d="M136 95H330" stroke="#0b2545" stroke-width="2"/>
+<path d="M40 125H214" stroke="#0b2545" stroke-width="2"/>
+<path d="M214 114V136M226 114V136" stroke="#0b2545" stroke-width="2.4"/>
+<text x="220" y="108" font-size="11" fill="#0b2545" text-anchor="middle" font-weight="700">CARTON_AWAY</text>
+<path d="M226 125H330" stroke="#0b2545" stroke-width="2"/>
+<rect x="330" y="70" width="140" height="90" rx="4" fill="#eef6f5" stroke="#13a89e" stroke-width="2"/>
+<text x="400.0" y="62" font-size="12" fill="#0b2545" text-anchor="middle" font-weight="700">C_BOX</text>
+<text x="400.0" y="150" font-size="11" fill="#4a5a6a" text-anchor="middle">PV = 12</text>
+<text x="400.0" y="119.0" font-size="13" fill="#13a89e" text-anchor="middle" font-weight="700">CTU</text>
+<text x="336" y="99" font-size="11" fill="#0b2545" text-anchor="start" font-weight="700">CU</text>
+<text x="336" y="129" font-size="11" fill="#0b2545" text-anchor="start" font-weight="700">R</text>
+<text x="464" y="99" font-size="11" fill="#0b2545" text-anchor="end" font-weight="700">Q</text>
+<path d="M470 95H520" stroke="#0b2545" stroke-width="2"/>
+<text x="528" y="99" font-size="11" fill="#4a5a6a" text-anchor="start">C_BOX.Q: used in the forward rung below</text>
+<path d="M40 215H124" stroke="#0b2545" stroke-width="2"/>
+<path d="M124 204V226M136 204V226" stroke="#0b2545" stroke-width="2.4"/>
+<text x="130" y="198" font-size="11" fill="#0b2545" text-anchor="middle" font-weight="700">carton taken</text>
+<path d="M136 215H330" stroke="#0b2545" stroke-width="2"/>
+<path d="M40 245H214" stroke="#0b2545" stroke-width="2"/>
+<path d="M214 234V256M226 234V256" stroke="#0b2545" stroke-width="2.4"/>
+<text x="220" y="228" font-size="11" fill="#0b2545" text-anchor="middle" font-weight="700">refill button</text>
+<path d="M226 245H330" stroke="#0b2545" stroke-width="2"/>
+<rect x="330" y="190" width="140" height="90" rx="4" fill="#eef6f5" stroke="#13a89e" stroke-width="2"/>
+<text x="400.0" y="182" font-size="12" fill="#0b2545" text-anchor="middle" font-weight="700">C_MAG</text>
+<text x="400.0" y="270" font-size="11" fill="#4a5a6a" text-anchor="middle">PV = 50</text>
+<text x="400.0" y="239.0" font-size="13" fill="#13a89e" text-anchor="middle" font-weight="700">CTD</text>
+<text x="336" y="219" font-size="11" fill="#0b2545" text-anchor="start" font-weight="700">CD</text>
+<text x="336" y="249" font-size="11" fill="#0b2545" text-anchor="start" font-weight="700">LD</text>
+<text x="464" y="219" font-size="11" fill="#0b2545" text-anchor="end" font-weight="700">Q</text>
+<path d="M470 215H689" stroke="#0b2545" stroke-width="2"/>
+<circle cx="700" cy="215" r="11" stroke="#0b2545" stroke-width="2.2" fill="#fff"/>
+<text x="700" y="198" font-size="11" fill="#0b2545" text-anchor="middle" font-weight="700">MAG_EMPTY</text>
+<path d="M711 215H780" stroke="#0b2545" stroke-width="2"/>
+<path d="M40 335H124" stroke="#0b2545" stroke-width="2"/>
+<path d="M124 324V346M136 324V346" stroke="#0b2545" stroke-width="2.4"/>
+<text x="130" y="318" font-size="11" fill="#0b2545" text-anchor="middle" font-weight="700">buffer entry eye</text>
+<path d="M136 335H330" stroke="#0b2545" stroke-width="2"/>
+<path d="M40 365H214" stroke="#0b2545" stroke-width="2"/>
+<path d="M214 354V376M226 354V376" stroke="#0b2545" stroke-width="2.4"/>
+<text x="220" y="348" font-size="11" fill="#0b2545" text-anchor="middle" font-weight="700">BUF_OUT</text>
+<path d="M226 365H330" stroke="#0b2545" stroke-width="2"/>
+<rect x="330" y="310" width="140" height="90" rx="4" fill="#eef6f5" stroke="#13a89e" stroke-width="2"/>
+<text x="400.0" y="302" font-size="12" fill="#0b2545" text-anchor="middle" font-weight="700">C_BUF</text>
+<text x="400.0" y="390" font-size="11" fill="#4a5a6a" text-anchor="middle">PV = 8</text>
+<text x="400.0" y="359.0" font-size="13" fill="#13a89e" text-anchor="middle" font-weight="700">CTUD</text>
+<text x="336" y="339" font-size="11" fill="#0b2545" text-anchor="start" font-weight="700">CU</text>
+<text x="336" y="369" font-size="11" fill="#0b2545" text-anchor="start" font-weight="700">CD</text>
+<text x="464" y="339" font-size="11" fill="#0b2545" text-anchor="end" font-weight="700">QU</text>
+<text x="464" y="369" font-size="11" fill="#0b2545" text-anchor="end" font-weight="700">QD</text>
+<path d="M470 335H520" stroke="#0b2545" stroke-width="2"/>
+<text x="528" y="339" font-size="11" fill="#4a5a6a" text-anchor="start">QU: stops the belt that feeds the buffer</text>
+<path d="M470 365H689" stroke="#0b2545" stroke-width="2"/>
+<circle cx="700" cy="365" r="11" stroke="#0b2545" stroke-width="2.2" fill="#fff"/>
+<text x="700" y="393" font-size="11" fill="#0b2545" text-anchor="middle" font-weight="700">BUFFER_EMPTY</text>
+<path d="M711 365H780" stroke="#0b2545" stroke-width="2"/>
+<path d="M40 470H104" stroke="#0b2545" stroke-width="2"/>
+<path d="M104 459V481M116 459V481" stroke="#0b2545" stroke-width="2.4"/>
+<text x="110" y="453" font-size="11" fill="#0b2545" text-anchor="middle" font-weight="700">FWD_PB</text>
+<path d="M116 470H180" stroke="#0b2545" stroke-width="2"/>
+<path d="M62 470L62 515" stroke="#0b2545" stroke-width="2"/>
+<path d="M62 515H104" stroke="#0b2545" stroke-width="2"/>
+<path d="M104 504V526M116 504V526" stroke="#0b2545" stroke-width="2.4"/>
+<text x="110" y="498" font-size="11" fill="#0b2545" text-anchor="middle" font-weight="700">KM1_FWD</text>
+<path d="M116 515H180" stroke="#0b2545" stroke-width="2"/>
+<path d="M180 470L180 515" stroke="#0b2545" stroke-width="2"/>
+<path d="M180 470H254" stroke="#0b2545" stroke-width="2"/>
+<path d="M254 459V481M266 459V481" stroke="#0b2545" stroke-width="2.4"/>
+<text x="260" y="453" font-size="11" fill="#0b2545" text-anchor="middle" font-weight="700">STOP_PB</text>
+<path d="M266 470H344" stroke="#0b2545" stroke-width="2"/>
+<path d="M344 459V481M356 459V481" stroke="#0b2545" stroke-width="2.4"/>
+<text x="350" y="453" font-size="11" fill="#0b2545" text-anchor="middle" font-weight="700">OL</text>
+<path d="M356 470H444" stroke="#0b2545" stroke-width="2"/>
+<path d="M444 459V481M456 459V481" stroke="#13a89e" stroke-width="2.4"/>
+<path d="M439 481L461 459" stroke="#13a89e" stroke-width="2"/>
+<text x="450" y="453" font-size="11" fill="#13a89e" text-anchor="middle" font-weight="700">C_BOX.Q</text>
+<path d="M456 470H689" stroke="#0b2545" stroke-width="2"/>
+<circle cx="700" cy="470" r="11" stroke="#0b2545" stroke-width="2.2" fill="#fff"/>
+<text x="700" y="453" font-size="11" fill="#0b2545" text-anchor="middle" font-weight="700">KM1_FWD</text>
+<path d="M711 470H780" stroke="#0b2545" stroke-width="2"/>
+<rect x="414" y="428" width="72" height="56" rx="6" fill="none" stroke="#b07400" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="450" y="503" font-size="11" fill="#b07400" text-anchor="middle">opens at box 12</text>
+<text x="410" y="552" font-size="11" fill="#4a5a6a" text-anchor="middle">Forward rung from lesson 3, shortened: the interlock and lesson 4 timer contacts are not drawn.</text>
+<text x="410" y="588" font-size="12" fill="#1c2b3a" text-anchor="middle">Navy: contacts and coils. Teal: counter blocks and the new normally closed C_BOX.Q contact.</text>
+</svg>
+<figcaption>The three counter rungs and the forward motor rung. The new normally closed C_BOX.Q contact opens the forward rung when the twelfth box arrives.</figcaption>
+</figure>
+
+<div class="zsteps">
+
+1. **C_BOX:** NO BOX_EYE contact on CU, NO CARTON_AWAY contact on R, PV = 12.
+2. **Stop the infeed:** NC C_BOX.Q contact in the series part of the forward rung, next to STOP_PB and OL.
+3. **Restart:** CARTON_AWAY clears the count, then the operator presses FWD.
+4. **C_MAG:** carton taken pulse on CD, refill button on LD, PV = 50, Q to MAG_EMPTY.
+5. **C_BUF:** entry eye on CU, BUF_OUT on CD, PV = 8, QU stops the feeding belt, QD to BUFFER_EMPTY.
+
+</div>
+
+<details class="zmore"><summary>Why does the belt stop at box 12, and why does it not restart by itself?</summary><div class="zmore-b">
+
+At the twelfth box C_BOX.Q turns on. The NC contact opens the series path and the seal-in drops.
+
+When the operator pushes the carton away, CARTON_AWAY goes to 1, C_BOX is held at CV = 0 and Q drops. The belt does not restart by itself, because its seal-in opened. The operator presses FWD for the next carton.
+
+</div></details>
+
+### Before you run it
+
+- [ ] **Load the magazine counter once.** A CTD starts at CV = 0, so Q is already on before any carton has been taken. Press the refill button once after commissioning, or the lamp will claim an empty magazine.
+- [ ] **Each instance in one rung only.** C_BOX, C_MAG and C_BUF each sit in one rung.
+
+<details class="zmore"><summary>Why must each instance appear only once?</summary><div class="zmore-b">
+
+Two rungs calling the same instance would give it two different CU signals in one scan. It is the counter version of the duplicate coil from lesson 3.
+
+</div></details>
 
 ### What CTUD does with two edges at once
 
@@ -137,7 +262,9 @@ R and LD have an order too. In CTUD, R is tested first, then LD. If both are 1 i
 
 Say the buffer starts empty. Seven boxes enter and three leave, with no two edges in the same scan. CV = 0 + 7 minus 3 = 4. QU is off because 4 is below 8, and QD is off because 4 is above 0.
 
-Now five more boxes enter and none leave. CV would reach 9, but the code only adds one while CV is below PV, so in this library CV stops at 8 and QU turns on. The fifth box is still physically on the belt. That is why QU must stop the feeding belt before the buffer overflows, and why you should check whether your own PLC counts past PV.
+Now five more boxes enter and none leave. CV would reach 9, but the code only adds one while CV is below PV, so in this library CV stops at 8 and QU turns on.
+
+The fifth box is still physically on the belt. That is why QU must stop the feeding belt before the buffer overflows, and why you should check whether your own PLC counts past PV.
 
 ## Practice task: count the cartons
 

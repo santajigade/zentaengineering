@@ -144,7 +144,7 @@ How many modules of each kind a project needs, and how much spare to add, is wor
 
 ## Step 2: Wire digital inputs to the right input type
 
-IEC 61131-2 defines three types of 24 V DC digital input. Each has its own on-state voltage and current window, so a sensor and an input card from different makers work together.
+IEC 61131-2 defines three types of 24 V DC digital input. Each has its own on-state voltage and current window.
 
 | IEC 61131-2 type | On voltage | On current | Suits |
 | --- | --- | --- | --- |
@@ -152,27 +152,95 @@ IEC 61131-2 defines three types of 24 V DC digital input. Each has its own on-st
 | Type 2 | 11 to 30 V | 6 to 30 mA | 2-wire semiconductor sensors |
 | Type 3 | 11 to 30 V | 2 to 15 mA | 2-wire and 3-wire sensors, lower heat |
 
-The current window matters as much as the voltage. A 2-wire sensor takes its own supply from the same two wires, so it leaks a small current even when off, and the input must not read that as on.
+Before you land a sensor wire, check three things:
 
-The second wiring check is current direction. A PNP sensor sources current, so it needs a sinking input; an NPN sensor needs a sourcing input. The [hardware selection FAQ](/automation-robotics/plc-hardware-selection/) explains the pairing. Every input module also has a filter delay, which is part of the response time you calculated in lesson 1.
+<div class="zsteps">
+
+1. **Input type:** the sensor matches the type in the table above.
+2. **Current direction:** PNP sensor to a sinking input, NPN sensor to a sourcing input.
+3. **Filter delay:** count it in the response time you calculated in lesson 1.
+
+</div>
+
+<details class="zmore"><summary>Why does the current window matter as much as the voltage?</summary><div class="zmore-b">
+
+A 2-wire sensor takes its own supply from the same two wires, so it leaks a small current even when off. The input must not read that as on.
+
+Each type has its own window so that a sensor and an input card from different makers work together.
+
+</div></details>
+
+<details class="zmore"><summary>Why does a PNP sensor need a sinking input?</summary><div class="zmore-b">
+
+A PNP sensor sources current, so the input must sink it. An NPN sensor works the other way round and needs a sourcing input. The [hardware selection FAQ](/automation-robotics/plc-hardware-selection/) explains the pairing.
+
+</div></details>
 
 ## Step 3: Choose the digital output for the load
 
-A digital output module switches a load on or off when its bit in the output image table changes. The three common switching elements are relay, transistor and triac outputs.
+A digital output module switches a load on or off when its bit in the output image table changes. The three common switching elements are:
 
-- Relay outputs switch AC or DC and are isolated, but they are slower and wear out.
-- Transistor outputs switch DC only, are fast and have long life.
-- Triac outputs switch AC loads without contact wear.
+| Output | Switches | Strength | Weakness |
+| --- | --- | --- | --- |
+| Relay | AC or DC | Isolated | Slower, wears out |
+| Transistor | DC only | Fast, long life | No AC |
+| Triac | AC loads | No contact wear | No DC |
 
-The comparison table and the per-point and per-group current checks are in [PLC hardware selection](/automation-robotics/plc-hardware-selection/). For programming, the rule from lesson 1 still holds: the terminal only changes at the output write stage of the scan, after the rung has been solved.
+The per-point and per-group current checks are in [PLC hardware selection](/automation-robotics/plc-hardware-selection/).
+
+For programming, the rule from lesson 1 still holds: the terminal only changes at the output write stage of the scan, after the rung has been solved.
 
 ## Step 4: Understand the 4 to 20 mA analog input
 
-The most common process signal is a 4 to 20 mA DC current, the range IEC 60381-1 sets for process control signals. Current is used rather than voltage because the same current flows all round a series loop, so cable resistance does not change the reading.
+The most common process signal is a 4 to 20 mA DC current, the range IEC 60381-1 sets for process control signals.
 
-A 2-wire transmitter is powered by the loop itself. The 24 V DC supply, the transmitter and the PLC input sit in one series circuit, and the transmitter sets the current from 4 mA (bottom of range) to 20 mA (top of range).
+| Current | Meaning |
+| --- | --- |
+| 4 mA | Bottom of the transmitter range (live zero) |
+| 20 mA | Top of the range |
+| 3.6 mA or below | Failure signal (NAMUR NE 43) |
+| 21 mA or above | Failure signal (NAMUR NE 43) |
 
-The 4 mA live zero has a second job: fault detection. NAMUR NE 43 treats a current at or below 3.6 mA, or at or above 21 mA, as a failure signal, so the program can raise a wire break or transmitter fault alarm instead of reading a false zero.
+A 2-wire transmitter is powered by the loop itself. The 24 V DC supply, the transmitter and the PLC input sit in one series circuit, and the transmitter sets the current.
+
+<figure>
+<svg width="640" height="250" viewBox="0 0 640 250" fill="none" role="img" aria-label="2-wire 4 to 20 mA loop. A 24 V DC supply, a 2-wire pressure transmitter and a PLC analog input are wired in one series circuit, so the same current flows through all three. The transmitter sets the current between 4 mA at the bottom of its range and 20 mA at the top." font-family="'Open Sans Variable', 'Open Sans', Arial, sans-serif">
+<rect x="0" y="0" width="640" height="250" fill="#ffffff"/>
+<path d="M150 60H490V190H150Z" stroke="#13a89e" stroke-width="3"/>
+<g fill="#13a89e">
+<path d="M300 54L310 60L300 66Z"/>
+<path d="M200 184L190 190L200 196Z"/>
+</g>
+<g stroke="#0b2545" stroke-width="2" fill="#ffffff">
+<rect x="80" y="95" width="140" height="60" rx="6"/>
+<rect x="420" y="95" width="140" height="60" rx="6"/>
+<rect x="250" y="160" width="140" height="60" rx="6" fill="#eef3f8"/>
+</g>
+<g font-size="12" fill="#1c2b3a" text-anchor="middle">
+<text x="150" y="120" font-weight="700" fill="#0b2545">24 V DC supply</text>
+<text x="150" y="138">powers the loop</text>
+<text x="490" y="120" font-weight="700" fill="#0b2545">2-wire transmitter</text>
+<text x="490" y="138">sets 4 to 20 mA</text>
+<text x="320" y="185" font-weight="700" fill="#0b2545">PLC analog input</text>
+<text x="320" y="203">measures the current</text>
+</g>
+<text x="320" y="40" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b2545">One series loop: the same current flows through all three</text>
+<text x="320" y="240" text-anchor="middle" font-size="11.5" fill="#1c2b3a">Cable resistance does not change the reading</text>
+</svg>
+<figcaption>The 2-wire loop from this step: supply, transmitter and PLC input in series, so the PLC reads the current the transmitter sets.</figcaption>
+</figure>
+
+<details class="zmore"><summary>Why current and not voltage?</summary><div class="zmore-b">
+
+The same current flows all round a series loop, so cable resistance does not change the reading.
+
+</div></details>
+
+<details class="zmore"><summary>Why does the range start at 4 mA?</summary><div class="zmore-b">
+
+The 4 mA live zero has a second job: fault detection. Because NAMUR NE 43 treats 3.6 mA or below, and 21 mA or above, as failure signals, the program can raise a wire break or transmitter fault alarm instead of reading a false zero.
+
+</div></details>
 
 ## Step 5: Scale raw counts to engineering units
 
@@ -184,7 +252,9 @@ The raw range depends on the module. Siemens S7 analog modules, for example, rep
 Value = Low + (Raw - RawMin) / (RawMax - RawMin) × (High - Low)
 ```
 
-Here Low and High are the engineering range of the transmitter, and RawMin and RawMax are the counts at 4 mA and 20 mA. The same line, run backwards, gives the raw value an analog output needs for a given command.
+- **Low, High:** the engineering range of the transmitter.
+- **RawMin, RawMax:** the counts at 4 mA and 20 mA.
+- **Analog output:** run the same line backwards to get the raw value for a command.
 
 Most PLCs have a scaling instruction for this, and the [ladder logic lesson](/automation-robotics/plc-ladder-logic/) shows where compare and math instructions sit in a rung.
 
@@ -192,9 +262,16 @@ Most PLCs have a scaling instruction for this, and the [ladder logic lesson](/au
 
 Resolution is the change in the measured value for one count. You can work it out from the scaling line for any module and transmitter.
 
-With 0 to 27648 counts over 16 mA, one count is 16 / 27648 = 0.000579 mA, about 0.58 µA. On a 0 to 10 bar transmitter, one count is 10 / 27648 = 0.000362 bar, or 0.36 mbar.
+| One count of 0 to 27648 | Calculation | Value |
+| --- | --- | --- |
+| In current (16 mA span) | 16 / 27648 | 0.000579 mA, about 0.58 µA |
+| On a 0 to 10 bar transmitter | 10 / 27648 | 0.000362 bar, or 0.36 mbar |
 
-That is the display step, not the accuracy. The overall accuracy also depends on the transmitter, the module accuracy figure in its datasheet and the installation, so quote it from those documents.
+<details class="zmore"><summary>Is resolution the same as accuracy?</summary><div class="zmore-b">
+
+No. Resolution is the display step. The overall accuracy also depends on the transmitter, the module accuracy figure in its datasheet and the installation, so quote it from those documents.
+
+</div></details>
 
 ## Worked example: reading a pressure transmitter
 
@@ -206,10 +283,14 @@ That is the display step, not the accuracy. The overall accuracy also depends on
 
 **Solution**
 
+<div class="zsteps">
+
 1. Fraction of span = 15206 / 27648 = 0.54999.
 2. Current = 4 + 0.54999 × 16 = 12.80 mA.
 3. Pressure = 0 + 0.54999 × (10 - 0) = 5.50 bar.
 4. Check: 12.8 mA should give (12.8 - 4) / 16 × 27648 = 15206.4 counts, and the module stores the whole number 15206. The result agrees.
+
+</div>
 
 **Answer:** the loop carries 12.80 mA and the pressure is 5.50 bar.
 
@@ -229,14 +310,16 @@ A temperature transmitter has a range of 0 to 150 °C and a 4 to 20 mA output. I
 2. Raw = 0.60 × 27648 = 16588.8, so write 16589. Current = 4 + 0.60 × 16 = 13.6 mA.
 3. Type 2 or Type 3. Type 1 is for mechanical contacts and 3-wire sensors.
 
-## PLC inputs and outputs: common mistakes
+## Wiring and scaling faults that fool the I/O card
 
-- Wiring a PNP sensor to a sourcing input. The sensor lamp lights, but the PLC input never turns on.
-- Scaling with the wrong raw range, for example assuming 0 to 32767 on a module that uses 0 to 27648. Every reading is then about 16 % low.
-- Ignoring the live zero. A broken wire reads as 0 bar instead of raising an alarm.
-- Using a relay output for fast DC pulsing, where it is slow and wears out quickly.
+| Fault | What you see |
+| --- | --- |
+| PNP sensor on a sourcing input | Sensor lamp lights, PLC input never turns on |
+| Assuming 0 to 32767 on a 0 to 27648 module | Every reading about 16 % low |
+| Ignoring the live zero | A broken wire reads as 0 bar, no alarm |
+| Relay output for fast DC pulsing | Slow, and it wears out quickly |
 
-## Related reading
+## Where to go next
 
 - [Lesson 1: What is a PLC? Parts and the scan cycle](/tutorials/plc-programming/what-is-a-plc/)
 - [PLC hardware selection: CPU, I/O modules and power supply](/automation-robotics/plc-hardware-selection/)

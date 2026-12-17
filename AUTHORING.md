@@ -28,6 +28,7 @@ Rules for every article, lesson, interview set, project and resource. The public
 - Articles: `src/content/articles/<discipline>/<slug>.mdx` (MDX so components such as the calculator can be used). URL becomes `/<discipline>/<slug>/`.
 - Slug: lowercase, hyphens, 3 to 6 words, the main search phrase (`transformer-working-principle`). It must not equal a subcategory slug in the same discipline.
 - Tutorials: `src/content/tutorials/<series>/<lesson-slug>.md` with `series` and `order`.
+- Readable lessons (owner rule, 17 Dec 2026, big text blocks are boring): every tutorial lesson shows wiring, rungs or signal chains as an accurate SVG (for PLC lessons, a ladder diagram of the rungs being built); procedures as one-line step cards (`<div class="zsteps">` around the numbered list, blank lines inside), each step a bold lead plus the essentials; the reasons in fold-outs (`<details class="zmore"><summary>Why ...?</summary><div class="zmore-b">` markdown `</div></details>`); a compact table wherever several items share the same attributes (instances, I/O, types); commissioning checks as a short "Before you run it" checklist (`- [ ]`); practice answers in a "Show the answers" fold-out. Lessons are plain .md, so no Astro components. Model: plc-programming/plc-counters-ctu-ctd-ctud.md.
 
 ## SEO rules (checked by `python3 scripts/seo-check.py`)
 - Every article has one `focusKeyword`: the main phrase people search for.

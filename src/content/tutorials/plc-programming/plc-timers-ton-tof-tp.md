@@ -106,16 +106,140 @@ A rising edge on IN starts a pulse of exactly PT, and the input cannot shorten i
 
 Open your lesson 3 program and add the rungs below. Give each timer its own instance, because the instance is the memory that holds the timing state.
 
-1. **Jam alarm with TON.** Put a normally open JAM_EYE contact on the IN side of a TON block named T_JAM with PT = T#5s. Now add a normally closed T_JAM.Q contact into the series part of both motor rungs from lesson 3, next to STOP_PB and OL. When the eye has been blocked for 5 s, Q turns on, both series paths open and the seal-in drops.
-2. **Make a running bit.** Write a rung with two normally open contacts in parallel, KM1_FWD and KM2_REV, driving an internal bit called RUN_ANY. You will use it twice.
-3. **Restart lockout with TOF.** Feed RUN_ANY into a TOF block named T_COAST with PT = T#3s. While the belt runs, T_COAST.Q is on, and it stays on for 3 s after the belt stops.
-4. **Place the lockout contact carefully.** Add a normally closed T_COAST.Q contact in series with FWD_PB only, inside the start branch, not in the series part after it. Do the same with REV_PB in rung 2. The seal-in branch then bypasses the lockout while the belt runs.
-5. **Start horn with TP.** Feed RUN_ANY into a TP block named T_HORN with PT = T#2s, and drive HORN from T_HORN.Q. Each time the belt starts, RUN_ANY gives one rising edge and the horn sounds for 2 s, however long the belt then runs.
-6. **Check each instance is called once.** T_JAM, T_COAST and T_HORN each appear in one rung only. Calling the same instance from two rungs is the timer version of the duplicate coil mistake from lesson 3.
+| Instance | Timer | PT | IN | Q is used for | Job |
+| --- | --- | --- | --- | --- | --- |
+| T_JAM | TON | T#5s | JAM_EYE | NC contact in the series part of both motor rungs | Jam alarm |
+| T_COAST | TOF | T#3s | RUN_ANY | NC contact in the FWD_PB and REV_PB start branches | Restart lockout |
+| T_HORN | TP | T#2s | RUN_ANY | Drives HORN on Q0.3 | Start horn |
 
-Step 4 is the easy one to get wrong. T_COAST.Q is true the whole time the belt runs, so a normally closed contact of it anywhere in the series path would stop the belt in the very next scan. You will prove that in the practice task.
+<figure>
+<svg width="820" height="610" viewBox="0 0 820 610" fill="none" role="img" aria-label="Ladder diagram of the PLC timer rungs added to the reversing conveyor. Rung A: JAM_EYE normally open contact drives the IN of TON timer T_JAM with PT T#5s. Rung B: KM1_FWD and KM2_REV normally open contacts in parallel drive the internal bit RUN_ANY. Rung C: RUN_ANY drives TOF timer T_COAST with PT T#3s. Rung D: RUN_ANY drives TP timer T_HORN with PT T#2s, whose Q drives the HORN output. Rung E: the forward motor rung, where FWD_PB is in series with a normally closed T_COAST.Q contact inside the start branch, in parallel with the KM1_FWD seal-in, followed by STOP_PB, OL, a normally closed T_JAM.Q contact, a normally closed KM2_REV interlock and the KM1_FWD coil." font-family="'Open Sans Variable', 'Open Sans', Arial, sans-serif">
+<rect x="0" y="0" width="820" height="610" fill="#ffffff"/>
+<text x="410" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#0b2545">The timer rungs added to the lesson 3 conveyor</text>
+<path d="M40 50V560M780 50V560" stroke="#0b2545" stroke-width="3"/>
+<text x="14" y="84" font-size="11" font-weight="700" fill="#4a5a6a">A</text>
+<path d="M40 80H112" stroke="#0b2545" stroke-width="2"/>
+<path d="M112 68V92M128 68V92" stroke="#13a89e" stroke-width="2.4"/>
+<text x="120" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="#13a89e">JAM_EYE</text>
+<path d="M128 80H300" stroke="#13a89e" stroke-width="2"/>
+<rect x="300" y="50" width="110" height="66" rx="4" fill="#ffffff" stroke="#13a89e" stroke-width="2"/>
+<text x="355" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#13a89e">TON</text>
+<text x="355" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#0b2545">T_JAM</text>
+<g font-size="10" fill="#4a5a6a"><text x="306" y="84">IN</text><text x="404" y="84" text-anchor="end">Q</text><text x="306" y="108">PT</text><text x="404" y="108" text-anchor="end">ET</text></g>
+<path d="M270 104H300" stroke="#4a5a6a" stroke-width="1.5"/><text x="266" y="108" text-anchor="end" font-size="11" fill="#0b2545">T#5s</text>
+<text x="430" y="84" font-size="11" fill="#b07400">T_JAM.Q opens rung E (and the REV rung)</text>
+<text x="14" y="174" font-size="11" font-weight="700" fill="#4a5a6a">B</text>
+<path d="M40 170H112" stroke="#0b2545" stroke-width="2"/>
+<path d="M112 158V182M128 158V182" stroke="#13a89e" stroke-width="2.4"/>
+<text x="120" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="#13a89e">KM1_FWD</text>
+<path d="M128 170H686" stroke="#13a89e" stroke-width="2"/>
+<path d="M60 170V210" stroke="#13a89e" stroke-width="2"/>
+<path d="M60 210H112" stroke="#13a89e" stroke-width="2"/>
+<path d="M112 198V222M128 198V222" stroke="#13a89e" stroke-width="2.4"/>
+<text x="120" y="238" text-anchor="middle" font-size="11" font-weight="700" fill="#13a89e">KM2_REV</text>
+<path d="M128 210H180" stroke="#13a89e" stroke-width="2"/>
+<path d="M180 210V170" stroke="#13a89e" stroke-width="2"/>
+<path d="M694 157A14 14 0 0 0 694 183M706 157A14 14 0 0 1 706 183" stroke="#13a89e" stroke-width="2.4" fill="none"/>
+<text x="700" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="#13a89e">RUN_ANY</text>
+<path d="M714 170H780" stroke="#13a89e" stroke-width="2"/>
+<text x="14" y="294" font-size="11" font-weight="700" fill="#4a5a6a">C</text>
+<path d="M40 290H112" stroke="#0b2545" stroke-width="2"/>
+<path d="M112 278V302M128 278V302" stroke="#13a89e" stroke-width="2.4"/>
+<text x="120" y="272" text-anchor="middle" font-size="11" font-weight="700" fill="#13a89e">RUN_ANY</text>
+<path d="M128 290H300" stroke="#13a89e" stroke-width="2"/>
+<rect x="300" y="260" width="110" height="66" rx="4" fill="#ffffff" stroke="#13a89e" stroke-width="2"/>
+<text x="355" y="276" text-anchor="middle" font-size="12" font-weight="700" fill="#13a89e">TOF</text>
+<text x="355" y="252" text-anchor="middle" font-size="11" font-weight="700" fill="#0b2545">T_COAST</text>
+<g font-size="10" fill="#4a5a6a"><text x="306" y="294">IN</text><text x="404" y="294" text-anchor="end">Q</text><text x="306" y="318">PT</text><text x="404" y="318" text-anchor="end">ET</text></g>
+<path d="M270 314H300" stroke="#4a5a6a" stroke-width="1.5"/><text x="266" y="318" text-anchor="end" font-size="11" fill="#0b2545">T#3s</text>
+<text x="430" y="294" font-size="11" fill="#b07400">T_COAST.Q blocks FWD_PB and REV_PB</text>
+<text x="14" y="394" font-size="11" font-weight="700" fill="#4a5a6a">D</text>
+<path d="M40 390H112" stroke="#0b2545" stroke-width="2"/>
+<path d="M112 378V402M128 378V402" stroke="#13a89e" stroke-width="2.4"/>
+<text x="120" y="372" text-anchor="middle" font-size="11" font-weight="700" fill="#13a89e">RUN_ANY</text>
+<path d="M128 390H300" stroke="#13a89e" stroke-width="2"/>
+<rect x="300" y="360" width="110" height="66" rx="4" fill="#ffffff" stroke="#13a89e" stroke-width="2"/>
+<text x="355" y="376" text-anchor="middle" font-size="12" font-weight="700" fill="#13a89e">TP</text>
+<text x="355" y="352" text-anchor="middle" font-size="11" font-weight="700" fill="#0b2545">T_HORN</text>
+<g font-size="10" fill="#4a5a6a"><text x="306" y="394">IN</text><text x="404" y="394" text-anchor="end">Q</text><text x="306" y="418">PT</text><text x="404" y="418" text-anchor="end">ET</text></g>
+<path d="M270 414H300" stroke="#4a5a6a" stroke-width="1.5"/><text x="266" y="418" text-anchor="end" font-size="11" fill="#0b2545">T#2s</text>
+<path d="M410 390H686" stroke="#13a89e" stroke-width="2"/>
+<path d="M694 377A14 14 0 0 0 694 403M706 377A14 14 0 0 1 706 403" stroke="#13a89e" stroke-width="2.4" fill="none"/>
+<text x="700" y="370" text-anchor="middle" font-size="11" font-weight="700" fill="#13a89e">HORN</text>
+<path d="M714 390H780" stroke="#13a89e" stroke-width="2"/>
+<text x="14" y="494" font-size="11" font-weight="700" fill="#4a5a6a">E</text>
+<path d="M40 490H92" stroke="#0b2545" stroke-width="2"/>
+<path d="M92 478V502M108 478V502" stroke="#0b2545" stroke-width="2.4"/>
+<text x="100" y="472" text-anchor="middle" font-size="11" font-weight="700" fill="#0b2545">FWD_PB</text>
+<path d="M108 490H182" stroke="#0b2545" stroke-width="2"/>
+<path d="M182 478V502M198 478V502" stroke="#13a89e" stroke-width="2.4"/>
+<path d="M179 502L201 478" stroke="#13a89e" stroke-width="2"/>
+<text x="190" y="472" text-anchor="middle" font-size="11" font-weight="700" fill="#13a89e">T_COAST.Q</text>
+<path d="M198 490H292" stroke="#0b2545" stroke-width="2"/>
+<path d="M60 490V535" stroke="#0b2545" stroke-width="2"/>
+<path d="M60 535H137" stroke="#0b2545" stroke-width="2"/>
+<path d="M137 523V547M153 523V547" stroke="#0b2545" stroke-width="2.4"/>
+<text x="145" y="563" text-anchor="middle" font-size="11" font-weight="700" fill="#0b2545">KM1_FWD</text>
+<path d="M153 535H240" stroke="#0b2545" stroke-width="2"/>
+<path d="M240 535V490" stroke="#0b2545" stroke-width="2"/>
+<path d="M292 478V502M308 478V502" stroke="#0b2545" stroke-width="2.4"/>
+<text x="300" y="472" text-anchor="middle" font-size="11" font-weight="700" fill="#0b2545">STOP_PB</text>
+<path d="M308 490H382" stroke="#0b2545" stroke-width="2"/>
+<path d="M382 478V502M398 478V502" stroke="#0b2545" stroke-width="2.4"/>
+<text x="390" y="472" text-anchor="middle" font-size="11" font-weight="700" fill="#0b2545">OL</text>
+<path d="M398 490H472" stroke="#0b2545" stroke-width="2"/>
+<path d="M472 478V502M488 478V502" stroke="#13a89e" stroke-width="2.4"/>
+<path d="M469 502L491 478" stroke="#13a89e" stroke-width="2"/>
+<text x="480" y="472" text-anchor="middle" font-size="11" font-weight="700" fill="#13a89e">T_JAM.Q</text>
+<path d="M488 490H562" stroke="#0b2545" stroke-width="2"/>
+<path d="M562 478V502M578 478V502" stroke="#0b2545" stroke-width="2.4"/>
+<path d="M559 502L581 478" stroke="#0b2545" stroke-width="2"/>
+<text x="570" y="472" text-anchor="middle" font-size="11" font-weight="700" fill="#0b2545">KM2_REV</text>
+<path d="M578 490H686" stroke="#0b2545" stroke-width="2"/>
+<path d="M694 477A14 14 0 0 0 694 503M706 477A14 14 0 0 1 706 503" stroke="#0b2545" stroke-width="2.4" fill="none"/>
+<text x="700" y="470" text-anchor="middle" font-size="11" font-weight="700" fill="#0b2545">KM1_FWD</text>
+<path d="M714 490H780" stroke="#0b2545" stroke-width="2"/>
+<text x="40" y="592" font-size="12" fill="#1c2b3a">Teal: added in this lesson. Navy: forward rung from lesson 3. The reverse rung gets the same two contacts with REV_PB.</text>
+</svg>
+<figcaption>The new rungs in ladder form. The T_COAST.Q contact sits inside the start branch, so the seal-in branch bypasses it while the belt runs.</figcaption>
+</figure>
 
-The jam rung also shows something useful about how alarms behave. When the eye clears, T_JAM.Q drops again, but the belt does not restart on its own. Its seal-in contact opened when the coil dropped, so the operator has to press a start button.
+<div class="zsteps">
+
+1. **Jam alarm (rung A).** JAM_EYE (NO) into the IN of TON T_JAM, PT = T#5s.
+2. **Stop on a jam (rung E).** NC T_JAM.Q in the series part of both motor rungs, next to STOP_PB and OL.
+3. **Running bit (rung B).** KM1_FWD and KM2_REV (NO) in parallel drive the internal bit RUN_ANY. You will use it twice.
+4. **Restart lockout (rung C).** RUN_ANY into TOF T_COAST, PT = T#3s.
+5. **Lockout contact (rung E).** NC T_COAST.Q in series with FWD_PB only, inside the start branch. Do the same with REV_PB in rung 2.
+6. **Start horn (rung D).** RUN_ANY into TP T_HORN, PT = T#2s; T_HORN.Q drives HORN.
+
+</div>
+
+<details class="zmore"><summary>Why does the jam alarm stop the belt?</summary><div class="zmore-b">
+
+When the eye has been blocked for 5 s, Q turns on, both series paths open and the seal-in drops. When the eye clears, T_JAM.Q drops again, but the belt does not restart on its own. Its seal-in contact opened when the coil dropped, so the operator has to press a start button.
+
+</div></details>
+
+<details class="zmore"><summary>Why must the T_COAST.Q contact sit in the start branch?</summary><div class="zmore-b">
+
+While the belt runs, T_COAST.Q is on, and it stays on for 3 s after the belt stops. The seal-in branch then bypasses the lockout while the belt runs.
+
+Step 5 is the easy one to get wrong. T_COAST.Q is true the whole time the belt runs, so a normally closed contact of it anywhere in the series path would stop the belt in the very next scan. You will prove that in the practice task.
+
+</div></details>
+
+<details class="zmore"><summary>Why does the horn sound only once per start?</summary><div class="zmore-b">
+
+Each time the belt starts, RUN_ANY gives one rising edge and the horn sounds for 2 s, however long the belt then runs.
+
+</div></details>
+
+Before you run it, check:
+
+- [ ] T_JAM, T_COAST and T_HORN each appear in one rung only. Calling the same instance from two rungs is the timer version of the duplicate coil mistake from lesson 3.
+- [ ] T_COAST.Q is in the start branch of both motor rungs, not in the series part.
+- [ ] T_JAM.Q is in the series part of both motor rungs.
 
 ## What the scan does to your preset
 
