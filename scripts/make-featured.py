@@ -150,7 +150,9 @@ def render(p, has_svg):
 
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 force = '--force' in sys.argv
-files = args or sorted(glob.glob(os.path.join(ROOT, 'src/content/articles/*/*.mdx')))
+files = args or (sorted(glob.glob(os.path.join(ROOT, 'src/content/articles/*/*.mdx')))
+                 + [t for t in sorted(glob.glob(os.path.join(ROOT, 'src/content/tutorials/*/*.md')))
+                    if '/images/featured/' in open(t).read().split('---', 2)[1]])
 
 for f in files:
     s = open(f).read()
