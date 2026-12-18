@@ -1,6 +1,6 @@
 # Daily publishing run
 
-FILL PHASE ENDED on 10 Dec 2026: every menu entry has a real page, Toolkits and Ebooks is back with a toolkit and an ebook, and Exam Prep and Engineering Data hold 6 pages each. Daily runs from 11 Dec 2026 follow the normal run below (3 articles plus 2 section items). The section below is kept for reference only.
+FILL PHASE ENDED on 10 Dec 2026: every menu entry has a real page, Toolkits and Ebooks is back with a toolkit and an ebook, and Exam Prep and Engineering Data hold 6 pages each. Daily runs from 11 Dec 2026 follow the normal run below (2 articles plus 2 section items since 19 Dec 2026). The section below is kept for reference only.
 
 # FILL PHASE (owner decision, 7 Dec 2026: AdSense rejected the site for unfinished "coming soon" sections)
 While any MAIN_NAV child in `src/data/site.ts` has `soon: true`, or the Toolkits and Ebooks entry is not back in the menu, the daily run does NOT publish queue articles, does NOT do step 2b, and does NOT use the normal section rotation. Instead it publishes 5 fill pages a day (owner raised this from 3 to 5 on 8 Dec 2026, useful and helpful pages for students), each a deep, original page for one hidden menu entry (at most 3 in the same hub per day), in this order, skipping entries that already have a page:
@@ -19,7 +19,7 @@ After every entry has a page, keep filling until Exam Prep and Engineering Data 
 How to publish a fill page: Exam Prep and Engineering Data pages are static `.astro` pages in `src/pages/exam-prep/` or `src/pages/engineering-data/` (copy the existing one) with `author: 'santaji-gadepatil'`; add each to `src/data/section-pages.ts` with `group` set to its menu anchor (the hub groups pages under their menu entry), then remove `soon: true` from that MAIN_NAV child. Same quality rules as section items: facts only from sources read in this run, no dashes, humanize-writing, an original diagram, worked example or tool on every page, look at desktop and phone screenshots, never a thin page (skip rather than publish one). Append one line per page to `fill-log.txt` (create it if missing) as `<hub> <menu entry> <date> <slug>`; do not touch `section-rotation.txt` during the fill phase. Never add a menu entry, card or text that says "coming soon".
 
 
-Each day, write and publish the next 3 articles (plus 2 section items, see below) (owner changed to 3 on 2026-11-30 for AdSense quality; fewer, deeper articles) from `content-queue.txt`. Read `AUTHORING.md` first; every rule there applies. Copy only the technical conventions of an existing article in the same discipline (front matter, imports, Key, SVG figure, references), never its section structure. The content quality rules below decide the structure.
+Each day, write and publish the next 2 articles (plus 2 section items, see below) (owner changed to 3 on 2026-11-30 for AdSense quality, then to 2 from 19 Dec 2026) from `content-queue.txt`. Read `AUTHORING.md` first; every rule there applies. Copy only the technical conventions of an existing article in the same discipline (front matter, imports, Key, SVG figure, references), never its section structure. The content quality rules below decide the structure.
 
 ## 1. Pick topics
 ```
@@ -97,7 +97,7 @@ Finish with a short summary: titles published, videos added (new and backlog, wi
 
 
 ## Section item of the day (owner decision, 30 Nov 2026)
-Besides the 3 articles, publish 2 items per day, each in a different site section (owner raised this from 1 to 2 on 2 Dec 2026, because these sections get a good response), rotating in this order:
+Besides the 2 articles, publish 2 items per day, each in a different site section (owner raised this from 1 to 2 on 2 Dec 2026, because these sections get a good response), rotating in this order:
 Tutorials and Guides, Interview Questions, Engineering Projects, Resources, Exam Prep, Engineering Data. The next two sections are the two lines after the last one used in `section-rotation.txt` (create it with the first section if missing); append one line per item (section, date, slug) after publishing. If section-rotation.txt already has 2 entries for today, skip; if it has 1, do only the next one.
 Quality over count: skip the item rather than publish a thin one. Section pages use the same v2 look as articles automatically (src/layouts/Content.astro); a hand-built page's short answer box uses `<div class="key key-sa"><b class="key-t">`. Same rules as articles (no dashes, humanize-writing, facts only from sources read in this run). Author for every section item (Tutorials and Guides, Interview Questions, Engineering Projects, Resources, Exam Prep, Engineering Data) is Santaji Gadepatil (owner rule, 5 Dec 2026; Resources since 30 Nov 2026). The tutorial, interview and project routes default to him; static Exam Prep and Engineering Data pages set `author: 'santaji-gadepatil'` in their data.
 - Tutorials and Guides: pick the lesson from `tutorial-plan.txt` (owner decision, 17 Dec 2026: several series, not only PLC, built one lesson at a time; the next lesson goes to the series with the fewest published lessons, so every series gets its first lesson before any series gets more; mark the line done with the date). New series need their entry in `src/data/series.ts` (already there for the planned ones).
@@ -110,7 +110,7 @@ Quality over count: skip the item rather than publish a thin one. Section pages 
 - Engineering Data (`src/pages/engineering-data/`): one rich page per table family (for example "Copper cable current ratings"), with search, filters, unit switching, how-to-use notes, a worked example and the source of every value. Never one auto-generated page per item.
 
 ## Scaled content guardrails (owner decision, 30 Nov 2026)
-- Never more than 3 articles plus 2 section items per day. Exam Prep and Engineering Data at most 2 to 3 pages a week each (during the fill phase up to 3 a day per hub and 5 a day in total, because no queue articles are published then).
+- Never more than 2 articles plus 2 section items per day (owner decision, 18 Dec 2026). Exam Prep and Engineering Data at most 2 to 3 pages a week each (during the fill phase up to 3 a day per hub and 5 a day in total, because no queue articles are published then).
 - Every page needs at least one thing no other page has (original diagram, worked example, tool, data table or field note). No shared template paragraphs between pages.
 - Hub pages stay noindex until they hold about 5 good pages (Exam Prep and Engineering Data do this automatically). Never show "coming soon" anywhere (owner decision 7 Dec 2026, AdSense): a menu entry with `soon: true` is hidden, and an entry comes back only when it has a real page.
 - Monthly: pages with 0 impressions after 60 days are improved, merged or noindexed.
