@@ -3,7 +3,7 @@ title: "How HTTP Works: Requests, Responses and Status Codes"
 description: "How HTTP works step by step: DNS, TCP and TLS, the structure of requests and responses, methods, headers, status codes, cookies, caching and HTTP versions."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-18
 discipline: computer-science
 subcategory: web-development
 focusKeyword: "how HTTP works"
@@ -16,10 +16,6 @@ tags: [http, https, web-development, status-codes, networking]
 faq:
   - q: "What is the difference between HTTP and HTTPS?"
     a: "HTTPS is HTTP sent over a TLS encrypted connection. TLS encrypts the traffic, protects it from tampering and lets the browser verify the server's identity with a certificate. The HTTP messages themselves are the same."
-  - q: "Why is HTTP called stateless?"
-    a: "Each request is independent: the server does not automatically remember previous requests from the same client. Applications add state on top, for example with cookies that carry a session identifier or with tokens sent in headers."
-  - q: "What changed in HTTP/2 and HTTP/3?"
-    a: "HTTP/2 kept the same methods, headers and status codes but sends them as binary frames and multiplexes many requests over one connection. HTTP/3 runs the same semantics over QUIC, a transport built on UDP that reduces connection setup time and avoids head-of-line blocking at the transport layer."
 references:
   - text: "RFC 9110, HTTP Semantics, IETF, 2022"
   - text: "RFC 9112, HTTP/1.1, IETF, 2022"
@@ -53,7 +49,7 @@ In this article we will follow a page load step by step, read a real request and
 
 <ArticleVideo slug="how-http-works" title="How HTTP works" uploadDate="2026-11-30" />
 
-## Step by step: what happens when you open a URL
+## Eight steps from URL to rendered page
 
 <figure class="anim">
 <svg width="560" height="320" viewBox="0 0 560 320" fill="none" role="img" aria-label="Sequence diagram between browser, DNS resolver and web server: the browser asks DNS for the IP address, opens a TCP connection and TLS handshake with the server, sends a GET request, and receives a 200 OK response with HTML">
@@ -98,7 +94,7 @@ In this article we will follow a page load step by step, read a real request and
 
 </Steps>
 
-## Structure of an HTTP request
+## Reading the request your browser sends
 
 ```http
 GET /products?id=42 HTTP/1.1
@@ -113,7 +109,7 @@ Cookie: session=abc123
 - **Headers:** name and value pairs giving metadata: the host, accepted formats, language, authentication, cookies and caching information.
 - **Blank line**, then an optional **body**, used mainly with POST, PUT and PATCH to send form data or JSON.
 
-### Common methods
+### Methods, and which ones are safe to repeat
 
 | Method | Purpose | Safe | Idempotent |
 | --- | --- | --- | --- |
@@ -127,7 +123,7 @@ Cookie: session=abc123
 
 **Safe** means the request should not change server state. **Idempotent** means repeating it has the same effect as doing it once, which matters when a client retries after a network error. These properties are the basis of good [REST API design](/computer-science/rest-api-basics/).
 
-## Structure of an HTTP response
+## Reading what the server sends back
 
 ```http
 HTTP/1.1 200 OK
@@ -142,7 +138,7 @@ Set-Cookie: session=abc123; Secure; HttpOnly
 
 The **status line** gives the version, a three digit status code and a reason phrase. Headers describe the body (type, length, encoding), caching rules and cookies. The body carries the content.
 
-### Status code classes
+### Five classes of status code
 
 | Class | Meaning | Common examples |
 | --- | --- | --- |
@@ -152,19 +148,23 @@ The **status line** gives the version, a three digit status code and a reason ph
 | 4xx | Client error | 400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 429 Too Many Requests |
 | 5xx | Server error | 500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable |
 
-## Statelessness, cookies and sessions
+## Remembering users and reusing responses
+
+### Statelessness, cookies and sessions
 
 HTTP does not remember earlier requests. To keep a user logged in, the server sends a **cookie** with Set-Cookie; the browser returns it in later requests to the same site, and the server looks up the session.
 
 APIs more often use **tokens** in the Authorization header. Cookies should be marked Secure (HTTPS only), HttpOnly (not readable by scripts) and given a suitable SameSite setting.
 
-## Caching
+### Caching
 
 Caching avoids sending the same data repeatedly. **Cache-Control** tells browsers and intermediate caches how long a response stays fresh.
 
 **ETag** and **Last-Modified** let the browser ask "has this changed?"; if not, the server replies **304 Not Modified** with no body. Content delivery networks (CDNs) cache responses close to users, cutting latency.
 
-## HTTP versions
+## Versions and headers that change the behaviour
+
+### Three versions, one meaning
 
 <Cards items={[
   { icon: '', title: 'HTTP/1.1', text: 'Text based, persistent connections; browsers open several connections to load resources in parallel.' },
@@ -174,7 +174,7 @@ Caching avoids sending the same data repeatedly. **Cache-Control** tells browser
 
 The meaning of methods, headers and status codes is the same across all versions and is defined in RFC 9110.
 
-## HTTP security headers
+### Security headers worth sending
 
 Servers can instruct browsers to apply extra protections through response headers:
 
@@ -188,7 +188,13 @@ These headers cost nothing to send and close many common attack routes, so they 
 
 Browser developer tools show every request a page makes, with timings for DNS, connection, TLS, waiting and download, which makes these steps visible in practice.
 
-## How HTTP works: interview and viva questions
+## Why knowing how HTTP works matters
+
+Knowing how HTTP works helps you choose correct status codes and methods when building APIs, set caching headers to make pages fast, keep sessions secure, and read the browser's network panel when something fails.
+
+On the server, each request is typically handled by a pool of [processes or threads](/computer-science/process-vs-thread/), and responses often come from a well designed, [normalized database](/computer-science/database-normalization/). Automated [integration tests](/computer-science/types-of-software-testing/) can call endpoints and check status codes and bodies before each release.
+
+### Five viva questions to test yourself
 
 <QA items={[
   {"q": "What happens before the first HTTP request is sent?", "a": "The browser resolves the domain name to an IP address through DNS, then opens a TCP connection and, for HTTPS, performs a TLS handshake."},
@@ -197,9 +203,3 @@ Browser developer tools show every request a page makes, with timings for DNS, c
   {"q": "Why is HTTP called stateless, and how are sessions kept?", "a": "The server does not remember earlier requests, so applications add state with cookies carrying a session identifier or with tokens in the Authorization header."},
   {"q": "What does a 304 Not Modified response mean?", "a": "The browser asked whether a cached copy had changed using ETag or Last-Modified, and the server confirms it has not, sending no body."},
 ]} />
-
-## Why knowing how HTTP works matters
-
-Knowing how HTTP works helps you choose correct status codes and methods when building APIs, set caching headers to make pages fast, keep sessions secure, and read the browser's network panel when something fails.
-
-On the server, each request is typically handled by a pool of [processes or threads](/computer-science/process-vs-thread/), and responses often come from a well designed, [normalized database](/computer-science/database-normalization/). Automated [integration tests](/computer-science/types-of-software-testing/) can call endpoints and check status codes and bodies before each release.

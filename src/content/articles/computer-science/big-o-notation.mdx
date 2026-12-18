@@ -3,7 +3,7 @@ title: "Big O Notation Explained with Examples"
 description: "Big O notation explained with examples: what it measures, common complexity classes from O(1) to O(2^n), rules for simplifying, space complexity and pitfalls."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-18
 discipline: computer-science
 subcategory: algorithms
 focusKeyword: "Big O notation"
@@ -14,8 +14,6 @@ math: true
 design: v2
 tags: [big-o, time-complexity, algorithms, asymptotic-analysis, space-complexity]
 faq:
-  - q: "What is the difference between Big O, Big Omega and Big Theta?"
-    a: "Big O gives an upper bound on growth, Big Omega a lower bound and Big Theta a tight bound, meaning both. In everyday use, people often say Big O when they mean the tight bound of the worst case, but formally O(n²) is also a true (if loose) upper bound for an O(n) algorithm."
   - q: "Is O(n log n) better than O(n)?"
     a: "No. For large n, n log n grows faster than n, so an O(n) algorithm scales better. O(n log n) is, however, the best possible worst case for sorting by comparisons, which is why efficient sorts such as merge sort and heapsort have that complexity."
   - q: "Does Big O tell me which program is faster?"
@@ -41,11 +39,11 @@ In this article we will define it, go through the common complexity classes, and
 
 <Key title="Short answer" term="Big O notation" kind="noun, computer science" lead="Common classes">
 
-**Big O notation** describes how an algorithm's running time or memory grows as the input size n grows, ignoring constant factors and lower order terms. It compares algorithms independently of hardware.
+**Big O notation** describes how an algorithm's running time or memory grows as the input size n grows, ignoring constant factors and lower order terms, so you can compare algorithms without caring about hardware.
 
 - O(1) constant
 - O(log n) logarithmic
-- O(n) linear, O(n log n)
+- O(n) linear, O(n log n) linearithmic
 - O(n²) quadratic, O(2ⁿ) exponential
 
 </Key>
@@ -53,7 +51,7 @@ In this article we will define it, go through the common complexity classes, and
 
 <ArticleVideo slug="big-o-notation" title="How Big O notation works" uploadDate="2026-12-10" />
 
-## What Big O notation measures
+## What does Big O notation actually count?
 
 Big O counts how the number of basic steps (comparisons, assignments, arithmetic operations) grows with the input size n, for large n. Formally, a function f(n) is O(g(n)) if there are positive constants c and n₀ such that:
 
@@ -69,7 +67,7 @@ In words, beyond some input size, f grows no faster than a constant multiple of 
 
 Related notations are **Big Omega** (Ω, a lower bound) and **Big Theta** (Θ, a tight bound). Analyses also distinguish the **worst case**, **average case** and **best case**. Big O of the worst case is the most commonly quoted figure because it gives a guarantee.
 
-## Common complexity classes
+## How fast do the common classes grow?
 
 <figure class="anim">
 <svg width="560" height="320" viewBox="0 0 560 320" fill="none" role="img" aria-label="Graph of number of operations against input size n for common complexity classes: O(1) flat, O(log n) slowly rising, O(n) straight line, O(n log n) slightly steeper, and O(n squared) rising steeply">
@@ -106,7 +104,7 @@ Related notations are **Big Omega** (Ω, a lower bound) and **Big Theta** (Θ, a
 | O(2ⁿ) | Exponential | Trying every subset of n items |
 | O(n!) | Factorial | Trying every ordering, as in brute force travelling salesman |
 
-## How to find the Big O of code
+## How do you read the Big O off your own code?
 
 <Steps>
 
@@ -152,7 +150,7 @@ def has_duplicate_set(items):           # O(n) on average: one pass with a hash 
 </dl>
 </Example>
 
-## Big O of common data structure operations
+## Which data structure operation costs what?
 
 | Structure | Access | Search | Insert | Delete |
 | --- | --- | --- | --- | --- |
@@ -164,32 +162,17 @@ def has_duplicate_set(items):           # O(n) on average: one pass with a hash 
 
 Knowing these costs lets you choose a structure by looking at which operations your program performs most often.
 
-## Space complexity
+### Memory counts too
 
 Big O also describes memory. The set based duplicate check above uses O(n) extra space; the pairwise check uses O(1) extra space.
 
 Many design decisions trade time for space, for example caching results (memoisation) or building an index. The memory overhead of [arrays vs linked lists](/computer-science/arrays-vs-linked-lists/) is a practical example.
 
-## Amortised complexity
+### Cheap most of the time: amortised cost
 
 Some operations are usually cheap but occasionally expensive. Appending to a dynamic array is O(1) most of the time, but O(n) when the array must grow and copy. Because growth doubles the capacity, the total cost of n appends is O(n), so each append is **amortised O(1)**.
 
-## Key formulas for Big O notation
-
-<div class="v2-ftable">
-
-| Quantity | Formula | Symbols and units |
-| --- | --- | --- |
-| Definition of Big O | f(n) ≤ c · g(n) for all n ≥ n₀ | f(n) = step count, g(n) = bounding function, c and n₀ = positive constants |
-| Sequential parts | O(f) + O(g) = O(max(f, g)) | Keep the faster growing term |
-| Nested parts | O(f) × O(g) = O(f · g) | An O(log n) step inside an O(n) loop gives O(n log n) |
-| Binary search comparisons | about log₂ n | n = number of sorted items |
-| Pairwise comparisons | n(n − 1)/2 | Grows as O(n²) |
-| Merge sort recurrence | T(n) = 2T(n/2) + O(n) = O(n log n) | T(n) = time for n items |
-
-</div>
-
-## Common mistakes
+## Where do students lose marks?
 
 <div class="v2-dont">
 
@@ -204,7 +187,7 @@ Big O thinking applies across computer science: from choosing data structures to
 
 Language implementation affects only constant factors, as explained in [compiled vs interpreted languages](/computer-science/compiled-vs-interpreted-languages/), while the choice of algorithm changes the growth rate itself. Writing [unit tests](/computer-science/types-of-software-testing/) for edge cases helps confirm that a faster algorithm still gives correct results.
 
-## Big O notation interview and viva questions
+## Five questions an examiner might ask
 
 <QA items={[
   {"q": "What does Big O notation describe?", "a": "It describes an upper bound on how an algorithm's running time or memory grows with input size n, for large n, ignoring constants and lower order terms."},

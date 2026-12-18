@@ -3,7 +3,7 @@ title: "Compiled vs Interpreted Languages Explained"
 description: "Compiled vs interpreted languages explained: how compilers, interpreters, bytecode and JIT work, speed, portability, debugging and which languages use each."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-18
 discipline: computer-science
 subcategory: programming-languages
 focusKeyword: "compiled vs interpreted languages"
@@ -16,8 +16,6 @@ tags: [compiler, interpreter, jit, bytecode, programming-languages]
 faq:
   - q: "Is Python compiled or interpreted?"
     a: "The standard implementation, CPython, first compiles source code to bytecode and then interprets that bytecode in a virtual machine. It is usually called an interpreted language because there is no separate build step producing native machine code. Other implementations such as PyPy add a JIT compiler."
-  - q: "Is Java compiled or interpreted?"
-    a: "Both. The javac compiler turns source into platform independent bytecode. The Java Virtual Machine then interprets that bytecode and compiles frequently used parts to native machine code at run time with a just-in-time (JIT) compiler."
   - q: "Are compiled programs always faster?"
     a: "Usually, for CPU heavy work, because the compiler can optimise the whole program ahead of time and no translation happens while it runs. But a good JIT can match or beat ahead-of-time code in some workloads, and for programs that mostly wait on disk or network the language implementation makes little difference."
 references:
@@ -42,20 +40,31 @@ That choice affects speed, portability, error checking and your development work
 
 <Key title="Short answer" term="Compiled vs interpreted languages" kind="noun, programming" lead="When the code is translated">
 
-In **compiled vs interpreted languages**, the difference is when source code is translated into something the machine can run.
+In **compiled vs interpreted languages**, the difference is when source code is translated into something the machine can run: once before running, or again every time it runs.
 
 - Compiler: whole program before running
 - Compiled: C, C++, Rust, Go
 - Interpreter: statement by statement
-- Java, C#, Python: bytecode
-- Virtual machine interprets or JITs
+- Java, C#, Python: bytecode first
+- A virtual machine interprets or JITs it
 
 </Key>
 
 
 <ArticleVideo slug="compiled-vs-interpreted-languages" title="How compiled and interpreted languages work" uploadDate="2026-12-10" />
 
-## How a compiler works
+## Compiled vs interpreted languages: translate once, or every run
+
+| Feature | Compiled (ahead of time) | Interpreted |
+| --- | --- | --- |
+| Translation | Once, before running | Every run, while running |
+| Output | Native executable | No separate executable |
+| Execution speed | Usually fastest | Slower, unless JIT compiled |
+| Start-up | Instant once built | Instant, no build step |
+| Error detection | Many errors at compile time | Many errors only at run time |
+| Portability | Rebuild for each platform | Runs wherever the interpreter runs |
+| Source distribution | Can ship binary only | Source or bytecode usually shipped |
+| Typical languages | C, C++, Rust, Go, Fortran | Python, Ruby, PHP, shell, classic BASIC |
 
 <figure class="anim">
 <svg width="580" height="250" viewBox="0 0 580 250" fill="none" role="img" aria-label="Three paths from source code: a compiler producing a native executable that runs on the CPU; an interpreter that reads source and executes it directly; and a bytecode compiler feeding a virtual machine that interprets bytecode and JIT compiles hot code">
@@ -81,7 +90,9 @@ In **compiled vs interpreted languages**, the difference is when source code is 
 <figcaption>Ahead-of-time compilation (top), pure interpretation (middle) and the bytecode plus virtual machine approach (bottom). Moving dashes show code passing from source towards the CPU.</figcaption>
 </figure>
 
-A compiler works in stages:
+## Six stages inside a compiler
+
+Here is what a compiler does with your source, in order:
 
 <Steps>
 
@@ -96,7 +107,7 @@ A compiler works in stages:
 
 Because all of this happens before the program runs, many errors are caught at build time and the resulting executable runs at full hardware speed. The cost is a build step after every change and a separate executable for each target platform.
 
-## How an interpreter works
+## What an interpreter does instead
 
 An interpreter also parses the source, but instead of producing an executable it carries out the operations directly. A simple interpreter walks the syntax tree and performs each statement as it reaches it.
 
@@ -106,16 +117,11 @@ Interpreters start immediately and make interactive work easy: type a line, see 
 
 The cost is speed, since every instruction pays a translation overhead each time it runs, and errors such as a misspelt variable may appear only when that line executes.
 
-## Bytecode, virtual machines and JIT
+### When does a typo show up?
 
-Many languages sit between the two extremes:
+A compiler for a statically typed language rejects many mistakes before the program runs: calling a function with the wrong number or type of arguments, using an undeclared variable, or returning the wrong type.
 
-- **Java and Kotlin** compile to JVM bytecode; **C#** compiles to .NET intermediate language.
-- A **virtual machine** loads that bytecode on any platform, interprets it at first and profiles which methods run most often.
-- A **just-in-time (JIT) compiler** then compiles those hot methods to native machine code while the program runs, using information about the actual data to optimise aggressively.
-- **JavaScript** engines in browsers use the same idea, starting with an interpreter and JIT compiling hot functions.
-
-This gives portability ("compile once, run on any JVM") with speed close to compiled code after a short warm-up.
+In dynamically typed, interpreted languages the same mistakes appear only when the faulty line executes, possibly in production. Linters, type hints (for example in Python) and automated tests close much of this gap.
 
 <Example>
 <dl>
@@ -133,32 +139,24 @@ This gives portability ("compile once, run on any JVM") with speed close to comp
 </dl>
 </Example>
 
-## Transpilers and WebAssembly
+## The middle ground: bytecode, JIT and WebAssembly
+
+Many languages sit between the two extremes:
+
+- **Java and Kotlin** compile to JVM bytecode; **C#** compiles to .NET intermediate language.
+- A **virtual machine** loads that bytecode on any platform, interprets it at first and profiles which methods run most often.
+- A **just-in-time (JIT) compiler** then compiles those hot methods to native machine code while the program runs, using information about the actual data to optimise aggressively.
+- **JavaScript** engines in browsers use the same idea, starting with an interpreter and JIT compiling hot functions.
+
+This gives portability ("compile once, run on any JVM") with speed close to compiled code after a short warm-up.
+
+### Transpilers and WebAssembly
 
 Some tools translate between high level languages rather than into machine code. TypeScript is compiled (transpiled) to JavaScript, and many languages can be compiled to **WebAssembly**, a compact binary format that browsers run at near native speed.
 
 This blurs the line further: a C++ library can be compiled once to WebAssembly and then run inside a browser alongside interpreted and JIT compiled JavaScript.
 
-## Compile time and run time errors
-
-A compiler for a statically typed language rejects many mistakes before the program runs: calling a function with the wrong number or type of arguments, using an undeclared variable, or returning the wrong type.
-
-In dynamically typed, interpreted languages the same mistakes appear only when the faulty line executes, possibly in production. Linters, type hints (for example in Python) and automated tests close much of this gap.
-
-## Compiled vs interpreted languages: comparison
-
-| Feature | Compiled (ahead of time) | Interpreted |
-| --- | --- | --- |
-| Translation | Once, before running | Every run, while running |
-| Output | Native executable | No separate executable |
-| Execution speed | Usually fastest | Slower, unless JIT compiled |
-| Start-up | Instant once built | Instant, no build step |
-| Error detection | Many errors at compile time | Many errors only at run time |
-| Portability | Rebuild for each platform | Runs wherever the interpreter runs |
-| Source distribution | Can ship binary only | Source or bytecode usually shipped |
-| Typical languages | C, C++, Rust, Go, Fortran | Python, Ruby, PHP, shell, classic BASIC |
-
-## Which should you choose?
+## Picking a language for the job
 
 <Cards items={[
   { icon: '', title: 'Systems software, embedded firmware and games', text: 'These need predictable speed and low memory, so compiled languages such as C, C++ and Rust dominate. Firmware for a [microcontroller](/electronics-engineering/microcontroller-vs-microprocessor/) is almost always compiled.' },
@@ -171,7 +169,7 @@ Performance also depends far more on the algorithm than on the language: an O(nÂ
 
 How the processor fetches compiled instructions from memory is covered in [Von Neumann vs Harvard architecture](/computer-science/von-neumann-vs-harvard-architecture/).
 
-## Compiled vs interpreted languages interview and viva questions
+## Five checks before your viva
 
 <QA items={[
   {"q": "What is the main difference between a compiler and an interpreter?", "a": "A compiler translates the whole program into machine code before it runs, while an interpreter translates and executes the program while it runs."},

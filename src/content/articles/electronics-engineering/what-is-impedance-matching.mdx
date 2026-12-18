@@ -1,0 +1,217 @@
+---
+title: "Impedance Matching: Designing an L-Network for RF"
+description: "Impedance matching explained with numbers: why a 10 ohm load wastes power on a 50 ohm source, and how a two part L-network fixes it at 100 MHz."
+pubDate: 2026-12-18
+reviewedDate: 2026-12-18
+discipline: electronics-engineering
+subcategory: rf-microwave-antennas
+focusKeyword: "impedance matching"
+image: { src: /images/featured/what-is-impedance-matching.webp, alt: "Impedance Matching: Designing an L-Network for RF: featured diagram" }
+format: fundamentals
+pillar: false
+math: true
+design: v2
+quickFacts:
+  - ["L-network Q", "√(R high / R low − 1)"]
+  - ["10 Ω on 50 Ω", "VSWR 5, 55.6 % delivered"]
+  - ["Match at 100 MHz", "31.8 nH and 63.7 pF"]
+tags: [impedance-matching, l-network, vswr, return-loss, rf-design, smith-chart]
+references:
+  - text: "M. Steer, Fundamentals of Microwave and RF Design, section 10.4, The L Matching Network, LibreTexts Engineering"
+    url: "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Fundamentals_of_Microwave_and_RF_Design_(Steer)/10%3A_Impedance_Matching/10.04%3A_The_L_Matching_Network"
+  - text: "S. Arar, Designing L-type Matching Networks Using Series and Parallel RC and RL Circuits, All About Circuits, 2023"
+    url: "https://www.allaboutcircuits.com/technical-articles/designing-l-type-impedance-matching-networks-using-series-parallel-rc-lc-circuits/"
+  - text: "A. M. Niknejad, Matching Networks, EE142 lecture module 7, University of California, Berkeley"
+    url: "https://rfic.eecs.berkeley.edu/courses/ee142/pdf/module7_match.pdf"
+  - text: "scikit-rf 2.3.0, skrf.tlineFunctions (reflection coefficient and VSWR from load impedance)"
+    url: "https://pypi.org/project/scikit-rf/"
+  - text: "scikit-rf 2.3.0, skrf.mathFunctions.complex_2_db and skrf.media.Media.lossless_mismatch (dB as 20 log10 of magnitude; transmitted magnitude as the square root of 1 minus the reflected magnitude squared)"
+    url: "https://pypi.org/project/scikit-rf/"
+---
+import Key from '../../../components/Key.astro';
+import Tabs from '../../../components/Tabs.astro';
+import More from '../../../components/More.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import Stats from '../../../components/v2/Stats.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Plug a short antenna or a small RF transistor stage into a 50 Ω radio and you often get far less power out than the datasheet promised. The parts work fine. The problem is **impedance matching**: the load does not look like 50 Ω, so part of every wave bounces back toward the source instead of being absorbed.
+
+Here we take one awkward load, a 10 Ω resistance driven from a 50 Ω source, and put numbers on how much power it wastes. Then we design a two component L-network that makes it look like 50 Ω at 100 MHz, and sweep the frequency to see how far the fix stretches.
+
+<Featured src="/images/featured/what-is-impedance-matching.webp" alt="Impedance matching L-network with a shunt capacitor on the 50 ohm side and a series inductor feeding a 10 ohm load" />
+
+<Key title="Short answer" term="impedance matching" kind="noun, RF electronics" lead="Four things to remember">
+
+Impedance matching means adding a lossless network so a load looks like the source impedance and no power reflects back.
+
+- Reflection coefficient Γ = (Z<sub>L</sub> − Z<sub>0</sub>) / (Z<sub>L</sub> + Z<sub>0</sub>)
+- Γ = 0 means VSWR 1
+- An L-network needs one inductor and one capacitor
+- The match is exact at one frequency
+
+</Key>
+
+
+<ArticleVideo slug="what-is-impedance-matching" title="How impedance matching works" uploadDate="2026-12-18" />
+
+## What a 10 Ω load does to a 50 Ω source
+
+Take a 50 Ω source and hang a 10 Ω resistor on it. The reflection coefficient tells you what fraction of the incoming voltage wave comes back.
+
+$$
+\Gamma = \frac{Z_L - Z_0}{Z_L + Z_0} = \frac{10 - 50}{10 + 50} = -0.667
+$$
+
+Every other figure follows from it.
+
+<Stats items={[
+  ['VSWR', '5.0', '(1 + 0.667) / (1 − 0.667)'],
+  ['Return loss', '3.52 dB', '−20 log of 0.667'],
+  ['Power delivered', '55.6 %', '1 − 0.667²'],
+]} />
+
+So 44.4 % of the available power never reaches the load. Expressed in decibels, that is a mismatch loss of 2.55 dB, which is −10 log of 0.556. On a receiver it costs sensitivity. On a transmitter the reflected power heats the output stage instead of leaving the antenna.
+
+<More title="Why the power fraction is 1 minus Γ squared">
+
+Γ is a ratio of voltage waves, and power goes as voltage squared. In a lossless network whatever is not reflected must be transmitted, so the transmitted power fraction is 1 − |Γ|². scikit-rf builds its lossless mismatch model on exactly this rule, setting the transmission magnitude to the square root of 1 − |S11|².
+
+</More>
+
+## Why impedance matching puts the capacitor on the 50 Ω side
+
+An L-network has one series part and one shunt part, and they must be one inductor and one capacitor: two inductors or two capacitors cannot match two resistances.
+
+The trick behind it is that a resistance in series with a reactance can be redrawn as a larger resistance in parallel with a reactance, at one frequency.
+
+If the series pair is R<sub>s</sub> + jX<sub>s</sub> with Q = X<sub>s</sub> / R<sub>s</sub>, the equivalent parallel resistance is:
+
+<FormulaCard title="Series to parallel conversion" legend={[['R_p', 'equivalent parallel resistance, Ω'], ['R_s', 'series resistance, Ω'], ['Q', 'X_s / R_s, no unit']]}>
+
+$$
+R_p = R_s\left(1 + Q^2\right)
+$$
+
+</FormulaCard>
+
+That equation only ever makes a resistance bigger. So the series element must sit next to the smaller resistance (the 10 Ω load) and step it up. The shunt element then sits across the larger resistance (the 50 Ω source side) and cancels the leftover parallel reactance.
+
+Solving for Q gives the design rule that Steer and Arar both state, with the larger resistance always on top of the ratio. Put the shunt part on the low side instead and Q would have to be the square root of a negative number, so that version has no solution.
+
+$$
+Q = \sqrt{\frac{R_{high}}{R_{low}} - 1}, \qquad X_{series} = Q\,R_{low}, \qquad X_{shunt} = \frac{R_{high}}{Q}
+$$
+
+<figure class="anim">
+<svg width="640" height="300" viewBox="0 0 640 300" fill="none" role="img" aria-label="Impedance matching L-network schematic: a 50 ohm source with internal resistance Rs feeds a shunt capacitor C of 63.7 pF across the 50 ohm side, then a series inductor L of 31.8 nH, into a 10 ohm load resistor. At 100 MHz the load seen from the source is 50 ohms">
+<g stroke="#0b2545" stroke-width="2">
+<path d="M60 131V80H100M160 80H300M400 80H520V125M520 185V230H60V179" />
+<rect x="100" y="70" width="60" height="20" fill="#ffffff" />
+<circle cx="60" cy="155" r="24" fill="#ffffff" />
+<path d="M48 155c4-10 8-10 12 0s8 10 12 0" />
+<path d="M230 80V148M230 162V230M208 148H252M208 162H252" />
+<path d="M300 80c0-22 25-22 25 0c0-22 25-22 25 0c0-22 25-22 25 0c0-22 25-22 25 0" />
+<rect x="510" y="125" width="20" height="60" fill="#13a89e" />
+</g>
+<circle cx="230" cy="80" r="4" fill="#0b2545" />
+<circle cx="230" cy="230" r="4" fill="#0b2545" />
+<path class="anim-flow" stroke-dasharray="6 12" d="M60 131V80H300c0-22 25-22 25 0c0-22 25-22 25 0c0-22 25-22 25 0c0-22 25-22 25 0H520V230H60V179" stroke="#e0b000" stroke-width="2" />
+<path d="M190 50V250" stroke="#7b8794" stroke-width="1.5" stroke-dasharray="5 5" />
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545">
+<text x="130" y="60" text-anchor="middle">Rs = 50 Ω</text>
+<text x="60" y="252" text-anchor="middle">Source</text>
+<text x="262" y="160">C = 63.7 pF</text>
+<text x="350" y="48" text-anchor="middle">L = 31.8 nH</text>
+<text x="542" y="150">RL = 10 Ω</text>
+<text x="542" y="168">(load)</text>
+<text x="196" y="270">Looking right from here: 50 Ω at 100 MHz</text>
+<text x="350" y="120" text-anchor="middle" fill="#13a89e">series part steps 10 Ω up</text>
+</g>
+</svg>
+<figcaption>Low-pass L-network for a 10 Ω load on a 50 Ω source at 100 MHz. The moving dashes show the current path once the load is matched.</figcaption>
+</figure>
+
+## Designing the 100 MHz network
+
+<WorkedExample
+  title="Matching 10 Ω to 50 Ω at 100 MHz"
+  given="Source impedance 50 Ω, purely resistive load 10 Ω, frequency 100 MHz"
+  find="Q of the network, the series inductor and the shunt capacitor for a low-pass L-network"
+  assumptions="Ideal lossless inductor and capacitor; load has no reactance; ω = 2π × 100 MHz = 628.3 Mrad/s"
+  steps={[
+    'Q = √(50 / 10 − 1) = √4 = 2',
+    'X series = Q × R low = 2 × 10 = 20 Ω, so L = 20 Ω / 628.3 Mrad/s = 31.8 nH',
+    'X shunt = R high / Q = 50 / 2 = 25 Ω, so C = 1 / (628.3 Mrad/s × 25 Ω) = 63.7 pF',
+    'Check: 10 + j20 Ω converts to R p = 10 × (1 + 2²) = 50 Ω in parallel with +j25 Ω; the capacitor’s −j25 Ω cancels it, leaving 50 Ω',
+  ]}
+  answer="L = 31.8 nH in series with the load and C = 63.7 pF across the source side"
+  limitations="Real parts have loss. Niknejad gives the insertion loss as IL = 1 / (1 + Q / Qc), where Qc is the component Q; with Qc = 50 that is 1 / 1.04 = 0.962, about 0.17 dB. The design also assumes the load is a pure resistance."
+/>
+
+The same Q and reactances also give a high-pass version: swap the parts so a series capacitor of 79.6 pF feeds the load and a shunt inductor of 39.8 nH sits across the source side. Both versions are exact at 100 MHz.
+
+Arar works the same 10 Ω to 50 Ω match at 1 GHz and gets Q = 2, 3.18 nH and 6.37 pF: exactly one tenth of our values, as it should be at ten times the frequency.
+
+Arar also lists four topology options in all, and Steer notes that the same layout becomes low-pass or high-pass depending on the signs of the two reactances.
+
+## Sweeping the match from 60 to 140 MHz
+
+A perfect match at one frequency says nothing about its neighbours. We swept both networks in Python and checked one point against scikit-rf’s lumped element models (both give 10.3 dB return loss at 80 MHz for the low-pass network).
+
+| Frequency | Low-pass return loss | Low-pass power delivered | High-pass return loss | High-pass power delivered |
+| --- | --- | --- | --- | --- |
+| 60 MHz | 6.1 dB | 75.3 % | 1.4 dB | 28.3 % |
+| 80 MHz | 10.3 dB | 90.6 % | 6.9 dB | 79.8 % |
+| 90 MHz | 15.5 dB | 97.2 % | 13.8 dB | 95.8 % |
+| 100 MHz | perfect | 100 % | perfect | 100 % |
+| 110 MHz | 14.7 dB | 96.6 % | 16.3 dB | 97.6 % |
+| 120 MHz | 8.7 dB | 86.6 % | 11.6 dB | 93.0 % |
+| 140 MHz | 3.7 dB | 57.6 % | 7.9 dB | 83.9 % |
+
+The sweep shows three things.
+
+- The useful band is wide. Holding VSWR at 2 or better, the low-pass network covers about 77.8 to 118.1 MHz. A ratio of 5 to 1 only needs Q = 2, and low Q means broad bandwidth.
+- The two versions lean in opposite directions. The low-pass network holds up better below 100 MHz, while the high-pass one holds up better above it, as you would expect from the parts they use.
+- Neither helps far from the design frequency. At 140 MHz the low-pass match delivers 57.6 %, barely better than the unmatched 55.6 %.
+
+<More title="Where Q and bandwidth meet">
+
+Steer points out that with only two elements you cannot choose Q: the resistance ratio sets it, and so it sets the bandwidth too.
+
+Niknejad's estimate is B = ω0 / Q, which for Q = 2 at 100 MHz is about 50 MHz, the same order as the 40 MHz band the sweep shows for VSWR 2 or better. A bigger resistance ratio forces a higher Q and a narrower matched band.
+
+Matching 1 Ω to 50 Ω, for example, needs Q = √49 = 7.
+
+</More>
+
+## Questions to test yourself
+
+<QA items={[
+  { q: 'Why can a single series inductor not match 10 Ω to 50 Ω?', a: 'A series reactance adds only an imaginary part. The real part stays at 10 Ω, so Γ cannot reach zero. You need the shunt element to transform the resistance.' },
+  { q: 'What VSWR does a perfect match give, and what return loss?', a: 'Γ = 0 gives VSWR = 1. Return loss is −20 log of |Γ|, which goes toward infinity, shown as a very deep dip on a network analyser.' },
+  { q: 'Which side gets the shunt element in an L-network?', a: 'The side with the higher resistance. The series element steps the lower resistance up to match it, because series to parallel conversion only increases resistance.' },
+  { q: 'A 25 Ω load must look like 50 Ω. What is Q?', a: 'Q = √(50 / 25 − 1) = 1. The series reactance is 25 Ω and the shunt reactance is 50 Ω at the design frequency.' },
+  { q: 'Why does a 10 Ω load on 50 Ω lose 2.55 dB?', a: 'Γ = −0.667, so 1 − 0.667² = 0.556 of the power is delivered. −10 log of 0.556 is 2.55 dB of mismatch loss.' },
+]} />
+
+## Choosing between the two networks
+
+Both networks match at the design frequency, so pick by what else the circuit needs. Our sweep, pushed out to the second and third harmonics, makes the choice concrete.
+
+<Tabs><div data-tab="Low-pass (series L, shunt C)">
+
+Choose it after an amplifier or oscillator whose harmonics you want to keep out of the load. At 200 MHz it delivers only 12.2 % of the available power, and at 300 MHz just 1.9 %. It also passes DC straight through to the load.
+
+</div><div data-tab="High-pass (series C, shunt L)">
+
+Choose it when you need to block DC between stages: Steer notes that the high-pass version does this, because of its series capacitor. The price is weak harmonic filtering: it still delivers 69.0 % at 200 MHz and 61.3 % at 300 MHz, while at 10 MHz it passes almost nothing.
+
+</div></Tabs>
+
+Before you solder anything, check that your load really is the resistance you designed for, because every formula here assumes a pure resistance. If the load is an antenna, its pattern and gain are covered in [antenna gain and directivity](/electronics-engineering/antenna-gain-and-directivity/).
+
+Then see what the recovered 2.55 dB is worth in your own system with a [satellite link budget](/telecommunication-engineering/what-is-satellite-link-budget/) style calculation. For the DC version of the same idea, where the load should equal the source resistance, revisit maximum power transfer in [Thevenin's theorem](/electrical-engineering/thevenins-theorem/).

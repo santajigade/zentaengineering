@@ -147,7 +147,7 @@ $$
 - Copper only, three loaded conductors (three-phase), methods B1 and C, sizes 1.5 to 95 mm². Everything else needs the full tables in the standard or the manufacturer's data.
 - Grouping uses the bunched row of Table B.52.17. That's on the safe side for a single layer on a wall or tray, where the standard allows higher factors.
 - It does not check earth fault loop impedance or disconnection time, motor starting drop, harmonic currents in the neutral or the [protective earth conductor](/electrical-engineering/electrical-earthing/) size.
-- Voltage drop is for this circuit only. Add the drop in the upstream circuits to get the total at the load.
+- Voltage drop is for this circuit only. Add the drop in the upstream circuits to get the total at the load. To choose the transformer that feeds the board, use the [transformer sizing calculator](/resources/free-tools/transformer-sizing-calculator/).
 - Local wiring rules and project specifications may set other limits. Treat the result as a first check, not a design to your national rules.
 
 For a motor feeder, read [how an induction motor works](/electrical-engineering/induction-motor-working-principle/) for the nameplate data the calculator needs.
