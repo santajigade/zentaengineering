@@ -1,0 +1,208 @@
+---
+title: "Star Delta Starter: Working Principle and Wiring"
+description: "Star delta starter working principle: how three contactors cut motor starting current and torque to one third, the wiring, the changeover and a worked example."
+pubDate: 2026-12-19
+reviewedDate: 2026-12-19
+discipline: electrical-engineering
+subcategory: electrical-machines
+focusKeyword: "star delta starter"
+image: { src: /images/featured/what-is-star-delta-starter.webp, alt: "Star Delta Starter: Working Principle and Wiring: featured diagram" }
+format: working-principle
+pillar: false
+design: v2
+math: true
+quickFacts:
+  - ["Contactors", "3: main, star, delta"]
+  - ["Winding voltage in star", "Line voltage ÷ √3"]
+  - ["Start current and torque", "1/3 of direct on line"]
+  - ["Overload setting", "Phase current, In ÷ √3"]
+tags: [star-delta-starter, motor-starting, induction-motor, contactor, motor-control]
+references:
+  - text: "Schneider Electric, Electrical Installation Guide, Motor control systems"
+    url: "https://www.electrical-installation.org/enwiki/Motor_control_systems"
+  - text: "ABB, Solution Guide: Motor Starting Solutions, 1SFC100125C0346 Rev. A"
+    url: "https://library.e.abb.com/public/86d98d43ec394d63841658bf28be428c/1SFC100125C0346_en_A_Solution%20Guide_%20Motor%20Starting%20Solutions.pdf"
+  - text: "Engineering ToolBox, Electrical Motors: Starting Devices"
+    url: "https://www.engineeringtoolbox.com/electrical-motor-start-d_1441.html"
+  - text: "Electrical4U, Starting Methods for Polyphase Induction Machine"
+    url: "https://www.electrical4u.com/starting-methods-for-polyphase-induction-machine/"
+  - text: "Tutorials Point, Working Principle of Star Delta Starter"
+    url: "https://www.tutorialspoint.com/working-principle-of-star-delta-starter"
+---
+import Key from '../../../components/Key.astro';
+import Steps from '../../../components/Steps.astro';
+import More from '../../../components/More.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Open almost any motor control panel for a pump or a fan and you will find three contactors side by side with a small timer above them. That group is a **star delta starter**. It starts the motor with its windings in star, then switches them to delta once the shaft is up to speed.
+
+In this article you will trace the power circuit terminal by terminal, work out why star connection cuts the starting current to one third, size the overload relay for a real motor, and see when the method should not be used.
+
+<Featured src="/images/featured/what-is-star-delta-starter.webp" alt="Star delta starter power circuit with main, delta and star contactors feeding the six terminals of a three-phase motor" />
+
+<Key title="Short answer" term="star delta starter" kind="noun, electrical engineering" lead="What to remember">
+
+A star delta starter is a reduced voltage starter that runs a delta-rated induction motor in star while it accelerates, then reconnects it in delta.
+
+- Three contactors and a timer
+- Each winding sees line voltage ÷ √3 at start
+- Line current and torque fall to one third
+- Motor must have six terminals
+
+</Key>
+
+
+<ArticleVideo slug="what-is-star-delta-starter" title="How a star delta starter works" uploadDate="2026-12-19" />
+
+## Why not just switch the motor straight on?
+
+At standstill the slip of an induction motor is 1, so the rotor behaves like the shorted secondary of a transformer. Started direct on line, a motor draws several times its rated current until it nears full speed, as our [induction motor working principle](/electrical-engineering/induction-motor-working-principle/) article explains.
+
+That inrush is mostly reactive current. On a weak supply it pulls the voltage down for every other load on the same feeder, which is why supply rules and plant engineers ask for reduced starting current on larger motors.
+
+The Electrical Installation Guide puts star delta starting current at 2 to 3 times rated current. Engineering ToolBox gives it as about 30 % of the direct on line starting current, and about 25 % of the direct on line torque. Both describe the same cut, measured from different bases.
+
+## What do the three contactors in a star delta starter do?
+
+A star delta motor brings both ends of every winding out to the terminal box: U1 to U2, V1 to V2 and W1 to W2. The starter, not the terminal box links, decides how they are joined.
+
+<figure class="anim">
+<svg width="720" height="440" viewBox="0 0 720 440" fill="none" role="img" aria-label="Star delta starter power circuit: supply lines L1, L2 and L3 pass through main contactor KM1 and overload relay F1 to motor terminals U1, V1 and W1; delta contactor KM2 connects L1, L2 and L3 to W2, U2 and V2; star contactor KM3 shorts U2, V2 and W2 to form the star point">
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" font-weight="700" fill="#0b2545" text-anchor="middle">
+<text x="80" y="28">L1</text><text x="120" y="28">L2</text><text x="160" y="28">L3</text>
+</g>
+<g stroke="#0b2545" stroke-width="2.5">
+<line x1="80" y1="36" x2="80" y2="210" /><line x1="120" y1="36" x2="120" y2="210" /><line x1="160" y1="36" x2="160" y2="210" />
+<polyline points="80,112 320,112 320,200" /><polyline points="120,124 360,124 360,200" /><polyline points="160,136 400,136 400,200" />
+<polyline points="320,230 320,320 160,320" /><polyline points="360,230 360,335 80,335" /><polyline points="400,230 400,350 120,350" />
+<line x1="80" y1="280" x2="80" y2="365" /><line x1="120" y1="280" x2="120" y2="365" /><line x1="160" y1="280" x2="160" y2="365" />
+<line x1="80" y1="390" x2="80" y2="405" /><line x1="120" y1="390" x2="120" y2="405" /><line x1="160" y1="390" x2="160" y2="405" />
+<line x1="80" y1="405" x2="160" y2="405" />
+</g>
+<g stroke="#7fd3ff" stroke-width="2" stroke-dasharray="6 8">
+<line class="anim-flow" x1="80" y1="40" x2="80" y2="205" /><line class="anim-flow" x1="120" y1="40" x2="120" y2="205" /><line class="anim-flow" x1="160" y1="40" x2="160" y2="205" />
+</g>
+<g fill="#0b2545">
+<circle cx="80" cy="112" r="4" /><circle cx="120" cy="124" r="4" /><circle cx="160" cy="136" r="4" />
+<circle cx="160" cy="320" r="4" /><circle cx="80" cy="335" r="4" /><circle cx="120" cy="350" r="4" /><circle cx="120" cy="405" r="4" />
+</g>
+<rect x="62" y="68" width="116" height="32" rx="4" fill="#d9f2ef" stroke="#13a89e" stroke-width="2" />
+<rect x="62" y="150" width="116" height="24" rx="4" fill="#fff3d6" stroke="#c98a00" stroke-width="2" />
+<rect class="anim-blink anim-d3" x="302" y="198" width="116" height="34" rx="4" fill="#d9f2ef" stroke="#13a89e" stroke-width="2" />
+<rect class="anim-blink anim-d1" x="62" y="363" width="116" height="30" rx="4" fill="#d9f2ef" stroke="#13a89e" stroke-width="2" />
+<g fill="#ffffff" stroke="#0b2545" stroke-width="2">
+<rect x="72" y="210" width="16" height="70" rx="3" /><rect x="112" y="210" width="16" height="70" rx="3" /><rect x="152" y="210" width="16" height="70" rx="3" />
+</g>
+<rect x="52" y="198" width="146" height="94" rx="6" stroke="#5b7085" stroke-width="1.5" stroke-dasharray="4 4" />
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" font-weight="600" fill="#0b2545">
+<text x="186" y="89">KM1 main</text>
+<text x="186" y="167">F1 overload</text>
+<text x="426" y="220">KM2 delta</text>
+<text x="186" y="383">KM3 star</text>
+<text x="206" y="250">Motor windings</text>
+<text x="128" y="425" text-anchor="middle">star point</text>
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="11" fill="#0b2545">
+<text x="91" y="224">U1</text><text x="131" y="224">V1</text><text x="171" y="224">W1</text>
+<text x="91" y="278">U2</text><text x="131" y="278">V2</text><text x="171" y="278">W2</text>
+<text x="326" y="314">to W2</text><text x="366" y="329">to U2</text><text x="406" y="344">to V2</text>
+</g>
+<rect x="510" y="60" width="196" height="150" rx="8" fill="#f4f8fb" stroke="#5b7085" stroke-width="1.5" />
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545">
+<text x="524" y="84" font-weight="700">Sequence</text>
+<text x="540" y="112">1 Start: KM1 + KM3</text>
+<text x="540" y="142">2 Gap: KM3 opens</text>
+<text x="540" y="172">3 Run: KM1 + KM2</text>
+</g>
+<circle class="anim-blink anim-d1" cx="528" cy="108" r="5" fill="#13a89e" />
+<circle class="anim-blink anim-d2" cx="528" cy="138" r="5" fill="#c98a00" />
+<circle class="anim-blink anim-d3" cx="528" cy="168" r="5" fill="#13a89e" />
+</svg>
+<figcaption>Star delta power circuit. KM1 feeds U1, V1 and W1 through the overload relay. KM3 shorts U2, V2 and W2 for the star start; KM2 then joins W2 to L1, U2 to L2 and V2 to L3 for the delta run.</figcaption>
+</figure>
+
+In star, KM3 ties U2, V2 and W2 together, so each winding sits between one line and the star point. In delta, KM2 joins the end of each winding to the start of the next one: winding U1 to U2 lies across L1 and L2, V1 to V2 across L2 and L3, and W1 to W2 across L3 and L1.
+
+<Steps>
+
+1. **Start.** The start button closes KM3 first, then KM1. The motor runs up in star.
+2. **Timing.** The timer runs while the motor accelerates on its reduced torque.
+3. **Changeover.** The timer opens KM3. KM2 may only close after KM3 has opened.
+4. **Run.** KM2 closes and the motor carries on in delta at full voltage.
+5. **Stop.** The stop button or the overload contact drops KM1 and KM2.
+
+</Steps>
+
+KM2 and KM3 must never close together. If they did, the delta contactor would connect L1, L2 and L3 straight onto the shorted star point, a line to line short circuit. Panels therefore interlock the two with auxiliary contacts and often a mechanical interlock as well.
+
+<More title="Why KM3 closes before KM1">
+
+Closing the star contactor while no current flows means it makes its contacts without load. KM1 then switches the starting current. Both orders are found in practice; this one spares the star contacts.
+
+</More>
+
+## How much current and torque does star connection save?
+
+Take a motor whose windings are rated for the line voltage, so its nameplate reads, for example, 400 V delta. Let each winding have an impedance Z at standstill.
+
+In delta each winding sees the full line voltage, and the line current is √3 times the winding current. In star each winding sees only line voltage ÷ √3, and the line current equals the winding current.
+
+<FormulaCard title="Star start compared with direct on line in delta" legend={[['V_L', 'line voltage'], ['Z', 'winding impedance at standstill'], ['T', 'motor torque, which varies with voltage squared']]}>
+
+$$
+\frac{I_{L,Y}}{I_{L,\Delta}} = \frac{V_L / (\sqrt{3}\,Z)}{\sqrt{3}\,V_L / Z} = \frac{1}{3}, \qquad \frac{T_Y}{T_\Delta} = \left(\frac{1}{\sqrt{3}}\right)^2 = \frac{1}{3}
+$$
+
+</FormulaCard>
+
+Electrical4U and Tutorials Point both state that induction motor torque is roughly proportional to the square of the applied voltage, so the same one third applies to torque, and that is the catch. A star delta starter trades starting torque for starting current in equal measure. These are the theoretical values; Engineering ToolBox quotes about 25 % of the direct on line torque in practice.
+
+<WorkedExample
+  title="Checking a 15 kW fan motor on star delta"
+  given="15 kW, 400 V delta motor, rated current 29 A, rated speed 1460 rpm, locked rotor current 7.0 times rated, locked rotor torque 2.2 times rated (data sheet values for this example)"
+  find="Line current and torque at the star start, and the overload relay setting"
+  assumptions="Locked rotor values hold at standstill; torque varies with voltage squared; the overload relay sits in the winding circuit between KM1 and U1, V1, W1"
+  steps={[
+    'Rated torque = 9550 × 15 ÷ 1460 = 98.1 N m',
+    'Direct on line starting current = 7.0 × 29 = 203 A',
+    'Star starting current = 203 ÷ 3 = 67.7 A, about 2.3 times rated',
+    'Direct on line starting torque = 2.2 × 98.1 = 215.9 N m',
+    'Star starting torque = 215.9 ÷ 3 = 72.0 N m, about 0.73 times rated',
+    'Winding current at full load in delta = 29 ÷ √3 = 16.7 A, so set F1 to 16.7 A',
+  ]}
+  answer="About 67.7 A and 72.0 N m at start; overload relay set to 16.7 A"
+  limitations="A fan needs little torque at standstill, so 0.73 times rated torque is enough. A loaded conveyor or a compressor starting against pressure may need more than this, and the motor would stall in star."
+/>
+
+The 2.3 times rated figure sits inside the 2 to 3 times band the Electrical Installation Guide gives, which is a useful sanity check on the arithmetic.
+
+## When is a star delta starter the wrong choice?
+
+ABB's motor starting guide places star delta on mid-sized motors, 15 kW to 500 kW, with low to moderate load inertia, and calls it unsuitable for loads that need high starting torque. Fans and machines started unloaded suit it.
+
+<div class="v2-dont">
+
+- **Wrong motor voltage:** a motor rated 400 V star only cannot run in delta on a 400 V supply. On that supply the nameplate must say delta at the line voltage, such as 400 V delta and 690 V star.
+- **Changing over too early:** ABB says the star phase must last long enough for the motor to nearly reach steady state speed (Tutorials Point gives about 80 % of rated speed). Switch earlier and the delta current jump approaches a direct on line start.
+- **Overload set to line current:** with F1 in the winding circuit, a 29 A setting on the example motor would never trip on a real overload. Set it to the phase current.
+- **No interlock:** a welded KM3 contact plus a closing KM2 is a short circuit.
+
+</div>
+
+The changeover itself is the weak point. The motor is briefly disconnected between KM3 opening and KM2 closing. ABB notes this can cause a current spike, typically lower than a direct on line start, and Electrical4U warns of current and torque transients that stress couplings and belts.
+
+Where that matters, the alternatives are a soft starter, which ramps the voltage smoothly, or a variable frequency drive. ABB puts a drive's starting current at typically 0.5 to 1 times rated current, 1.5 times at most.
+
+<QA items={[
+  {"q": "Why does a star delta motor need six terminals?", "a": "The starter must join the winding ends in two different ways, so both ends of all three windings, U1 to U2, V1 to V2 and W1 to W2, have to reach the starter."},
+  {"q": "Why is the starting torque one third and not 1 ÷ √3?", "a": "Torque varies with the square of the winding voltage. The voltage falls by √3, so torque falls by (√3) squared, which is 3."},
+  {"q": "Which contactors carry current while the motor runs?", "a": "KM1 and KM2. Each carries the winding current, rated current ÷ √3. KM3 is open in the run state."},
+  {"q": "What happens if the timer is set far too long?", "a": "The motor reaches its star running speed and stays there with only one third of its torque. If the load needs more, it slows, draws high current and the overload trips."},
+  {"q": "How would you reverse a star delta driven motor?", "a": "Swap two supply lines ahead of the starter, usually with a second interlocked main contactor, so the phase sequence and the field rotation reverse."},
+]} />
+
+For the motor theory behind these numbers, see [why induction motors draw high starting current](/electrical-engineering/induction-motor-working-principle/). For protecting the feeder, our [MCB vs MCCB vs ACB](/electrical-engineering/mcb-vs-mccb-vs-acb/) comparison and the [cable sizing](/electrical-engineering/cable-sizing/) guide cover the parts upstream of the starter.

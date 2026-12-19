@@ -1,0 +1,205 @@
+---
+title: "What Is Creep in Materials? Stages, Laws and Prevention"
+description: "Creep in materials explained: the 0.4 Tm rule, the three stages of the creep curve, Norton's law, a Larson-Miller life estimate and design fixes."
+pubDate: 2026-12-19
+reviewedDate: 2026-12-19
+discipline: materials-engineering
+subcategory: failure-analysis
+focusKeyword: "creep in materials"
+image: { src: /images/featured/what-is-creep-in-materials.webp, alt: "What Is Creep in Materials? Stages, Laws and Prevention: featured diagram" }
+format: fundamentals
+pillar: false
+math: true
+design: v2
+quickFacts:
+  - ["Creep matters above", "about 0.4 Tm"]
+  - ["Larson-Miller constant", "C about 20"]
+  - ["Diffusion creep", "n about 1 to 2"]
+tags: [creep, larson-miller, norton-law, failure-analysis, high-temperature]
+references:
+  - text: "University of Cambridge DoITPoMS, Teaching and Learning Package: Creep Deformation of Metals"
+    url: "https://www.doitpoms.ac.uk/tlplib/creep/printall.php"
+  - text: "TWI, FAQ: What is the Larson-Miller parameter?"
+    url: "https://www.twi-global.com/technical-knowledge/faqs/faq-what-is-the-larson-miller-parameter"
+  - text: "P. Lours, Larson-Miller parameters, SciMat, IMT Mines Albi, 2014"
+    url: "https://nte.mines-albi.fr/SciMat/en/co/SM6uc4-3.html"
+  - text: "F. R. Larson and J. Miller, A time-temperature relationship for rupture and creep stresses, Transactions of the ASME, vol. 74, pp. 765 to 775 (as cited in the Larson-Miller relation entry)"
+    url: "https://en.wikipedia.org/wiki/Larson%E2%80%93Miller_relation"
+  - text: "Melting points of the elements (data page), WebElements and CRC Handbook values"
+    url: "https://en.wikipedia.org/wiki/Melting_points_of_the_elements_(data_page)"
+---
+import Key from '../../../components/Key.astro';
+import Tabs from '../../../components/Tabs.astro';
+import More from '../../../components/More.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import Stats from '../../../components/v2/Stats.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Old lead pipes and roof sheets sag under nothing more than their own weight, while a steel bolt at room temperature can hold its load for a century. The difference is **creep in materials**: slow, permanent strain that keeps growing under a constant load, and that speeds up sharply once the metal is hot enough.
+
+Below, you'll check when temperature makes creep matter, read the three stages of a creep curve, see what Norton's law says about stress and grain size, and use a Larson-Miller estimate to turn a short lab test into a service life.
+
+<Featured src="/images/featured/what-is-creep-in-materials.webp" alt="Creep curve showing primary, secondary and tertiary creep stages up to rupture" />
+
+<Key title="Short answer" term="creep in materials" kind="noun, materials engineering" lead="Five points to remember">
+
+**Creep in materials** is slow, permanent deformation under constant stress that grows with time, becoming important in metals above about 0.4 of the absolute melting temperature.
+
+- Instant strain, then primary creep
+- Steady secondary creep rate
+- Tertiary creep to rupture
+- Rate rises with stress and temperature
+- Life estimated by Larson-Miller
+
+</Key>
+
+
+<ArticleVideo slug="what-is-creep-in-materials" title="How creep in materials works" uploadDate="2026-12-19" />
+
+## Creep in materials starts relative to the melting point
+
+Creep does not start at a fixed temperature like 300 °C. What matters is the **homologous temperature**, the working temperature divided by the melting temperature, both in kelvin. The Cambridge DoITPoMS notes put the line at about 0.4: above that homologous temperature, plastic deformation by creep can occur in practice.
+
+That single ratio explains why lead creeps on a roof while tungsten, melting at 3695 K, barely notices room temperature. The table uses WebElements melting points and room temperature as 293 K.
+
+| Metal | Tm (K) | T/Tm at 20 °C | 0.4 Tm (°C) |
+| --- | --- | --- | --- |
+| Lead | 600.61 | 0.49 | about minus 33 |
+| Aluminium | 933.47 | 0.31 | about 100 |
+| Nickel | 1728 | 0.17 | about 418 |
+| Iron | 1811 | 0.16 | about 451 |
+| Tungsten | 3695 | 0.08 | about 1205 |
+
+Lead is already above 0.4 Tm on a cool winter day, so it creeps all year. Aluminium reaches that threshold near boiling water, which is why aluminium alloys are not used for hot engine parts without care.
+
+Steel structures are safe from creep at room temperature, but iron crosses 0.4 Tm near 451 °C, a temperature hot steam plant reaches. In a jet engine, DoITPoMS quotes turbine entry gas near 1,500 °C and nickel superalloy blades near 1,000 °C carrying stresses of about 100 MPa, which is why blade creep is a design limit.
+
+## Reading a creep curve, stage by stage
+
+A creep test holds a specimen at constant load and constant temperature and records strain against time.
+
+<figure class="anim">
+<svg width="600" height="300" viewBox="0 0 600 300" fill="none" role="img" aria-label="Creep curve of strain against time at constant load and temperature: an instantaneous elastic strain, a primary stage where the creep rate falls, a straight secondary stage with a constant minimum creep rate, and a tertiary stage where the rate rises until rupture">
+<rect class="anim-blink" x="72" y="30" width="118" height="208" fill="#13a89e" fill-opacity="0.10" />
+<rect class="anim-blink anim-d2" x="190" y="30" width="230" height="208" fill="#7b8794" fill-opacity="0.10" />
+<rect class="anim-blink anim-d4" x="420" y="30" width="110" height="208" fill="#f5b800" fill-opacity="0.14" />
+<path d="M70 20V240H570" stroke="#0b2545" stroke-width="2" />
+<path d="M70 240V205" stroke="#13a89e" stroke-width="3" />
+<path d="M70 205C95 178 140 162 190 156L420 116C470 106 505 82 530 42" stroke="#13a89e" stroke-width="3" fill="none" />
+<path class="anim-flow-slow" d="M70 240V205C95 178 140 162 190 156L420 116C470 106 505 82 530 42" stroke="#fff" stroke-width="1.5" fill="none" />
+<path d="M522 34L538 50M538 34L522 50" stroke="#c0392b" stroke-width="3" />
+<circle class="anim-pulse" cx="530" cy="42" r="12" stroke="#c0392b" stroke-width="1.5" fill="none" />
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545">
+<text x="131" y="230" text-anchor="middle" font-weight="700">Primary</text>
+<text x="305" y="230" text-anchor="middle" font-weight="700">Secondary</text>
+<text x="475" y="230" text-anchor="middle" font-weight="700">Tertiary</text>
+<text x="78" y="196">Instant strain</text>
+<text x="285" y="104" text-anchor="middle">steady rate, slope = minimum creep rate</text>
+<text x="490" y="30" text-anchor="end" fill="#c0392b" font-weight="700">Rupture</text>
+<text x="320" y="262" text-anchor="middle">Time at constant load and temperature</text>
+</g>
+<text x="40" y="130" font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545" text-anchor="middle" transform="rotate(-90 40 130)">Strain</text>
+</svg>
+<figcaption>Typical creep curve at constant load and temperature: instant strain, then primary, secondary and tertiary creep until rupture.</figcaption>
+</figure>
+
+The curve starts with an **instantaneous strain** as the load goes on, mostly elastic. Three stages follow.
+
+<Tabs><div data-tab="Primary">
+
+The creep rate is high at first and then falls. DoITPoMS describes this stage as the material setting up a mechanistic balance between hardening and recovery.
+
+</div><div data-tab="Secondary">
+
+The rate settles to a constant value, the **minimum** or steady state creep rate. Hardening and recovery balance each other, so the curve is close to a straight line. This stage usually lasts longest and its slope is the main design number.
+
+</div><div data-tab="Tertiary">
+
+The rate accelerates until the specimen breaks. The balance breaks down, defects start to appear and failure follows rapidly. In a constant load test the true stress also climbs as the section shrinks.
+
+</div></Tabs>
+
+Two results come out of the test. The slope of the secondary stage is used when a part must not stretch too far, like a turbine blade with a tight tip clearance. The **rupture lifetime** is used when the concern is breaking, such as a pressure tube.
+
+## What Norton's law says about stress and grain size
+
+Steady state creep is usually fitted with a power law that has an Arrhenius temperature term, written this way in the DoITPoMS creep package.
+
+<FormulaCard title="Norton power law for steady state creep" legend={[["ε̇ₛ", "steady state creep rate, 1/s"], ["A", "material constant"], ["σ", "applied stress, MPa"], ["n", "stress exponent"], ["Q", "activation energy for creep, J/mol"], ["R", "gas constant, 8.314 J/(mol K)"], ["T", "absolute temperature, K"]]}>
+
+$$
+\dot{\varepsilon}_s = A\,\sigma^{n}\,\exp\!\left(-\frac{Q}{RT}\right)
+$$
+
+</FormulaCard>
+
+The stress exponent n points to the mechanism. DoITPoMS reads a high value, about 3 to 6, as a sign of **dislocation creep**, where dislocations climb past obstacles. A low value, about 1 to 2, points to **diffusion creep**, where atoms diffuse from boundaries under compression to boundaries under tension, so the rate is close to proportional to stress.
+
+<Stats items={[
+  ['Double the stress, n = 5', '32 times', 'faster creep (2⁵)'],
+  ['Double the stress, n = 1', '2 times', 'faster diffusion creep'],
+  ['n for dislocation creep', '3 to 6', 'per DoITPoMS'],
+]} />
+
+Diffusion creep comes in two kinds. In **Nabarro-Herring** creep atoms move through the grains, and it dominates at high temperature with large grains or single crystals. In **Coble** creep they move along grain boundaries, and it dominates at lower temperature with fine grains. Boundaries are fast diffusion paths, so fine grains, good for strength at room temperature, can speed up creep when hot.
+
+<More title="Why turbine blades end up as single crystals">
+
+Since grain boundaries speed up diffusion creep, DoITPoMS notes that elongating the grains parallel to the stress lowers the creep rate, and a single crystal does even better. That is the path gas turbine blade makers took for the hottest stage.
+
+</More>
+
+## Turning a 1,000 hour test into a service life
+
+Nobody can test a power plant pipe for 20 years before installing it. The Larson-Miller parameter trades time for temperature, so a short test at a higher temperature stands in for a long life at a lower one. F. R. Larson and J. Miller developed it at GE in the 1950s for turbine blade life.
+
+$$
+LMP = T\,(C + \log_{10} t_r)
+$$
+
+Here T is the absolute temperature, t_r is the rupture time in hours and C is a constant. TWI gives C as about 20 for carbon manganese and low alloy steels, with 30 sometimes used for 9Cr type steels. TWI and the original work use degrees Rankine; for a life estimate like the one below, kelvin gives the same answer, because only the ratio of the two absolute temperatures matters.
+
+<WorkedExample
+  title="Rupture life of a steel at 600 °C from a 650 °C test"
+  given="A creep-rupture test at 650 °C and a fixed stress ruptures the specimen after 1,000 h. The part will run at the same stress at 600 °C."
+  find="The expected rupture life at 600 °C."
+  assumptions="Same stress in test and service, Larson-Miller constant C = 20, temperatures converted with T(K) = T(°C) + 273.15."
+  steps={[
+    'Test temperature: T₁ = 650 + 273.15 = 923.15 K',
+    'LMP = 923.15 × (20 + log₁₀ 1000) = 923.15 × 23 = 21,232',
+    'Service temperature: T₂ = 600 + 273.15 = 873.15 K',
+    'log₁₀ t₂ = 21,232 ÷ 873.15 − 20 = 24.317 − 20 = 4.317',
+    't₂ = 10<sup>4.317</sup> ≈ 20,750 h',
+  ]}
+  answer="About 20,750 h, roughly 2.4 years of continuous running, from a 1,000 h test."
+  limitations="C varies between alloys, and Lours (Mines Albi) advises treating the parameter as approximate, best used qualitatively. Extrapolating far beyond the tested range can hide a change of creep mechanism."
+/>
+
+Dropping only 50 °C raised the life about twenty times. The same sensitivity is why overheating a boiler tube by a few tens of degrees can use up its creep life years early.
+
+<QA items={[
+  { q: 'Why is the secondary creep rate called the minimum creep rate?', a: 'Because the creep rate falls during primary creep, stays constant through the secondary stage and rises again in tertiary creep. The constant middle value is therefore the lowest rate on the curve, and it is the main number used in design for strain limits.' },
+  { q: 'Does lead creep at room temperature? Why?', a: 'Yes. Its melting point is about 600 K, so at 293 K it already works at about 0.49 Tm, above the 0.4 Tm level where creep becomes important in metals.' },
+  { q: 'If the stress exponent is 5, what happens to the creep rate when stress rises by 10 percent?', a: 'The rate scales with stress to the power n, so it rises by 1.1⁵, about 1.61 times, or roughly 61 percent.' },
+  { q: 'Why can fine grains be bad at high temperature?', a: 'Grain boundaries are fast diffusion paths. Coble creep runs along them and dominates with fine grains, so a fine grained alloy that is strong at room temperature can creep faster when hot.' },
+  { q: 'What does the Larson-Miller parameter combine?', a: 'Absolute temperature and rupture time, as T(C + log t). Tests with the same LMP at the same stress give the same rupture, so a short hot test can predict a long cooler life.' },
+]} />
+
+## Choosing materials and designs that resist creep
+
+Every fix below works on one of the terms in Norton's law: a higher melting point, a lower stress, fewer grain boundaries or a lower metal temperature.
+
+| Choice | Why it slows creep | Where you see it |
+| --- | --- | --- |
+| Metal with a high melting point | Lowers T/Tm at the same working temperature | Tungsten, nickel alloys |
+| A fine array of precipitates | Inhibits dislocation creep, as long as the precipitates do not dissolve when hot | Nickel superalloys |
+| Large grains, directional solidification or a single crystal | Removes boundaries that slide and cavitate | Gas turbine blades |
+| Internal cooling and thermal barrier coatings | Lowers the metal temperature itself | Turbine hot section |
+| Thicker sections or lower stress | Rate falls as σⁿ | Steam piping, pressure parts |
+
+For the static properties these choices trade against, read [mechanical properties of materials](/materials-engineering/mechanical-properties-of-materials/) and the [tensile test](/materials-engineering/tensile-test/).
+
+Creep often acts together with cyclic loading in hot parts, so compare it with [fatigue failure](/materials-engineering/fatigue-failure/). How [heat treatment of steel](/materials-engineering/heat-treatment-of-steel/) sets the microstructure and how a [factor of safety](/mechanical-engineering/factor-of-safety/) is chosen both feed into the final creep design.

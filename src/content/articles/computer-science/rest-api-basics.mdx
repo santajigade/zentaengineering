@@ -3,7 +3,7 @@ title: "REST API Basics: Methods, Status Codes and Design"
 description: "REST API basics explained: resources and URLs, HTTP methods, status codes, JSON, statelessness, versioning, pagination, security and design best practices."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-19
 discipline: computer-science
 subcategory: apis-backend
 focusKeyword: "REST API"
@@ -13,13 +13,6 @@ pillar: true
 math: false
 design: v2
 tags: [rest-api, http, backend, json, api-design]
-faq:
-  - q: "What is the difference between REST and HTTP?"
-    a: "HTTP is a protocol for sending requests and responses. REST is an architectural style, described by Roy Fielding in 2000, that sets constraints such as client-server separation, statelessness, cacheability and a uniform interface. Most REST APIs use HTTP, but using HTTP alone does not make an API RESTful."
-  - q: "Should I use PUT or PATCH to update a resource?"
-    a: "PUT replaces the whole resource with the representation sent and is idempotent. PATCH sends only the fields to change. Use PATCH for partial updates and PUT when the client sends the complete resource."
-  - q: "What is the difference between 401 and 403?"
-    a: "401 Unauthorized means the request lacks valid authentication, so the client should log in or send a valid token. 403 Forbidden means the server knows who the client is but that client is not allowed to perform the action."
 references:
   - text: "R. T. Fielding, Architectural Styles and the Design of Network-based Software Architectures, PhD dissertation, University of California, Irvine, 2000"
   - text: "RFC 9110, HTTP Semantics, IETF, 2022"
@@ -55,9 +48,9 @@ A **REST API** exposes an application's data as resources identified by URLs, su
 
 <ArticleVideo slug="rest-api-basics" title="How a REST API works" uploadDate="2026-12-07" />
 
-## REST API constraints
+## Six constraints from Fielding's 2000 dissertation
 
-Roy Fielding defined REST in his 2000 dissertation as a set of constraints:
+HTTP is a protocol for sending requests and responses. REST is an architectural style: Roy Fielding defined it in his 2000 dissertation as a set of constraints. Most REST APIs use HTTP, but using HTTP alone does not make an API RESTful.
 
 <Cards items={[
   { icon: '', title: '1. Client-server', text: 'User interface and data storage are separated, so each can evolve independently.' },
@@ -68,7 +61,7 @@ Roy Fielding defined REST in his 2000 dissertation as a set of constraints:
   { icon: '', title: '6. Code on demand (optional)', text: 'Servers may send executable code such as scripts.' },
 ]} />
 
-## Resources and URLs
+## Naming the orders resource
 
 Design URLs around **nouns** (resources), not verbs, and use plural collection names:
 
@@ -81,6 +74,8 @@ Design URLs around **nouns** (resources), not verbs, and use plural collection n
 | Update some fields | PATCH /orders/1001 |
 | Delete an order | DELETE /orders/1001 |
 | List items of an order | GET /orders/1001/items |
+
+PUT replaces the whole resource with the representation you send and is idempotent. PATCH sends only the fields to change, so use it for partial updates and PUT when the client sends the complete resource.
 
 Use query parameters for filtering, sorting and paging: GET /orders?status=shipped&sort=-date&page=2.
 
@@ -100,7 +95,7 @@ Use query parameters for filtering, sorting and paging: GET /orders?status=shipp
 <figcaption>A client works with resources through HTTP methods; the API returns JSON with status codes.</figcaption>
 </figure>
 
-## Representations: JSON
+## Creating order 1001 in JSON
 
 Most REST APIs exchange **JSON**. A request to create an order might send:
 
@@ -114,7 +109,7 @@ Most REST APIs exchange **JSON**. A request to create an order might send:
 
 and the server replies with 201 Created, a Location header pointing to /orders/1001 and the created order in the body. Use consistent naming (camelCase or snake_case, not both), ISO 8601 dates and explicit units.
 
-## Status codes to use
+## Reading the status code that comes back
 
 | Situation | Status code |
 | --- | --- |
@@ -132,6 +127,8 @@ and the server replies with 201 Created, a Location header pointing to /orders/1
 
 Return a consistent error body, for example a code, a human readable message and the field that failed, so clients can handle errors predictably.
 
+### When a timeout leaves the client guessing
+
 <Example>
 <dl>
 <dt>Given</dt><dd>A mobile app retries a request after a network timeout and is not sure whether the first attempt reached the server.</dd>
@@ -148,7 +145,7 @@ Return a consistent error body, for example a code, a human readable message and
 </dl>
 </Example>
 
-## Design best practices
+## Habits that keep a REST API usable for years
 
 <div class="v2-do">
 
@@ -162,7 +159,7 @@ Return a consistent error body, for example a code, a human readable message and
 
 </div>
 
-## Testing and documenting a REST API
+### Trying, testing and watching each endpoint
 
 During development, tools such as curl, Postman or the browser's developer console send requests and show the raw status, headers and body. An OpenAPI description lets teams generate interactive documentation, client libraries and contract tests from one source.
 
@@ -174,7 +171,7 @@ Rate limits, quotas and clear deprecation notices in responses help clients adap
 
 </More>
 
-## REST and the backend
+## Behind the API, and beyond REST
 
 Behind the API, a backend application validates requests, applies business rules and reads or writes a database whose tables should be well designed; see [database normalization](/computer-science/database-normalization/).
 
@@ -182,7 +179,7 @@ Clean code structure, such as the [SOLID principles](/computer-science/solid-pri
 
 Alternatives to REST include **GraphQL**, where clients specify exactly the fields they need in one query, and **gRPC**, which uses binary messages over HTTP/2 for fast service to service calls. REST remains the most common choice for public web APIs because it is simple, cache friendly and works with every HTTP tool.
 
-## REST API interview and viva questions
+### Five questions to check yourself
 
 <QA items={[
   {"q": "What does stateless mean in a REST API?", "a": "Each request carries all the information the server needs, and the server keeps no client session between requests. This makes scaling and caching simpler."},

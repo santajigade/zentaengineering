@@ -3,7 +3,7 @@ title: "Circuit Breaker Working Principle and Types"
 description: "Circuit breaker working principle explained: how a breaker detects faults and quenches the arc, the main types (MCB, MCCB, ACB, VCB, SF6) and key ratings."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-19
 discipline: electrical-engineering
 subcategory: switchgear
 focusKeyword: "circuit breaker working principle"
@@ -14,8 +14,6 @@ math: true
 design: v2
 tags: [circuit-breaker, switchgear, arc-quenching, mcb, breaking-capacity]
 faq:
-  - q: "What is the difference between a circuit breaker and a fuse?"
-    a: "Both interrupt fault current. A fuse melts and must be replaced after it operates, while a circuit breaker opens mechanically and can be reset or reclosed. Breakers can also be operated by protection relays and used as switches."
   - q: "What is the difference between an isolator and a circuit breaker?"
     a: "An isolator is an off-load device that provides a visible break for safe maintenance. A circuit breaker can make and break load and fault currents. Isolators must only be operated after the breaker has opened the circuit."
   - q: "Why is it harder to interrupt DC than AC?"
@@ -36,7 +34,7 @@ import ArticleVideo from '../../../components/ArticleVideo.astro';
 
 You have probably reset a tripped breaker at home without thinking about what happened inside it. The **circuit breaker working principle** explains it: the breaker carries normal current, and when a fault comes it separates its contacts and has to put out the arc that forms between them.
 
-In this article we will follow how a breaker interrupts current, then look at the main types, the key ratings and how to select breaking capacity. You will also see how breakers are graded for selectivity, how they compare with fuses and how they are maintained and tested.
+We will follow one fault through a breaker, millisecond by millisecond, then pick an interrupter type, check breaking capacity at a 1000 kVA transformer and see how breakers in series are graded so only the right one trips.
 
 <Featured src="/images/featured/circuit-breaker-working-principle.webp" alt="Circuit Breaker Working Principle and Types: featured diagram" />
 
@@ -44,20 +42,17 @@ In this article we will follow how a breaker interrupts current, then look at th
 
 The **circuit breaker working principle** is that a breaker carries normal current and automatically interrupts fault current.
 
-- Contacts separate on a trip
-- An arc forms between them
-- Arc stretched and cooled
-- Medium: air, vacuum or SF6
-- Arc goes out at current zero
+- A trip unit or relay releases the contacts
+- An arc forms as they separate
+- The arc is stretched and cooled in air, vacuum or SF6
+- It goes out at a current zero
 
 </Key>
 
 
 <ArticleVideo slug="circuit-breaker-working-principle" title="How a circuit breaker works" uploadDate="2026-12-09" />
 
-## What a circuit breaker does
-
-A circuit breaker has four duties:
+## Four jobs one breaker must do
 
 <Cards items={[
   { icon: '', title: 'Carry', text: 'Its rated current continuously without overheating.' },
@@ -66,7 +61,7 @@ A circuit breaker has four duties:
   { icon: '', title: 'Interrupt', text: 'Short-circuit current quickly enough to limit damage, when commanded by its own trip unit or by an external [protection relay](/electrical-engineering/overcurrent-relay/).' },
 ]} />
 
-## Circuit breaker working principle: how it interrupts current
+## Circuit breaker working principle: one fault, start to finish
 
 <figure class="anim">
 <svg width="600" height="270" viewBox="0 0 600 270" fill="none" role="img" aria-label="Circuit breaker interruption sequence: the trip unit detects the fault, the contacts part and an arc forms, the arc is stretched and cooled, and it goes out at a current zero; below, the AC current waveform continues as arc current after contact separation and stops at the next current zero">
@@ -90,21 +85,21 @@ A circuit breaker has four duties:
 <figcaption>How an AC circuit breaker interrupts current: after the contacts part, current flows on as an arc until the next current zero, where the recovered gap stops it.</figcaption>
 </figure>
 
-### 1. Detection and tripping
+### The trip unit notices the fault
 
-Low voltage breakers usually have a built-in trip unit. A **thermal** element (a bimetal strip) bends with sustained overload current and releases the latch after a delay. A **magnetic** element (a coil) responds almost instantly to high short-circuit currents. Electronic trip units do the same job using current sensors and a microprocessor.
+Low voltage breakers have a built-in trip unit. A **thermal** element (a bimetal strip) bends with sustained overload current and releases the latch after a delay. A **magnetic** element (a coil) responds almost instantly to high short-circuit currents. Electronic trip units do the same job using current sensors and a microprocessor.
 
-Medium and high voltage breakers are tripped by external **protection relays**, which measure current and voltage through instrument transformers and energise the breaker trip coil.
+Medium and high voltage breakers are tripped by external **protection relays**, which measure current and voltage through instrument transformers and energise the trip coil.
 
-### 2. Contact separation and the arc
+### Contacts part, but the current keeps going
 
-The trip mechanism releases stored energy, usually in springs, to drive the contacts apart. Current does not stop when the contacts part. The voltage across the small gap ionises the medium, and current continues to flow as an **arc**, a column of very hot conducting plasma.
+The mechanism releases stored energy, usually in springs, to drive the contacts apart. The voltage across the small gap ionises the medium, so current keeps flowing as an **arc**, a column of very hot conducting plasma.
 
-### 3. Arc extinction
+### The arc dies at a current zero
 
 In an AC circuit the current passes through zero twice in each cycle. At a current zero the arc briefly loses its energy supply.
 
-Interruption succeeds if the gap regains its insulating strength faster than the **transient recovery voltage** (TRV) rises across it. If it does not, the arc restrikes and the breaker tries again at the next current zero.
+Interruption succeeds if the gap regains insulating strength faster than the **transient recovery voltage** (TRV) rises across it. Otherwise the arc restrikes and the breaker tries again at the next zero.
 
 Breakers help the gap recover by:
 
@@ -112,9 +107,7 @@ Breakers help the gap recover by:
 - **Cooling** it with gas flow or by contact with cold surfaces.
 - **Removing** the ionised particles, which happens very quickly in a vacuum.
 
-## Types of circuit breaker
-
-### By voltage and construction
+## Air, vacuum or gas: where each breaker type fits
 
 | Type | Typical voltage range | Arc quenching | Typical use |
 | --- | --- | --- | --- |
@@ -125,7 +118,7 @@ Breakers help the gap recover by:
 | SF6 circuit breaker | Medium and high voltage, up to the highest transmission levels | Sulphur hexafluoride gas | HV substations, gas insulated switchgear |
 | Oil circuit breaker | Medium and high voltage | Mineral oil | Older installations, largely replaced |
 
-SF6 is an excellent insulating and arc quenching gas, but it is a very strong greenhouse gas. Manufacturers are therefore developing vacuum and alternative gas designs for higher voltages.
+SF6 insulates and quenches arcs very well, but it is a very strong greenhouse gas. Manufacturers are developing vacuum and alternative gas designs for higher voltages.
 
 ### MCB trip curves
 
@@ -137,7 +130,7 @@ IEC 60898-1 defines the instantaneous (magnetic) trip range of MCBs as a multipl
 | C | 5 to 10 × In | General commercial and small motor loads |
 | D | 10 to 20 × In | High inrush loads such as transformers and large motors |
 
-## Key ratings
+## Is 36 kA enough? Ratings at a 1000 kVA transformer
 
 <Cards items={[
   { icon: '', title: 'Rated voltage and current', text: 'The system voltage and continuous current the breaker is designed for.' },
@@ -146,7 +139,7 @@ IEC 60898-1 defines the instantaneous (magnetic) trip range of MCBs as a multipl
   { icon: '', title: 'Short-time withstand current Icw', text: 'The current it can carry for a stated time, which allows selective (time-graded) tripping.' },
 ]} />
 
-## Selecting breaking capacity
+### Matching breaking capacity to the fault
 
 The breaking capacity must be at least the **prospective short-circuit current** at the point of installation. Close to a distribution [transformer](/electrical-engineering/transformer-working-principle/), a simple estimate assumes an infinite source behind the transformer:
 
@@ -174,29 +167,17 @@ $$
 </dl>
 </Example>
 
-## Key formulas for circuit breaker working principle
+## Making sure only the nearest breaker trips
 
-<div class="v2-ftable">
+In a radial low voltage system, a main incomer, feeder breakers and final circuit breakers sit in series. For a fault on a final circuit, only the breaker closest to it should trip, so the rest of the installation stays in service. This is **selectivity**, or discrimination.
 
-| Quantity | Formula | Symbols and units |
-| --- | --- | --- |
-| Transformer full load current | IFL = S ÷ (√3 V) | S rating in VA, V secondary line voltage in V, IFL in A |
-| Prospective fault current (infinite source) | Isc ≈ IFL ÷ Zpu | Zpu = transformer impedance per unit (5 percent = 0.05) |
-| Breaking capacity check | Icu ≥ Isc | Icu ultimate breaking capacity, Isc prospective short-circuit current, both in A or kA |
+- **Current selectivity:** the downstream breaker trips at a lower current than the upstream one. Often only partial, because large faults can exceed both instantaneous settings.
+- **Time selectivity:** the upstream short-circuit trip is delayed, so that breaker must withstand the fault for that time (its Icw rating).
+- **Energy selectivity:** a current-limiting downstream breaker clears the fault so fast that the upstream one never sees enough energy to trip.
 
-</div>
+Manufacturers publish tables showing which of their breaker pairs are selective, and up to which fault current.
 
-## Selectivity between breakers
-
-In a radial low voltage system, breakers are installed in series: a main incomer, feeder breakers and final circuit breakers. For a fault on a final circuit, only the breaker closest to the fault should trip, so that the rest of the installation stays in service. This is called **selectivity** or discrimination.
-
-- **Current selectivity** relies on the downstream breaker tripping at a lower current than the upstream one. It is often only partial, because large fault currents can exceed both instantaneous settings.
-- **Time selectivity** delays the upstream breaker's short-circuit trip, which requires it to withstand the fault current for that time (its Icw rating).
-- **Energy selectivity** uses current-limiting downstream breakers that clear the fault so fast that the upstream breaker does not see enough energy to trip.
-
-Manufacturers publish selectivity tables that show which combinations of their breakers are selective, and up to which fault current.
-
-## Circuit breaker or fuse?
+### Circuit breaker or fuse?
 
 | Feature | Circuit breaker | Fuse |
 | --- | --- | --- |
@@ -206,25 +187,18 @@ Manufacturers publish selectivity tables that show which combinations of their b
 | Current limiting | Some designs | Excellent, very fast for high faults |
 | Cost for high breaking capacity | Higher | Lower |
 
-## Maintenance and testing
+### Keeping a breaker ready to trip
 
-Breakers are inspected and tested at intervals set by the manufacturer. Typical checks include contact resistance measurement, operating time tests, insulation resistance tests, trip unit testing by secondary or primary injection, and inspection of the operating mechanism and arc chutes. For vacuum interrupters, vacuum integrity is checked with a high voltage test.
+Breakers are inspected and tested at intervals set by the manufacturer. Typical checks: contact resistance, operating time, insulation resistance, trip unit testing by secondary or primary injection, and inspection of the mechanism and arc chutes. For vacuum interrupters, vacuum integrity is checked with a high voltage test.
 
-## Circuit breaker working principle interview and viva questions
+The cable each breaker protects is sized against its rating (see [cable sizing](/electrical-engineering/cable-sizing/)), and fault return paths are covered in [electrical earthing](/electrical-engineering/electrical-earthing/).
+
+## Five questions to check yourself
 
 <QA items={[
-  {"q": "Why does current keep flowing when the breaker contacts first separate?", "a": "The voltage across the small gap ionises the medium, so current continues as an arc of hot conducting plasma until it is extinguished."},
-  {"q": "Why is a current zero important for AC interruption?", "a": "At a current zero the arc briefly loses its energy supply, and interruption succeeds if the gap regains insulating strength faster than the transient recovery voltage rises."},
-  {"q": "How do the thermal and magnetic trip elements of an LV breaker differ?", "a": "The bimetal thermal element bends under sustained overload and trips after a delay, while the magnetic coil responds almost instantly to high short-circuit current."},
-  {"q": "What is the difference between B, C and D curve MCBs?", "a": "Their instantaneous trip ranges are 3 to 5, 5 to 10 and 10 to 20 times rated current, matching resistive, general and high inrush loads."},
-  {"q": "What is selectivity between breakers?", "a": "Only the breaker closest to a fault trips, so the rest of the installation stays in service; it is achieved by current, time or energy selectivity."},
+  {"q": "Why does current keep flowing when the contacts first separate?", "a": "The gap voltage ionises the medium, so current continues as an arc."},
+  {"q": "Why is a current zero important for AC interruption?", "a": "The arc briefly loses its energy supply; it stays out if the gap recovers faster than the TRV rises."},
+  {"q": "How do the thermal and magnetic trip elements of an LV breaker differ?", "a": "The bimetal bends under sustained overload and trips after a delay; the coil responds almost instantly to short-circuit current."},
+  {"q": "What is the difference between B, C and D curve MCBs?", "a": "Instantaneous trip at 3 to 5, 5 to 10 and 10 to 20 times In, for resistive, general and high inrush loads."},
+  {"q": "What is selectivity between breakers?", "a": "Only the breaker closest to a fault trips, using current, time or energy selectivity."},
 ]} />
-
-## Related reading
-
-<div class="v2-related">
-
-- [Cable Sizing: Current Rating and Voltage Drop Explained](/electrical-engineering/cable-sizing/)
-- [Electrical Earthing: Purpose, Types and Systems (TN, TT, IT)](/electrical-engineering/electrical-earthing/)
-
-</div>

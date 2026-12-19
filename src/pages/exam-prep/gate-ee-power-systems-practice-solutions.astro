@@ -1,0 +1,414 @@
+---
+import Content from '../../layouts/Content.astro';
+
+// Ten original GATE EE style power systems problems. Every number was checked in Python on 19 Dec 2026.
+// All machine, line and cost data are given inside each problem statement.
+const data = {
+  title: 'GATE EE Power Systems Practice Problems with Solutions',
+  description: 'Ten original GATE EE power systems problems on per unit, faults, symmetrical components, ABCD lines, stability and economic dispatch, fully worked.',
+  pubDate: new Date('2026-12-19'),
+  reviewedDate: new Date('2026-12-19'),
+  discipline: 'electrical-engineering',
+  author: 'santaji-gadepatil',
+  faq: [
+    { q: 'Are these questions taken from past GATE EE papers?', a: 'No. All ten were written for this page in the style of GATE Electrical Engineering MCQ and numerical answer questions. The official past papers and the syllabus are published on the website of the institute that organises GATE in a given year, linked at the end of this page.' },
+    { q: 'Why does the fault checker treat every impedance as a pure reactance?', a: 'GATE fault questions almost always give reactances only, because resistance is small next to reactance in generators, transformers and high voltage lines. Treating Z1, Z2 and Z0 as j times the value you type keeps the checker matched to the way these problems are set. For a network with large resistance, work by hand with complex numbers.' },
+  ],
+  references: [
+    { text: 'IIT Madras, GATE 2027 syllabus for Electrical Engineering (EE), Section 7: Power Systems', url: 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/EE_GATE2027_Syllabus.pdf' },
+    { text: 'IIT Guwahati, GATE 2026 Electrical Engineering (EE) question paper (official PDF)', url: 'https://gate2026.iitg.ac.in/doc/download/2026/QPs/EE.pdf' },
+    { text: 'MIT OpenCourseWare 6.061 Introduction to Electric Power Systems, Chapter 4 (per unit and symmetrical components)', url: 'https://www.ocw.mit.edu/courses/6-061-introduction-to-electric-power-systems-spring-2011/7603169f5d8514b769a46fa900b79a57_MIT6_061S11_ch4.pdf' },
+    { text: 'NPTEL, Power System Analysis, Chapter 2: Medium transmission line models and ABCD parameters', url: 'https://archive.nptel.ac.in/content/storage2/courses/108104051/chapter_2/2_5.html' },
+    { text: 'NPTEL, Power System Analysis, Chapter 9: Transient stability and the equal area criterion', url: 'https://archive.nptel.ac.in/content/storage2/courses/108104051/chapter_9/9_4.html' },
+    { text: 'NPTEL, Module 4 Lecture 8: Unsymmetrical faults with sequence networks', url: 'https://archive.nptel.ac.in/content/storage2/courses/108107028/module4/lecture8/lecture8.pdf' },
+    { text: 'SRM Institute of Science and Technology, Power System Operation and Control, Chapter 4: Economic dispatch', url: 'https://webstor.srmist.edu.in/web_assets/srm_mainsite/files/downloads/chapter4_power_system_operation.pdf' },
+  ],
+};
+const headings = [
+  { depth: 2, slug: 'plan', text: 'How the ten problems are spread' },
+  { depth: 2, slug: 'pu', text: 'Put everything in per unit before anything else' },
+  { depth: 3, slug: 'p1', text: 'Problem 1: a generator reactance on a new base' },
+  { depth: 3, slug: 'p2', text: 'Problem 2: line ohms on the wrong side of the transformer' },
+  { depth: 2, slug: 'fault', text: 'One fault on a 132 kV bus, worked four ways' },
+  { depth: 3, slug: 'p3', text: 'Problem 3: the three-phase fault' },
+  { depth: 3, slug: 'p4', text: 'Problem 4: a single line to ground fault at the same point' },
+  { depth: 3, slug: 'p5', text: 'Problem 5: line to line against three-phase' },
+  { depth: 2, slug: 'checker', text: 'Try your own numbers: fault current checker' },
+  { depth: 2, slug: 'line', text: 'A long line left open at the far end' },
+  { depth: 3, slug: 'p6', text: 'Problem 6: ABCD constants and the Ferranti rise' },
+  { depth: 2, slug: 'stability', text: 'Does the rotor stay in step after the fault?' },
+  { depth: 3, slug: 'p7', text: 'Problem 7: how fast the rotor angle starts to grow' },
+  { depth: 3, slug: 'p8', text: 'Problem 8: critical clearing angle and time' },
+  { depth: 2, slug: 'dispatch', text: 'Sharing 300 MW between two units' },
+  { depth: 3, slug: 'p9', text: 'Problem 9: equal incremental cost' },
+  { depth: 2, slug: 'loadflow', text: 'Load flow: a question that is pure counting' },
+  { depth: 3, slug: 'p10', text: 'Problem 10: size of the Newton Raphson Jacobian' },
+  { depth: 2, slug: 'formulae', text: 'Every result used, in one table' },
+];
+---
+<Content data={data} type="Exam Prep" headings={headings} crumbs={[['Exam Prep', '/exam-prep/'], ['GATE EE power systems practice']]} chips={[{ label: 'GATE EE', cls: 'chip-navy', href: '/exam-prep/#gate' }]}>
+  <p>Power systems is the GATE EE subject where a correct method still gives a wrong number. You convert ohms on the 11 kV side, or forget that a line to ground fault needs all three sequence networks, and the answer is off by a factor you can't spot in the hall.</p>
+  <p>Here are ten original problems, seven numerical answer type (NAT) and three multiple choice (MCQ). Most of them reuse one small system, so you see how per unit values carry into fault, line and stability work. Give each problem about three minutes, then open the working. Every solution has a quicker route and the slip that usually costs the mark.</p>
+
+  <div class="key key-sa"><b class="key-t" style="color:var(--ze-navy)">Short answer</b>
+    <p>Most GATE EE power systems numericals rest on six results: per unit base change, fault current as E over the Thevenin reactance, sequence networks in series for a line to ground fault, nominal pi ABCD constants, the swing equation with the equal area criterion, and equal incremental cost for economic dispatch.</p>
+  </div>
+
+  <h2 id="plan">How the ten problems are spread</h2>
+  <p>The syllabus for GATE 2027 EE lists per unit quantities, line models, symmetrical components, fault analysis, load flow, economic load dispatch and the swing equation with the equal area criterion under Power Systems. This set picks one or more problems from each. Tap a card to jump.</p>
+  <div class="gps-plan">
+    <a href="#p1"><b>1</b><span>Per unit base change</span><i>NAT</i></a>
+    <a href="#p2"><b>2</b><span>Ohms to per unit across a transformer</span><i>MCQ</i></a>
+    <a href="#p3"><b>3</b><span>Symmetrical fault current and MVA</span><i>NAT</i></a>
+    <a href="#p4"><b>4</b><span>Line to ground fault</span><i>NAT</i></a>
+    <a href="#p5"><b>5</b><span>Line to line fault ratio</span><i>MCQ</i></a>
+    <a href="#p6"><b>6</b><span>Nominal pi line, Ferranti effect</span><i>NAT</i></a>
+    <a href="#p7"><b>7</b><span>Swing equation</span><i>NAT</i></a>
+    <a href="#p8"><b>8</b><span>Equal area, clearing time</span><i>NAT</i></a>
+    <a href="#p9"><b>9</b><span>Economic dispatch</span><i>NAT</i></a>
+    <a href="#p10"><b>10</b><span>Load flow Jacobian</span><i>MCQ</i></a>
+  </div>
+
+  <h2 id="pu">Put everything in per unit before anything else</h2>
+  <p>Per unit turns a network full of transformers into one circuit with no turns ratios. Pick a common MVA base for the whole system and a voltage base for one zone. The voltage base in every other zone follows the transformer ratings. Base impedance in each zone is Z<sub>base</sub> = (kV<sub>base</sub>)²/MVA<sub>base</sub> ohms.</p>
+  <p>A per unit value given on equipment ratings has to be moved onto the system base: Z<sub>new</sub> = Z<sub>old</sub> × (MVA<sub>new</sub>/MVA<sub>old</sub>) × (kV<sub>old</sub>/kV<sub>new</sub>)².</p>
+
+  <h3 id="p1">Problem 1: a generator reactance on a new base</h3>
+  <article class="gps-q"><header><span>Question</span><em>NAT</em></header>
+    <p>A 25 MVA, 11 kV generator has a reactance of 0.2 per unit on its own rating. Find its reactance in per unit on a 100 MVA, 11 kV base, and its value in ohms.</p>
+  </article>
+  <details class="gps-sol"><summary>Open the working</summary>
+    <ol>
+      <li>Same voltage base, so only the MVA ratio changes: X = 0.2 × 100/25 = 0.8 pu.</li>
+      <li>Ohms from the old base: Z<sub>base</sub> = 11²/25 = 4.84 Ω, so X = 0.2 × 4.84 = 0.968 Ω.</li>
+      <li>Check from the new base: 11²/100 = 1.21 Ω, and 0.8 × 1.21 = 0.968 Ω. The ohms never change.</li>
+    </ol>
+    <p class="gps-ans">Answer: <strong>0.8 pu</strong> on 100 MVA, which is <strong>0.968 Ω</strong>.</p>
+    <div class="gps-tips"><p><b>Quick route:</b> A bigger MVA base makes per unit impedance bigger in direct proportion. 100 is four times 25, so 0.2 becomes 0.8.</p><p><b>Where marks go:</b> Dividing instead of multiplying gives 0.05 pu. If the new value went down when the base went up, you inverted the ratio.</p></div>
+  </details>
+
+  <h3 id="p2">Problem 2: line ohms on the wrong side of the transformer</h3>
+  <article class="gps-q"><header><span>Question</span><em>MCQ</em></header>
+    <p>The same generator feeds a 11/132 kV transformer and then a line of reactance 40 Ω per phase. On a 100 MVA base with 11 kV on the generator side, the line reactance in per unit is closest to:</p>
+    <ol class="gps-opts" type="A"><li>33.06 pu</li><li>0.23 pu</li><li>0.40 pu</li><li>2.30 pu</li></ol>
+  </article>
+  <details class="gps-sol"><summary>Open the working</summary>
+    <ol>
+      <li>The line sits on the 132 kV side, so its voltage base is 11 × 132/11 = 132 kV.</li>
+      <li>Z<sub>base</sub> = 132²/100 = 174.24 Ω.</li>
+      <li>X = 40/174.24 = 0.2296 pu.</li>
+    </ol>
+    <p class="gps-ans">Answer: <strong>Option B, 0.23 pu</strong>.</p>
+    <div class="gps-tips"><p><b>Quick route:</b> Ask which zone the element is in before you touch a formula. Each zone has one base voltage and one base impedance.</p><p><b>Where marks go:</b> Option A is 40 divided by the 11 kV base impedance of 1.21 Ω. A line reactance of 33 pu would make any fault current tiny, which is a good hint something went wrong.</p></div>
+  </details>
+
+  <h2 id="fault">One fault on a 132 kV bus, worked four ways</h2>
+  <p>Problems 3 to 5 share one system, drawn below. A 50 MVA, 11 kV generator with subtransient reactance 0.15 pu feeds a 50 MVA, 11/132 kV transformer of reactance 0.10 pu. Both are on a 50 MVA base, so no conversion is needed. A fault happens on the 132 kV bus with 1.0 pu voltage before the fault and no load current.</p>
+
+  <figure class="anim gps-fig">
+    <svg viewBox="0 0 760 410" role="img" aria-label="Single line diagram of a 50 MVA 11 kV generator with X double prime 0.15 pu feeding an 11 to 132 kV transformer with X 0.10 pu and a fault on the 132 kV bus, and below it the positive, negative and zero sequence networks connected in series for a single line to ground fault, carrying 1.667 pu" xmlns="http://www.w3.org/2000/svg" font-family="Open Sans, Arial, sans-serif">
+      <text x="380" y="22" font-size="15" font-weight="700" fill="#0b2545" text-anchor="middle">Single line diagram</text>
+      <line x1="108" y1="100" x2="208" y2="100" stroke="#0b2545" stroke-width="3"/>
+      <line x1="272" y1="100" x2="440" y2="100" stroke="#0b2545" stroke-width="3"/>
+      <line x1="440" y1="58" x2="440" y2="142" stroke="#0b2545" stroke-width="7"/>
+      <line x1="440" y1="100" x2="560" y2="100" stroke="#0b2545" stroke-width="3"/>
+      <path class="anim-flow" d="M108 100 H208 M272 100 H440 M440 100 H560" stroke="#60a5fa" stroke-width="3" fill="none"/>
+      <circle cx="80" cy="100" r="28" fill="#f0fdfa" stroke="#0f766e" stroke-width="3"/>
+      <text x="80" y="107" font-size="20" font-weight="800" fill="#0f766e" text-anchor="middle">G</text>
+      <circle cx="228" cy="100" r="22" fill="none" stroke="#0f766e" stroke-width="3"/>
+      <circle cx="252" cy="100" r="22" fill="none" stroke="#0f766e" stroke-width="3"/>
+      <text x="80" y="50" font-size="13" fill="#0b2545" text-anchor="middle">50 MVA, 11 kV</text>
+      <text x="80" y="155" font-size="13" fill="#0b2545" text-anchor="middle">X″ = 0.15 pu</text>
+      <text x="240" y="62" font-size="13" fill="#0b2545" text-anchor="middle">11/132 kV</text>
+      <text x="240" y="145" font-size="13" fill="#0b2545" text-anchor="middle">X = 0.10 pu</text>
+      <text x="440" y="48" font-size="13" fill="#0b2545" text-anchor="middle">132 kV bus</text>
+      <polyline class="anim-pulse" points="566,92 592,108 578,110 604,132" fill="none" stroke="#c2410c" stroke-width="4" stroke-linejoin="round"/>
+      <text x="620" y="106" font-size="14" font-weight="700" fill="#c2410c">Fault F</text>
+      <line x1="560" y1="100" x2="560" y2="140" stroke="#0b2545" stroke-width="3"/>
+      <line x1="545" y1="140" x2="575" y2="140" stroke="#0b2545" stroke-width="3"/>
+      <line x1="551" y1="147" x2="569" y2="147" stroke="#0b2545" stroke-width="3"/>
+      <line x1="557" y1="154" x2="563" y2="154" stroke="#0b2545" stroke-width="3"/>
+      <line x1="20" y1="180" x2="740" y2="180" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 6"/>
+      <text x="380" y="208" font-size="15" font-weight="700" fill="#0b2545" text-anchor="middle">Line to ground fault: sequence networks in series</text>
+      <path d="M80 271 V235 H680 V365 H80 V319" stroke="#0b2545" stroke-width="3" fill="none"/>
+      <path class="anim-flow" d="M80 271 V235 H680 V365 H80 V319" stroke="#60a5fa" stroke-width="3" fill="none"/>
+      <circle cx="80" cy="295" r="24" fill="#f0fdfa" stroke="#0f766e" stroke-width="3"/>
+      <text x="80" y="301" font-size="16" font-weight="800" fill="#0f766e" text-anchor="middle">E</text>
+      <text x="114" y="300" font-size="13" fill="#0b2545">E = 1.0 pu</text>
+      <rect x="160" y="218" width="120" height="34" rx="4" fill="#fff" stroke="#1d4ed8" stroke-width="2.5"/>
+      <text x="220" y="240" font-size="14" font-weight="700" fill="#1d4ed8" text-anchor="middle">Z1 = j0.25</text>
+      <rect x="320" y="218" width="120" height="34" rx="4" fill="#fff" stroke="#1d4ed8" stroke-width="2.5"/>
+      <text x="380" y="240" font-size="14" font-weight="700" fill="#1d4ed8" text-anchor="middle">Z2 = j0.25</text>
+      <rect x="480" y="218" width="120" height="34" rx="4" fill="#fff" stroke="#1d4ed8" stroke-width="2.5"/>
+      <text x="540" y="240" font-size="14" font-weight="700" fill="#1d4ed8" text-anchor="middle">Z0 = j0.10</text>
+      <text x="220" y="272" font-size="12" fill="#475569" text-anchor="middle">positive</text>
+      <text x="380" y="272" font-size="12" fill="#475569" text-anchor="middle">negative</text>
+      <text x="540" y="272" font-size="12" fill="#475569" text-anchor="middle">zero</text>
+      <text x="400" y="315" font-size="14" font-weight="700" fill="#c2410c" text-anchor="middle">Ia1 = Ia2 = Ia0 = 1/(j0.60) = 1.667 pu</text>
+      <text x="400" y="340" font-size="13" fill="#0b2545" text-anchor="middle">Fault current Ia = 3 × Ia0 = 5.0 pu</text>
+    </svg>
+    <figcaption>The system for Problems 3 to 5. For a line to ground fault the positive, negative and zero sequence networks carry the same current in series. Z0 here assumes a solidly earthed generator and transformer neutral, as stated in Problem 4.</figcaption>
+  </figure>
+
+  <h3 id="p3">Problem 3: the three-phase fault</h3>
+  <article class="gps-q"><header><span>Question</span><em>NAT</em></header>
+    <p>For the system above, a bolted three-phase fault occurs at F. Find the fault current in per unit, in amperes on the 132 kV side, and the fault level in MVA.</p>
+  </article>
+  <details class="gps-sol"><summary>Open the working</summary>
+    <ol>
+      <li>Only the positive sequence network matters for a balanced fault. Thevenin reactance X = 0.15 + 0.10 = 0.25 pu.</li>
+      <li>I<sub>f</sub> = 1.0/0.25 = 4.0 pu.</li>
+      <li>Base current at 132 kV: 50 × 10⁶/(√3 × 132 × 10³) = 218.69 A. So I<sub>f</sub> = 4 × 218.69 = 874.8 A.</li>
+      <li>Fault level = 50/0.25 = 200 MVA.</li>
+    </ol>
+    <p class="gps-ans">Answer: <strong>4.0 pu</strong>, about <strong>875 A</strong>, <strong>200 MVA</strong>.</p>
+    <div class="gps-tips"><p><b>Quick route:</b> Fault MVA = base MVA divided by the per unit Thevenin reactance, with prefault voltage 1.0 pu. No currents needed.</p><p><b>Where marks go:</b> Using the 11 kV base current of 2624 A gives 10.5 kA, which is the current on the generator side, not at F.</p></div>
+  </details>
+
+  <h3 id="p4">Problem 4: a single line to ground fault at the same point</h3>
+  <article class="gps-q"><header><span>Question</span><em>NAT</em></header>
+    <p>Now the fault at F is from phase a to ground. Take Z1 = Z2 = j0.25 pu and Z0 = j0.10 pu (solidly earthed neutrals). Find the fault current in per unit and in amperes, and say whether it is larger or smaller than the three-phase fault current.</p>
+  </article>
+  <details class="gps-sol"><summary>Open the working</summary>
+    <ol>
+      <li>For a line to ground fault, the three sequence networks connect in series: Ia1 = Ia2 = Ia0 = E/(Z1 + Z2 + Z0).</li>
+      <li>Ia1 = 1.0/(j0.25 + j0.25 + j0.10) = 1/j0.60, magnitude 1.667 pu.</li>
+      <li>Ia = Ia1 + Ia2 + Ia0 = 3 × 1.667 = 5.0 pu, so 5.0 × 218.69 = 1093.5 A.</li>
+      <li>5.0 pu is more than the 4.0 pu of Problem 3, because Z0 is smaller than Z1.</li>
+    </ol>
+    <p class="gps-ans">Answer: <strong>5.0 pu</strong>, about <strong>1093 A</strong>, larger than the three-phase fault.</p>
+    <div class="gps-tips"><p><b>Quick route:</b> Ia = 3E/(Z1 + Z2 + Z0). When Z1 = Z2 = Z, the ratio to the three-phase value is 3Z/(2Z + Z0). It exceeds 1 whenever Z0 is less than Z1.</p><p><b>Where marks go:</b> Stopping at Ia1 = 1.667 pu. The phase current is three times the sequence current.</p></div>
+  </details>
+
+  <h3 id="p5">Problem 5: line to line against three-phase</h3>
+  <article class="gps-q"><header><span>Question</span><em>MCQ</em></header>
+    <p>At a point where Z1 = Z2, the ratio of the line to line fault current to the three-phase fault current is:</p>
+    <ol class="gps-opts" type="A"><li>1.732</li><li>0.5</li><li>0.866</li><li>1.5</li></ol>
+  </article>
+  <details class="gps-sol"><summary>Open the working</summary>
+    <ol>
+      <li>Line to line between b and c: the positive and negative networks connect in parallel at the fault, so Ia1 = E/(Z1 + Z2) = E/(2Z1).</li>
+      <li>The phase b current has magnitude √3 × |Ia1| = √3E/(2Z1).</li>
+      <li>Three-phase: E/Z1. Ratio = √3/2 = 0.866.</li>
+      <li>For our bus: 0.866 × 4.0 = 3.46 pu, or 757.6 A.</li>
+    </ol>
+    <p class="gps-ans">Answer: <strong>Option C, 0.866</strong>.</p>
+    <div class="gps-tips"><p><b>Quick route:</b> No zero sequence and no ground, so Z0 cannot appear in the answer. Of the options, only 0.866 needs nothing but Z1 = Z2.</p><p><b>Where marks go:</b> Option A, 1.732, comes from forgetting the 2 in E/(Z1 + Z2).</p></div>
+  </details>
+
+  <h2 id="checker">Try your own numbers: fault current checker</h2>
+  <p>Enter the base, the bus voltage and the three sequence reactances at the fault. The checker gives all four shunt fault types. It loads with Problems 3 to 5. Faults are bolted (no fault impedance) and impedances are pure reactances.</p>
+  <div class="gps-tool">
+    <div class="gps-in">
+      <label>Base MVA <input id="gps-s" type="number" step="any" min="0" value="50" /></label>
+      <label>Bus kV (line) <input id="gps-kv" type="number" step="any" min="0" value="132" /></label>
+      <label>Prefault E, pu <input id="gps-e" type="number" step="any" min="0" value="1" /></label>
+      <label>X1, pu <input id="gps-x1" type="number" step="any" min="0" value="0.25" /></label>
+      <label>X2, pu <input id="gps-x2" type="number" step="any" min="0" value="0.25" /></label>
+      <label>X0, pu <input id="gps-x0" type="number" step="any" min="0" value="0.10" /></label>
+    </div>
+    <div class="gps-presets" role="group" aria-label="Load an example">
+      <button type="button" data-p="50,132,1,0.25,0.25,0.10">Problems 3 to 5</button>
+      <button type="button" data-p="100,11,1,0.2,0.2,0.05">Generator terminals</button>
+      <button type="button" data-p="100,33,1,0.3,0.3,1.2">High zero sequence</button>
+    </div>
+    <div id="gps-out" aria-live="polite"></div>
+  </div>
+
+  <h2 id="line">A long line left open at the far end</h2>
+  <p>A medium line is modelled as a nominal pi: the series impedance Z in the middle and half the shunt admittance Y/2 at each end. Its constants are A = D = 1 + YZ/2, B = Z and C = Y(1 + YZ/4), and they satisfy AD − BC = 1. With the far end open, Vs = A × Vr, so Vr = Vs/A. Because A comes out a little less than 1 for an overhead line, the receiving end voltage rises. That is the Ferranti effect.</p>
+
+  <h3 id="p6">Problem 6: ABCD constants and the Ferranti rise</h3>
+  <article class="gps-q"><header><span>Question</span><em>NAT</em></header>
+    <p>A 132 kV, 50 Hz line has total series impedance Z = 10 + j40 Ω per phase and total shunt admittance Y = j4 × 10⁻⁴ S per phase. Using the nominal pi model, find A. If the sending end is held at 132 kV with the receiving end open, find the receiving end voltage and the percentage rise.</p>
+  </article>
+  <details class="gps-sol"><summary>Open the working</summary>
+    <ol>
+      <li>YZ = j4 × 10⁻⁴ × (10 + j40) = −0.016 + j0.004.</li>
+      <li>A = 1 + YZ/2 = 1 − 0.008 + j0.002 = 0.992 + j0.002, magnitude 0.99200, angle 0.116°.</li>
+      <li>Vr = 132/0.99200 = 133.06 kV.</li>
+      <li>Rise = (133.06 − 132)/132 × 100 = 0.81 %.</li>
+      <li>Check: C = Y(1 + YZ/4) = −4 × 10⁻⁷ + j3.984 × 10⁻⁴ S, and AD − BC works out to 1.000.</li>
+    </ol>
+    <p class="gps-ans">Answer: <strong>A ≈ 0.992∠0.12°</strong>, <strong>Vr ≈ 133.1 kV</strong>, a rise of about <strong>0.81 %</strong>.</p>
+    <div class="gps-tips"><p><b>Quick route:</b> Only the product XB matters for the rise: |A| ≈ 1 − XB/2 = 1 − 40 × 4 × 10⁻⁴/2 = 0.992. Resistance barely moves the magnitude.</p><p><b>Where marks go:</b> Writing Vr = A × Vs gives 130.9 kV, a drop. On an open line the far end is always the higher voltage.</p></div>
+  </details>
+
+  <h2 id="stability">Does the rotor stay in step after the fault?</h2>
+  <p>During a fault the electrical output Pe of a generator falls while the turbine input Pm stays the same. The difference accelerates the rotor. In per unit the swing equation is (2H/ω<sub>s</sub>) d²δ/dt² = Pm − Pe, where H is the inertia constant in MJ/MVA and ω<sub>s</sub> = 2πf electrical rad/s.</p>
+  <p>The equal area criterion answers whether the rotor comes back. The kinetic energy gained while Pm is above Pe (the accelerating area) must be returned while Pe is above Pm after clearing (the decelerating area). The largest angle at which you can clear the fault and still balance the two is the critical clearing angle.</p>
+
+  <h3 id="p7">Problem 7: how fast the rotor angle starts to grow</h3>
+  <article class="gps-q"><header><span>Question</span><em>NAT</em></header>
+    <p>A 50 Hz generator with H = 5 MJ/MVA delivers 1.0 pu. A disturbance suddenly drops its electrical output to 0.8 pu while the mechanical input stays at 1.0 pu. Find the initial rotor acceleration in electrical degrees per second squared.</p>
+  </article>
+  <details class="gps-sol"><summary>Open the working</summary>
+    <ol>
+      <li>Accelerating power Pa = 1.0 − 0.8 = 0.2 pu.</li>
+      <li>d²δ/dt² = (ω<sub>s</sub>/2H) Pa = (πf/H) Pa = (π × 50/5) × 0.2 = 6.283 rad/s².</li>
+      <li>In degrees: 6.283 × 180/π = 360 electrical degrees per s².</li>
+    </ol>
+    <p class="gps-ans">Answer: <strong>360 elec. deg/s²</strong> (6.28 rad/s²).</p>
+    <div class="gps-tips"><p><b>Quick route:</b> In degrees, d²δ/dt² = (180f/H) Pa = 180 × 50/5 × 0.2 = 360. The π cancels.</p><p><b>Where marks go:</b> Dropping the 2 in 2H gives (ω<sub>s</sub>/H) Pa = 12.57 rad/s², or 720 degrees per s², twice the true value.</p></div>
+  </details>
+
+  <h3 id="p8">Problem 8: critical clearing angle and time</h3>
+  <article class="gps-q"><header><span>Question</span><em>NAT</em></header>
+    <p>A generator with H = 5 MJ/MVA at 50 Hz sends Pm = 1.0 pu over a network whose power angle curve is Pe = 2.0 sin δ. A three-phase fault at the generator end makes Pe zero. The fault is cleared with no change in the network, so after clearing Pe = 2.0 sin δ again. Find the critical clearing angle in degrees and the critical clearing time in seconds.</p>
+  </article>
+  <details class="gps-sol"><summary>Open the working</summary>
+    <ol>
+      <li>Initial angle: sin δ0 = 1.0/2.0, δ0 = 30° = 0.5236 rad. Maximum angle δmax = 180° − 30° = 150°.</li>
+      <li>With Pe zero during the fault and the same curve after, equal areas give cos δcr = (π − 2δ0) sin δ0 − cos δ0.</li>
+      <li>cos δcr = (3.1416 − 1.0472) × 0.5 − 0.8660 = 0.1812, so δcr = 79.56° = 1.3886 rad.</li>
+      <li>With Pe zero, the swing equation integrates to δ = δ0 + (πf Pm/2H) t². So t<sub>cr</sub> = √[2H(δcr − δ0)/(πf Pm)] = √[10 × 0.8650/157.08] = 0.2347 s.</li>
+    </ol>
+    <p class="gps-ans">Answer: <strong>δcr ≈ 79.6°</strong> and <strong>t<sub>cr</sub> ≈ 0.235 s</strong>.</p>
+    <div class="gps-tips"><p><b>Quick route:</b> The closed form for t<sub>cr</sub> only works because Pe is exactly zero during the fault, so the acceleration is constant. If the fault leaves some Pe, you need a step by step solution, and GATE will then ask for the angle only.</p><p><b>Where marks go:</b> Using degrees inside (π − 2δ0) or inside the time formula. Both need radians.</p></div>
+  </details>
+
+  <h2 id="dispatch">Sharing 300 MW between two units</h2>
+  <p>With line losses neglected, the cheapest split of a load between thermal units is the one where every unit runs at the same incremental cost dC/dP = λ, as long as no unit hits a limit. With a quadratic cost C = aP² + bP + c, the incremental cost is a straight line, 2aP + b, so λ comes from one linear equation.</p>
+
+  <h3 id="p9">Problem 9: equal incremental cost</h3>
+  <article class="gps-q"><header><span>Question</span><em>NAT</em></header>
+    <p>Two units supply a total load of 300 MW. Their fuel costs in rupees per hour are C1 = 0.01P1² + 8P1 + 400 and C2 = 0.015P2² + 7P2 + 300, with P in MW. Neglect losses and limits. Find λ and the output of each unit.</p>
+  </article>
+  <details class="gps-sol"><summary>Open the working</summary>
+    <ol>
+      <li>Incremental costs: dC1/dP1 = 0.02P1 + 8 and dC2/dP2 = 0.03P2 + 7.</li>
+      <li>Set both to λ: P1 = (λ − 8)/0.02 = 50λ − 400 and P2 = (λ − 7)/0.03 = 33.33λ − 233.33.</li>
+      <li>P1 + P2 = 300 gives 83.33λ = 933.33, so λ = 11.2 Rs/MWh.</li>
+      <li>P1 = 50 × 11.2 − 400 = 160 MW and P2 = 300 − 160 = 140 MW. Check: 0.03 × 140 + 7 = 11.2.</li>
+    </ol>
+    <p class="gps-ans">Answer: <strong>λ = 11.2 Rs/MWh</strong>, <strong>P1 = 160 MW</strong>, <strong>P2 = 140 MW</strong>.</p>
+    <div class="gps-tips"><p><b>Quick route:</b> λ = (P<sub>D</sub> + Σ b/2a)/(Σ 1/2a) = (300 + 400 + 233.33)/(50 + 33.33) = 11.2. The constant terms 400 and 300 never enter.</p><p><b>Where marks go:</b> Splitting 150 and 150 feels fair but costs more. The variable cost is 2810 Rs/h at 160 and 140, against 2812.5 Rs/h at 150 each.</p></div>
+  </details>
+
+  <h2 id="loadflow">Load flow: a question that is pure counting</h2>
+  <p>In a load flow, each bus has two of P, Q, |V| and δ fixed. The slack bus fixes |V| and δ, a PV (generator) bus fixes P and |V|, and a PQ (load) bus fixes P and Q. Newton Raphson in polar form solves for the unknown δ at every bus except the slack, and the unknown |V| at every PQ bus.</p>
+
+  <h3 id="p10">Problem 10: size of the Newton Raphson Jacobian</h3>
+  <article class="gps-q"><header><span>Question</span><em>MCQ</em></header>
+    <p>A 5 bus system has one slack bus, two PV buses and two PQ buses. The size of the Jacobian in a polar Newton Raphson load flow is:</p>
+    <ol class="gps-opts" type="A"><li>8 × 8</li><li>6 × 6</li><li>4 × 4</li><li>10 × 10</li></ol>
+  </article>
+  <details class="gps-sol"><summary>Open the working</summary>
+    <ol>
+      <li>Unknown angles: every bus but the slack, 5 − 1 = 4.</li>
+      <li>Unknown voltage magnitudes: PQ buses only, 2.</li>
+      <li>Unknowns = 4 + 2 = 6, and there is one mismatch equation for each, so the Jacobian is 6 × 6.</li>
+    </ol>
+    <p class="gps-ans">Answer: <strong>Option B, 6 × 6</strong>.</p>
+    <div class="gps-tips"><p><b>Quick route:</b> Size = 2(n − 1) − m, with n buses and m PV buses: 2 × 4 − 2 = 6.</p><p><b>Where marks go:</b> Option A, 8 × 8, treats the PV buses as PQ. Their |V| is already known, so their Q equations drop out.</p></div>
+  </details>
+
+  <h2 id="formulae">Every result used, in one table</h2>
+  <p>Each problem above uses one or two rows of this table. Cover the middle column and try to write it from memory.</p>
+  <div class="table-wrap"><table class="gps-sum">
+    <thead><tr><th>Topic</th><th>Result</th><th>Used in</th></tr></thead>
+    <tbody>
+      <tr><td>Base impedance</td><td>Z<sub>base</sub> = kV²/MVA</td><td>1, 2</td></tr>
+      <tr><td>Change of base</td><td>Z<sub>new</sub> = Z<sub>old</sub>(MVA<sub>new</sub>/MVA<sub>old</sub>)(kV<sub>old</sub>/kV<sub>new</sub>)²</td><td>1</td></tr>
+      <tr><td>Three-phase fault</td><td>I<sub>f</sub> = E/Z1, fault MVA = MVA<sub>base</sub>/Z1</td><td>3</td></tr>
+      <tr><td>Line to ground</td><td>Ia = 3E/(Z1 + Z2 + Z0)</td><td>4</td></tr>
+      <tr><td>Line to line</td><td>|Ib| = √3E/(Z1 + Z2)</td><td>5</td></tr>
+      <tr><td>Nominal pi</td><td>A = D = 1 + YZ/2, B = Z, C = Y(1 + YZ/4)</td><td>6</td></tr>
+      <tr><td>Open line</td><td>Vr = Vs/A</td><td>6</td></tr>
+      <tr><td>Swing equation</td><td>(2H/ω<sub>s</sub>) d²δ/dt² = Pm − Pe</td><td>7, 8</td></tr>
+      <tr><td>Critical clearing, Pe zero in fault</td><td>cos δcr = (π − 2δ0) sin δ0 − cos δ0</td><td>8</td></tr>
+      <tr><td>Economic dispatch</td><td>dC<sub>i</sub>/dP<sub>i</sub> = λ for every unit</td><td>9</td></tr>
+      <tr><td>NR Jacobian</td><td>2(n − 1) − m square</td><td>10</td></tr>
+    </tbody>
+  </table></div>
+  <p>For the background, read <a href="/electrical-engineering/generation-transmission-distribution/">how power is generated, transmitted and distributed</a>, <a href="/electrical-engineering/transmission-line-losses/">transmission line losses</a>, <a href="/electrical-engineering/circuit-breaker-working-principle/">how a circuit breaker clears a fault</a> and <a href="/electrical-engineering/overcurrent-relay/">overcurrent relays</a>. Machines come up in the same paper, and the <a href="/exam-prep/ese-electrical-machines-practice-solutions/">ESE electrical machines problems</a> are a good next set. Check the paper dates in the <a href="/exam-prep/engineering-exam-calendar-2027/">engineering exam calendar</a>. The official <a href="https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/EE_GATE2027_Syllabus.pdf" rel="noopener">GATE 2027 EE syllabus</a> is on the IIT Madras site, and the <a href="https://gate2026.iitg.ac.in/doc/download/2026/QPs/EE.pdf" rel="noopener">GATE 2026 EE question paper</a> is on the IIT Guwahati site.</p>
+
+  <script>
+    const v = (id: string) => parseFloat((document.getElementById(id) as HTMLInputElement).value);
+    const out = document.getElementById('gps-out')!;
+    type C = [number, number];
+    const add = (a: C, b: C): C => [a[0] + b[0], a[1] + b[1]];
+    const mul = (a: C, b: C): C => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+    const div = (a: C, b: C): C => { const d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; };
+    const mag = (a: C) => Math.hypot(a[0], a[1]);
+    const A: C = [-0.5, Math.sqrt(3) / 2], A2: C = [-0.5, -Math.sqrt(3) / 2];
+
+    function calc() {
+      const s = v('gps-s'), kv = v('gps-kv'), e = v('gps-e'), x1 = v('gps-x1'), x2 = v('gps-x2'), x0 = v('gps-x0');
+      if (![s, kv, e, x1, x2, x0].every((n) => Number.isFinite(n) && n > 0)) {
+        out.innerHTML = '<p class="gps-warn">Enter positive numbers in every box.</p>'; return;
+      }
+      const ib = (s * 1e6) / (Math.sqrt(3) * kv * 1e3) / 1000; // kA
+      const E: C = [e, 0], Z1: C = [0, x1], Z2: C = [0, x2], Z0: C = [0, x0];
+      const i3 = mag(div(E, Z1));
+      const slg = 3 * mag(div(E, add(add(Z1, Z2), Z0)));
+      const ll = Math.sqrt(3) * mag(div(E, add(Z1, Z2)));
+      const zp = div(mul(Z2, Z0), add(Z2, Z0));
+      const a1 = div(E, add(Z1, zp));
+      const a2 = mul([-1, 0], div(mul(a1, Z0), add(Z2, Z0)));
+      const a0 = mul([-1, 0], div(mul(a1, Z2), add(Z2, Z0)));
+      const ibph = mag(add(add(mul(A2, a1), mul(A, a2)), a0));
+      const inn = 3 * mag(a0);
+      const row = (n: string, pu: number, note = '') => `<tr><td>${n}${note}</td><td>${pu.toFixed(3)} pu</td><td>${(pu * ib).toFixed(3)} kA</td><td>${(pu / i3).toFixed(3)}</td></tr>`;
+      out.innerHTML = `<p class="gps-base">Base current at ${kv} kV: <b>${(ib * 1000).toFixed(1)} A</b>. Three-phase fault level: <b>${(s * e / x1).toFixed(1)} MVA</b>.</p>
+        <div class="table-wrap"><table class="gps-res"><thead><tr><th>Fault</th><th>Current</th><th>Current</th><th>× 3φ</th></tr></thead><tbody>
+        ${row('Three-phase', i3)}
+        ${row('Line to ground', slg, slg > i3 + 1e-9 ? ' <span class="gps-flag">above 3φ</span>' : '')}
+        ${row('Line to line', ll)}
+        ${row('Double line to ground (phase b)', ibph)}
+        </tbody></table></div><p class="gps-base">Double line to ground: current into earth 3Ia0 = <b>${inn.toFixed(3)} pu</b> (${(inn * ib).toFixed(3)} kA).</p>`;
+    }
+    ['gps-s', 'gps-kv', 'gps-e', 'gps-x1', 'gps-x2', 'gps-x0'].forEach((id) => document.getElementById(id)!.addEventListener('input', calc));
+    document.querySelectorAll('.gps-presets button').forEach((b) => b.addEventListener('click', () => {
+      const p = (b as HTMLElement).dataset.p!.split(',');
+      ['gps-s', 'gps-kv', 'gps-e', 'gps-x1', 'gps-x2', 'gps-x0'].forEach((id, i) => { (document.getElementById(id) as HTMLInputElement).value = p[i]; });
+      calc();
+    }));
+    calc();
+  </script>
+</Content>
+
+<style is:global>
+  .gps-fig svg { width: 100%; height: auto; max-width: 760px; display: block; margin: 0 auto; }
+  .gps-plan { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 12px 0 22px; }
+  .gps-plan a { display: grid; grid-template-columns: 34px 1fr; grid-template-rows: auto auto; gap: 2px 10px; align-items: center; text-decoration: none; border: 1px solid var(--ze-line); border-radius: 10px; padding: 10px; background: #fff; color: var(--ze-navy); }
+  .gps-plan a:hover { border-color: #1d4ed8; background: #eff6ff; }
+  .gps-plan b { grid-row: 1 / 3; width: 34px; height: 34px; border-radius: 50%; background: #1d4ed8; color: #fff; display: grid; place-items: center; font-size: 15px; }
+  .gps-plan span { font-size: 14px; font-weight: 600; line-height: 1.3; }
+  .gps-plan i { font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: .06em; color: #1d4ed8; }
+  .gps-q { border: 1px solid #bfdbfe; border-radius: 12px; overflow: hidden; margin: 12px 0 8px; background: #fff; }
+  .gps-q > header { display: flex; justify-content: space-between; align-items: center; background: #0b2545; color: #fff; padding: 7px 14px; font-weight: 700; font-size: 15px; }
+  .gps-q > header em { font-style: normal; font-size: 12px; letter-spacing: .06em; background: #fbbf24; color: #0b2545; border-radius: 4px; padding: 1px 8px; }
+  .gps-q > p { margin: 12px 14px; }
+  .gps-opts { margin: 0 14px 12px; padding-left: 1.6em; }
+  .gps-sol { margin: 0 0 28px; border: 1px dashed #94a3b8; border-radius: 10px; background: #f8fafc; }
+  .gps-sol > summary { cursor: pointer; font-weight: 700; color: #1d4ed8; padding: 9px 14px; }
+  .gps-sol > :not(summary) { margin-left: 14px; margin-right: 14px; }
+  .gps-sol ol { padding-left: 1.4em; margin-top: 4px; }
+  .gps-sol ol li { margin: 6px 0; }
+  .gps-ans { background: #ecfdf5; border-left: 4px solid #059669; border-radius: 0 8px 8px 0; padding: 8px 12px; }
+  .gps-tips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .gps-tips p { margin: 0; font-size: 15px; line-height: 1.5; background: #fff; border: 1px solid var(--ze-line); border-radius: 8px; padding: 8px 10px; }
+  .gps-tips p:first-child b { color: #1d4ed8; }
+  .gps-tips p:last-child b { color: #b91c1c; }
+  .gps-tool { border: 2px solid #1d4ed8; border-radius: 12px; padding: 16px; background: #fff; margin: 12px 0 24px; }
+  .gps-in { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 14px; }
+  .gps-in label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; color: var(--ze-navy); }
+  .gps-in input { font: inherit; font-size: 16px; padding: 7px 9px; border: 1px solid var(--ze-line); border-radius: 8px; width: 100%; box-sizing: border-box; }
+  .gps-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .gps-presets button { font: inherit; font-size: 14px; font-weight: 700; border: 1px solid #1d4ed8; color: #1d4ed8; background: #eff6ff; border-radius: 6px; padding: 6px 14px; cursor: pointer; }
+  .gps-presets button:hover { background: #dbeafe; }
+  .gps-base { font-size: 15px; margin: 6px 0 8px; }
+  .gps-res { width: 100%; margin: 0; }
+  .gps-res td, .gps-res th { font-size: 14px; padding: 5px 8px; }
+  .gps-res td:nth-child(n+2) { white-space: nowrap; text-align: right; }
+  .gps-res td:first-child { font-weight: 600; }
+  .gps-flag { display: inline-block; font-size: 11px; font-weight: 700; color: #b91c1c; border: 1px solid #fecaca; border-radius: 6px; padding: 0 5px; }
+  .gps-warn { color: #b91c1c; font-weight: 600; }
+  .gps-sum td:nth-child(2) { font-weight: 600; }
+  @media (max-width: 640px) {
+    .gps-in { grid-template-columns: 1fr 1fr; }
+    .gps-tips { grid-template-columns: 1fr; }
+    .gps-plan { grid-template-columns: 1fr 1fr; }
+  }
+</style>

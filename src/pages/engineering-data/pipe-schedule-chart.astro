@@ -1,0 +1,254 @@
+---
+import Content from '../../layouts/Content.astro';
+import rows from '../../data/engineering-data/pipe-b36-10m.json';
+
+// NPS 1/8 to 24, schedules 10, 40, STD, 80, XS, 160 and XXS. Metric OD and wall from ASME B36.10M-2004 as tabulated in the
+// fluids library (v1.3.1, fluids.piping). Every cell cross-checked against the Neutrium @neutrium/pipe 2.0.1 B36.10 table
+// (inch based, stored in metres): wall within 0.03 mm, OD within 0.45 mm (B36.10M rounds 24 in to 610 mm). STD, XS and XXS
+// also checked against AISC pipe shapes (steelpy 1.1.1), schedules 40 and 80 against ASTM D1785 IPS walls. 4 cells where the
+// sources disagree by 0.001 in are left out (12 in sch 80, 14 in sch 40, 18 in sch 80, 24 in sch 40). Read 19 Dec 2026.
+// Mass = 7850 kg/m3 x pi x (OD - t) x t; AISC weights agree within 0.3 %.
+const data = {
+  title: 'Pipe Schedule Chart: Steel Pipe Sizes and Wall Thickness',
+  description: 'ASME B36.10M steel pipe chart, NPS 1/8 to 24: OD, wall thickness, ID, flow area and mass per metre for schedules 10, 40, 80, 160, STD, XS and XXS.',
+  pubDate: new Date('2026-12-19'),
+  reviewedDate: new Date('2026-12-19'),
+  discipline: 'mechanical-engineering',
+  author: 'santaji-gadepatil',
+  faq: [
+    { q: 'Is schedule 40 always the same as STD?', a: 'No. They are the same wall from NPS 1/8 to 10. From NPS 12 upward STD stays at 9.53 mm (0.375 in) while schedule 40 keeps getting thicker, for example 10.31 mm at NPS 12 and 15.09 mm at NPS 20. Type 12 into the chart and pick All schedules to see both.' },
+    { q: 'Why are some sizes missing a schedule?', a: 'Not every schedule exists at every size. Schedule 160 starts at NPS 1/2 and XXS runs from NPS 1/2 to 12 in this chart. Four cells are left blank on purpose: 12 in schedule 80, 14 in schedule 40, 18 in schedule 80 and 24 in schedule 40, where our two sources differed by 0.001 in. Check those against your copy of the standard.' },
+    { q: 'Can I use this chart for stainless steel pipe?', a: 'Not directly. Stainless pipe follows ASME B36.19M with S schedules such as 10S, 40S and 80S, and some of those walls differ from B36.10M at the larger sizes. The outside diameters are the same, so the drawing and the method still apply, but take the walls from B36.19M.' },
+  ],
+  references: [
+    { text: 'ASME B36.10M-2004, Welded and Seamless Wrought Steel Pipe, as tabulated in the open source fluids library v1.3.1 (fluids.piping, C. Bell)', url: 'https://pypi.org/project/fluids/' },
+    { text: 'Neutrium, @neutrium/pipe 2.0.1, ASME/ANSI B36.10/19 steel pipe data (used to cross-check every cell)', url: 'https://www.npmjs.com/package/@neutrium/pipe' },
+    { text: 'AISC Steel Construction Manual pipe shapes (STD, XS, XXS dimensions and weights), as packaged in steelpy 1.1.1', url: 'https://pypi.org/project/steelpy/' },
+    { text: 'ASTM D1785, PVC Plastic Pipe, Schedules 40, 80 and 120 (IPS walls, used as a check on schedules 40 and 80), as tabulated in fluids v1.3.1', url: 'https://pypi.org/project/fluids/' },
+  ],
+};
+const headings = [
+  { depth: 2, slug: 'chart', text: 'Look up a size and schedule' },
+  { depth: 2, slug: 'od', text: 'Why a 4 inch pipe is 114.3 mm across' },
+  { depth: 2, slug: 'flow', text: 'Will 40 m³/h fit through a 3 inch line?' },
+  { depth: 2, slug: 'compare', text: 'One size, every schedule: velocity and weight' },
+  { depth: 2, slug: 'sources', text: 'How the numbers were built and checked' },
+];
+type Row = { nps: string; n: number; dn: number; s: string; odmm: number; odin: number; tmm: number; tin: number; idmm: number; amm2: number; kgm: number };
+const R = rows as Row[];
+const sizes = [...new Map(R.map((r) => [r.nps, r.dn])).entries()];
+---
+<Content data={data} type="Engineering Data" headings={headings} crumbs={[['Engineering Data', '/engineering-data/'], ['Pipe schedule chart']]} chips={[{ label: 'Mechanical data', cls: 'chip-navy', href: '/engineering-data/#mechanical' }]}>
+  <div class="key key-sa"><b class="key-t" style="color:var(--ze-navy)">Short answer</b>
+    <p>A pipe schedule sets the wall thickness of a steel pipe for a given nominal pipe size (NPS). Under ASME B36.10M the outside diameter of each NPS is fixed, so a heavier schedule makes the wall thicker on the inside and the bore smaller. NPS 4 is 114.3 mm OD in every schedule, with a 6.02 mm wall in schedule 40 and 8.56 mm in schedule 80.</p>
+  </div>
+
+  <p>You'll use this chart when you size a line, order pipe or check a drawing. It covers NPS 1/8 to 24 in seven wall designations: schedules 10, 40, 80 and 160, plus STD, XS and XXS. The bore, flow area and mass per metre are worked out from the listed OD and wall. Further down, a short worked example and a comparison tool show what changing the schedule does to velocity and weight.</p>
+
+  <h2 id="chart">Look up a size and schedule</h2>
+  <p>Search by NPS (for example 2 1/2) or by DN (for example 65). You can narrow the list to one schedule or to a size band, and switch between metric and inch units.</p>
+  <div class="psc-bar">
+    <label>NPS or DN <input id="psc-q" type="search" placeholder="for example 4 or DN 100" /></label>
+    <label>Schedule
+      <select id="psc-s"><option value="all">All schedules</option><option>10</option><option>40</option><option>STD</option><option>80</option><option>XS</option><option>160</option><option>XXS</option></select>
+    </label>
+    <label>Size band
+      <select id="psc-b"><option value="all">NPS 1/8 to 24</option><option value="0,1">1/8 to 1</option><option value="1.1,4">1 1/4 to 4</option><option value="4.1,12">5 to 12</option><option value="12.1,24">14 to 24</option></select>
+    </label>
+    <label>Units <select id="psc-u"><option value="si">Metric (mm, mm², kg/m)</option><option value="us">Inch (in, in², lb/ft)</option></select></label>
+  </div>
+  <p class="muted psc-small" id="psc-cap">149 rows, metric units</p>
+  <div class="table-wrap psc-wrap">
+    <table class="psc-table">
+      <thead id="psc-head"><tr><th>NPS</th><th>DN</th><th>Schedule</th><th>OD, mm</th><th>Wall, mm</th><th>ID, mm</th><th>Flow area, mm²</th><th>Mass, kg/m</th></tr></thead>
+      <tbody id="psc-body">
+        {R.map((r) => <tr><th scope="row">{r.nps}</th><td>{r.dn}</td><td class="psc-sch">{r.s}</td><td>{r.odmm}</td><td>{r.tmm.toFixed(2)}</td><td>{r.idmm.toFixed(2)}</td><td>{r.amm2.toFixed(1)}</td><td>{r.kgm.toFixed(2)}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted psc-small">OD and wall are the ASME B36.10M values. ID = OD − 2 × wall. Flow area = π × ID² ÷ 4. Mass is for plain end carbon steel pipe at 7850 kg/m³, so it leaves out coatings, threads and couplings. In inch mode, mass is shown in lb/ft (1 lb/ft = 1.488 kg/m).</p>
+
+  <h2 id="od">Why a 4 inch pipe is 114.3 mm across</h2>
+  <p>NPS is a size name, not a measurement. From NPS 1/8 to 12 the real outside diameter is bigger than the number: NPS 4 is 4.500 in (114.3 mm) and NPS 1/2 is 0.840 in (21.3 mm). From NPS 14 upward the OD equals the number, so NPS 14 is 14.000 in (355.6 mm).</p>
+  <p>The OD stays the same for every schedule because fittings, flanges and clamps all have to match it. That leaves only one way to add wall, which is inward. Look at the three NPS 4 sections on the right of the drawing.</p>
+  <figure class="psc-fig">
+    <svg viewBox="0 0 760 350" role="img" aria-label="Cross section of an NPS 4 schedule 40 steel pipe drawn to scale with outside diameter 114.3 mm, inside diameter 102.26 mm and wall 6.02 mm, beside three NPS 4 sections in STD, XS and XXS that share the 114.3 mm outside diameter while the bore shrinks to 102.26, 97.18 and 80.06 mm" xmlns="http://www.w3.org/2000/svg">
+      <rect width="760" height="350" fill="#fff" />
+      <defs>
+        <marker id="psc-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0b2545" /></marker>
+      </defs>
+      <!-- left: NPS 4 sch 40 at 2 px per mm, centre (160,178) -->
+      <circle cx="160" cy="178" r="114.3" fill="#94a3b8" stroke="#0b2545" stroke-width="2" />
+      <circle cx="160" cy="178" r="102.26" fill="#e0f2fe" stroke="#0b2545" stroke-width="2" />
+      <line x1="57.74" y1="178" x2="262.26" y2="178" stroke="#0b2545" stroke-width="1.5" marker-start="url(#psc-a)" marker-end="url(#psc-a)" />
+      <text x="160" y="168" text-anchor="middle" font-family="Open Sans Variable, Arial, sans-serif" font-size="15" font-weight="700" fill="#0b2545">ID 102.26 mm</text>
+      <text x="160" y="200" text-anchor="middle" font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#334155">bore, the flow area</text>
+      <!-- OD dimension -->
+      <g stroke="#0b2545" stroke-width="1"><line x1="45.7" y1="182" x2="45.7" y2="312" /><line x1="274.3" y1="182" x2="274.3" y2="312" /></g>
+      <line x1="45.7" y1="304" x2="274.3" y2="304" stroke="#0b2545" stroke-width="1.5" marker-start="url(#psc-a)" marker-end="url(#psc-a)" />
+      <text x="160" y="330" text-anchor="middle" font-family="Open Sans Variable, Arial, sans-serif" font-size="15" font-weight="700" fill="#0b2545">OD 114.3 mm (NPS 4, schedule 40)</text>
+      <!-- wall callout -->
+      <line x1="160" y1="69.7" x2="208" y2="34" stroke="#b45309" stroke-width="1.5" />
+      <circle cx="160" cy="69.7" r="3" fill="#b45309" />
+      <text x="212" y="32" font-family="Open Sans Variable, Arial, sans-serif" font-size="15" font-weight="700" fill="#b45309">wall t = 6.02 mm</text>
+      <!-- right: three NPS 4 sections at 1 px per mm -->
+      <g stroke="#0b2545" stroke-width="1.5">
+        <circle cx="420" cy="150" r="57.15" fill="#94a3b8" /><circle cx="420" cy="150" r="51.13" fill="#e0f2fe" />
+        <circle cx="550" cy="150" r="57.15" fill="#94a3b8" /><circle cx="550" cy="150" r="48.59" fill="#e0f2fe" />
+        <circle cx="680" cy="150" r="57.15" fill="#94a3b8" /><circle cx="680" cy="150" r="40.03" fill="#e0f2fe" />
+      </g>
+      <g stroke="#94a3b8" stroke-width="1" stroke-dasharray="5 4"><line x1="350" y1="92.85" x2="745" y2="92.85" /><line x1="350" y1="207.15" x2="745" y2="207.15" /></g>
+      <text x="350" y="84" font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#334155">same OD, 114.3 mm</text>
+      <g font-family="Open Sans Variable, Arial, sans-serif" text-anchor="middle" fill="#0b2545">
+        <text x="420" y="234" font-size="15" font-weight="700">STD</text><text x="550" y="234" font-size="15" font-weight="700">XS</text><text x="680" y="234" font-size="15" font-weight="700">XXS</text>
+        <text x="420" y="254" font-size="13">t 6.02 mm</text><text x="550" y="254" font-size="13">t 8.56 mm</text><text x="680" y="254" font-size="13">t 17.12 mm</text>
+        <text x="420" y="272" font-size="13">ID 102.26 mm</text><text x="550" y="272" font-size="13">ID 97.18 mm</text><text x="680" y="272" font-size="13">ID 80.06 mm</text>
+      </g>
+      <text x="550" y="304" text-anchor="middle" font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#334155">Right group drawn at half the scale of the left section</text>
+      <text x="550" y="324" text-anchor="middle" font-family="Open Sans Variable, Arial, sans-serif" font-size="13" font-weight="700" fill="#b45309">Extra wall goes inward, so the bore shrinks</text>
+    </svg>
+    <figcaption>NPS 4 drawn to scale. Going from STD to XXS takes the bore from 102.26 mm to 80.06 mm, which cuts the flow area from 8213 mm² to 5034 mm², about 39 % less.</figcaption>
+  </figure>
+  <div class="psc-cards">
+    <div><b>Schedule 40 and STD</b><span>Identical from NPS 1/8 to 10. From NPS 12 STD stays at 9.53 mm while schedule 40 grows.</span></div>
+    <div><b>Schedule 80 and XS</b><span>Identical from NPS 1/8 to 8. From NPS 10 XS stays at 12.70 mm while schedule 80 grows.</span></div>
+    <div><b>Same schedule, different sizes</b><span>Schedule 40 is 1.73 mm thick at NPS 1/8 and 15.09 mm at NPS 20. A schedule is not one wall thickness.</span></div>
+  </div>
+
+  <h2 id="flow">Will 40 m³/h fit through a 3 inch line?</h2>
+  <div class="example"><div class="label">Worked example</div>
+    <dl>
+      <dt>Given</dt><dd>Water at 40 m³/h through carbon steel pipe. For this example we take a project piping specification that limits the velocity to 2.5 m/s.</dd>
+      <dt>Find</dt><dd>Whether NPS 2 1/2 or NPS 3 passes in STD wall, and what happens if the line is upgraded to XS.</dd>
+      <dt>Assumptions</dt><dd>Full pipe, mean velocity v = Q ÷ A, bore taken from the chart (new pipe, no corrosion or scale).</dd>
+      <dt>Solution</dt><dd>Flow: Q = 40 ÷ 3600 = 0.01111 m³/s.<br />
+        NPS 2 1/2 STD: ID 62.68 mm, A = 3085.7 mm² = 0.0030857 m². v = 0.01111 ÷ 0.0030857 = 3.60 m/s. Fails.<br />
+        NPS 3 STD: ID 77.92 mm, A = 4768.6 mm². v = 0.01111 ÷ 0.0047686 = 2.33 m/s. Passes.<br />
+        NPS 3 XS: ID 73.66 mm, A = 4261.4 mm². v = 0.01111 ÷ 0.0042614 = 2.61 m/s. Fails.<br />
+        Mass: NPS 3 STD is 11.29 kg/m and NPS 3 XS is 15.27 kg/m.</dd>
+      <dt>Answer</dt><dd>NPS 3 STD carries 40 m³/h at 2.33 m/s and meets the limit. Upgrading the same size to XS for extra corrosion allowance pushes the velocity to 2.61 m/s and adds 3.98 kg to every metre, so the line would have to go up to NPS 4 (1.35 m/s in STD).</dd>
+      <dt>Limitations</dt><dd>The 2.5 m/s limit is an example value; use the one in your own specification. This checks velocity only. Pressure drop, pressure rating and wall thickness for the design pressure are separate calculations.</dd>
+    </dl>
+  </div>
+  <p>Velocity is the starting point for pressure drop. The <a href="/mechanical-engineering/reynolds-number/">Reynolds number</a> article uses the same bore to tell laminar from turbulent flow, and <a href="/mechanical-engineering/bernoulli-equation/">Bernoulli's equation</a> links velocity to pressure. For a pump on this line, the free <a href="/resources/free-tools/pump-sizing-npsh-calculator/">pump sizing and NPSH calculator</a> takes the pipe bore as an input.</p>
+
+  <h2 id="compare">One size, every schedule: velocity and weight</h2>
+  <p>Pick a size and enter your flow. The tool lists every schedule the chart holds for that size, so you can see what each step up in wall costs in velocity and in steel. It opens on the worked example above.</p>
+  <div class="psc-tool">
+    <div class="psc-bar">
+      <label>Size <select id="pc-n">{sizes.map(([n, dn]) => <option value={n} selected={n === '3'}>NPS {n} (DN {dn})</option>)}</select></label>
+      <label>Flow <input id="pc-q" type="number" step="any" min="0" value="40" inputmode="decimal" /></label>
+      <label>Flow unit <select id="pc-u"><option value="m3h">m³/h</option><option value="ls">L/s</option><option value="gpm">US gpm</option></select></label>
+      <label>Velocity limit, m/s <input id="pc-v" type="number" step="any" min="0" value="2.5" inputmode="decimal" /></label>
+    </div>
+    <div id="pc-out" class="psc-out" aria-live="polite"></div>
+  </div>
+
+  <h2 id="sources">How the numbers were built and checked</h2>
+  <div class="psc-notes">
+    <details class="zmore" open><summary>Two independent tables for every cell</summary><div class="zmore-b">
+      <p>The metric OD and wall values come from the ASME B36.10M-2004 tables in the fluids library. We compared each one with a second, inch based table from Neutrium. A cell is kept only when the walls agree within 0.03 mm and the ODs within 0.45 mm. That OD tolerance covers the standard's own metric rounding at the big sizes, such as 610 mm for NPS 24, which is 609.6 mm exactly.</p>
+      <p>STD, XS and XXS were also checked against the AISC pipe shapes. Schedules 40 and 80 were also checked against the ASTM D1785 walls, which use the same iron pipe size dimensions. Four cells failed by 0.001 in and are left out: NPS 12 schedule 80, NPS 14 schedule 40, NPS 18 schedule 80 and NPS 24 schedule 40.</p>
+    </div></details>
+    <details class="zmore"><summary>Mass per metre, compared with AISC weights</summary><div class="zmore-b">
+      <p>We worked out the mass as m = ρ × π × (OD − t) × t with ρ = 7850 kg/m³, which gives m = 0.02466 × (OD − t) × t in kg/m with OD and t in mm. Here is how it compares with the AISC listed weights, converted from lb/ft:</p>
+      <div class="table-wrap"><table class="psc-mini">
+        <thead><tr><th>Pipe</th><th>This chart, kg/m</th><th>AISC, lb/ft</th><th>AISC, kg/m</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">NPS 2 STD</th><td>5.44</td><td>3.66</td><td>5.45</td></tr>
+          <tr><th scope="row">NPS 4 STD</th><td>16.08</td><td>10.8</td><td>16.07</td></tr>
+          <tr><th scope="row">NPS 6 XS</th><td>42.56</td><td>28.6</td><td>42.56</td></tr>
+          <tr><th scope="row">NPS 8 STD</th><td>42.55</td><td>28.6</td><td>42.56</td></tr>
+          <tr><th scope="row">NPS 12 XXS</th><td>186.92</td><td>126.0</td><td>187.51</td></tr>
+          <tr><th scope="row">NPS 24 XS</th><td>187.08</td><td>126.0</td><td>187.51</td></tr>
+        </tbody>
+      </table></div>
+      <p>All six agree within 0.3 %. The larger gaps are at NPS 12 and 24, where the metric OD is a rounded value.</p>
+    </div></details>
+    <details class="zmore"><summary>What this chart does not tell you</summary><div class="zmore-b">
+      <p>Real pipe is made to tolerances, and the wall can be thinner than nominal. This chart doesn't give pressure ratings or the minimum wall a design code needs. Those come from the piping code for your service and from the pipe material specification.</p>
+    </div></details>
+  </div>
+  <p>Other reference tables, including the <a href="/engineering-data/metric-bolt-size-chart/">metric bolt size chart</a> for flange bolting, are on the <a href="/engineering-data/">Engineering Data hub</a>.</p>
+
+  <script type="application/json" id="psc-data" set:html={JSON.stringify(rows)}></script>
+</Content>
+
+<style is:global>
+  .psc-bar { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0; }
+  .psc-bar label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; flex: 1 1 160px; min-width: 0; }
+  .psc-bar input, .psc-bar select { font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid var(--ze-line); border-radius: 8px; background: #fff; min-width: 0; max-width: 100%; }
+  .psc-small { font-size: 14px; }
+  .psc-wrap { max-height: 620px; overflow: auto; }
+  .psc-table, .psc-mini, .psc-cmp { font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .psc-table thead th { position: sticky; top: 0; background: #e0f2fe; z-index: 1; }
+  .psc-table td, .psc-table th, .psc-cmp td, .psc-cmp th, .psc-mini td, .psc-mini th { text-align: right; padding: 6px 10px; }
+  .psc-table th[scope="row"], .psc-cmp th[scope="row"], .psc-mini th[scope="row"] { text-align: left; }
+  .psc-table td.psc-sch { text-align: center; font-weight: 700; color: var(--ze-navy); }
+  .psc-table tr.psc-first th, .psc-table tr.psc-first td { border-top: 2px solid #94a3b8; }
+  .psc-fig { overflow-x: auto; }
+  @media (max-width: 640px) { .psc-fig svg { min-width: 620px; } }
+  .psc-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 14px 0; }
+  .psc-cards div { border: 1px solid var(--ze-line); border-left: 4px solid #0369a1; border-radius: 10px; padding: 10px 12px; background: #fff; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+  .psc-cards b { color: var(--ze-navy); font-size: 15px; }
+  .psc-tool { border: 1px solid var(--ze-line); border-top: 4px solid #0369a1; border-radius: 10px; padding: 12px 16px; background: #f0f9ff; margin: 12px 0; }
+  .psc-out { border-top: 1px solid var(--ze-line); padding-top: 10px; font-size: 15px; overflow-x: auto; }
+  .psc-out p { margin: 4px 0; }
+  .psc-out .psc-ok { color: #047857; font-weight: 700; }
+  .psc-out .psc-bad { color: #b91c1c; font-weight: 700; }
+  .psc-cmp { width: 100%; border-collapse: collapse; margin-top: 6px; }
+  .psc-cmp thead th { background: #e0f2fe; }
+  .psc-cmp tbody tr:nth-child(even) { background: #f8fafc; }
+</style>
+
+<script>
+  type Row = { nps: string; n: number; dn: number; s: string; odmm: number; odin: number; tmm: number; tin: number; idmm: number; amm2: number; kgm: number };
+  const R: Row[] = JSON.parse(document.getElementById('psc-data')!.textContent!);
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const LBFT = 1.488164; // kg/m per lb/ft
+  const norm = (s: string) => s.trim().toLowerCase().replace(/^(nps|dn)\s*/, '').replace(/\s*(in|inch|")$/, '').replace(/\s+/g, ' ');
+
+  // chart
+  const q = $<HTMLInputElement>('psc-q'), ss = $<HTMLSelectElement>('psc-s'), bb = $<HTMLSelectElement>('psc-b'), uu = $<HTMLSelectElement>('psc-u');
+  const chart = () => {
+    const us = uu.value === 'us', raw = q.value.trim(), k = norm(raw), isDn = /^dn/i.test(raw);
+    let list = R;
+    if (ss.value !== 'all') list = list.filter((r) => r.s === ss.value);
+    if (bb.value !== 'all') { const [a, b] = bb.value.split(',').map(Number); list = list.filter((r) => r.n >= a && r.n <= b); }
+    if (k) list = list.filter((r) => (isDn ? String(r.dn) === k : r.nps === k || String(r.dn) === k));
+    $('psc-head').innerHTML = us
+      ? '<tr><th>NPS</th><th>DN</th><th>Schedule</th><th>OD, in</th><th>Wall, in</th><th>ID, in</th><th>Flow area, in²</th><th>Mass, lb/ft</th></tr>'
+      : '<tr><th>NPS</th><th>DN</th><th>Schedule</th><th>OD, mm</th><th>Wall, mm</th><th>ID, mm</th><th>Flow area, mm²</th><th>Mass, kg/m</th></tr>';
+    let prev = '';
+    $('psc-body').innerHTML = list.map((r) => {
+      const first = r.nps !== prev ? ' class="psc-first"' : ''; prev = r.nps;
+      if (us) {
+        const id = r.odin - 2 * r.tin;
+        return `<tr${first}><th scope="row">${r.nps}</th><td>${r.dn}</td><td class="psc-sch">${r.s}</td><td>${r.odin.toFixed(3)}</td><td>${r.tin.toFixed(3)}</td><td>${id.toFixed(3)}</td><td>${(Math.PI / 4 * id * id).toFixed(3)}</td><td>${(r.kgm / LBFT).toFixed(2)}</td></tr>`;
+      }
+      return `<tr${first}><th scope="row">${r.nps}</th><td>${r.dn}</td><td class="psc-sch">${r.s}</td><td>${r.odmm}</td><td>${r.tmm.toFixed(2)}</td><td>${r.idmm.toFixed(2)}</td><td>${r.amm2.toFixed(1)}</td><td>${r.kgm.toFixed(2)}</td></tr>`;
+    }).join('') || '<tr><td colspan="8" style="text-align:left">No rows match. Try another size, schedule or band, for example 2 1/2, 3/4 or DN 150.</td></tr>';
+    $('psc-cap').textContent = `${list.length} rows, ${us ? 'inch' : 'metric'} units` + (k ? `, matching "${raw}"` : '');
+  };
+  q.addEventListener('input', chart);
+  [ss, bb, uu].forEach((e) => e.addEventListener('change', chart));
+
+  // compare tool
+  const pn = $<HTMLSelectElement>('pc-n'), pq = $<HTMLInputElement>('pc-q'), pu = $<HTMLSelectElement>('pc-u'), pv = $<HTMLInputElement>('pc-v');
+  const cmp = () => {
+    const v = parseFloat(pq.value), lim = parseFloat(pv.value), out = $('pc-out');
+    if (!(v > 0) || !(lim > 0)) { out.innerHTML = '<p class="psc-bad">Enter a flow and a velocity limit above 0.</p>'; return; }
+    const Q = pu.value === 'm3h' ? v / 3600 : pu.value === 'ls' ? v / 1000 : v * 0.003785411784 / 60; // m3/s
+    const list = R.filter((r) => r.nps === pn.value);
+    const body = list.map((r) => {
+      const vel = Q / (r.amm2 * 1e-6), ok = vel <= lim;
+      return `<tr><th scope="row">${r.s}</th><td>${r.tmm.toFixed(2)}</td><td>${r.idmm.toFixed(2)}</td><td>${r.amm2.toFixed(1)}</td><td class="${ok ? 'psc-ok' : 'psc-bad'}">${vel.toFixed(2)} ${ok ? 'pass' : 'over'}</td><td>${r.kgm.toFixed(2)}</td></tr>`;
+    }).join('');
+    out.innerHTML = `<p>Flow ${Q.toFixed(5)} m³/s through NPS ${pn.value}, OD ${list[0].odmm} mm, limit ${lim} m/s</p>
+      <table class="psc-cmp"><thead><tr><th>Schedule</th><th>Wall, mm</th><th>ID, mm</th><th>Area, mm²</th><th>Velocity, m/s</th><th>Mass, kg/m</th></tr></thead><tbody>${body}</tbody></table>`;
+  };
+  [pn, pu].forEach((e) => e.addEventListener('change', cmp));
+  [pq, pv].forEach((e) => e.addEventListener('input', cmp));
+
+  chart(); cmp();
+</script>

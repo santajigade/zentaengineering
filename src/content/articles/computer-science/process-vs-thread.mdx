@@ -3,7 +3,7 @@ title: "Process vs Thread in Operating Systems"
 description: "Process vs thread explained: what each owns, memory sharing, context switching, creation cost, isolation, concurrency problems and when to use each."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-19
 discipline: computer-science
 subcategory: operating-systems
 focusKeyword: "process vs thread"
@@ -13,13 +13,6 @@ pillar: true
 math: false
 design: v2
 tags: [process, thread, operating-systems, concurrency, context-switch]
-faq:
-  - q: "Can two threads run at exactly the same time?"
-    a: "Yes, on a multi-core processor threads of the same process can run truly in parallel on different cores. On a single core they take turns through time slicing, which gives the appearance of simultaneous execution, called concurrency."
-  - q: "Why does one crashing thread often kill the whole program?"
-    a: "Threads share the same address space. A thread that corrupts memory or triggers an unhandled fault such as a segmentation fault affects the whole process, and the operating system usually terminates the process with all its threads. Separate processes are isolated from each other."
-  - q: "What is a race condition?"
-    a: "A bug where the result depends on the unpredictable order in which threads access shared data. For example, two threads incrementing the same counter can both read the old value and both write back the same new value, losing an update. Locks, atomic operations and careful design prevent it."
 references:
   - text: "A. Silberschatz, P. B. Galvin and G. Gagne, Operating System Concepts, 10th ed., Wiley"
   - text: "A. S. Tanenbaum and H. Bos, Modern Operating Systems, 4th ed., Pearson"
@@ -53,9 +46,9 @@ In **process vs thread**, a process is a running program with its own private ad
 
 <ArticleVideo slug="process-vs-thread" title="How processes and threads work" uploadDate="2026-12-06" />
 
-## What is a process?
+## What the kernel hands a new process
 
-A process is an instance of a program in execution. The operating system gives each process:
+A process is an instance of a program in execution. The operating system gives each one:
 
 - A **private virtual address space** containing its code (text), global data, heap for dynamic allocation and stack.
 - **Resources:** open files, network sockets, handles, security credentials.
@@ -64,7 +57,7 @@ A process is an instance of a program in execution. The operating system gives e
 
 Because address spaces are separate, one process cannot normally read or write another's memory. They communicate through **inter-process communication (IPC)**: pipes, sockets, message queues, shared memory segments or signals.
 
-## What is a thread?
+## What a thread keeps for itself
 
 A thread is the unit the CPU scheduler actually runs. Every process has at least one thread. Additional threads share the process's code, data, heap and open files, but each thread has its own:
 
@@ -91,29 +84,29 @@ A thread is the unit the CPU scheduler actually runs. Every process has at least
 <figcaption>Threads share the process's code, data, heap and files; each has its own registers, program counter and stack. The highlight shows threads taking turns on a CPU.</figcaption>
 </figure>
 
-## Process vs thread: key differences
+## Process vs thread on memory, cost and safety
 
 | Feature | Process | Thread |
 | --- | --- | --- |
 | Memory | Own private address space | Shares the process's address space |
-| Isolation | Strong; a crash usually affects only that process | Weak; a fault can bring down the whole process |
+| Isolation | Strong; a crash usually affects only that process | Weak; a fault such as a segmentation fault usually makes the OS end the whole process, all threads included |
 | Creation cost | Higher (new address space, page tables, resources) | Lower |
 | Context switch | Slower; may change memory mappings and flush translation caches | Faster within the same process |
 | Communication | IPC through the kernel or shared memory setup | Directly through shared variables |
 | Synchronisation needs | Less, since data is separate | More: locks, semaphores, atomics |
 | Example | Each browser tab process, each server worker process | Download, rendering and UI threads in one app |
 
-## Process states and scheduling
+## Taking turns on the CPU
 
-A process or thread moves between states during its life.
+A process or thread moves between states during its life. It is **new** while being created, **ready** when it can run but is waiting for a CPU, **running** when on a core, **waiting** (blocked) while it waits for I/O or an event, and **terminated** when finished.
 
-It is **new** while being created, **ready** when it can run but is waiting for a CPU, **running** when on a core, **waiting** (blocked) while it waits for I/O or an event, and **terminated** when finished.
+On a single core, threads take turns through time slicing, which looks simultaneous and is called concurrency. On a multi-core processor, threads of one process can run truly in parallel on different cores.
 
 The scheduler picks which ready thread runs next, using policies such as round robin time slices and priorities, so that interactive programs stay responsive while background work still makes progress. Ready queues are classic examples of linked data structures inside the kernel.
 
 On Linux, threads and processes are both created with the clone system call, differing only in which resources are shared, which shows how closely related the two ideas are.
 
-## Context switching
+### What a context switch costs
 
 To share the CPU, the operating system saves the state of the running thread and restores another, a **context switch**.
 
@@ -121,18 +114,18 @@ Switching between threads of the same process only swaps registers, stack pointe
 
 That is why thread switches are generally cheaper, although both cost much more than ordinary instructions.
 
-## Concurrency problems with threads
+## Two threads, one counter, lost updates
 
-Shared memory is fast but dangerous:
+Shared memory is fast, but it brings its own bugs:
 
 <Cards items={[
-  { icon: '', title: 'Race conditions', text: 'Results depend on timing of unsynchronised access to shared data.' },
+  { icon: '', title: 'Race conditions', text: 'Results depend on the order in which threads touch shared data, as in the counter below.' },
   { icon: '', title: 'Deadlock', text: 'Two threads each hold a lock the other needs and wait forever.' },
   { icon: '', title: 'Starvation', text: 'A thread never gets the resource it needs.' },
   { icon: '', title: 'Visibility issues', text: "Without proper synchronisation, one thread may not see another's writes promptly." },
 ]} />
 
-Tools to manage them include **mutexes (locks)**, **semaphores**, **condition variables**, **atomic operations** and designs that avoid sharing, such as message passing and immutable data.
+You manage them with **mutexes (locks)**, **semaphores**, **condition variables**, **atomic operations** and designs that avoid sharing, such as message passing and immutable data.
 
 <Example>
 <dl>
@@ -150,7 +143,7 @@ Tools to manage them include **mutexes (locks)**, **semaphores**, **condition va
 </dl>
 </Example>
 
-## When to use processes or threads
+## Picking processes, threads or both
 
 <Tabs><div data-tab="Use processes">
 
@@ -176,7 +169,7 @@ Which approach performs best depends on the hardware, discussed in [Von Neumann 
 
 Small embedded systems based on a [microcontroller](/electronics-engineering/microcontroller-vs-microprocessor/) often have no processes at all and use a real-time operating system with lightweight tasks instead.
 
-## Process vs thread interview and viva questions
+### Five questions an examiner may ask
 
 <QA items={[
   {"q": "What is the main difference between a process and a thread?", "a": "A process has its own private address space and resources, while a thread runs inside a process and shares its code, data, heap and open files. Each thread keeps its own stack, registers and program counter."},
