@@ -1,0 +1,209 @@
+---
+title: "Norton's Theorem: Steps and Solved Example"
+description: "Norton's theorem in four steps: find the Norton current and resistance, solve a 24 V circuit, sweep three loads and handle dependent and AC sources."
+pubDate: 2026-12-20
+reviewedDate: 2026-12-20
+discipline: electrical-engineering
+subcategory: circuit-fundamentals
+focusKeyword: "norton's theorem"
+image: { src: /images/featured/what-is-nortons-theorem.webp, alt: "Norton's Theorem: Steps and Solved Example: featured diagram" }
+format: fundamentals
+pillar: false
+design: v2
+math: true
+quickFacts:
+  - ["Equivalent", "Current source in parallel with a resistor"]
+  - ["Norton current", "Short circuit current at the terminals"]
+  - ["Norton resistance", "Same as the Thevenin resistance"]
+  - ["Published", "1926, Norton and Mayer"]
+tags: [nortons-theorem, norton-equivalent, circuit-analysis, network-theorems, thevenins-theorem]
+references:
+  - text: "Wikipedia, Norton's theorem"
+    url: "https://en.wikipedia.org/wiki/Norton%27s_theorem"
+  - text: "All About Circuits, Lessons in Electric Circuits Vol. I, Chapter 10: Norton's Theorem"
+    url: "https://www.allaboutcircuits.com/textbook/direct-current/chpt-10/nortons-theorem/"
+  - text: "ROHM TechWeb, Norton's Theorem: Equivalent Circuit Analysis"
+    url: "https://techweb.rohm.com/product/circuit-design/electric-circuit-design/25531/"
+  - text: "E. Kim, Thevenin's and Norton's Equivalent Circuit Tutorial, ECE 3040, Georgia Institute of Technology"
+    url: "https://alan.ece.gatech.edu/ECE3040/Lectures/CircuitReview.pdf"
+---
+import Key from '../../../components/Key.astro';
+import Steps from '../../../components/Steps.astro';
+import More from '../../../components/More.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Suppose you have to find the current in a load resistor for five different load values. Solving the whole network five times is slow. **Norton's theorem** lets you solve the network once, shrink it to a current source and one resistor, and then treat every load as a simple parallel circuit.
+
+We will go through the four steps, reduce a 24 V circuit to its Norton equivalent, try three loads on it, and then look at what changes when the circuit contains dependent sources or capacitors.
+
+<Featured src="/images/featured/what-is-nortons-theorem.webp" alt="A 24 V resistor network and its Norton equivalent current source with parallel resistor" />
+
+<Key title="Short answer" term="norton's theorem" kind="noun, circuit analysis" lead="What to remember">
+
+Norton's theorem states that any linear network, seen from two terminals, behaves like a current source in parallel with a single resistor.
+
+- I_N: current with the terminals shorted
+- R_N: resistance with sources turned off
+- R_N equals the Thevenin resistance
+- Works for AC with impedances
+
+</Key>
+
+
+<ArticleVideo slug="what-is-nortons-theorem" title="How Norton's theorem works" uploadDate="2026-12-20" />
+
+## What Norton's theorem lets you throw away
+
+Everything behind the two terminals goes. The batteries, the current sources and every resistor are replaced by just two parts: a current source I_N and a resistor R_N connected across it. The load then sees exactly the voltage and current it saw before.
+
+The theorem only holds for linear circuits, which is the limit All About Circuits puts on it. Resistors, ideal sources and linear dependent sources are fine; diodes and other nonlinear parts are not.
+
+<More title="Who found it, and why two names">
+
+Edward Lawry Norton of Bell Labs and Hans Ferdinand Mayer of Siemens and Halske derived the result independently in 1926. That is why some texts call it the Mayer Norton theorem. Norton's version appeared in an internal Bell Labs technical report.
+
+</More>
+
+## Finding I_N and R_N in four moves
+
+<Steps>
+
+1. **Remove the load.** Mark the two terminals, A and B, where it was connected.
+2. **Short A and B and find the current.** That short circuit current is I_N. Use Ohm's law, Kirchhoff's laws or node analysis on what remains.
+3. **Turn the independent sources off.** Replace each voltage source with a short and each current source with an open.
+4. **Find the resistance between A and B.** That is R_N. Then draw I_N in parallel with R_N and put the load back.
+
+</Steps>
+
+Step 3 trips people up. A voltage source set to zero volts is a plain wire, and a current source set to zero amps is a break in the wire. One of the lecture notes we checked prints this the other way round, so trust the reasoning rather than a memorised line.
+
+## A 24 V divider reduced to 2.67 A and 6 Ω
+
+<figure class="anim">
+<svg width="720" height="380" viewBox="0 0 720 380" fill="none" role="img" aria-label="Left: original circuit with a 24 V source, 6 ohm series resistor R1, 12 ohm shunt resistor R2 and 2 ohm series resistor R3 leading to terminals A and B, which are shorted to measure the Norton current. Right: Norton equivalent with a 2.67 A current source in parallel with a 6 ohm resistor feeding load RL at terminals A and B">
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="14" font-weight="700" fill="#0b2545" text-anchor="middle">
+<text x="190" y="36">Original circuit, terminals shorted</text>
+<text x="555" y="36">Norton equivalent</text>
+</g>
+<line x1="385" y1="55" x2="385" y2="340" stroke="#5b7085" stroke-width="1.5" stroke-dasharray="4 4" />
+<g stroke="#0b2545" stroke-width="2.5">
+<polyline points="60,178 60,90 100,90" /><line x1="160" y1="90" x2="240" y2="90" /><line x1="300" y1="90" x2="340" y2="90" />
+<line x1="200" y1="90" x2="200" y2="165" /><line x1="200" y1="225" x2="200" y2="300" />
+<polyline points="60,222 60,300 340,300" />
+<polyline points="460,173 460,90 640,90 640,165" /><line x1="540" y1="90" x2="540" y2="165" />
+<polyline points="460,217 460,300 640,300 640,225" /><line x1="540" y1="225" x2="540" y2="300" />
+</g>
+<line x1="340" y1="94" x2="340" y2="296" stroke="#c0392b" stroke-width="2.5" />
+<g stroke="#7fd3ff" stroke-width="2" stroke-dasharray="6 8">
+<polyline class="anim-flow" points="60,176 60,90 98,90" /><polyline class="anim-flow" points="162,90 238,90" /><polyline class="anim-flow" points="302,90 340,90 340,300 60,300 60,224" />
+<polyline class="anim-flow" points="460,171 460,90 640,90 640,163" /><polyline class="anim-flow" points="640,227 640,300 460,300 460,219" />
+</g>
+<g fill="#ffffff" stroke="#0b2545" stroke-width="2">
+<circle cx="60" cy="200" r="22" />
+<rect x="100" y="80" width="60" height="20" rx="3" /><rect x="240" y="80" width="60" height="20" rx="3" /><rect x="190" y="165" width="20" height="60" rx="3" />
+<circle cx="460" cy="195" r="22" />
+<rect x="530" y="165" width="20" height="60" rx="3" /><rect x="630" y="165" width="20" height="60" rx="3" fill="#fff3d6" />
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="16" font-weight="700" fill="#0b2545" text-anchor="middle">
+<text x="60" y="194">+</text><text x="60" y="214">−</text>
+</g>
+<line x1="460" y1="208" x2="460" y2="184" stroke="#0b2545" stroke-width="2.5" /><polygon points="460,178 454,188 466,188" fill="#0b2545" />
+<g fill="#ffffff" stroke="#0b2545" stroke-width="2"><circle cx="340" cy="90" r="5" /><circle cx="340" cy="300" r="5" /><circle cx="600" cy="90" r="5" /><circle cx="600" cy="300" r="5" /></g>
+<circle cx="200" cy="90" r="4" fill="#0b2545" /><circle cx="200" cy="300" r="4" fill="#0b2545" /><circle cx="540" cy="90" r="4" fill="#0b2545" /><circle cx="540" cy="300" r="4" fill="#0b2545" />
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" font-weight="600" fill="#0b2545">
+<text x="130" y="72" text-anchor="middle">R1 = 6 Ω</text>
+<text x="270" y="72" text-anchor="middle">R3 = 2 Ω</text>
+<text x="218" y="200">R2 = 12 Ω</text>
+<text x="92" y="205">24 V</text>
+<text x="352" y="84">A</text><text x="352" y="318">B</text>
+<text x="350" y="200" fill="#c0392b">I_N</text>
+<text x="486" y="190">I_N</text><text x="486" y="208">2.67 A</text>
+<text x="556" y="190">R_N</text><text x="556" y="208">6 Ω</text>
+<text x="656" y="200">RL</text>
+<text x="590" y="80">A</text><text x="590" y="320">B</text>
+</g>
+<text x="190" y="345" font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#5b7085" text-anchor="middle">Short circuit current through A to B = I_N</text>
+<text x="555" y="345" font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#5b7085" text-anchor="middle">Any load RL now sees the same V and I</text>
+</svg>
+<figcaption>Left: the network with A and B shorted, so the current in the short is the Norton current. Right: the Norton equivalent, 2.67 A in parallel with 6 Ω, with the load put back across A and B.</figcaption>
+</figure>
+
+The circuit is a 24 V source feeding R1 = 6 Ω, then R2 = 12 Ω across the line, then R3 = 2 Ω in series to terminal A. Terminal B is the return line.
+
+<WorkedExample
+  title="Norton equivalent of the 24 V network"
+  given="V = 24 V, R1 = 6 Ω in series, R2 = 12 Ω in shunt, R3 = 2 Ω in series to terminal A, B on the return line"
+  find="Norton current I_N and Norton resistance R_N seen from A and B"
+  assumptions="Ideal source with no internal resistance, linear resistors, DC"
+  steps={[
+    'Short A to B. R3 now sits in parallel with R2: 12 × 2 ÷ (12 + 2) = 1.714 Ω',
+    'Total resistance seen by the source = 6 + 1.714 = 7.714 Ω, so source current = 24 ÷ 7.714 = 3.111 A',
+    'Voltage across the parallel pair = 3.111 × 1.714 = 5.333 V',
+    'Current through R3 and the short = 5.333 ÷ 2 = 2.667 A, so I_N = 2.67 A',
+    'Turn the source off (short it). R1 and R2 are now in parallel: 6 × 12 ÷ 18 = 4 Ω',
+    'R_N = 4 + R3 = 4 + 2 = 6 Ω',
+  ]}
+  answer="I_N = 2.67 A in parallel with R_N = 6 Ω"
+  limitations="A real source has internal resistance, which adds to R1. The equivalent only describes behaviour at terminals A and B, not the power lost inside R1 and R2."
+/>
+
+A quick cross check comes from the Thevenin side. With A and B open, R1 and R2 form a divider: 24 × 12 ÷ 18 = 16 V. Dividing by R_N gives 16 ÷ 6 = 2.67 A, the same Norton current.
+
+## Three loads, one equivalent
+
+Once you have I_N and R_N, every load is a current divider. The source current splits between R_N and the load in inverse proportion to their resistances.
+
+<FormulaCard title="Load current from the Norton equivalent" legend={[['I_N', 'Norton current'], ['R_N', 'Norton resistance'], ['R_L', 'load resistance']]}>
+
+$$
+I_L = I_N\,\frac{R_N}{R_N + R_L}, \qquad V_L = I_L\,R_L, \qquad V_{Th} = I_N\,R_N
+$$
+
+</FormulaCard>
+
+| Load R_L | Load current | Load voltage | Load power | Current in R_N |
+| --- | --- | --- | --- | --- |
+| 2 Ω | 2.00 A | 4.00 V | 8.00 W | 0.67 A |
+| 6 Ω | 1.33 A | 8.00 V | 10.67 W | 1.33 A |
+| 12 Ω | 0.89 A | 10.67 V | 9.48 W | 1.78 A |
+
+The 6 Ω row gets the most power. That is the maximum power transfer condition ROHM states for the Norton form: the load equals R_N, or the complex conjugate of the Norton impedance in AC work. Notice too that the current in R_N plus the load current always adds up to 2.67 A.
+
+## Dependent sources and AC circuits
+
+Step 3 fails when the network holds a dependent source, because turning it off would change the very thing it depends on. Leave dependent sources in place and use one of these instead:
+
+- **Ratio method:** find the open circuit voltage and the short circuit current, then R_N = V_oc ÷ I_sc.
+- **Test source:** with only dependent sources inside, apply 1 A at the terminals. The voltage that appears, divided by 1 A, is R_N.
+
+Wikipedia notes that the test source method works in every case, with or without dependent sources. It is slower for plain resistor networks, so most students keep it for the circuits that need it.
+
+For AC, replace each capacitor with 1 ÷ (jωC) and each inductor with jωL. The result is a current source in parallel with a complex impedance, valid at that one frequency.
+
+### Checking yourself before the exam
+
+<QA items={[
+  {"q": "How do you find the Norton current?", "a": "Remove the load, short the two terminals and calculate the current that flows through that short. Any method works: Ohm's law, Kirchhoff's laws, node or mesh analysis."},
+  {"q": "Is the Norton resistance different from the Thevenin resistance?", "a": "No. Both are the resistance seen from the terminals with the independent sources turned off, so R_N = R_Th."},
+  {"q": "How do you convert a Norton equivalent to a Thevenin equivalent?", "a": "Keep the same resistance and set V_Th = I_N × R_N, with the resistor in series instead of in parallel. This is a source transformation."},
+  {"q": "Why must voltage sources be shorted when finding R_N?", "a": "A voltage source turned down to zero volts holds both its terminals at the same potential, which is exactly what a wire does."},
+  {"q": "Can Norton's theorem be used on a circuit with a diode?", "a": "Not across the diode. The theorem needs a linear network, so it applies only to a linear part of the circuit, seen from terminals that leave the diode outside."},
+]} />
+
+## Norton or Thevenin for your next problem?
+
+Both equivalents describe the same terminals and give the same answers. The choice is about which arithmetic is shorter.
+
+| Situation | Easier form |
+| --- | --- |
+| Loads connected in parallel, or a current divider at the output | Norton |
+| Loads connected in series with something else | Thevenin |
+| The network is mostly current sources | Norton |
+| The network is mostly voltage sources | Thevenin |
+| Short circuit current is easy to find, open circuit voltage is not | Norton |
+
+For the series form of the same idea, read our [Thevenin's theorem](/electrical-engineering/thevenins-theorem/) guide. The node and loop rules used in step 2 are explained in [Ohm's law and Kirchhoff's laws](/electrical-engineering/ohms-law-kirchhoffs-laws/).
