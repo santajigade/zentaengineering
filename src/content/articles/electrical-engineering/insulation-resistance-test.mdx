@@ -3,7 +3,7 @@ title: "Insulation Resistance Test (Megger Test) Explained"
 description: "How an insulation resistance test works, choosing the test voltage, reading the results, polarization index and temperature effects, with IEEE 43 guidance."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-20
 discipline: electrical-engineering
 subcategory: high-voltage
 focusKeyword: "insulation resistance test"
@@ -18,8 +18,6 @@ faq:
     a: "Megger is the brand name of an early and widely used insulation resistance tester. The name became a common term for the test, in the same way that a brand can become a generic word. The correct technical term is insulation resistance test."
   - q: "Is an insulation resistance test the same as a hipot test?"
     a: "No. An insulation resistance test applies a moderate DC voltage and measures resistance to assess the condition of the insulation. A hipot (high potential) test applies a voltage well above the operating level to prove that the insulation can withstand stress, and is a pass or fail test."
-  - q: "Why do readings rise during the test?"
-    a: "When the DC voltage is first applied, capacitive charging current and absorption current flow in addition to leakage current. These die away over time, so the total current falls and the indicated resistance rises. Clean, dry insulation shows a strong rise."
 references:
   - text: "IEEE 43, IEEE Recommended Practice for Testing Insulation Resistance of Electric Machinery"
   - text: "IEC 60364-6, Low-voltage electrical installations, Part 6: Verification"
@@ -35,9 +33,9 @@ import Steps from '../../../components/Steps.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
 
-Before a motor or cable goes back into service, someone usually puts a tester on it and reads megohms. That is the **insulation resistance test**: a DC voltage is applied across the insulation and the small current through it is measured, without damaging the equipment.
+Before a motor or cable goes back into service, someone usually clips a tester on and reads megohms. That is the **insulation resistance test**. A DC voltage goes across the insulation, the small current through it is measured, and nothing gets damaged.
 
-In this article you will see what the tester measures and how to choose the test voltage. We will cover the polarization index and dielectric absorption ratio, the effect of temperature, a safe test procedure, testing cables and how to interpret the results.
+The number on the display is not one simple resistance. It depends on the test voltage, on how long you hold it, on temperature, and on what the same machine read last year, and each of those is covered below.
 
 <Featured src="/images/featured/insulation-resistance-test.webp" alt="Insulation Resistance Test (Megger Test) Explained: featured diagram" />
 
@@ -55,19 +53,11 @@ An **insulation resistance test** is a non-destructive check that applies a DC v
 
 <ArticleVideo slug="insulation-resistance-test" title="How an insulation resistance test works" uploadDate="2026-11-30" />
 
-## Why the insulation resistance test is done
+## Three currents behind one megohm reading
 
-Insulation in [motors](/electrical-engineering/induction-motor-working-principle/), generators, [transformers](/electrical-engineering/transformer-working-principle/), cables and switchgear degrades with heat, moisture, dirt, vibration and age. An IR test is a simple, non-destructive way to:
+Insulation in [motors](/electrical-engineering/induction-motor-working-principle/), generators, [transformers](/electrical-engineering/transformer-working-principle/), cables and switchgear degrades with heat, moisture, dirt, vibration and age. You test it on new installations before energising, after repair, flooding or long storage, and as part of a [maintenance](https://www.instrumentationblog.in/transformer-maintenance-checklist/) programme.
 
-- check new installations before they are energised,
-- check equipment after repair, flooding or long storage,
-- track insulation condition over time in a [maintenance](https://www.instrumentationblog.in/transformer-maintenance-checklist/) programme.
-
-A single reading is useful, but the **trend** of readings taken under similar conditions is far more informative.
-
-## What the tester measures
-
-When a DC voltage is applied across insulation, the total current has three components:
+When the DC voltage is applied, the total current has three parts:
 
 | Current | Cause | Behaviour over time |
 | --- | --- | --- |
@@ -75,7 +65,7 @@ When a DC voltage is applied across insulation, the total current has three comp
 | Absorption (polarisation) current | Alignment of molecules in the insulation material | Decays over minutes |
 | Leakage (conduction) current | Current through and across the insulation surface | Stays roughly constant |
 
-The tester divides the test voltage by the total current. As the charging and absorption currents die away, the indicated resistance rises towards a value set by the leakage current. Moisture and contamination increase leakage current, so they keep the reading low and flat.
+The tester divides the test voltage by the total current, IR = V ÷ I. As charging and absorption currents die away, the reading climbs towards a value set by leakage alone. Moisture and contamination raise leakage, so they keep the reading low and flat.
 
 <figure class="anim">
 <svg width="600" height="310" viewBox="0 0 600 310" fill="none" role="img" aria-label="Insulation resistance test setup: an insulation tester applies a DC test voltage with its Line lead on the cable conductor and its Earth lead on the sheath; below, a graph shows the indicated insulation resistance rising with time, with readings taken at 30 seconds, 1 minute and 10 minutes">
@@ -104,9 +94,9 @@ The tester divides the test voltage by the total current. As the charging and ab
 <figcaption>An insulation resistance test on a cable: the indicated resistance rises as charging and absorption currents decay, and readings at 30 s, 1 min and 10 min give the DAR and PI (time axis not to scale).</figcaption>
 </figure>
 
-## Choosing the test voltage
+## Picking the test voltage and the minimum IEEE 43 accepts
 
-The test voltage should stress the insulation without exceeding what it can safely withstand. IEEE 43 recommends DC test voltages for rotating machine windings based on rated voltage:
+The test voltage should stress the insulation without going past what it can safely take. IEEE 43 recommends these DC test voltages for rotating machine windings:
 
 | Winding rated voltage (V) | Recommended DC test voltage (V) |
 | --- | --- |
@@ -116,11 +106,19 @@ The test voltage should stress the insulation without exceeding what it can safe
 | 5001 to 12,000 | 2500 to 5000 |
 | Above 12,000 | 5000 to 10,000 |
 
-For low voltage installations, IEC 60364-6 specifies the test voltages and minimum values for verification of circuits. Electronic equipment, surge protective devices and drives must be disconnected first, because the test voltage can damage them.
+For low voltage installations, IEC 60364-6 sets the test voltages and minimum values for verifying circuits. Disconnect electronic equipment, surge protective devices and drives first, because the test voltage can damage them.
 
-## Polarization index and dielectric absorption ratio
+IEEE 43 also gives recommended minimum 1 minute values, corrected to 40 °C, for rotating machines:
 
-Because the reading rises with time, ratios of readings taken at two times are used to judge insulation quality independently of size and temperature:
+| Winding type | Recommended minimum IR (1 minute, 40 °C) |
+| --- | --- |
+| Most AC windings built after about 1970 (form-wound coils) | 100 MΩ |
+| Random-wound and form-wound windings rated below 1 kV | 5 MΩ |
+| Older windings and some DC windings | kV + 1 MΩ, where kV is the rated voltage in kilovolts |
+
+## PI and DAR: judging insulation by how fast it rises
+
+Because the reading rises with time, the ratio of two readings judges quality largely independently of size and temperature:
 
 <FormulaCard title="Polarization index and dielectric absorption ratio" legend={[['PI', '10 minute reading over 1 minute reading'], ['DAR', '60 s reading over 30 s reading'], ['IR', 'indicated insulation resistance, MΩ']]}>
 
@@ -130,9 +128,7 @@ $$
 
 </FormulaCard>
 
-IEEE 43 recommends a minimum PI of 2.0 for windings with class B, F and H insulation, and 1.5 for class A.
-
-A PI close to 1 means the leakage current dominates, which usually indicates moisture or contamination. IEEE 43 also notes that PI is not a meaningful indicator when the 1 minute reading is already above 5000 MΩ.
+IEEE 43 recommends a minimum PI of 2.0 for windings with class B, F and H insulation, and 1.5 for class A. A PI close to 1 means leakage dominates, which usually points to moisture or contamination. PI stops being meaningful when the 1 minute reading is already above 5000 MΩ.
 
 <Example>
 <dl>
@@ -152,31 +148,7 @@ A PI close to 1 means the leakage current dominates, which usually indicates moi
 
 <Calculator path="electrical/polarization-index" title="Polarization Index Calculator" />
 
-## Minimum insulation resistance for machines
-
-IEEE 43 gives recommended minimum 1 minute values, corrected to 40 °C, for rotating machines:
-
-| Winding type | Recommended minimum IR (1 minute, 40 °C) |
-| --- | --- |
-| Most AC windings built after about 1970 (form-wound coils) | 100 MΩ |
-| Random-wound and form-wound windings rated below 1 kV | 5 MΩ |
-| Older windings and some DC windings | kV + 1 MΩ, where kV is the rated voltage in kilovolts |
-
-## Effect of temperature
-
-Insulation resistance falls as temperature rises. A common rule of thumb is that it roughly halves for every 10 °C increase, although the exact relationship depends on the material.
-
-Readings should therefore be corrected to a reference temperature, such as 40 °C in IEEE 43, before comparing them with limits or earlier results. Humidity also lowers readings, especially through surface leakage.
-
-## Keeping useful records
-
-The value of insulation testing comes from comparing results over time.
-
-Each record should include the date, equipment identity, test voltage, readings at 30 seconds, 1 minute and 10 minutes where taken, winding or ambient temperature, humidity, the instrument used and the test connections.
-
-Plotting temperature-corrected readings for the same machine over several years shows gradual deterioration long before a failure, so repairs can be planned during a shutdown.
-
-## Safe test procedure
+## Doing the insulation resistance test safely, on windings and cables
 
 <Steps>
 
@@ -189,39 +161,30 @@ Plotting temperature-corrected readings for the same machine over several years 
 
 </Steps>
 
-## Testing cables
-
-Insulation resistance of cables is tested between each core and the other cores connected to earth, and between each core and the armour or screen. Points to remember:
+Cables are tested between each core and the other cores connected to earth, and between each core and the armour or screen. Three things change compared with a winding:
 
 <Cards items={[
   { icon: '', title: 'Length matters', text: 'A long [cable](/electrical-engineering/cable-sizing/) has more insulation in parallel, so its resistance is lower than a short cable of the same type. Results are sometimes converted to MΩ·km for comparison.' },
-  { icon: '', title: 'Capacitance matters', text: 'Long cables take time to charge, so readings should be taken after the reading stabilises, and the cable must be discharged afterwards.' },
-  { icon: '', title: 'Disconnect both ends', text: 'Equipment at either end, such as drives, meters or surge arresters, must be disconnected or the result will reflect that equipment instead of the cable.' },
+  { icon: '', title: 'Capacitance matters', text: 'Long cables take time to charge, so take readings after the value stabilises, and discharge the cable afterwards.' },
+  { icon: '', title: 'Disconnect both ends', text: 'Drives, meters or surge arresters at either end must be disconnected, or the result reflects that equipment instead of the cable.' },
 ]} />
 
-For medium and high voltage cables, an IR test is usually followed by withstand tests such as very low frequency (VLF) or DC tests according to the cable standard, and by sheath tests for cables with an outer sheath.
+On medium and high voltage cables, the IR test is usually followed by withstand tests such as very low frequency (VLF) or DC tests to the cable standard, plus sheath tests where there is an outer sheath.
 
-## Key formulas for insulation resistance test
+## Reading a result against temperature and history
 
-<div class="v2-ftable">
+Insulation resistance falls as temperature rises. A common rule of thumb says it roughly halves for every 10 °C increase, though the exact relationship depends on the material. So correct readings to a reference temperature, such as 40 °C in IEEE 43, before comparing them with limits or earlier results. Humidity lowers readings too, mostly through surface leakage.
 
-| Quantity | Formula | Symbols and units |
-| --- | --- | --- |
-| Indicated insulation resistance | IR = V ÷ I | V = DC test voltage in V, I = total current in A, IR in Ω (shown as MΩ or GΩ) |
-| Polarization index | PI = IR(10 min) ÷ IR(1 min) | Ratio of readings, no unit; IEEE 43 minimum 2.0 for class B, F and H |
-| Dielectric absorption ratio | DAR = IR(60 s) ÷ IR(30 s) | Ratio of readings, no unit |
-| Minimum IR, older and some DC windings | IR(min) = kV + 1 | IR(min) in MΩ at 1 minute and 40 °C, kV = rated voltage in kilovolts |
+One reading helps; the trend tells you far more. Record the date, equipment identity, test voltage, readings at 30 seconds, 1 minute and 10 minutes where taken, winding or ambient temperature, humidity, instrument and connections. Plot temperature-corrected values over several years and gradual deterioration shows up long before a failure, so repairs fit a planned shutdown.
 
-</div>
-
-## Interpreting results
+When you read a result:
 
 - **High and rising:** insulation is in good condition.
 - **Low but rising:** often surface moisture or dirt; cleaning and drying usually help.
 - **Low and flat or falling:** moisture absorbed into the insulation, contamination or damage; investigate before energising.
 - **Sudden drop between routine tests:** a warning sign even if the value is still above the minimum.
 
-## Insulation resistance test interview and viva questions
+## Questions an examiner or site lead may ask
 
 <QA items={[
   {"q": "What currents flow when the DC test voltage is applied?", "a": "Capacitive charging current, which falls to almost zero within seconds, absorption current, which decays over minutes, and leakage current, which stays roughly constant."},
