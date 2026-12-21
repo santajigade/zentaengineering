@@ -3,7 +3,7 @@ title: "Inverting and Non-Inverting Amplifier: Op-Amp Basics"
 description: "How op-amps work with negative feedback, gain equations for inverting and non-inverting amplifiers, and limits such as bandwidth and slew rate."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-21
 discipline: electronics-engineering
 subcategory: analog-electronics
 focusKeyword: "inverting and non-inverting amplifier"
@@ -17,13 +17,6 @@ quickFacts:
   - ["Non-inverting gain", "1 + Rf / Rg"]
   - ["Typical resistors", "1 kΩ to 100 kΩ"]
 tags: [op-amp, operational-amplifier, inverting-amplifier, non-inverting-amplifier, gain-bandwidth]
-faq:
-  - q: "What is a virtual ground?"
-    a: "In an inverting amplifier the non-inverting input is grounded. Negative feedback forces the inverting input to the same voltage, so it sits at 0 V even though it is not connected to ground. That node is called a virtual ground."
-  - q: "Why does an op-amp need negative feedback?"
-    a: "An op-amp's open-loop gain is enormous and varies between devices and with temperature. Negative feedback trades most of that gain for a precise, stable gain set by resistors, and it also widens bandwidth and reduces distortion."
-  - q: "What is the difference between gain bandwidth product and slew rate?"
-    a: "Gain bandwidth product limits how fast small signals can change for a given gain. Slew rate limits how fast the output voltage can change at all, which matters for large output swings. A circuit must satisfy both."
 references:
   - text: "A. S. Sedra and K. C. Smith, Microelectronic Circuits, Oxford University Press"
   - text: "S. Franco, Design with Operational Amplifiers and Analog Integrated Circuits, McGraw-Hill"
@@ -32,15 +25,14 @@ references:
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Calculator from '../../../components/Calculator.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
-import QA from '../../../components/v2/QA.astro';
 import Cards from '../../../components/v2/Cards.astro';
 import FormulaCard from '../../../components/v2/FormulaCard.astro';
-import ArticleVideo from '../../../components/ArticleVideo.astro';
 
 If you have built anything with an op-amp, you have almost certainly used one of these two circuits. The **inverting and non-inverting amplifier** both use negative feedback, and in both a pair of resistors sets the gain.
 
-In this article we will start with what an op-amp is and the golden rules of the ideal op-amp. Then you will analyse each amplifier, compare them side by side, look at real op-amp limitations and learn how to choose resistor values.
+So which one do you pick for your signal? We will derive both gains from two rules, put the circuits side by side, find out how fast each can go, and finish with a selection table.
 
 <Featured src="/images/featured/inverting-and-non-inverting-amplifier.webp" alt="Inverting and Non-Inverting Amplifier: Op-Amp Basics: featured diagram" />
 
@@ -55,29 +47,28 @@ The **inverting and non-inverting amplifier** are the two basic op-amp circuits 
 
 </Key>
 
-
 <ArticleVideo slug="inverting-and-non-inverting-amplifier" title="How inverting and non-inverting amplifiers work" uploadDate="2026-12-10" />
 
-## What an op-amp is
+## Two rules that solve almost every op-amp circuit
 
-An op-amp has two inputs, the **non-inverting input** (+) and the **inverting input** (−), and one output. It amplifies the difference between the inputs:
+An op-amp has a **non-inverting input** (+), an **inverting input** (−) and one output. It amplifies the difference between the inputs:
 
 $$
 V_{out} = A_{OL}\,(V_+ - V_-)
 $$
 
-The open-loop gain AOL is very large, typically 100,000 or more at DC. Without feedback, even a microvolt difference drives the output to one of its supply limits, which is why op-amps are almost always used with feedback from the output back to the inverting input.
+The open-loop gain AOL is typically 100,000 or more at DC, and it varies between devices and with temperature. Without feedback, even a microvolt difference drives the output to one of its supply limits.
 
-## The ideal op-amp and the golden rules
+Negative feedback, from the output back to the inverting input, trades most of that gain for a precise, stable gain set by resistors. It also widens the bandwidth and reduces distortion.
 
-For analysis, an ideal op-amp is assumed to have infinite open-loop gain, infinite input impedance, zero output impedance and unlimited bandwidth. With negative feedback in place, two simple rules follow:
+An ideal op-amp has infinite open-loop gain, infinite input impedance, zero output impedance and unlimited bandwidth. With negative feedback in place, two golden rules follow:
 
 1. **No current flows into either input.**
 2. **The output adjusts so that the two inputs are at the same voltage** (V+ = V−).
 
-These rules, together with [Ohm's law](/electrical-engineering/ohms-law-kirchhoffs-laws/) and Kirchhoff's current law, are enough to derive the gain of most op-amp circuits.
+Add [Ohm's law](/electrical-engineering/ohms-law-kirchhoffs-laws/) and Kirchhoff's current law, and you can derive the gain of most op-amp circuits.
 
-## Inverting amplifier
+## Inverting and non-inverting amplifier, side by side
 
 <figure class="anim">
 <svg width="520" height="220" viewBox="0 0 520 220" fill="none" role="img" aria-label="Inverting amplifier: input through Rin to the inverting input, feedback resistor Rf from output to inverting input, non-inverting input grounded">
@@ -98,9 +89,7 @@ These rules, together with [Ohm's law](/electrical-engineering/ohms-law-kirchhof
 <figcaption>Inverting amplifier. The non-inverting input is grounded, so the inverting input is a virtual ground. For a positive input, the current Vin / Rin flows through Rin and on through Rf to the output, which goes negative.</figcaption>
 </figure>
 
-The input signal is applied through Rin to the inverting input, and Rf feeds the output back to the same input. The non-inverting input is grounded.
-
-By rule 2, the inverting input is held at 0 V, a **virtual ground**. The input current is Vin / Rin, and by rule 1 all of it flows through Rf, so Vout = −(Vin / Rin) × Rf:
+**Inverting.** The signal enters through Rin, and Rf feeds the output back to the same input. By rule 2 the inverting input is held at 0 V even though it is not connected to ground, so it is called a **virtual ground**. The input current is Vin / Rin, and by rule 1 all of it flows on through Rf:
 
 <FormulaCard title="Inverting amplifier gain" legend={[["Av", "closed-loop voltage gain"], ["Vout, Vin", "output and input voltage, V"], ["Rf", "feedback resistor, Ω"], ["Rin", "input resistor, Ω"]]}>
 
@@ -110,21 +99,13 @@ $$
 
 </FormulaCard>
 
-The minus sign means the output is inverted, shifted by 180 degrees. The input impedance seen by the source is simply Rin, so Rin must not be too small for the source to drive.
-
-## Non-inverting amplifier
-
-In the non-inverting amplifier, the signal goes to the non-inverting input. A divider made of Rf (output to inverting input) and Rg (inverting input to ground) feeds back a fraction of the output. Because the inputs are held equal, Vin = Vout × Rg / (Rf + Rg), which gives:
+**Non-inverting.** The signal goes straight to the + input. A divider made of Rf (output to inverting input) and Rg (inverting input to ground) feeds back a fraction of the output. The inputs are held equal, so Vin = Vout × Rg / (Rf + Rg), which gives:
 
 $$
 A_v = 1 + \frac{R_f}{R_g}
 $$
 
-The gain is always 1 or more, and the output is in phase with the input. The input impedance is very high, because the signal drives an op-amp input directly.
-
-With Rf = 0 and Rg removed, the gain is exactly 1: this is the **voltage follower** or buffer, used to connect a high impedance source to a low impedance load.
-
-## Inverting and non-inverting amplifier compared
+With Rf = 0 and Rg removed, the gain is exactly 1. This **voltage follower** or buffer connects a high impedance source to a low impedance load.
 
 | Feature | Inverting | Non-inverting |
 | --- | --- | --- |
@@ -136,33 +117,19 @@ With Rf = 0 and Rg removed, the gain is exactly 1: this is the **voltage followe
 
 <Calculator path="electronics/op-amp-gain" title="Op-Amp Gain Calculator" />
 
-## Other common op-amp circuits
+## How fast can a gain of 11 go?
 
-The same golden rules explain many other circuits:
+Two separate limits apply, and a circuit must satisfy both.
 
-<Cards items={[
-  { icon: '', title: 'Summing amplifier', text: 'Several inputs, each through its own resistor, feed the virtual ground of an inverting amplifier. The output is the negative weighted sum of the inputs, which is used in audio mixers and in analog computation.' },
-  { icon: '', title: 'Difference amplifier', text: 'Amplifies the difference between two inputs with four matched resistors. It rejects voltage common to both inputs, which is useful for current sense resistors.' },
-  { icon: '', title: 'Instrumentation amplifier', text: 'An [instrumentation amplifier](https://www.instrumentationblog.in/instrumentation-amplifier-working/) is a difference amplifier with buffered high-impedance inputs, used with bridge sensors and thermocouples.' },
-  { icon: '', title: 'Integrator', text: 'A capacitor in place of Rf makes the output proportional to the integral of the input, the basis of ramp generators and PI controllers.' },
-  { icon: '', title: 'Comparator use', text: 'Without feedback, the op-amp output switches between its limits depending on which input is higher. Dedicated comparator ICs are better for this because they recover faster from saturation.' },
-]} />
-
-## Real op-amp limitations
-
-### Gain bandwidth product
-
-The open-loop gain of a typical voltage-feedback op-amp falls with frequency. Its **gain bandwidth product** (GBW) is roughly constant, so the closed-loop bandwidth is approximately:
+**Gain bandwidth product** (GBW) covers small signals. The open-loop gain of a typical voltage-feedback op-amp falls with frequency, so GBW is roughly constant and sets the closed-loop bandwidth:
 
 $$
 f_{-3dB} \approx \frac{\text{GBW}}{\text{noise gain}}
 $$
 
-The noise gain is 1 + Rf / Rg for both configurations. For an inverting amplifier with a gain of −10, the noise gain is 11, the same as a non-inverting amplifier with a gain of 11.
+The noise gain is 1 + Rf / Rg for both circuits (Rin takes the place of Rg in the inverting one). An inverting amplifier with a gain of −10 has a noise gain of 11, the same as a non-inverting amplifier with a gain of 11.
 
-### Slew rate
-
-The **slew rate** (SR) is the maximum rate of change of the output voltage, in V/µs. A sine wave of peak amplitude Vp and frequency f needs a slope of 2πfVp, so the largest undistorted frequency at that amplitude, the full power bandwidth, is:
+**Slew rate** (SR) covers large swings. It is the maximum rate of change of the output voltage, in V/µs. A sine wave of peak Vp and frequency f needs a slope of 2πfVp, so the full power bandwidth is:
 
 $$
 f_{max} = \frac{SR}{2\pi V_p}
@@ -184,48 +151,34 @@ $$
 </dl>
 </Example>
 
-### Other practical limits
+## What the ideal model leaves out
 
-- **Output swing:** the output cannot reach the supply rails unless the op-amp is a rail-to-rail output type, and swing falls further with heavy loads.
+- **Output swing:** the output cannot reach the supply rails unless the op-amp is a rail-to-rail output type, and heavy loads reduce the swing further.
 - **Input offset voltage:** a small built-in voltage between the inputs, amplified by the noise gain, which appears as a DC error at the output.
 - **Input bias current:** small currents into the inputs, which create errors when they flow through large resistors.
-- **Common mode input range:** the inputs must stay within the range the datasheet allows, which may not include the supply rails.
+- **Common mode input range:** the inputs must stay within the datasheet range, which may not include the supply rails.
 
-## Choosing resistor values
+Resistor values matter for the same reasons. About 1 kΩ to 100 kΩ suits most general purpose op-amps. Much smaller values load the output and waste power, while much larger ones increase noise and the errors from bias current and stray capacitance. Use 1 percent resistors where the gain must be accurate, since it depends on their ratio.
 
-Resistors in the range of about 1 kΩ to 100 kΩ suit most general purpose op-amps. Much smaller values load the output and waste power; much larger values increase noise and errors from bias current and stray capacitance. Use 1 percent tolerance resistors where the gain must be accurate, since the gain depends on their ratio.
+## Which circuit for your signal?
 
-## Key formulas for inverting and non-inverting amplifiers
-
-<div class="v2-ftable">
-
-| Quantity | Formula | Symbols and units |
+| Your situation | Use | Why |
 | --- | --- | --- |
-| Open-loop output | Vout = A_OL (V+ − V−) | A_OL = open-loop gain, V in volts |
-| Inverting gain | Av = −Rf / Rin | Rf, Rin in Ω |
-| Non-inverting gain | Av = 1 + Rf / Rg | Rg = resistor from inverting input to ground, in Ω |
-| Noise gain | 1 + Rf / Rg | Same expression for both configurations |
-| Closed-loop bandwidth | f(−3 dB) ≈ GBW / noise gain | GBW in Hz |
-| Full power bandwidth | f_max = SR / (2π Vp) | SR in V/s, Vp = peak output in V |
+| The source cannot supply much current | Non-inverting or voltage follower | The signal drives an op-amp input directly |
+| You need a gain magnitude below 1 | Inverting | 1 + Rf / Rg can never fall below 1 |
+| Output must stay in phase | Non-inverting | No sign change |
+| Inputs should stay near 0 V | Inverting | The virtual ground holds them there |
+| Adding several signals | Inverting, as a summing amplifier | Each input has its own resistor into the virtual ground |
 
-</div>
+If you choose the inverting circuit, check that Rin is not too small for the source to drive.
 
-## Inverting and non-inverting amplifier interview and viva questions
+The same two rules also explain the circuits you will meet next:
 
-<QA items={[
-  {"q": "What are the two golden rules of an ideal op-amp with negative feedback?", "a": "No current flows into either input, and the output adjusts so that the two inputs are at the same voltage."},
-  {"q": "What is a virtual ground?", "a": "In an inverting amplifier the non-inverting input is grounded, so negative feedback holds the inverting input at 0 V even though it is not connected to ground."},
-  {"q": "Why can a non-inverting amplifier not have a gain below 1?", "a": "Its gain is 1 + Rf / Rg, and Rf / Rg cannot be negative, so the minimum is 1, the voltage follower."},
-  {"q": "What is the noise gain of an inverting amplifier with a gain of −10?", "a": "It is 1 + Rf / Rg = 11, the same as a non-inverting amplifier with a gain of 11, and it sets the closed-loop bandwidth."},
-  {"q": "How do gain bandwidth product and slew rate differ?", "a": "GBW limits small-signal bandwidth for a given gain, while slew rate limits how fast the output voltage can change, which matters for large swings."},
+<Cards items={[
+  { icon: '', title: 'Summing amplifier', text: 'The output is the negative weighted sum of the inputs, used in audio mixers and in analog computation.' },
+  { icon: '', title: 'Difference amplifier', text: 'Four matched resistors amplify the difference between two inputs and reject the voltage common to both, which is useful for current sense resistors.' },
+  { icon: '', title: 'Instrumentation amplifier', text: 'An [instrumentation amplifier](https://www.instrumentationblog.in/instrumentation-amplifier-working/) is a difference amplifier with buffered high-impedance inputs, used with bridge sensors and thermocouples.' },
+  { icon: '', title: 'Integrator', text: 'A capacitor in place of Rf makes the output proportional to the integral of the input, the basis of ramp generators and PI controllers.' },
 ]} />
 
-## Related reading
-
-<div class="v2-related">
-
-- [Sampling Theorem and Aliasing Explained](/electronics-engineering/sampling-theorem/)
-- [Microcontroller vs Microprocessor: Differences Explained](/electronics-engineering/microcontroller-vs-microprocessor/)
-- [CMOS Inverter Working Principle](/electronics-engineering/cmos-inverter/)
-
-</div>
+Remove the feedback and the op-amp becomes a comparator, with its output switching between its limits. Dedicated comparator ICs do that job better because they recover faster from saturation. If your amplified signal goes to an ADC, read the [sampling theorem](/electronics-engineering/sampling-theorem/) next. For gain that changes with frequency, see [active and passive filters](/electronics-engineering/active-vs-passive-filters/).

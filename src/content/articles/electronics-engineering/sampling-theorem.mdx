@@ -3,7 +3,7 @@ title: "Sampling Theorem and Aliasing Explained"
 description: "The Nyquist-Shannon sampling theorem, what aliasing is, how to calculate alias frequencies and how anti-aliasing filters and sampling rate choice prevent it."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-21
 discipline: electronics-engineering
 subcategory: signal-processing
 focusKeyword: "sampling theorem"
@@ -17,13 +17,6 @@ quickFacts:
   - ["Nyquist frequency", "fs / 2"]
   - ["12-bit ideal SNR", "About 74 dB"]
 tags: [sampling-theorem, nyquist, aliasing, anti-aliasing-filter, adc, dsp]
-faq:
-  - q: "Why is audio sampled at 44.1 kHz?"
-    a: "Human hearing extends to about 20 kHz. Sampling at 44.1 kHz puts the Nyquist frequency at 22.05 kHz, leaving a gap between 20 kHz and 22.05 kHz for the anti-aliasing filter to roll off."
-  - q: "Can aliasing be removed after sampling?"
-    a: "No. Once a high-frequency component has been sampled, its alias is indistinguishable from a real signal at the alias frequency. Aliasing must be prevented before the ADC with an analog anti-aliasing filter."
-  - q: "What is the Nyquist frequency?"
-    a: "It is half the sampling rate. It is the highest frequency that can be represented without aliasing at that sampling rate."
 references:
   - text: "A. V. Oppenheim and R. W. Schafer, Discrete-Time Signal Processing, Pearson"
   - text: "S. W. Smith, The Scientist and Engineer's Guide to Digital Signal Processing, California Technical Publishing"
@@ -33,14 +26,13 @@ import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Calculator from '../../../components/Calculator.astro';
 import Featured from '../../../components/v2/Featured.astro';
-import QA from '../../../components/v2/QA.astro';
 import Cards from '../../../components/v2/Cards.astro';
 import FormulaCard from '../../../components/v2/FormulaCard.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 
 Every time you record sound or log a sensor, a continuous signal is turned into a list of samples. The **sampling theorem** tells you how fast you must sample so that nothing is lost, and what goes wrong when you sample too slowly.
 
-We will see why sampling needs a rule, state the Nyquist-Shannon theorem and look at aliasing and how to prevent it. You will also meet quantisation, sampling jitter and reconstruction, and work through a practical example of measuring a 50 Hz power signal.
+We will state the rule, watch a 700 Hz signal pass itself off as 300 Hz, and see how a filter in front of the ADC stops that. Then we will use it to pick a sampling rate for a 50 Hz power monitor.
 
 <Featured src="/images/featured/sampling-theorem.webp" alt="Sampling Theorem and Aliasing Explained: featured diagram" />
 
@@ -58,13 +50,11 @@ The **sampling theorem**, also called the Nyquist-Shannon theorem, states that a
 
 <ArticleVideo slug="sampling-theorem" title="How the sampling theorem works" uploadDate="2026-12-07" />
 
-## Why sampling needs a rule
+## What the sampling theorem promises
 
 Digital systems such as [microcontrollers](/electronics-engineering/microcontroller-vs-microprocessor/), data loggers, digital oscilloscopes and audio recorders measure analog signals at discrete instants. Between samples, nothing is recorded.
 
-The question is how often samples must be taken so that the original signal can be recovered without ambiguity. The Nyquist-Shannon sampling theorem answers it.
-
-## The Nyquist-Shannon sampling theorem
+The question is how often samples must be taken so that the original signal can be recovered without ambiguity.
 
 If a continuous signal is **band-limited**, meaning it contains no frequency components above fmax, it is completely described by samples taken at:
 
@@ -85,7 +75,7 @@ Two related terms are used:
 
 The theorem assumes ideal conditions: an exactly band-limited signal, perfectly timed samples and an ideal reconstruction filter. Real systems sample with a margin above 2 × fmax to make filtering practical.
 
-## What aliasing is
+## How 700 Hz turns into 300 Hz
 
 When a sine wave above the Nyquist frequency is sampled, the samples are identical to those of a sine wave at a lower frequency. The system cannot tell them apart, so the high frequency appears in the data as a false low frequency. This is **aliasing**.
 
@@ -150,15 +140,17 @@ where k is the integer that brings the result into the range 0 to fs / 2.
 </dl>
 </Example>
 
+No software can undo this. Once sampled, an alias is indistinguishable from a real signal at that frequency, so it has to be stopped before the ADC.
+
 The same effect is seen in films when a turning wheel appears to rotate slowly backwards. The camera samples the scene at a fixed frame rate, and the spokes move almost a full spoke spacing between frames.
 
-## Preventing aliasing
+## Keeping aliases out of the ADC
 
 ### Anti-aliasing filter
 
 The only reliable protection is an analog **low-pass filter** placed before the ADC. It attenuates all frequencies above the Nyquist frequency to a level below the ADC's resolution, so nothing significant is left to alias.
 
-A simple [RC filter](/electronics-engineering/pcb-design-basics/) rolls off at only 20 dB per decade, which is rarely enough on its own. Practical anti-aliasing filters are often second order or higher, such as Sallen-Key or multiple feedback active filters, or a combination of an RC filter with a high sampling rate.
+A simple RC filter rolls off at only 20 dB per decade, which is rarely enough on its own. Practical anti-aliasing filters are often second order or higher, such as Sallen-Key or multiple feedback [active filters](/electronics-engineering/active-vs-passive-filters/), or a combination of an RC filter with a high sampling rate.
 
 <Calculator path="electronics/rc-filter" title="RC Filter Calculator" />
 
@@ -173,13 +165,17 @@ Because real filters cannot cut off instantly, the sampling rate is chosen well 
 | Professional audio | 20 kHz | 48 kHz or 96 kHz | 2.4 or 4.8 |
 | Industrial process signals | A few hertz | 10 Hz to 1 kHz | Often much more than 10 |
 
+The CD figure shows the idea. Human hearing extends to about 20 kHz, and 44.1 kHz puts the Nyquist frequency at 22.05 kHz. The filter gets the gap between the two to roll off.
+
 ### Oversampling
 
 Sampling much faster than needed, then filtering and reducing the rate digitally (**decimation**), relaxes the analog filter. Sigma-delta ADCs use this technique: they sample at a very high rate, so a simple RC filter is enough, and a digital filter inside the converter removes the out-of-band content.
 
 Oversampling also spreads quantisation noise over a wider band, which improves resolution after filtering.
 
-## Quantisation: the other half of digitising
+## Three things the ideal theorem leaves out
+
+### Quantisation
 
 Sampling discretises time; **quantisation** discretises amplitude. An ideal N-bit ADC sampling a full-scale sine wave has a signal to quantisation noise ratio of:
 
@@ -189,15 +185,15 @@ $$
 
 A 12-bit ADC therefore has an ideal SNR of about 74 dB, and a 16-bit ADC about 98 dB. Real converters fall short of these figures because of their own noise and distortion.
 
-## Sampling jitter
+### Sampling jitter
 
 The theorem assumes samples are taken at exactly equal intervals. Variation in the sampling instants, called **jitter**, adds noise that grows with signal frequency. For high-frequency, high-resolution converters, a low-jitter clock is as important as the ADC itself.
 
-## Reconstruction
+### Reconstruction
 
 To turn samples back into a continuous signal, a digital to analog converter (DAC) outputs a stepped waveform, and a **reconstruction filter** removes the high-frequency images around multiples of fs. In theory an ideal low-pass filter recovers the original signal exactly; in practice, oversampling and digital interpolation filters make the analog reconstruction filter simple.
 
-## A practical example: measuring a 50 Hz power signal
+## Choosing fs for a 50 Hz power monitor
 
 Consider a power monitor that must measure mains voltage and current up to the 25th harmonic on a 50 Hz system. The highest frequency of interest is 25 × 50 = 1250 Hz, so the Nyquist rate is 2500 Hz.
 
@@ -205,21 +201,7 @@ Sampling at, for example, 6.4 kHz (128 samples per 50 Hz cycle) leaves a wide tr
 
 Sampling synchronously with the mains, an integer number of samples per cycle, also makes the later Fourier analysis more accurate.
 
-## Key formulas for the sampling theorem
-
-<div class="v2-ftable">
-
-| Quantity | Formula | Symbols and units |
-| --- | --- | --- |
-| Sampling condition | fs > 2 × fmax | fs = sampling rate in Hz, fmax = highest signal frequency in Hz |
-| Nyquist rate | 2 × fmax | Minimum sampling rate for the signal, in Hz |
-| Nyquist frequency | fs ÷ 2 | Highest frequency represented without ambiguity, in Hz |
-| Alias frequency | f<sub>alias</sub> = abs(f − k × fs) | k = integer that brings the result into 0 to fs ÷ 2 |
-| Ideal quantisation SNR | SNR ≈ 6.02 N + 1.76 dB | N = ADC resolution in bits, full-scale sine input |
-
-</div>
-
-## Practical checklist
+### Before you fix your own sampling rate
 
 <div class="v2-do">
 
@@ -228,24 +210,5 @@ Sampling synchronously with the mains, an integer number of samples per cycle, a
 - Design an anti-aliasing filter that attenuates everything above fs / 2 below the ADC's noise floor.
 - Consider oversampling with digital filtering where a sharp analog filter is hard to build.
 - Never rely on software to remove aliasing after sampling.
-
-</div>
-
-## Sampling theorem interview and viva questions
-
-<QA items={[
-  {"q": "What does the sampling theorem state?", "a": "A band-limited signal with no components above fmax is completely described by samples taken at a rate fs greater than 2 × fmax."},
-  {"q": "What is the difference between the Nyquist rate and the Nyquist frequency?", "a": "The Nyquist rate is 2 × fmax, the minimum sampling rate for a given signal. The Nyquist frequency is fs / 2, the highest frequency a system sampling at fs can represent without ambiguity."},
-  {"q": "Where does a 700 Hz signal appear when sampled at 1000 Hz?", "a": "It aliases to 1000 − 700 = 300 Hz, because it lies above the 500 Hz Nyquist frequency."},
-  {"q": "Why can aliasing not be removed in software after sampling?", "a": "An alias is indistinguishable from a real signal at the alias frequency, so it must be prevented by an analog anti-aliasing filter before the ADC."},
-  {"q": "How does oversampling help an ADC design?", "a": "Sampling much faster than needed and then decimating digitally relaxes the analog filter, and it spreads quantisation noise over a wider band, which improves resolution after filtering."},
-]} />
-
-## Related reading
-
-<div class="v2-related">
-
-- [Inverting and Non-Inverting Amplifier: Op-Amp Basics](/electronics-engineering/inverting-and-non-inverting-amplifier/)
-- [Logic Gates: Types and Truth Tables Explained](/electronics-engineering/logic-gates/)
 
 </div>

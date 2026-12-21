@@ -3,7 +3,7 @@ title: "Buck Converter Working Principle and Design Equations"
 description: "A buck converter is a step-down DC-DC converter. Learn how it works, the duty cycle equation, inductor and capacitor selection, and losses."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-21
 discipline: electronics-engineering
 subcategory: power-electronics
 focusKeyword: "buck converter"
@@ -17,13 +17,6 @@ quickFacts:
   - ["Ripple target", "20 to 40% of Iout"]
   - ["Example", "12 V to 5 V at 2 A"]
 tags: [buck-converter, dc-dc-converter, smps, inductor, duty-cycle]
-faq:
-  - q: "Why is a buck converter more efficient than a linear regulator?"
-    a: "A linear regulator drops the excess voltage across a transistor and turns it into heat, so stepping 12 V down to 5 V wastes more than half the input power. A buck converter switches fully on and off and stores energy in an inductor, so efficiencies of 85 to 95 percent are common."
-  - q: "What is synchronous rectification?"
-    a: "It replaces the freewheeling diode with a second MOSFET that is switched on when the main switch is off. The MOSFET's low on-resistance drops much less voltage than a diode, which improves efficiency, especially at low output voltages."
-  - q: "What happens at very light load?"
-    a: "The inductor current can fall to zero during each cycle, which is called discontinuous conduction mode. The simple Vout = D × Vin relationship no longer holds, and many controllers switch to a pulse-skipping or burst mode to keep efficiency high."
 references:
   - text: "R. W. Erickson and D. Maksimović, Fundamentals of Power Electronics, Springer"
   - text: "N. Mohan, T. M. Undeland and W. P. Robbins, Power Electronics: Converters, Applications, and Design, Wiley"
@@ -32,16 +25,14 @@ references:
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
 import Calculator from '../../../components/Calculator.astro';
-import Featured from '../../../components/v2/Featured.astro';
-import QA from '../../../components/v2/QA.astro';
-import Cards from '../../../components/v2/Cards.astro';
-import FormulaCard from '../../../components/v2/FormulaCard.astro';
-import Steps from '../../../components/Steps.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
+import Steps from '../../../components/Steps.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
 Most boards you will design need a lower voltage than the supply they get. A **buck converter** is the efficient way to step it down: it switches a transistor on and off at high frequency and smooths the result with an inductor and a capacitor.
 
-In this article we will go through the circuit and how it works, then the design equations with a 12 V to 5 V example. You will also see where the losses come from, how to choose the components, layout tips, continuous and discontinuous conduction and the usual protection features.
+We will take one real specification, 12 V in and 5 V out at 2 A, and carry it from the circuit diagram to the parts list and the board layout.
 
 <Featured src="/images/featured/buck-converter.webp" alt="Buck Converter Working Principle and Design Equations: featured diagram" />
 
@@ -56,10 +47,9 @@ A **buck converter** is a step-down DC-DC converter that switches a transistor a
 
 </Key>
 
-
 <ArticleVideo slug="buck-converter" title="How a buck converter works" uploadDate="2026-12-09" />
 
-## The circuit
+## Four power parts, two switch positions
 
 <figure class="anim">
 <svg width="560" height="210" viewBox="0 0 560 210" fill="none" role="img" aria-label="Buck converter: input voltage, series switch, diode from switch node to ground, series inductor, output capacitor and load">
@@ -87,23 +77,16 @@ A **buck converter** is a step-down DC-DC converter that switches a transistor a
 <figcaption>Basic buck converter. The inductor current flows to the load all the time; it comes from the input while S is on and through the diode while S is off. In practice the switch is a MOSFET driven by a PWM controller.</figcaption>
 </figure>
 
-A buck converter has four power components:
-
-<Cards items={[
-  { icon: '', title: 'Switch S', text: 'Usually a MOSFET, turned on and off by a pulse width modulation (PWM) controller.' },
-  { icon: '', title: 'Diode D', text: 'A [diode](/electronics-engineering/what-is-a-diode/) (or a second MOSFET in a synchronous converter), which carries the inductor current when the switch is off.' },
-  { icon: '', title: 'Inductor L', text: 'Stores energy and smooths the current.' },
-  { icon: '', title: 'Output capacitor C', text: 'Smooths the output voltage.' },
-]} />
-
-## How a buck converter works
+The **switch S** is usually a MOSFET driven by a pulse width modulation (PWM) controller. The **diode D** carries the inductor current when the switch is off. The **inductor L** stores energy and smooths the current, and the **output capacitor C** smooths the voltage.
 
 <Steps>
 
-1. **Switch on (time D × T).** The input is connected to the inductor. The voltage across the inductor is Vin − Vout, so its current rises linearly. The inductor stores energy, and current flows to the capacitor and load.
-2. **Switch off (time (1 − D) × T).** The inductor keeps its current flowing, so the switch node falls until the diode conducts. The inductor now has −Vout across it, and its current falls linearly as it releases stored energy to the load.
+1. **Switch on, for time D × T.** The input is connected to the inductor, which sees Vin − Vout. Its current rises linearly, stores energy, and feeds the capacitor and load.
+2. **Switch off, for time (1 − D) × T.** The inductor keeps its current flowing, so the switch node falls until the diode conducts. The inductor now has −Vout across it, and its current falls linearly as it releases energy to the load.
 
 </Steps>
+
+## Why the buck converter output is D times the input
 
 In steady state the inductor current must return to the same value at the end of each period. Its average voltage over a period must therefore be zero, which is called **volt-second balance**:
 
@@ -115,27 +98,35 @@ $$
 
 </FormulaCard>
 
-This ideal result ignores losses. In a real converter the controller adjusts D slightly upwards to make up for voltage drops in the switch, diode and inductor.
+This ideal result ignores losses. A real controller adjusts D slightly upwards to make up for voltage drops in the switch, diode and inductor.
 
-## Design equations
+### When the inductor runs empty
 
-**Inductor ripple current.** During the on time, the inductor current rises by:
+The equation holds in **continuous conduction mode** (CCM), where the inductor current never reaches zero. When the load current falls below half the ripple current, the inductor current drops to zero before the end of each cycle.
+
+This is **discontinuous conduction mode** (DCM). Vout = D × Vin no longer applies, and the controller must adjust D further to hold the output. Many controllers switch to a pulse-skipping or burst mode here to keep light load efficiency high.
+
+## Sizing L and C for 12 V to 5 V at 2 A
+
+Start with the inductor ripple current. A common starting point is to choose L so that the ripple is about 20 to 40 percent of the maximum output current:
 
 $$
 \Delta I_L = \frac{(V_{in} - V_{out})\,D}{L\,f_{sw}} = \frac{V_{out}\,(1 - D)}{L\,f_{sw}}
 $$
 
-where fsw is the switching frequency. A common starting point is to choose L so that ΔIL is about 20 to 40 percent of the maximum output current.
+The rest of the sizing follows from that ripple:
 
-**Peak inductor and switch current.** IL(peak) = Iout + ΔIL / 2. The inductor's saturation current rating must exceed this value with margin.
+<div class="v2-ftable">
 
-**Output voltage ripple.** If the capacitor's resistance is negligible, the ripple voltage is approximately:
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Peak inductor and switch current | IL(peak) = Iout + ΔIL / 2 | Iout = output current in A |
+| Output voltage ripple | ΔVout ≈ ΔIL / (8 fsw C) | fsw = switching frequency in Hz, C in F, ESR neglected |
+| ESR ripple | ΔV_ESR ≈ ΔIL × ESR | ESR = equivalent series resistance in Ω |
 
-$$
-\Delta V_{out} \approx \frac{\Delta I_L}{8\,f_{sw}\,C}
-$$
+</div>
 
-The capacitor's equivalent series resistance (ESR) adds a further ripple of about ΔIL × ESR, which often dominates with electrolytic capacitors. Ceramic capacitors have very low ESR.
+ESR ripple often dominates with electrolytic capacitors. Ceramic capacitors have very low ESR.
 
 <Example>
 <dl>
@@ -157,30 +148,34 @@ The capacitor's equivalent series resistance (ESR) adds a further ripple of abou
 
 <Calculator path="electronics/buck-converter" title="Buck Converter Calculator" />
 
-## Losses and efficiency
+## Where the missing watts go
 
-The main losses in a buck converter are:
+A linear regulator drops the excess voltage across a transistor and turns it into heat, so stepping 12 V down to 5 V wastes more than half the input power. A buck converter commonly reaches 85 to 95 percent. What it still loses goes here:
 
-- **Conduction loss in the MOSFET:** I² × RDS(on) during the on time.
-- **Switching loss:** energy lost in each transition, which rises with switching frequency and input voltage.
-- **Diode loss:** forward voltage × current during the off time. At low output voltages this is large, which is why [synchronous rectification](https://www.instrumentationblog.in/synchronous-rectification-buck-converter/) is used.
-- **Inductor loss:** resistance of the winding (DCR) and core loss.
-- **Capacitor loss:** ripple current flowing through ESR.
+- **MOSFET conduction:** I² × RDS(on) during the on time.
+- **Switching:** energy lost in each transition, which rises with switching frequency and input voltage.
+- **Diode:** forward voltage × current during the off time, which is large at low output voltages.
+- **Inductor:** winding resistance (DCR) and core loss.
+- **Capacitors:** ripple current flowing through ESR.
 
-Higher switching frequency allows smaller inductors and capacitors but increases switching loss, so the frequency is a trade-off between size and efficiency.
+[Synchronous rectification](https://www.instrumentationblog.in/synchronous-rectification-buck-converter/) attacks the diode loss. A second MOSFET, switched on when the main switch is off, takes the place of the [diode](/electronics-engineering/what-is-a-diode/), and its low on-resistance drops much less voltage.
 
-## Choosing the components
+Frequency is a trade-off between size and efficiency. A higher switching frequency allows a smaller inductor and capacitor but increases switching loss.
 
-- **Controller or converter IC:** many designs use an integrated buck regulator that contains the MOSFETs, control loop and protection. Choose one whose input voltage range, output current and switching frequency suit the application.
-- **MOSFET:** if discrete, select drain-source voltage rating with margin above the maximum input voltage, low RDS(on) for conduction loss, and low gate charge for switching loss.
-- **Diode:** a Schottky diode with a reverse rating above Vin and a current rating above the output current, or a synchronous MOSFET instead.
-- **Inductor:** inductance from the ripple calculation, saturation current above the peak current with margin, RMS current rating above the output current, and low DC resistance.
-- **Input capacitor:** must handle a large RMS ripple current, which is close to half the output current when D is about 0.5. Low-ESR ceramic capacitors placed close to the switch are the usual choice.
-- **Output capacitor:** sized for ripple and for load transient response, with its effective capacitance checked at the operating voltage.
+## From parts list to board: what to check
 
-## Layout tips
+| Part | Check before you order |
+| --- | --- |
+| Buck regulator IC | Many contain the MOSFETs, control loop and protection. Match input range, output current and switching frequency |
+| Discrete MOSFET | Drain-source rating with margin above maximum Vin, low RDS(on), low gate charge |
+| Diode | Schottky, reverse rating above Vin, current rating above Iout, or a synchronous MOSFET instead |
+| Inductor | Saturation current above the peak with margin, RMS rating above Iout, low DC resistance |
+| Input capacitor | RMS ripple current, close to half of Iout when D is about 0.5. Low-ESR ceramic is usual |
+| Output capacitor | Ripple and load transient response, with effective capacitance at the operating voltage |
 
-The switching current in the input loop, made of the input capacitor, the switch and the diode or low-side MOSFET, changes very quickly.
+Look for protection too: cycle-by-cycle current limiting for the switch and inductor, soft start to limit inrush into the output capacitor, undervoltage lockout, and thermal shutdown.
+
+On the board, the loop of input capacitor, switch and diode (or low-side MOSFET) carries current that changes very quickly, so it comes first in the [PCB layout](/electronics-engineering/pcb-design-basics/):
 
 <div class="v2-do">
 
@@ -191,51 +186,4 @@ The switching current in the input loop, made of the input capacitor, the switch
 
 </div>
 
-## Continuous and discontinuous conduction
-
-In **continuous conduction mode** (CCM), the inductor current never reaches zero, and Vout = D × Vin. When the load current falls below half the ripple current, the inductor current drops to zero before the end of each cycle. This **discontinuous conduction mode** (DCM) changes the voltage relationship, and the controller must adjust D further to hold the output.
-
-## Protection features
-
-Practical buck regulators include protection that the basic circuit lacks: cycle-by-cycle current limiting to protect the switch and inductor, soft start to limit inrush current into the output capacitor, undervoltage lockout so the converter does not run from too low an input, and thermal shutdown.
-
-## Applications
-
-- **Point-of-load supplies** that step 12 V or 5 V down to the core voltages of [processors](/electronics-engineering/microcontroller-vs-microprocessor/) and FPGAs.
-- **Battery-powered devices,** where efficiency directly extends run time.
-- **Automotive electronics,** converting the vehicle battery voltage to 5 V and 3.3 V rails.
-- **LED drivers,** where the converter regulates current instead of voltage.
-
-## Key formulas for a buck converter
-
-<div class="v2-ftable">
-
-| Quantity | Formula | Symbols and units |
-| --- | --- | --- |
-| Output voltage (CCM) | Vout = D × Vin | D = duty cycle (on time ÷ period), V in volts |
-| Volt-second balance | (Vin − Vout) D T = Vout (1 − D) T | T = switching period in s |
-| Inductor ripple current | ΔIL = Vout (1 − D) / (L fsw) | L in H, fsw = switching frequency in Hz, ΔIL in A |
-| Peak inductor current | IL(peak) = Iout + ΔIL / 2 | Iout = output current in A |
-| Output voltage ripple | ΔVout ≈ ΔIL / (8 fsw C) | C in F, ESR neglected |
-| ESR ripple | ΔV_ESR ≈ ΔIL × ESR | ESR in Ω |
-
-</div>
-
-## Buck converter interview and viva questions
-
-<QA items={[
-  {"q": "How does a buck converter step voltage down?", "a": "The switch connects the input to the inductor for a fraction D of each period, and the inductor and capacitor average the chopped voltage so that Vout = D × Vin in continuous conduction."},
-  {"q": "What is volt-second balance?", "a": "In steady state the average voltage across the inductor over one period must be zero, so (Vin − Vout) D T equals Vout (1 − D) T."},
-  {"q": "What does the diode do in a buck converter?", "a": "It carries the inductor current when the switch is off; a synchronous converter replaces it with a second MOSFET to reduce the voltage drop and loss."},
-  {"q": "What sets the inductor value?", "a": "L is chosen so that the ripple current is about 20 to 40 percent of the maximum output current, and its saturation rating must exceed the peak current with margin."},
-  {"q": "What is discontinuous conduction mode?", "a": "At light load the inductor current falls to zero before the end of each cycle, so Vout = D × Vin no longer holds and the controller must adjust D further."},
-]} />
-
-## Related reading
-
-<div class="v2-related">
-
-- [PCB Design Basics: Layers, Traces and Design Rules](/electronics-engineering/pcb-design-basics/)
-- [Logic Gates: Types and Truth Tables Explained](/electronics-engineering/logic-gates/)
-
-</div>
+The same design steps serve point-of-load supplies that step 12 V or 5 V down to the core voltages of [processors](/electronics-engineering/microcontroller-vs-microprocessor/) and FPGAs, battery devices where efficiency extends run time, and automotive 5 V and 3.3 V rails. LED drivers use the same circuit but regulate current instead of voltage. To step voltage up, see the [boost converter](/electronics-engineering/boost-converter/).

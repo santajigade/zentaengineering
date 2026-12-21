@@ -3,7 +3,7 @@ title: "CMOS Inverter Working Principle"
 description: "How the CMOS inverter works, its voltage transfer characteristic, noise margins, transistor sizing, propagation delay and static and dynamic power."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-21
 discipline: electronics-engineering
 subcategory: vlsi
 focusKeyword: "CMOS inverter"
@@ -17,13 +17,6 @@ quickFacts:
   - ["Switching threshold", "About VDD / 2"]
   - ["PMOS width", "2 to 3 × NMOS"]
 tags: [cmos, inverter, vlsi, nmos, pmos, dynamic-power]
-faq:
-  - q: "Why does a CMOS inverter use almost no power when idle?"
-    a: "In either steady state one transistor is fully off, so there is no direct path from supply to ground. Only a tiny leakage current flows. Power is mainly used when the output switches and the load capacitance is charged and discharged."
-  - q: "Why is the PMOS transistor made wider than the NMOS?"
-    a: "Holes, which carry current in a PMOS, have lower mobility than electrons, which carry current in an NMOS. Making the PMOS wider, often about two to three times, balances the drive strengths so that rise and fall times are similar."
-  - q: "Why does lowering the supply voltage save so much power?"
-    a: "Dynamic power is proportional to the square of the supply voltage, so reducing VDD from 1.2 V to 0.9 V cuts dynamic power by almost half. The trade-off is slower switching and smaller noise margins."
 references:
   - text: "N. H. E. Weste and D. M. Harris, CMOS VLSI Design: A Circuits and Systems Perspective, Pearson"
   - text: "J. M. Rabaey, A. Chandrakasan and B. Nikolić, Digital Integrated Circuits: A Design Perspective, Pearson"
@@ -31,15 +24,15 @@ references:
 ---
 import Key from '../../../components/Key.astro';
 import Example from '../../../components/Example.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
 import Cards from '../../../components/v2/Cards.astro';
 import FormulaCard from '../../../components/v2/FormulaCard.astro';
-import ArticleVideo from '../../../components/ArticleVideo.astro';
 
 Inside every processor and memory chip you have used are huge numbers of one simple circuit. The **CMOS inverter** is a NOT gate made from one PMOS and one NMOS transistor, and it draws almost no power when it is not switching.
 
-We will start with why the inverter matters and how its circuit is built. Then you will follow how it works, read its voltage transfer characteristic, size the transistors, and look at propagation delay, power consumption and how NAND and NOR gates grow from it.
+Learn this one circuit well and the rest of CMOS logic follows. Its threshold, delay and power explain the speed and power limits of entire chips.
 
 <Featured src="/images/featured/cmos-inverter.webp" alt="CMOS Inverter Working Principle: featured diagram" />
 
@@ -54,14 +47,9 @@ A **CMOS inverter** is a NOT gate made from a PMOS transistor to the supply and 
 
 </Key>
 
-
 <ArticleVideo slug="cmos-inverter" title="How a CMOS inverter works" uploadDate="2026-12-10" />
 
-## Why the inverter matters
-
-The inverter is the simplest CMOS [logic gate](/electronics-engineering/logic-gates/), and its behaviour defines how all CMOS logic works. NAND, NOR and complex gates use the same idea: a **pull-up network** of PMOS transistors and a complementary **pull-down network** of NMOS transistors. Understanding the inverter's switching threshold, delay and power explains the speed and power limits of entire chips.
-
-## Circuit structure
+## What is inside a CMOS inverter?
 
 <figure class="anim">
 <svg width="460" height="270" viewBox="0 0 460 270" fill="none" role="img" aria-label="CMOS inverter block diagram: PMOS between VDD and output, NMOS between output and ground, both gates connected to the input">
@@ -88,44 +76,45 @@ The inverter is the simplest CMOS [logic gate](/electronics-engineering/logic-ga
 <figcaption>CMOS inverter: the input drives both gates; the output is taken where the two drains meet. The animation alternates between the PMOS charging the output from VDD and the NMOS discharging it to ground.</figcaption>
 </figure>
 
-- The **PMOS** source is connected to the supply VDD. It turns on when its gate is low relative to its source.
-- The **NMOS** source is connected to ground. It turns on when its gate is high.
-- Both gates connect to the input; both drains connect to the output, which drives the next gate's input capacitance.
+The **PMOS** source is connected to the supply VDD, and it turns on when its gate is low relative to its source. The **NMOS** source is connected to ground, and it turns on when its gate is high.
 
-## How the CMOS inverter works
+Both gates connect to the input. Both drains connect to the output, which drives the next gate's input capacitance.
 
 | Input | PMOS | NMOS | Output |
 | --- | --- | --- | --- |
 | Low (0 V) | On | Off | High (VDD) |
 | High (VDD) | Off | On | Low (0 V) |
 
-With the input low, the PMOS connects the output to VDD and the NMOS is off, so the output is a strong logic 1. With the input high, the NMOS connects the output to ground and the PMOS is off, so the output is a strong logic 0.
+The output swings fully from rail to rail, which gives CMOS its large noise margins. The MOSFET gates draw no DC current, so the input impedance is high as well.
 
-The output swings fully from rail to rail, which gives CMOS large noise margins.
+## Where does the output flip?
 
-## Voltage transfer characteristic
+Sweep Vin from 0 to VDD, plot Vout, and you get the **voltage transfer characteristic** (VTC): a flat high region, a steep transition and a flat low region. Inside the transition both transistors conduct briefly.
 
-Plotting Vout against Vin as the input sweeps from 0 to VDD gives the **voltage transfer characteristic** (VTC). It has a flat high region, a steep transition and a flat low region. Inside the transition region both transistors conduct briefly.
+<div class="v2-ftable">
 
-- The **switching threshold** VM is the input voltage at which Vin = Vout. For balanced transistors it is close to VDD / 2.
-- **VIL** and **VIH** are the input voltages where the slope of the VTC is −1. Inputs below VIL are safely read as 0, and above VIH as 1.
-- The **noise margins** are NML = VIL − VOL and NMH = VOH − VIH. Because VOL ≈ 0 and VOH ≈ VDD, CMOS noise margins are large.
+| Point on the curve | How it is defined | For a CMOS inverter |
+| --- | --- | --- |
+| Switching threshold VM | Input voltage where Vin = Vout | Close to VDD / 2 for balanced transistors |
+| VIL and VIH | Inputs where the slope of the VTC is −1 | Below VIL is safely a 0, above VIH a 1 |
+| Low noise margin | NML = VIL − VOL | Large, because VOL ≈ 0 V |
+| High noise margin | NMH = VOH − VIH | Large, because VOH ≈ VDD |
 
-## Transistor sizing
+</div>
 
-The current a MOSFET can drive is proportional to its carrier mobility and its width-to-length ratio W/L. Electron mobility in silicon is roughly two to three times hole mobility, so an NMOS of the same size is stronger than a PMOS.
+### Balancing the two transistors
 
-To make the rise and fall times equal and place VM near VDD / 2, the PMOS is usually made about two to three times wider than the NMOS. Designers can deliberately skew the sizes to move VM or to speed up one transition.
+The current a MOSFET can drive is proportional to its carrier mobility and its width-to-length ratio W/L. Electrons carry the current in an NMOS and holes in a PMOS, and electron mobility in silicon is roughly two to three times hole mobility.
 
-## Propagation delay
+So the PMOS is usually made about two to three times wider than the NMOS. That makes the rise and fall times equal and places VM near VDD / 2. Designers can also skew the sizes on purpose to move VM or to speed up one transition.
 
-The inverter output drives a **load capacitance** made up of the next gates' inputs, the wiring and its own drain capacitance. Each transition charges or discharges this capacitance through the resistance of the conducting transistor.
+## What sets the speed of the inverter?
 
-The propagation delay is therefore roughly proportional to the product of the effective transistor resistance and the load capacitance. Larger transistors switch heavier loads faster but present more capacitance to the gate that drives them, which is the basis of buffer sizing techniques such as logical effort.
+The output drives a **load capacitance** made up of the next gates' inputs, the wiring and its own drain capacitance. Each transition charges or discharges this capacitance through the resistance of the conducting transistor.
 
-## Power consumption
+The propagation delay is therefore roughly proportional to effective transistor resistance × load capacitance. Larger transistors switch heavy loads faster but present more capacitance to the gate that drives them. Buffer sizing techniques such as logical effort deal with exactly this conflict.
 
-CMOS power has three parts:
+## Where does the power go?
 
 <Cards items={[
   { icon: '', title: 'Dynamic switching power', text: 'From charging and discharging the load capacitance.' },
@@ -133,7 +122,7 @@ CMOS power has three parts:
   { icon: '', title: 'Static (leakage) power', text: 'From subthreshold and gate leakage currents. It was negligible in older processes but is significant in modern nanometre processes.' },
 ]} />
 
-The dynamic switching power is:
+The switching part has a simple formula. The activity factor α is the fraction of clock cycles in which the node switches.
 
 <FormulaCard title="Dynamic switching power" legend={[["P_dyn", "dynamic power, W"], ["α", "activity factor"], ["C_L", "load capacitance, F"], ["V_DD", "supply voltage, V"], ["f", "clock frequency, Hz"]]}>
 
@@ -142,8 +131,6 @@ P_{dyn} = \alpha\, C_L\, V_{DD}^2\, f
 $$
 
 </FormulaCard>
-
-where α is the activity factor (the fraction of clock cycles in which the node switches), CL the load capacitance and f the clock frequency.
 
 <Example>
 <dl>
@@ -161,62 +148,33 @@ where α is the activity factor (the fraction of clock cycles in which the node 
 </dl>
 </Example>
 
-## From inverter to NAND and NOR
+### The price of a lower supply voltage
 
-Other CMOS gates extend the inverter's complementary structure:
+Because of the VDD squared term, reducing VDD from 1.2 V to 0.9 V cuts dynamic power by almost half. That is why [supply voltages](https://www.instrumentationblog.in/logic-level-shifter-3v3-5v/) have fallen from 5 V in early CMOS to around 1 V or less in modern processors.
 
-<Cards items={[
-  { icon: '', title: 'NAND gate', text: 'Two NMOS transistors in series in the pull-down network and two PMOS transistors in parallel in the pull-up network. The output goes low only when both inputs are high.' },
-  { icon: '', title: 'NOR gate', text: 'Two NMOS transistors in parallel in the pull-down network and two PMOS transistors in series in the pull-up network. The output goes high only when both inputs are low.' },
-]} />
+Lower voltage also allows smaller transistors. But it reduces the current drive, slows switching and shrinks the noise margins, so the threshold voltages must come down too, and that increases leakage.
 
-Because PMOS transistors are weaker, series PMOS stacks are slow. NAND gates, which put the series stack in the stronger NMOS network, are therefore usually preferred to NOR gates in CMOS design.
+## How do NAND, NOR and memory grow from it?
 
-## Why CMOS dominates digital design
+Every CMOS [logic gate](/electronics-engineering/logic-gates/) keeps the inverter's plan: a **pull-up network** of PMOS transistors and a complementary **pull-down network** of NMOS transistors.
 
-- **Very low static power,** which makes high gate density possible.
-- **Full rail-to-rail output** and large noise margins.
-- **High input impedance,** since MOSFET gates draw no DC current.
-- **Scalability:** shrinking transistor dimensions increases speed and density, which has driven decades of progress in processors and memory.
+| Gate | NMOS pull-down | PMOS pull-up | Output |
+| --- | --- | --- | --- |
+| NAND | Two in series | Two in parallel | Low only when both inputs are high |
+| NOR | Two in parallel | Two in series | High only when both inputs are low |
 
-## Supply voltage scaling
+PMOS transistors are weaker, so series PMOS stacks are slow. NAND puts its series stack in the stronger NMOS network, which is why it is usually preferred to NOR.
 
-Because dynamic power depends on VDD squared, [supply voltages](https://www.instrumentationblog.in/logic-level-shifter-3v3-5v/) have fallen with each process generation, from 5 V in early CMOS to around 1 V or less in modern processors.
+Two cross-coupled inverters store one bit and form the core of an SRAM cell. Single inverters serve as buffers and clock drivers, and ring oscillators built from them are used for process monitoring. The [transistor working principle](/electronics-engineering/transistor-working-principle/) article covers the bipolar device.
 
-Lower voltage reduces power and allows smaller transistors, but it also reduces the current drive, slows switching and shrinks noise margins, so the threshold voltages of the transistors must be reduced too, which increases leakage.
+With such low static power, very high gate density is possible, and shrinking the transistors raises both speed and density. This has driven decades of progress in processors, memory and [microcontrollers](/electronics-engineering/microcontroller-vs-microprocessor/).
 
-## Applications
-
-The CMOS inverter is used as a buffer and clock driver, as a building block of ring oscillators for process monitoring, and as the basis of SRAM cells, where two cross-coupled inverters store one bit. Every CMOS logic gate in a processor, FPGA or [microcontroller](/electronics-engineering/microcontroller-vs-microprocessor/) is an extension of the same complementary pull-up and pull-down principle.
-
-## Key formulas for the CMOS inverter
-
-<div class="v2-ftable">
-
-| Quantity | Formula | Symbols and units |
-| --- | --- | --- |
-| Dynamic switching power | P_dyn = α C_L V_DD² f | α = activity factor, C_L in F, V_DD in V, f in Hz, P in W |
-| Low noise margin | NML = VIL − VOL | VIL = maximum input read as 0, VOL ≈ 0 V |
-| High noise margin | NMH = VOH − VIH | VIH = minimum input read as 1, VOH ≈ V_DD |
-| Switching threshold | VM where Vin = Vout | Close to V_DD / 2 for balanced transistors |
-
-</div>
-
-## CMOS inverter interview and viva questions
+## Five questions an examiner is likely to ask
 
 <QA items={[
   {"q": "Why does a CMOS inverter draw almost no static power?", "a": "In either steady state one transistor is fully off, so there is no direct path from VDD to ground and only a tiny leakage current flows."},
-  {"q": "Why is the PMOS made wider than the NMOS?", "a": "Hole mobility is roughly two to three times lower than electron mobility, so the PMOS is made about two to three times wider to balance rise and fall times and place VM near VDD / 2."},
-  {"q": "What is the switching threshold VM?", "a": "It is the input voltage at which Vin equals Vout on the voltage transfer characteristic, close to VDD / 2 for balanced transistors."},
-  {"q": "Why does lowering VDD save so much power?", "a": "Dynamic power is proportional to VDD squared, but lower voltage also slows switching and reduces noise margins."},
-  {"q": "Why are NAND gates preferred to NOR gates in CMOS?", "a": "NAND puts its series transistor stack in the stronger NMOS pull-down network, while NOR needs a slow series stack of weaker PMOS transistors."},
+  {"q": "Why is the PMOS made wider than the NMOS?", "a": "Holes have lower mobility than electrons, so extra width balances the drive strengths and the rise and fall times."},
+  {"q": "What is the switching threshold VM?", "a": "The input voltage at which Vin equals Vout, close to VDD / 2 for balanced transistors."},
+  {"q": "Why does lowering VDD save so much power?", "a": "Dynamic power is proportional to VDD squared. The cost is slower switching and smaller noise margins."},
+  {"q": "Why are NAND gates preferred to NOR gates in CMOS?", "a": "NOR needs a slow series stack of the weaker PMOS transistors, while NAND stacks the stronger NMOS."},
 ]} />
-
-## Related reading
-
-<div class="v2-related">
-
-- [What Is a Diode? Working, Types and Characteristics](/electronics-engineering/what-is-a-diode/)
-- [PCB Design Basics: Layers, Traces and Design Rules](/electronics-engineering/pcb-design-basics/)
-
-</div>

@@ -3,7 +3,7 @@ title: "PCB Design Basics: Layers, Traces and Design Rules"
 description: "How a printed circuit board is built, the PCB design workflow, trace width and clearance rules, layout good practice and the files a manufacturer needs."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-05
+updatedDate: 2026-12-21
 discipline: electronics-engineering
 subcategory: pcb-design
 focusKeyword: "PCB design"
@@ -18,13 +18,6 @@ quickFacts:
   - ["k outer / inner", "0.048 / 0.024"]
   - ["Key standard", "IPC-2221"]
 tags: [pcb, pcb-design, trace-width, ipc-2221, layout, gerber]
-faq:
-  - q: "What does 1 oz copper mean on a PCB?"
-    a: "It means one ounce of copper spread over one square foot of board, which gives a thickness of about 35 µm (1.4 mil). Heavier copper, such as 2 oz, is used for higher currents."
-  - q: "How many layers does my PCB need?"
-    a: "Simple, low-speed circuits often fit on two layers. Four layers, with inner ground and power planes, make routing easier and greatly improve noise and EMC performance for microcontroller, high-speed or RF designs."
-  - q: "What is a via?"
-    a: "A via is a plated hole that connects copper on different layers. Through-hole vias go through the whole board; blind and buried vias connect only some layers and are used in dense designs."
 references:
   - text: "IPC-2221, Generic Standard on Printed Board Design"
   - text: "IPC-2152, Standard for Determining Current Carrying Capacity in Printed Board Design"
@@ -40,7 +33,6 @@ import Stats from '../../../components/v2/Stats.astro';
 import Cards from '../../../components/v2/Cards.astro';
 import FormulaCard from '../../../components/v2/FormulaCard.astro';
 import WorkedExample from '../../../components/v2/WorkedExample.astro';
-import QA from '../../../components/v2/QA.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 
 Open up almost any electronic product and you will find a PCB: usually a green board that holds the parts and joins them with thin copper tracks. Good **PCB design** comes down to a few habits you can learn early. Size each trace for its current, leave enough spacing for the voltage, and keep fast or high-current loops short.
@@ -64,7 +56,7 @@ The process of laying out a printed circuit board, which holds and connects elec
 
 <ArticleVideo slug="pcb-design-basics" title="How PCB design works" uploadDate="2026-12-06" />
 
-## How a PCB is built
+## Inside the board, from silkscreen down
 
 A standard rigid PCB is a sandwich of materials, listed here from the top surface down.
 
@@ -82,14 +74,16 @@ A standard rigid PCB is a sandwich of materials, listed here from the top surfac
   ['Layer counts', '1, 2, 4, 6+', 'single, double, multilayer'],
 ]} />
 
-Boards are described by their number of copper layers: single-sided, double-sided, or multilayer with four, six or more layers bonded together.
+The "1 oz" is one ounce of copper spread over one square foot of board. Heavier copper, such as 2 oz, is used for higher currents.
 
-## Key PCB features
+Boards are described by their number of copper layers: single-sided, double-sided, or multilayer with four, six or more layers bonded together. Simple, low-speed circuits often fit on two. Four layers, with inner ground and power planes, make routing easier and greatly improve noise and EMC performance for [microcontroller](/electronics-engineering/microcontroller-vs-microprocessor/), high-speed or [RF](/electronics-engineering/antenna-gain-and-directivity/) designs.
+
+### What you draw on those layers
 
 <Cards items={[
   { icon: 'trace', title: 'Traces (tracks)', text: 'Copper paths that connect pads.' },
   { icon: 'pad', title: 'Pads', text: 'Copper areas where component leads or terminals are soldered. Through-hole pads have a plated hole; surface mount pads sit on the surface.' },
-  { icon: 'via', title: 'Vias', text: 'Plated holes that connect layers. Through [vias](https://www.instrumentationblog.in/pcb-via-current-capacity/) pass through the whole board; blind vias connect an outer layer to an inner one; buried vias connect inner layers only.' },
+  { icon: 'via', title: 'Vias', text: 'Plated holes that connect layers. Through [vias](https://www.instrumentationblog.in/pcb-via-current-capacity/) pass through the whole board; blind vias connect an outer layer to an inner one; buried vias connect inner layers only. Dense designs use blind and buried vias.' },
   { icon: 'plane', title: 'Planes', text: 'Large copper areas, usually ground or power, that give low impedance supply paths and a clean return path for signals.' },
   { icon: 'relief', title: 'Thermal reliefs', text: 'Spoke connections between a pad and a plane, which make soldering easier by limiting heat flow into the plane.' },
 ]} />
@@ -125,21 +119,7 @@ Boards are described by their number of copper layers: single-sided, double-side
 <figcaption>Cross-section of a two-layer PCB (not to scale): current from a pad runs along a top trace and down a plated via to the bottom ground plane.</figcaption>
 </figure>
 
-## The PCB design workflow
-
-<Steps>
-
-1. **Schematic capture.** Draw the circuit, assign component values and part numbers.
-2. **Footprints.** Link each part to a land pattern that matches its package dimensions.
-3. **Board outline and stack-up.** Define the shape, mounting holes, layer count and layer order.
-4. **Placement.** Position connectors and mechanically fixed parts first, then critical circuits such as power supplies, clocks and analog front ends.
-5. **Routing.** Draw traces and planes, following width, clearance and impedance rules.
-6. **Design rule check (DRC).** Let the software check spacing, widths, unconnected nets and drill sizes against the manufacturer's capabilities.
-7. **Output files.** Generate Gerber or ODB++ files, drill files, a bill of materials and pick-and-place data.
-
-</Steps>
-
-## Trace width and current
+## How wide must a 2 A trace be?
 
 A trace heats up as current flows through its resistance, so its width must keep the temperature rise acceptable. IPC-2221 gives a widely used empirical relationship.
 
@@ -151,7 +131,9 @@ $$
 
 </FormulaCard>
 
-The trace width is the area divided by the copper thickness. IPC-2152 is the newer standard based on more detailed testing and often allows narrower traces, especially where planes help spread heat.
+The trace width is the area divided by the copper thickness. Because k is halved for inner layers, an inner trace needs a larger cross-section for the same current and temperature rise.
+
+IPC-2152 is the newer standard based on more detailed testing and often allows narrower traces, especially where planes help spread heat.
 
 <WorkedExample
   title="Minimum trace width for 2 A"
@@ -169,19 +151,7 @@ The trace width is the area divided by the copper thickness. IPC-2152 is the new
 
 <Calculator path="electronics/pcb-trace-width" title="PCB Trace Width Calculator" />
 
-## Key formulas for PCB design
-
-<div class="v2-ftable">
-
-| Quantity | Formula | Symbols and units |
-| --- | --- | --- |
-| Trace current capacity (IPC-2221) | I = k ΔT<sup>0.44</sup> A<sup>0.725</sup> | I in A, ΔT = temperature rise in °C, A = cross-sectional area in square mils, k = 0.048 (outer layers) or 0.024 (inner layers) |
-| Required cross-sectional area | A = (I ÷ (k ΔT<sup>0.44</sup>))<sup>1/0.725</sup> | A in square mils |
-| Trace width | Width = A ÷ t | t = copper thickness in mils (1 oz copper is about 1.38 mil, or 35 µm) |
-
-</div>
-
-## Clearance and creepage
+## Clearance and creepage: spacing for the voltage
 
 Conductors at different voltages need enough spacing to prevent arcing and leakage. IPC-2221 gives minimum electrical clearances that increase with voltage and depend on whether the conductors are internal, coated or bare on the surface.
 
@@ -200,7 +170,7 @@ Conductors at different voltages need enough spacing to prevent arcing and leaka
 
 <p class="v2-note">For mains-powered products, safety standards such as IEC 62368-1 set <strong>creepage</strong> and <strong>clearance</strong> between hazardous and safe circuits, and these are usually much larger than the PCB fabrication minimums.</p>
 
-## Layout good practice
+## PCB design habits that keep a layout quiet and cool
 
 <div class="v2-do">
 
@@ -214,7 +184,23 @@ Conductors at different voltages need enough spacing to prevent arcing and leaka
 
 </div>
 
-## Design for manufacture
+These habits carry over from a simple two-layer sensor board to a twelve-layer processor board, with more attention to signal integrity as speeds rise. They apply equally to consumer devices, industrial controllers, power supplies, automotive modules, medical equipment and communication systems.
+
+## From schematic to Gerber files
+
+<Steps>
+
+1. **Schematic capture.** Draw the circuit, assign component values and part numbers.
+2. **Footprints.** Link each part to a land pattern that matches its package dimensions.
+3. **Board outline and stack-up.** Define the shape, mounting holes, layer count and layer order.
+4. **Placement.** Position connectors and mechanically fixed parts first, then critical circuits such as power supplies, clocks and analog front ends.
+5. **Routing.** Draw traces and planes, following width, clearance and impedance rules.
+6. **Design rule check (DRC).** Let the software check spacing, widths, unconnected nets and drill sizes against the manufacturer's capabilities.
+7. **Output files.** Generate Gerber or ODB++ files, drill files, a bill of materials and pick-and-place data.
+
+</Steps>
+
+### Staying inside the fabricator's limits
 
 Every fabricator publishes minimum trace width and spacing, drill sizes, annular ring and solder mask limits. Designing well inside those limits improves yield and lowers cost. Typical good practice includes:
 
@@ -227,7 +213,7 @@ Every fabricator publishes minimum trace width and spacing, drill sizes, annular
 
 </div>
 
-## Common mistakes to avoid
+## Five mistakes to look for before you order
 
 <div class="v2-dont">
 
@@ -236,42 +222,5 @@ Every fabricator publishes minimum trace width and spacing, drill sizes, annular
 - **Thin power traces:** high-current paths routed with default thin traces.
 - **No test points:** nothing to probe for programming and debugging.
 - **Unchecked polarity marks:** silkscreen orientation for diodes, polarised capacitors and ICs not checked.
-
-</div>
-
-## Applications
-
-PCBs are used in nearly every electronic product:
-
-<div class="v2-tiles">
-
-- Consumer devices
-- Industrial controllers
-- Power supplies
-- Automotive modules
-- Medical equipment
-- Communication systems
-
-</div>
-
-The same design principles apply from a simple two-layer sensor board to a twelve-layer processor board, with more attention to signal integrity as speeds rise.
-
-## PCB design interview and viva questions
-
-<QA items={[
-  { q: 'What does a solid ground plane do in PCB design?', a: 'It gives every signal a short return path directly under its trace, which reduces noise and radiated emissions.' },
-  { q: 'Why are decoupling capacitors placed close to IC power pins?', a: 'Short connections to the pin and to ground let them supply the fast current pulses the IC draws.' },
-  { q: 'What is the difference between creepage and clearance?', a: 'Creepage is the distance along the board surface between conductors, and clearance is the distance through air. Safety standards such as IEC 62368-1 set both for mains-powered products.' },
-  { q: 'Why does an inner layer trace need more copper than an outer layer trace for the same current?', a: 'IPC-2221 uses k = 0.024 for inner layers against 0.048 for outer layers, so a larger cross-section is needed for the same temperature rise.' },
-  { q: 'What does a design rule check (DRC) do?', a: 'It checks spacing, widths, unconnected nets and drill sizes against the manufacturer’s capabilities before the output files are generated.' },
-]} />
-
-## Related reading
-
-<div class="v2-related">
-
-- [Microcontroller vs Microprocessor: Differences Explained](/electronics-engineering/microcontroller-vs-microprocessor/)
-- [Antenna Gain and Directivity: Radiation Pattern Explained](/electronics-engineering/antenna-gain-and-directivity/)
-- [Logic Gates: Types and Truth Tables Explained](/electronics-engineering/logic-gates/)
 
 </div>
