@@ -1,0 +1,206 @@
+---
+title: "Per Unit System: Formulas and Solved Example"
+description: "The per unit system in power engineering: choosing base MVA and kV, base current and impedance, change of base, and a solved 11 kV to 132 kV example."
+pubDate: 2026-12-22
+reviewedDate: 2026-12-22
+discipline: electrical-engineering
+subcategory: power-systems
+focusKeyword: "per unit system"
+image: { src: /images/featured/what-is-per-unit-system.webp, alt: "Per Unit System: Formulas and Solved Example: featured diagram" }
+format: fundamentals
+pillar: false
+design: v2
+math: true
+quickFacts:
+  - ["Per unit value", "Actual value ÷ base value"]
+  - ["Common base power", "10 MVA or 100 MVA"]
+  - ["Base voltage", "Nominal line to line kV of each zone"]
+  - ["Big transformer reactance", "About 0.03 to 0.12 pu"]
+tags: [per-unit-system, power-systems, base-impedance, change-of-base, transformers, fault-analysis]
+references:
+  - text: "Wikipedia, Per-unit system"
+    url: "https://en.wikipedia.org/wiki/Per-unit_system"
+  - text: "University of Utah, ECE 3600 Notes: Per Unit"
+    url: "https://my.ece.utah.edu/~ece3600/Notes_PerUnit.pdf"
+  - text: "NPTEL, Power System Analysis, Chapter 1: Modelling Power System Components, Per unit representation"
+    url: "https://archive.nptel.ac.in/content/storage2/courses/108104051/chapter_1/1_20.html"
+  - text: "MathWorks, Simscape Electrical documentation, Per-Unit System of Units"
+    url: "https://www.mathworks.com/help/sps/ug/per-unit-system-of-units.html"
+---
+import Key from '../../../components/Key.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Calculator from '../../../components/Calculator.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Pick up a transformer nameplate and you will see its impedance printed as a percentage, not in ohms. That number belongs to the **per unit system**, the way power engineers write every voltage, current and impedance as a fraction of a chosen base value.
+
+Here we set up the bases, see why a transformer seems to vanish from the circuit, then solve an 11 kV generator, transformer and 132 kV line on one 100 MVA base. You will also get a short list of checks that catch the usual slips.
+
+<Featured src="/images/featured/what-is-per-unit-system.webp" alt="Per unit system one-line diagram with an 11 kV zone and a 132 kV zone on a common 100 MVA base" />
+
+<Key title="Short answer" term="per unit system" kind="noun, power systems" lead="Two bases fix everything else">
+
+A method of expressing each power system quantity as its actual value divided by a base value of the same unit.
+
+- Choose base power for the whole system
+- Base voltage = nominal kV of each zone
+- Base current and impedance follow
+- Transformer ratios drop out
+- Similar equipment shows similar pu values
+
+</Key>
+
+
+<ArticleVideo slug="what-is-per-unit-system" title="How the per unit system works" uploadDate="2026-12-22" />
+
+## Why engineers stop working in volts and ohms
+
+A real network has several voltage levels joined by transformers. In ohms, every impedance must be referred across each transformer with its turns ratio squared. That is slow on paper and easy to get wrong.
+
+Per unit values remove that step. With the bases chosen the right way, a per unit impedance does not change when you refer it from one side of a transformer to the other. The ideal transformer can then be left out of the circuit.
+
+There is a second gain. Similar machines have similar per unit impedances whatever their size, so a value far outside the usual range is a quick warning that the data is wrong. A result also reads at a glance: a transient voltage of 1.42 pu is 42% above nominal.
+
+## Three lines that set every base
+
+You choose two bases and work out the rest. Base power is usually a round number such as 10 MVA or 100 MVA for a system, or the rating of a single machine you are studying. Base voltage is the nominal line to line voltage of each region of the network.
+
+<FormulaCard title="Three-phase bases" legend={[['S_base', 'three-phase base power, VA'], ['V_base', 'line to line base voltage, V'], ['I_base', 'base line current, A'], ['Z_base', 'base impedance (Y connected), Ω']]}>
+
+$$
+I_{base} = \frac{S_{base}}{\sqrt{3}\,V_{base}} \qquad Z_{base} = \frac{V_{base}^{2}}{S_{base}} \qquad x_{pu} = \frac{x}{x_{base}}
+$$
+
+</FormulaCard>
+
+Resistance and reactance share the impedance base, so they need no base of their own. The two forms of the same idea look like this.
+
+<Tabs><div data-tab="Three-phase (usual)">
+
+Use three-phase power and line to line voltage. Base current is the line current, and base impedance is for a Y connected load. This is the form used in the example further down.
+
+</div><div data-tab="Single-phase form">
+
+Divide the three-phase base power by 3 and the line to line voltage by √3. Then I_base = S_1φ ÷ V_LN and Z_base = V_LN² ÷ S_1φ. You get the same base impedance, so the per unit values agree.
+
+</div></Tabs>
+
+### Moving a value to a new base
+
+Makers quote impedance on the equipment's own rating. To use it on the system base, rescale it.
+
+$$
+Z_{pu,new} = Z_{pu,old}\left(\frac{S_{base,new}}{S_{base,old}}\right)\left(\frac{V_{base,old}}{V_{base,new}}\right)^{2}
+$$
+
+When the rated voltage equals the base voltage, as it usually does, only the power ratio is left.
+
+## The transformer that disappears
+
+Two conventions make the trick work. Base power is the same everywhere in the system. Across each transformer, the ratio of the base voltages equals the ratio of the transformer's voltage ratings, so base voltage changes with the turns ratio while base power does not.
+
+<figure class="anim">
+<svg width="640" height="270" viewBox="0 0 640 270" fill="none" role="img" aria-label="Per unit system one-line diagram: an 11 kV generator feeds a 50 MVA 11/132 kV transformer and a 132 kV line to a load. The 11 kV zone has a base impedance of 1.21 ohm and the 132 kV zone 174.24 ohm, both on one 100 MVA base, and power flows from generator to load">
+<rect x="20" y="40" width="250" height="170" rx="8" fill="#e8f4f3" stroke="#13a89e" stroke-width="1.5" />
+<rect x="270" y="40" width="350" height="170" rx="8" fill="#eef2f8" stroke="#0b2545" stroke-width="1.5" />
+<circle cx="80" cy="125" r="26" fill="#ffffff" stroke="#0b2545" stroke-width="2" />
+<path d="M66 125 q7 -12 14 0 q7 12 14 0" stroke="#0b2545" stroke-width="2" />
+<path d="M106 125 H236" stroke="#0b2545" stroke-width="3" />
+<path d="M270 212 V216" stroke="#7b8794" stroke-width="1" />
+<circle cx="256" cy="125" r="20" fill="none" stroke="#0b2545" stroke-width="2" />
+<circle cx="284" cy="125" r="20" fill="none" stroke="#0b2545" stroke-width="2" />
+<path d="M304 125 H560" stroke="#0b2545" stroke-width="3" />
+<path d="M560 125 V160" stroke="#0b2545" stroke-width="3" />
+<path d="M550 160 H570 L560 176 Z" fill="#0b2545" />
+<path class="anim-flow" d="M106 125 H236 M304 125 H560 V158" stroke="#9fe3dd" stroke-width="2" />
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545">
+<text x="145" y="30" text-anchor="middle" font-weight="700">Zone 1: 11 kV base</text>
+<text x="445" y="30" text-anchor="middle" font-weight="700">Zone 2: 132 kV base</text>
+<text x="80" y="172" text-anchor="middle">Generator</text>
+<text x="270" y="230" text-anchor="middle">Transformer 50 MVA, 11/132 kV</text>
+<text x="420" y="112" text-anchor="middle">Line, j20 Ω</text>
+<text x="560" y="196" text-anchor="middle">Load</text>
+<text x="145" y="200" text-anchor="middle">Z base = 1.21 Ω</text>
+<text x="420" y="200" text-anchor="middle">Z base = 174.24 Ω</text>
+<text x="320" y="258" text-anchor="middle">Common S base = 100 MVA in both zones</text>
+</g>
+</svg>
+<figcaption>The base voltage steps up with the transformer ratio, the base power stays at 100 MVA, so each zone gets its own base impedance.</figcaption>
+</figure>
+
+Wikipedia gives a neat proof with a 10 kVA, 240/100 V transformer. A 1 Ω impedance on the 100 V side has a base of 100² ÷ 10,000 = 1 Ω, so it is 1 pu.
+
+Referred to the 240 V side it becomes 5.76 Ω, and the base there is 240² ÷ 10,000 = 5.76 Ω. It is still 1 pu on that side too.
+
+The same holds for voltage and current. That is why the total per unit impedance seen at a bus is simply the sum of the per unit impedances, with no turns ratios anywhere.
+
+## An 11 kV generator feeding a 132 kV line
+
+This is a typical power system exam problem, solved with the bases above.
+
+<WorkedExample
+  title="Sending end voltage on a 100 MVA base"
+  given="Transformer 50 MVA, 11/132 kV, X = 0.10 pu on its own rating. Line reactance j20 Ω at 132 kV. Load 60 MVA at unity power factor, receiving end held at 132 kV."
+  find="Per unit reactances on a 100 MVA base, load current in amperes on both sides, and the voltage needed at the 11 kV terminals"
+  assumptions="Bases 100 MVA, 11 kV and 132 kV; resistance and shunt branches neglected; balanced three-phase operation"
+  steps={[
+    'Z<sub>base</sub> = 11² ÷ 100 = 1.21 Ω and 132² ÷ 100 = 174.24 Ω. I<sub>base</sub> = 100 MVA ÷ (√3 × 11 kV) = 5,249 A and 100 MVA ÷ (√3 × 132 kV) = 437.4 A',
+
+    'Transformer on the new base: 0.10 × (100 ÷ 50) = 0.20 pu (voltages match, so no voltage term)',
+
+    'Line: 20 ÷ 174.24 = 0.1148 pu. Total series X = 0.20 + 0.1148 = 0.3148 pu',
+
+    'Load current: 60 ÷ 100 = 0.6 pu at V = 1.0 pu. In amperes: 0.6 × 437.4 = 262.4 A on the line and 0.6 × 5,249 = 3,149 A at 11 kV',
+
+    'V<sub>s</sub> = 1.0 + j(0.3148 × 0.6) = 1.0 + j0.1889 pu, so |V<sub>s</sub>| = 1.0177 pu at 10.7°',
+  ]}
+
+  answer="The generator terminals need 1.0177 pu, which is 1.0177 × 11 = 11.19 kV"
+  limitations="Resistance, line charging and transformer magnetising branches are left out. A real load flow solves for the voltages instead of fixing the receiving end."
+/>
+
+Notice what never happened. We did not refer the 20 Ω line to the 11 kV side, and we did not touch the turns ratio after choosing the bases. The one current of 0.6 pu became two different currents in amperes only at the very end.
+
+<Calculator path="electrical/per-unit" title="Per Unit Calculator" />
+
+## Per unit system values that should look familiar
+
+Because similar equipment has similar per unit values, a short table works as a sanity check. These ranges come from the MathWorks Simscape documentation.
+
+| Equipment | Quantity | Typical value |
+| --- | --- | --- |
+| Transformer, 3 to 300 kVA | Leakage reactance | 0.01 to 0.03 pu |
+| Transformer, 3 to 300 kVA | Winding resistance | 0.01 to 0.005 pu |
+| Transformer, 300 kVA to 300 MVA | Leakage reactance | 0.03 to 0.12 pu |
+| Transformer, 300 kVA to 300 MVA | Winding resistance | 0.005 to 0.002 pu |
+| Salient pole synchronous machine | X<sub>d</sub> | 0.60 to 1.50 pu |
+| Salient pole synchronous machine | X'<sub>d</sub> | 0.20 to 0.50 pu |
+| Large machine | Inertia constant H | About 3 to 5 s |
+
+Our 0.10 pu transformer sits inside its range. A figure of 10 pu would tell you a percentage had been read as per unit.
+
+For the wider picture of the network these values describe, see [generation, transmission and distribution](/electrical-engineering/generation-transmission-distribution/), and for where transformer impedance comes from, the [transformer working principle](/electrical-engineering/transformer-working-principle/).
+
+### Questions an examiner likes to ask
+
+<QA items={[
+  {"q": "Which two base quantities do you choose freely?", "a": "Base power and base voltage. Base current and base impedance are then calculated from them, so they cannot be chosen separately."},
+  {"q": "Why is base power kept the same across a transformer?", "a": "With one base power and base voltages in the ratio of the transformer ratings, per unit voltage, current and impedance come out equal on both sides, so the ideal transformer can be removed."},
+  {"q": "What does 9% impedance mean on a transformer nameplate?", "a": "It is 0.09 pu on the transformer's own rating. On a different system base it has to be rescaled with the change of base formula."},
+  {"q": "When do you need the voltage term in the change of base formula?", "a": "When the equipment's rated voltage differs from the base voltage of the zone it sits in, for example a 1.2 kV winding connected where the base is 1 kV."},
+  {"q": "Why do per unit values help computer studies?", "a": "Normalising every quantity to a common base simplifies both hand and automatic calculations and improves the numerical stability of the solution methods."},
+]} />
+
+## Five checks before you trust the answer
+
+- Is the base power the same in every zone?
+- Do base voltages follow the transformer rating ratios?
+- Is every nameplate percentage divided by 100 and moved to the system base?
+- Is each line impedance divided by its own zone's base impedance?
+- Did you convert back to amperes and kilovolts with the right zone's base?
+
+For practice with fault and load flow problems built on these steps, work through our [GATE EE power systems practice problems](/exam-prep/gate-ee-power-systems-practice-solutions/).

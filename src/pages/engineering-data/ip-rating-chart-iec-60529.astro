@@ -1,0 +1,324 @@
+---
+import Content from '../../layouts/Content.astro';
+
+// IP code facts read on 22 Dec 2026 from:
+// W  = Wikipedia "IP Code", Wayback Machine snapshot of 6 Apr 2022 (full digit tables, test conditions, letters, NEMA table)
+// WW = Wikiwand "IP Code" (text only: X placeholder, no hyphens, K codes, IPX9 = IP69K water test)
+// RS = RS Components UK, "IP Ratings" (simplified tables, IPX meaning)
+// Nothing here is copied from the standard itself. Probe dimensions are not given because we could not read them.
+type Code = { kind: 'solid' | 'water' | 'letter'; code: string; name: string; test: string; src: string };
+const CODES: Code[] = [
+  { kind: 'solid', code: '0', name: 'No protection', test: 'No protection against contact or entry of objects.', src: 'W' },
+  { kind: 'solid', code: '1', name: 'Objects over 50 mm', test: 'Any large surface of the body, such as the back of a hand. No protection against deliberate contact with a body part.', src: 'W, RS' },
+  { kind: 'solid', code: '2', name: 'Objects over 12.5 mm', test: 'Fingers or similar objects. RS rounds the size to 12 mm.', src: 'W, RS' },
+  { kind: 'solid', code: '3', name: 'Objects over 2.5 mm', test: 'Tools, thick wires and similar.', src: 'W, RS' },
+  { kind: 'solid', code: '4', name: 'Objects over 1 mm', test: 'Most wires, slender screws, large ants and similar.', src: 'W, RS' },
+  { kind: 'solid', code: '5', name: 'Dust protected', test: 'Some dust may get in, but not enough to interfere with safe operation of the equipment.', src: 'W, RS' },
+  { kind: 'solid', code: '6', name: 'Dust tight', test: 'No dust enters, and there is complete protection against contact. A vacuum is applied, with a test of up to 8 hours depending on airflow.', src: 'W, RS' },
+  { kind: 'water', code: '0', name: 'No protection', test: 'No protection against water.', src: 'W' },
+  { kind: 'water', code: '1', name: 'Dripping water', test: 'Water falling vertically, equal to 1 mm of rain per minute. Sample on a turntable at 1 rpm for 10 minutes.', src: 'W' },
+  { kind: 'water', code: '2', name: 'Dripping water, enclosure tilted 15°', test: 'Equal to 3 mm of rain per minute. Tilted to four positions on two axes, 2.5 minutes in each, 10 minutes in total.', src: 'W' },
+  { kind: 'water', code: '3', name: 'Spraying water', test: 'Spray at up to 60° from vertical. Oscillating tube: 10 minutes at 0.07 L/min per hole. Or a shielded spray nozzle: 10 L/min at 50 to 150 kPa, 1 minute per m², at least 5 minutes.', src: 'W' },
+  { kind: 'water', code: '4', name: 'Splashing water', test: 'Splashing from any direction. Oscillating tube for 10 minutes, or a spray nozzle without the shield for at least 5 minutes.', src: 'W, RS' },
+  { kind: 'water', code: '5', name: 'Water jets', test: '6.3 mm nozzle from any direction, 12.5 L/min, 30 kPa at 3 m. 1 minute per m², at least 3 minutes.', src: 'W' },
+  { kind: 'water', code: '6', name: 'Powerful water jets', test: '12.5 mm nozzle, 100 L/min, 100 kPa at 3 m. 1 minute per m², at least 3 minutes.', src: 'W' },
+  { kind: 'water', code: '6K', name: 'Powerful jets at raised pressure (not IEC 60529)', test: '6.3 mm nozzle, 75 L/min, 1,000 kPa at 3 m, at least 3 minutes. From DIN 40050 and road vehicle practice. The Wikipedia snapshot flags this row as needing a citation.', src: 'W' },
+  { kind: 'water', code: '7', name: 'Immersion up to 1 m', test: '30 minutes, with the lowest point of the enclosure 1,000 mm below the surface or the highest point 150 mm below, whichever is deeper.', src: 'W, RS' },
+  { kind: 'water', code: '8', name: 'Immersion beyond 1 m', test: 'Depth and duration set by the manufacturer, generally up to 3 m, and more severe than IPX7.', src: 'W, RS' },
+  { kind: 'water', code: '9 / 9K', name: 'High pressure, high temperature spray', test: '14 to 16 L/min at 8 to 10 MPa (80 to 100 bar), water at 80 °C. Fixture: 0.10 to 0.15 m away, 30 s at each of 0°, 30°, 60° and 90°, 2 minutes in total. Freehand: 0.15 to 0.2 m away, 1 minute per m², at least 3 minutes.', src: 'W, WW' },
+  { kind: 'letter', code: 'A', name: 'Additional letter: back of hand', test: 'Protection of people against access to hazardous parts with the back of a hand.', src: 'W' },
+  { kind: 'letter', code: 'B', name: 'Additional letter: finger', test: 'Protection of people against access with a finger.', src: 'W' },
+  { kind: 'letter', code: 'C', name: 'Additional letter: tool', test: 'Protection of people against access with a tool.', src: 'W' },
+  { kind: 'letter', code: 'D', name: 'Additional letter: wire', test: 'Protection of people against access with a wire.', src: 'W' },
+  { kind: 'letter', code: 'F', name: 'Supplementary letter: oil resistant', test: 'Information about the equipment.', src: 'W' },
+  { kind: 'letter', code: 'H', name: 'Supplementary letter: high voltage apparatus', test: 'Information about the equipment.', src: 'W, WW' },
+  { kind: 'letter', code: 'M', name: 'Supplementary letter: moving during the water test', test: 'Moving parts were in motion during the water test.', src: 'W, WW' },
+  { kind: 'letter', code: 'S', name: 'Supplementary letter: stationary during the water test', test: 'Moving parts were standing still during the water test.', src: 'W, WW' },
+  { kind: 'letter', code: 'W', name: 'Supplementary letter: weather conditions', test: 'Information about the equipment.', src: 'W, WW' },
+];
+const NEMA: [string, string][] = [['1', 'IP20'], ['2', 'IP22'], ['3, 3X, 3S, 3SX', 'IP55'], ['3R, 3RX', 'IP24'], ['4, 4X', 'IP44, IP65, IP66'], ['5', 'IP53'], ['6', 'IP67'], ['6P', 'IP68'], ['12, 12K, 13', 'IP54']];
+const KIND: Record<string, string> = { solid: 'First digit: solids', water: 'Second digit: water', letter: 'Letter' };
+
+const data = {
+  title: 'IP Rating Chart: IEC 60529 Ingress Protection Codes Decoded',
+  description: 'Decode any IP rating such as IP67, IP54 or IP69K. Full IEC 60529 first and second digit chart with test conditions, letters, NEMA table and a worked example.',
+  pubDate: new Date('2026-12-22'),
+  reviewedDate: new Date('2026-12-22'),
+  discipline: 'electrical-engineering',
+  author: 'santaji-gadepatil',
+  faq: [
+    { q: 'Is IP68 always better than IP67?', a: 'Not in a fixed way. IP68 means the maker set an immersion test deeper or longer than IPX7, generally up to 3 m, but the exact depth and time are whatever the maker states. Read the datasheet for the depth and minutes behind the 8.' },
+    { q: 'Why do some datasheets write IPX7 instead of IP67?', a: 'The X says that digit was not tested or not stated. IPX7 tells you the immersion result and nothing about dust or finger access. RS notes that IPX on its own is not a complete code, only a way to show that one of the two ratings was given.' },
+  ],
+  references: [
+    { text: 'Wikipedia, IP Code (Wayback Machine snapshot of 6 April 2022), citing IEC 60529, Degrees of protection provided by enclosures (IP Code), ed. 2.2, 2013', url: 'https://webcf.waybackmachine.org/web/20220406105821/https://en.wikipedia.org/wiki/IP_Code' },
+    { text: 'Wikiwand, IP Code', url: 'https://www.wikiwand.com/en/IP_Code' },
+    { text: 'RS Components UK, IP Ratings explained', url: 'https://uk.rs-online.com/web/content/discovery/ideas-and-advice/ip-ratings' },
+    { text: 'ISO 20653:2013, Road vehicles, Degrees of protection (IP code), as cited by Wikipedia and RS' },
+  ],
+};
+const headings = [
+  { depth: 2, slug: 'decoder', text: 'Type a code, read it back' },
+  { depth: 2, slug: 'anatomy', text: 'Five parts, two of them optional' },
+  { depth: 2, slug: 'chart', text: 'The full chart with test conditions' },
+  { depth: 2, slug: 'not-a-ladder', text: 'Why IP67 does not beat IP66' },
+  { depth: 2, slug: 'junction-box', text: 'Rating a junction box at a washdown bay' },
+  { depth: 2, slug: 'k-codes', text: '6K, 9K and the road vehicle standard' },
+  { depth: 2, slug: 'nema', text: 'NEMA enclosure types next to IP codes' },
+];
+---
+<Content data={data} type="Engineering Data" headings={headings} crumbs={[['Engineering Data', '/engineering-data/'], ['IP rating chart']]} chips={[{ label: 'Standards', cls: 'chip-navy', href: '/engineering-data/#standards' }]}>
+  <div class="key key-sa"><b class="key-t" style="color:var(--ze-navy)">Short answer</b>
+    <p>An IP rating, defined in IEC 60529, is the letters IP followed by two digits. The first digit, 0 to 6, covers solid objects and dust. The second, 0 to 9, covers water. IP67 means dust tight and protected during 30 minutes of immersion up to 1 m. X stands in for a digit that was not rated, and optional letters can follow.</p>
+  </div>
+
+  <p>You will see an IP code on motors, junction boxes and lights. Two digits tell you what the enclosure survived in a defined test. Type any code below to split it into its parts. Every value on the page carries its source tag: W is the 2022 Wikipedia snapshot, WW is Wikiwand and RS is RS Components.</p>
+
+  <h2 id="decoder">Type a code, read it back</h2>
+  <div class="ipc-tool">
+    <label class="ipc-lab">IP code <input id="ipc-in" type="text" value="IP67" autocomplete="off" spellcheck="false" placeholder="for example IP65/IP67" /></label>
+    <div class="ipc-try">Try: {['IP67', 'IP54', 'IPX7', 'IP65/IP67', 'IP69K', 'IP20C', 'IP65W', 'IPX-8'].map((t) => <button type="button" class="ipc-chip" data-code={t}>{t}</button>)}</div>
+    <div id="ipc-out" class="ipc-out" aria-live="polite"></div>
+  </div>
+  <p class="muted ipc-note">The decoder checks the form of the code against the chart on this page. It cannot tell you whether a product passed the test, so look for that on the maker's datasheet or test report.</p>
+
+  <h2 id="anatomy">Five parts, two of them optional</h2>
+  <p>Every code starts with IP and has exactly two digits. Wikiwand points out that a standard IP code has no hyphens, so IPX-8 is not valid. If a digit was not tested, an X takes its place. An additional letter about access by people, and a supplementary letter about the equipment, may follow.</p>
+  <figure class="ipc-fig">
+    <svg viewBox="0 0 800 290" role="img" aria-label="Anatomy of an IP code using the example IP66DW: the code letters IP, the first digit 6 for solids, the second digit 6 for water, the optional additional letter D for access by a wire, and the optional supplementary letter W for weather conditions" xmlns="http://www.w3.org/2000/svg">
+      <rect width="800" height="290" fill="#fff" />
+      <g font-family="Open Sans Variable, Arial, sans-serif" text-anchor="middle">
+        <rect x="40" y="40" width="100" height="80" rx="10" fill="#0b2545" />
+        <text x="90" y="98" font-size="44" font-weight="700" fill="#fff">IP</text>
+        <rect x="185" y="40" width="100" height="80" rx="10" fill="#e6f4f3" stroke="#0f766e" stroke-width="3" />
+        <text x="235" y="98" font-size="44" font-weight="700" fill="#0f766e">6</text>
+        <rect x="330" y="40" width="100" height="80" rx="10" fill="#e0f2fe" stroke="#0369a1" stroke-width="3" />
+        <text x="380" y="98" font-size="44" font-weight="700" fill="#0369a1">6</text>
+        <rect x="475" y="40" width="100" height="80" rx="10" fill="#fff" stroke="#64748b" stroke-width="2.5" stroke-dasharray="7 5" />
+        <text x="525" y="98" font-size="44" font-weight="700" fill="#475569">D</text>
+        <rect x="620" y="40" width="100" height="80" rx="10" fill="#fff" stroke="#64748b" stroke-width="2.5" stroke-dasharray="7 5" />
+        <text x="670" y="98" font-size="44" font-weight="700" fill="#475569">W</text>
+        <g stroke="#94a3b8" stroke-width="1.5">
+          <line x1="90" y1="120" x2="90" y2="148" /><line x1="235" y1="120" x2="235" y2="148" /><line x1="380" y1="120" x2="380" y2="148" /><line x1="525" y1="120" x2="525" y2="148" /><line x1="670" y1="120" x2="670" y2="148" />
+        </g>
+        <g font-size="14" font-weight="700" fill="#0b2545">
+          <text x="90" y="168">Code letters</text>
+          <text x="235" y="168" fill="#0f766e">First digit</text>
+          <text x="380" y="168" fill="#0369a1">Second digit</text>
+          <text x="525" y="168">Additional</text>
+          <text x="670" y="168">Supplementary</text>
+        </g>
+        <g font-size="13" fill="#334155">
+          <text x="90" y="188">Ingress</text><text x="90" y="206">Protection</text>
+          <text x="235" y="188">solids and dust</text><text x="235" y="206">0 to 6, or X</text>
+          <text x="380" y="188">water</text><text x="380" y="206">0 to 9, or X</text>
+          <text x="525" y="188">access, A to D</text><text x="525" y="206">optional</text>
+          <text x="670" y="188">F, H, M, S, W</text><text x="670" y="206">optional</text>
+        </g>
+        <text x="400" y="252" font-size="14" fill="#0b2545">IP66DW: dust tight, powerful water jets, no access with a wire, weather conditions</text>
+        <text x="400" y="274" font-size="12" fill="#64748b">Dashed boxes are optional. Our own drawing, not a figure from IEC 60529.</text>
+      </g>
+    </svg>
+    <figcaption>The parts of an IP code. The two digits are always there; the two letters appear only when the maker adds them.</figcaption>
+  </figure>
+
+  <h2 id="chart">The full chart with test conditions</h2>
+  <p>Search for a digit, a word such as immersion, or a number such as 100 L/min. You can show only the first digit, only the second, or only the letters. Test conditions come from the 2022 Wikipedia table, which cites IEC 60529 edition 2.2 of 2013. We did not read the standard itself, so check its current text before you write a test plan.</p>
+  <div class="ipc-bar">
+    <label class="ipc-wide">Search <input id="ipc-q" type="search" placeholder="for example jets, 7, or dust" /></label>
+    <label>Show <select id="ipc-k"><option value="">Everything</option><option value="solid">First digit: solids</option><option value="water">Second digit: water</option><option value="letter">Letters</option></select></label>
+  </div>
+  <p class="muted ipc-cap" id="ipc-cap" aria-live="polite">{CODES.length} rows</p>
+  <div class="table-wrap ipc-wrap">
+    <table class="ipc-table">
+      <thead><tr><th>Part</th><th>Code</th><th>Protects against</th><th>Test or meaning</th><th>Source</th></tr></thead>
+      <tbody id="ipc-body">
+        {CODES.map((c) => <tr data-k={c.kind}><td class="ipc-kind">{KIND[c.kind]}</td><th scope="row" class={`ipc-code ipc-${c.kind}`}>{c.code}</th><td>{c.name}</td><td>{c.test}</td><td class="ipc-src">{c.src}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p id="ipc-none" class="muted" hidden>No row matches. Try a single digit or a word such as spray.</p>
+
+  <h2 id="not-a-ladder">Why IP67 does not beat IP66</h2>
+  <p>Students often read the second digit as a ladder where a higher number covers everything below it. That holds only up to 6. Both Wikipedia and Wikiwand say the water ratings are not cumulative beyond IPX6. A device that passed IPX7 has not necessarily passed IPX5 or IPX6.</p>
+  <p>The tests themselves explain why. IPX7 sinks the enclosure in still water for 30 minutes. IPX6 fires 100 L/min at it through a 12.5 mm nozzle. Passing one tells you nothing about the other. RS makes the same point: above IPX6, a higher number does not mean a better rating.</p>
+  <div class="ipc-pair">
+    <div><b>Passed both tests?</b><span>The maker lists both codes with a slash, for example IP66/IP67. Wikipedia gives IPX5/IPX7 as its own example of a dual rating.</span></div>
+    <div><b>Only IP67 on the label?</b><span>Treat it as safe for short immersion. Do not assume it will survive hose jets until the datasheet says so.</span></div>
+    <div><b>What X hides</b><span>RS reads IPX7 as a water rating of 7 with no rating given for solids. X does not mean zero, it means not stated.</span></div>
+  </div>
+
+  <h2 id="junction-box">Rating a junction box at a washdown bay</h2>
+  <div class="example"><div class="label">Worked example</div>
+    <dl>
+      <dt>Given</dt><dd>An outdoor junction box for a <a href="/safety-engineering/gas-detector-types/">gas detector</a> at a truck washdown bay. Fine dust blows in from the yard, the area is cleaned with hose jets, and the drain sometimes floods so the box may sit under up to 0.5 m of water for a few minutes.</dd>
+      <dt>Find</dt><dd>The IP code to write in the specification.</dd>
+      <dt>Assumptions</dt><dd>The cleaning hose is no stronger than the IPX6 test (100 L/min, 100 kPa at 3 m). No high pressure steam cleaning is used. The flooding lasts less than 30 minutes.</dd>
+      <dt>Solution</dt><dd>
+        Solids: fine dust must not get in, so the first digit is 6 (dust tight). Digit 5 still lets some dust through.<br />
+        Jets: a hose from any direction falls under the second digit 5 (12.5 L/min) or 6 (100 L/min). We take 6 to cover a strong hose.<br />
+        Flooding: 0.5 m for a few minutes sits inside the IPX7 test, which covers 30 minutes with the lowest point up to 1 m down.<br />
+        IPX7 does not include IPX6, so one code is not enough. The box needs both tests passed and both codes listed.</dd>
+      <dt>Answer</dt><dd>Specify <b>IP66/IP67</b>. A box marked only IP67 has not been shown to survive the jets, and a box marked only IP66 has not been shown to survive the flooding.</dd>
+      <dt>Limitations</dt><dd>If the bay ever uses hot high pressure cleaning, the 9K or IPX9 test (80 °C, 8 to 10 MPa) is the better match and has to be listed as well. The IP code covers only solids, water and access to hazardous parts. Anything else the site needs goes into the specification separately.</dd>
+    </dl>
+  </div>
+  <p>Type IP66/IP67 into the decoder above to see both halves. For the cable that enters the box, see <a href="/electrical-engineering/cable-sizing/">cable sizing</a>. In wet areas, the earth leakage side is covered in <a href="/electrical-engineering/what-is-an-rcd/">what an RCD does</a>.</p>
+
+  <h2 id="k-codes">6K, 9K and the road vehicle standard</h2>
+  <p>Codes with a K come from road vehicle standards, not from IEC 60529. Wikiwand says every K test is defined by ISO 20653 and is not in IEC 60529, with one exception: IPX9, which is the same as the IP69K water test. IEC 60529 added level 9 together with a test fixture drawing.</p>
+  <div class="table-wrap"><table class="ipc-k">
+    <thead><tr><th>Code</th><th>Where it is defined</th><th>Test</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">6K</th><td>DIN 40050, not IEC 60529</td><td>6.3 mm nozzle, 75 L/min, 1,000 kPa at 3 m, at least 3 minutes</td><td>W</td></tr>
+      <tr><th scope="row">9K</th><td>ISO 20653 (replaced DIN 40050-9 of May 1993)</td><td>80 °C water, 8 to 10 MPa, 14 to 16 L/min, at 0°, 30°, 60° and 90°</td><td>W, WW</td></tr>
+      <tr><th scope="row">X9</th><td>IEC 60529, level 9</td><td>Same water test as IP69K</td><td>WW</td></tr>
+    </tbody>
+  </table></div>
+  <p>According to Wikipedia, an ISO 20653 enclosure has to be dust tight (IP6X) and must also withstand high pressure and steam cleaning. RS says 9K is seen most often in road vehicle use. So when IP69K appears on a datasheet, you know the solids digit is 6 and the water test is the hot, high pressure spray.</p>
+
+  <h2 id="nema">NEMA enclosure types next to IP codes</h2>
+  <p>American panels and starters often carry a NEMA type (from NEMA 250) instead of an IP code. The table follows the 2022 Wikipedia snapshot. That page warns that ratings between the two systems are not directly equivalent. Use the table to narrow a search, never as proof of compliance.</p>
+  <div class="table-wrap"><table class="ipc-nema">
+    <thead><tr><th>NEMA type</th><th>Nearest IP code</th></tr></thead>
+    <tbody>{NEMA.map(([n, ip]) => <tr><th scope="row">{n}</th><td>{ip}</td></tr>)}</tbody>
+  </table></div>
+  <p class="muted">Source: W. The current NEMA 250 edition may differ from this 2022 table.</p>
+  <p>You will find the IP code on every <a href="/electrical-engineering/induction-motor-working-principle/">induction motor nameplate</a>, next to the efficiency class and insulation class. For the edition and status of IEC 60529 itself, see the <a href="/engineering-data/engineering-standards-quick-reference/">engineering standards quick reference</a>. More tables are on the <a href="/engineering-data/">Engineering Data hub</a>.</p>
+
+  <script type="application/json" id="ipc-data" set:html={JSON.stringify(CODES)}></script>
+</Content>
+
+<style is:global>
+  .ipc-tool { border: 1px solid var(--ze-line); border-left: 4px solid var(--ze-navy); border-radius: 8px; padding: 12px 16px; background: #f8fafc; }
+  .ipc-lab { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; max-width: 360px; }
+  #ipc-in { font: inherit; font-size: 22px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 8px 10px; border: 1px solid var(--ze-line); border-radius: 8px; background: #fff; min-width: 0; }
+  .ipc-try { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 14px; margin: 10px 0; }
+  .ipc-chip { font: inherit; font-size: 13px; font-weight: 600; padding: 3px 10px; border: 1px solid var(--ze-line); border-radius: 999px; background: #fff; color: var(--ze-navy); cursor: pointer; }
+  .ipc-chip:hover { border-color: var(--ze-navy); }
+  .ipc-out { border-top: 1px solid var(--ze-line); padding-top: 10px; font-size: 15px; }
+  .ipc-out p { margin: 4px 0; }
+  .ipc-half { margin: 8px 0 12px; }
+  .ipc-half h3 { font-size: 15px; margin: 4px 0 8px; color: var(--ze-navy); }
+  .ipc-parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+  .ipc-part { border: 1px solid var(--ze-line); border-radius: 8px; background: #fff; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .ipc-part b { font-size: 24px; line-height: 1.1; color: var(--ze-navy); }
+  .ipc-part i { font-style: normal; font-size: 12px; color: #64748b; }
+  .ipc-part span { font-size: 14px; }
+  .ipc-part.ipc-p-solid { border-top: 4px solid #0f766e; } .ipc-part.ipc-p-solid b { color: #0f766e; }
+  .ipc-part.ipc-p-water { border-top: 4px solid #0369a1; } .ipc-part.ipc-p-water b { color: #0369a1; }
+  .ipc-part.ipc-p-x { border-top: 4px dashed #94a3b8; } .ipc-part.ipc-p-x b { color: #94a3b8; }
+  .ipc-bad { color: #b91c1c; font-weight: 700; }
+  .ipc-warn { color: #92400e; font-size: 14px; }
+  .ipc-note, .ipc-cap { font-size: 14px; }
+  .ipc-fig { overflow-x: auto; }
+  @media (max-width: 640px) { .ipc-fig svg { min-width: 620px; } }
+  .ipc-bar { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0; }
+  .ipc-bar label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; flex: 1 1 180px; min-width: 0; }
+  .ipc-bar .ipc-wide { flex: 2 1 260px; }
+  .ipc-bar input, .ipc-bar select { font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid var(--ze-line); border-radius: 8px; background: #fff; min-width: 0; max-width: 100%; }
+  .ipc-wrap { max-height: 680px; overflow: auto; }
+  .ipc-table { font-size: 14px; }
+  .ipc-table thead th { position: sticky; top: 0; background: var(--ze-teal-100, #e6f4f3); z-index: 1; }
+  .ipc-table td, .ipc-table th { vertical-align: top; }
+  .ipc-table .ipc-kind { font-size: 12px; color: #64748b; min-width: 90px; }
+  .ipc-table .ipc-code { font-size: 18px; text-align: center; white-space: nowrap; }
+  .ipc-table .ipc-solid { color: #0f766e; } .ipc-table .ipc-water { color: #0369a1; } .ipc-table .ipc-letter { color: #475569; }
+  .ipc-table td:nth-child(4) { min-width: 240px; }
+  .ipc-table .ipc-src { font-size: 12px; color: #64748b; white-space: nowrap; }
+  .ipc-table tr.ipc-hit td { background: #fef9e7; }
+  .ipc-table tr.ipc-on td, .ipc-table tr.ipc-on th { background: #fef3c7; }
+  .ipc-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 12px 0; }
+  .ipc-pair div { border: 1px solid var(--ze-line); border-radius: 10px; padding: 10px 12px; background: #fff; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+  .ipc-pair b { color: var(--ze-navy); font-size: 15px; }
+  .ipc-k, .ipc-nema { font-size: 14px; }
+  .ipc-k th[scope="row"], .ipc-nema th[scope="row"] { color: var(--ze-navy); white-space: nowrap; }
+</style>
+
+<script>
+  type Code = { kind: 'solid' | 'water' | 'letter'; code: string; name: string; test: string; src: string };
+  const CODES: Code[] = JSON.parse(document.getElementById('ipc-data')!.textContent!);
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]!));
+  const find = (kind: Code['kind'], code: string) => CODES.find((c) => c.kind === kind && (c.code === code || c.code.split(' / ').includes(code)));
+  const ADD = 'ABCD', SUP = 'FHMSW';
+
+  type Res = { ok: boolean; html: string; first?: string; second?: string };
+  const one = (raw: string): Res => {
+    if (raw.includes('-')) return { ok: false, html: `<p class="ipc-bad">"${esc(raw)}" has a hyphen.</p><p>A standard IP code has no hyphens, so write ${esc(raw.replace(/-/g, ''))} instead.</p>` };
+    const m = raw.match(/^IP([0-6X])([0-9X])(K?)([A-D]?)([FHMSW]*)$/);
+    if (!m) {
+      if (/^IP[7-9]/.test(raw)) return { ok: false, html: `<p class="ipc-bad">"${esc(raw)}" is not valid.</p><p>The first digit only goes from 0 to 6.</p>` };
+      return { ok: false, html: `<p class="ipc-bad">"${esc(raw)}" does not read as an IP code.</p><p>Expected IP, then a digit 0 to 6 or X, then a digit 0 to 9 or X, then optional letters, for example IP65 or IP54C.</p>` };
+    }
+    const [, d1, d2, k, add, sup] = m;
+    const notes: string[] = [];
+    let wKey = d2;
+    if (k) {
+      if (d2 === '6') wKey = '6K';
+      else if (d2 === '9') wKey = '9';
+      else return { ok: false, html: `<p class="ipc-bad">"${esc(raw)}" uses a K code that is not on this page.</p><p>This chart lists only 6K and 9K. The K codes come from road vehicle standards (ISO 20653), not from IEC 60529.</p>` };
+      notes.push(d2 === '6' ? '6K is not part of IEC 60529. It comes from DIN 40050 and road vehicle practice.' : '9K is defined in ISO 20653. Its water test is the same as IPX9 in IEC 60529.');
+      if (d1 !== '6') notes.push('Wikipedia notes that an ISO 20653 enclosure must also be dust tight (IP6X).');
+    }
+    if (sup.length !== new Set(sup).size) notes.push('A supplementary letter appears twice.');
+    if (sup.includes('M') && sup.includes('S')) notes.push('M (moving) and S (stationary) both appear. Check the datasheet to see which water test applied.');
+    if (d1 === 'X' && d2 === 'X') notes.push('Both digits are X, so the code says nothing about solids or water.');
+    if (d2 === '7' || d2 === '8') notes.push('Water ratings are not cumulative beyond IPX6, so this code does not promise IPX5 or IPX6 jets.');
+    const part = (cls: string, ch: string, lab: string, txt: string) => `<div class="ipc-part ${cls}"><b>${esc(ch)}</b><i>${lab}</i><span>${esc(txt)}</span></div>`;
+    const s1 = d1 === 'X' ? null : find('solid', d1);
+    const s2 = d2 === 'X' ? null : find('water', wKey);
+    let html = '<div class="ipc-parts">';
+    html += part(d1 === 'X' ? 'ipc-p-x' : 'ipc-p-solid', d1, 'First digit: solids', s1 ? `${s1.name}. ${s1.test}` : 'Not stated. X means this was not rated, not that it is zero.');
+    html += part(d2 === 'X' ? 'ipc-p-x' : 'ipc-p-water', d2 + k, 'Second digit: water', s2 ? `${s2.name}. ${s2.test}` : 'Not stated. X means this was not rated, not that it is zero.');
+    if (add) html += part('', add, 'Additional letter', find('letter', add)!.name.replace('Additional letter: ', 'Access with the ') + '.');
+    for (const c of sup) html += part('', c, 'Supplementary letter', find('letter', c)!.name.replace('Supplementary letter: ', '') + '.');
+    html += '</div>';
+    html += notes.map((n) => `<p class="ipc-warn">${esc(n)}</p>`).join('');
+    return { ok: true, html, first: d1, second: wKey };
+  };
+
+  const input = $<HTMLInputElement>('ipc-in'), out = $('ipc-out');
+  const decode = () => {
+    const raw = input.value.trim().toUpperCase().replace(/\s+/g, '');
+    if (!raw) { out.innerHTML = '<p class="ipc-warn">Type a code such as IP65.</p>'; mark([]); return; }
+    const parts = raw.split('/').filter(Boolean).map((p) => (p.startsWith('IP') ? p : 'IP' + p));
+    const res = parts.map(one);
+    let html = '';
+    if (parts.length > 1) html += `<p><b>Dual rating:</b> the product passed ${parts.length} separate tests. Each half is read on its own.</p>`;
+    res.forEach((r, i) => { html += `<div class="ipc-half">${parts.length > 1 ? `<h3>${esc(parts[i])}</h3>` : ''}${r.html}</div>`; });
+    out.innerHTML = html;
+    mark(res.filter((r) => r.ok));
+  };
+  // highlight decoded rows in the chart
+  const mark = (res: Res[]) => {
+    const on = new Set<string>();
+    res.forEach((r) => { if (r.first && r.first !== 'X') on.add('solid:' + r.first); if (r.second && r.second !== 'X') on.add('water:' + (r.second === '9' ? '9 / 9K' : r.second)); });
+    document.querySelectorAll<HTMLTableRowElement>('#ipc-body tr').forEach((tr) => {
+      const code = tr.querySelector('th')!.textContent!.trim();
+      tr.classList.toggle('ipc-on', on.has(tr.dataset.k + ':' + code));
+    });
+  };
+  input.addEventListener('input', decode);
+  document.querySelectorAll<HTMLButtonElement>('.ipc-chip').forEach((b) => b.addEventListener('click', () => { input.value = b.dataset.code!; decode(); }));
+  decode();
+
+  const q = $<HTMLInputElement>('ipc-q'), kSel = $<HTMLSelectElement>('ipc-k');
+  const filt = () => {
+    const s = q.value.trim().toLowerCase(), k = kSel.value;
+    let n = 0;
+    document.querySelectorAll<HTMLTableRowElement>('#ipc-body tr').forEach((tr) => {
+      const code = tr.querySelector('th')!.textContent!.trim().toLowerCase();
+      const codeHit = s.length > 0 && s.length <= 2 && code.split(' / ').includes(s);
+      const textHit = s.length > 1 && tr.textContent!.toLowerCase().includes(s);
+      const show = (!k || tr.dataset.k === k) && (s === '' || codeHit || textHit);
+      tr.hidden = !show;
+      tr.classList.toggle('ipc-hit', show && s !== '');
+      if (show) n++;
+    });
+    $('ipc-none').hidden = n > 0;
+    $('ipc-cap').textContent = `${n} row${n === 1 ? '' : 's'}${k ? ', ' + kSel.options[kSel.selectedIndex].text.toLowerCase() : ''}`;
+  };
+  q.addEventListener('input', filt);
+  kSel.addEventListener('change', filt);
+</script>

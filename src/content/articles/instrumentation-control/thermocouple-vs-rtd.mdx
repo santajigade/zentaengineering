@@ -1,0 +1,232 @@
+---
+title: "Thermocouple vs RTD: Which Sensor to Use"
+description: "Thermocouple vs RTD compared: how each works, ranges, accuracy classes, response time, drift, wiring and cost, with an error budget worked at 200 °C."
+pubDate: 2026-12-22
+reviewedDate: 2026-12-22
+discipline: instrumentation-control
+subcategory: sensors-and-transducers
+focusKeyword: "thermocouple vs rtd"
+image: { src: /images/featured/thermocouple-vs-rtd.webp, alt: "Thermocouple vs RTD: Which Sensor to Use: featured diagram" }
+format: comparison
+pillar: false
+math: true
+design: v2
+quickFacts:
+  - ["Pt100 at 0 °C", "100.0 Ω"]
+  - ["Pt100, 0 to 100 °C", "+38.50 Ω"]
+  - ["Type K output", "about 41 µV/°C"]
+  - ["Type K range (NIST)", "-270 to 1372 °C"]
+tags: [thermocouple, rtd, pt100, temperature-measurement, iec-60751, sensors]
+references:
+  - text: "WIKA, RTD vs thermocouple: when to use each product, WIKA USA Knowhow blog"
+  - text: "Fluke Calibration, RTD vs. Thermocouple: What Is the Difference?, Fluke learn blog"
+  - text: "RS Components, Platinum Resistance Thermometers (PRT) technical guide, A353 sensors, citing IEC 60751:2008 Industrial platinum resistance thermometers and platinum temperature sensors"
+  - text: "NIST, ITS-90 Thermocouple Database, thermocouple type definitions (its90.nist.gov)"
+  - text: "National Instruments, Thermocouples, NI-DAQmx help"
+  - text: "Omega Engineering, Thermocouples: an introduction (technical reference, EPFL ME-301 course copy)"
+---
+import Key from '../../../components/Key.astro';
+import Calculator from '../../../components/Calculator.astro';
+import Tabs from '../../../components/Tabs.astro';
+import More from '../../../components/More.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Example from '../../../components/Example.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Walk past a furnace, a steam line or a pharmaceutical reactor and you will see temperature probes in thermowells, and most are one of two kinds. The **thermocouple vs RTD** question comes up the first time you have to fill in an instrument datasheet, because the choice changes the wiring, the transmitter and how far you can trust the number.
+
+We will see how each sensor makes its signal, compare range, accuracy, speed and drift, and then work out an error budget at 200 °C.
+
+<Featured src="/images/featured/thermocouple-vs-rtd.webp" alt="Thermocouple vs RTD: Which Sensor to Use: featured diagram" />
+
+<Key title="Short answer" term="thermocouple vs rtd" kind="comparison, instrumentation" lead="Choose by accuracy, temperature, speed and vibration">
+
+Thermocouple vs RTD is the choice between a sensor that generates a voltage from two joined metals and one whose platinum resistance rises with temperature.
+
+- RTD: higher accuracy and stability
+- RTD: to about 600 °C
+- Thermocouple: up to 1800 °C and beyond
+- Thermocouple: faster and tougher
+- Thermocouple: cheaper per probe
+
+</Key>
+
+
+<ArticleVideo slug="thermocouple-vs-rtd" title="How a thermocouple and an RTD measure temperature" uploadDate="2026-12-22" />
+
+## One makes a voltage, the other changes resistance
+
+A thermocouple is two dissimilar metals joined at a tip. The junction itself is only a short circuit. The voltage, called the Seebeck voltage, comes from the temperature gradient along the wires between the hot junction and the cold, or reference, junction.
+
+The voltage is small and not linear. Omega gives type K about 41 µV/°C and types B, R and S only about 10 µV/°C. Every thermocouple input therefore needs signal conditioning and cold junction compensation.
+
+An RTD (resistance temperature detector) works the other way round. It is a metal element, usually platinum, whose resistance rises as it gets hotter. Platinum is chosen because it is chemically inert and almost linear. You push a small known current through it and measure the voltage across it.
+
+<figure class="anim">
+<svg width="640" height="300" viewBox="0 0 640 300" fill="none" role="img" aria-label="Side by side diagram of a thermocouple and an RTD. Left: a thermocouple with two dissimilar wires joined at a hot junction in the process, running to a cold junction at the instrument where cold junction compensation is applied and a millivolt signal is read. Right: a four wire RTD with a platinum element in the process; two wires carry the excitation current I through the element and two separate wires sense the voltage drop V, so lead resistance does not enter the reading.">
+<rect x="0" y="0" width="640" height="300" fill="#ffffff" />
+<rect x="20" y="40" width="110" height="200" rx="10" fill="#fff1e6" stroke="#e07b39" stroke-width="2" />
+<text x="75" y="62" font-family="Arial" font-size="13" fill="#b4541b" text-anchor="middle">Process</text>
+<text x="75" y="262" font-family="Arial" font-size="12" fill="#333" text-anchor="middle">hot junction</text>
+<circle cx="90" cy="150" r="9" fill="#e07b39" class="anim-pulse" />
+<path d="M90 145 L250 110" stroke="#c62828" stroke-width="4" />
+<path d="M90 155 L250 190" stroke="#1565c0" stroke-width="4" />
+<path class="anim-flow" d="M90 145 L250 110" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="6 8" />
+<path class="anim-flow" d="M90 155 L250 190" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="6 8" />
+<text x="190" y="104" font-family="Arial" font-size="12" fill="#c62828" text-anchor="middle">metal A</text>
+<text x="190" y="206" font-family="Arial" font-size="12" fill="#1565c0" text-anchor="middle">metal B</text>
+<rect x="250" y="90" width="70" height="120" rx="8" fill="#eef3fb" stroke="#33506e" stroke-width="2" />
+<text x="285" y="140" font-family="Arial" font-size="12" fill="#33506e" text-anchor="middle">cold</text>
+<text x="285" y="156" font-family="Arial" font-size="12" fill="#33506e" text-anchor="middle">junction</text>
+<text x="285" y="186" font-family="Arial" font-size="13" font-weight="bold" fill="#0e7f78" text-anchor="middle">mV + CJC</text>
+<text x="170" y="28" font-family="Arial" font-size="15" font-weight="bold" fill="#0b2545" text-anchor="middle">Thermocouple</text>
+<line x1="340" y1="20" x2="340" y2="280" stroke="#cfd8e3" stroke-width="1.5" stroke-dasharray="4 4" />
+<text x="490" y="28" font-family="Arial" font-size="15" font-weight="bold" fill="#0b2545" text-anchor="middle">4-wire RTD</text>
+<rect x="360" y="40" width="100" height="200" rx="10" fill="#fff1e6" stroke="#e07b39" stroke-width="2" />
+<text x="410" y="62" font-family="Arial" font-size="13" fill="#b4541b" text-anchor="middle">Process</text>
+<path d="M395 95 L425 105 L395 115 L425 125 L395 135 L425 145 L395 155 L425 165 L395 175 L410 180" stroke="#7a7a7a" stroke-width="3" />
+<text x="410" y="262" font-family="Arial" font-size="12" fill="#333" text-anchor="middle">platinum element</text>
+<path d="M395 95 L470 80 L560 80" stroke="#c62828" stroke-width="3" />
+<path d="M410 180 L470 250 L560 250" stroke="#c62828" stroke-width="3" />
+<path class="anim-flow" d="M560 80 L470 80 L395 95" stroke="#ffffff" stroke-width="1.3" stroke-dasharray="6 8" />
+<path class="anim-flow" d="M410 180 L470 250 L560 250" stroke="#ffffff" stroke-width="1.3" stroke-dasharray="6 8" />
+<path d="M425 105 L480 120 L560 120" stroke="#1565c0" stroke-width="2.5" />
+<path d="M425 165 L480 210 L560 210" stroke="#1565c0" stroke-width="2.5" />
+<rect x="560" y="70" width="64" height="190" rx="8" fill="#eef3fb" stroke="#33506e" stroke-width="2" />
+<text x="592" y="104" font-family="Arial" font-size="13" font-weight="bold" fill="#c62828" text-anchor="middle">I</text>
+<text x="592" y="160" font-family="Arial" font-size="13" font-weight="bold" fill="#1565c0" text-anchor="middle">V</text>
+<text x="592" y="236" font-family="Arial" font-size="12" fill="#33506e" text-anchor="middle">R = V/I</text>
+<text x="510" y="72" font-family="Arial" font-size="11" fill="#c62828" text-anchor="middle">current leads</text>
+<text x="515" y="232" font-family="Arial" font-size="11" fill="#1565c0" text-anchor="middle">sense leads</text>
+</svg>
+<figcaption>A thermocouple turns a temperature difference into millivolts; a 4-wire RTD carries current on two leads and senses voltage on the other two.</figcaption>
+</figure>
+
+<FormulaCard title="Pt100 resistance, near-linear model" legend={[["R₀", "resistance at 0 °C, 100.0 Ω for a Pt100"], ["α", "38.50 Ω ÷ 100 Ω ÷ 100 °C = 0.00385 per °C"], ["t", "temperature in °C"]]}>
+
+$$R_t \approx R_0\,(1 + \alpha t)$$
+
+</FormulaCard>
+
+The international standard sensor is the Pt100: 100.0 Ω at 0 °C and a rise of 38.50 Ω between 0 and 100 °C, so 138.51 Ω at 100 °C in the IEC 60751 table.
+
+## Thermocouple vs RTD on the numbers that matter
+
+Sources disagree a little on ranges, so the thermocouple ranges below are the NIST ITS-90 definitions. RTD ranges depend on the model. For how instrument ranges are quoted in general, see [turndown ratio](/instrumentation-control/what-is-turndown-ratio/).
+
+| Property | RTD (platinum) | Thermocouple |
+| --- | --- | --- |
+| Signal | Resistance, needs excitation current | Voltage, self-generated, needs CJC |
+| Usual range | About -200 to 600 °C; Fluke quotes up to 660 °C, some reference probes 1000 °C | Type K -270 to 1372 °C, type B 0 to 1820 °C |
+| Typical tolerance (RS) | ±0.5 °C | ±2.5 °C for popular types |
+| Response (RS) | About 1 to 50 s; film faster than wire-wound | About 0.1 to 10 s; exposed tip fastest |
+| Stability | Highly stable if used carefully | More prone to drift and ageing |
+| Vibration | Wire-wound poor, thin-film good | Mineral-insulated types suit it |
+| Cost | Higher, mainly the platinum | Lower for a similar probe |
+
+<Tabs><div data-tab="Thermocouple types (NIST)">
+
+| Type | Metals | Range, °C |
+| --- | --- | --- |
+| B | Pt-30% Rh vs Pt-6% Rh | 0 to 1820 |
+| E | Ni-Cr vs Cu-Ni | -270 to 1000 |
+| J | Fe vs Cu-Ni | -210 to 1200 |
+| K | Ni-Cr vs Ni-Al | -270 to 1372 |
+| N | Ni-Cr-Si vs Ni-Si-Mg | -270 to 1300 |
+| R | Pt-13% Rh vs Pt | -50 to 1768 |
+| S | Pt-10% Rh vs Pt | -50 to 1768 |
+| T | Cu vs Cu-Ni | -270 to 400 |
+
+These are the full ranges of the reference tables. A probe's working range is usually narrower: WIKA, for example, lists type K to 1260 °C.
+
+</div><div data-tab="IEC 60751 RTD classes">
+
+| Class | Tolerance, °C | At 100 °C |
+| --- | --- | --- |
+| AA | ±(0.1 + 0.0017 abs t) | ±0.27 |
+| A | ±(0.15 + 0.002 abs t) | ±0.35 |
+| B | ±(0.3 + 0.005 abs t) | ±0.80 |
+| C | ±(0.6 + 0.01 abs t) | ±1.6 |
+
+Class AA has a limited range: 0 to 150 °C for film elements and -50 to 250 °C for wire-wound. WIKA notes it also needs a 4-wire connection.
+
+</div></Tabs>
+
+<More title="Why a type K thermocouple drifts in service">
+
+WIKA reports that type K ageing usually happens between 600 °F and 1,200 °F (about 316 to 649 °C). The normal maximum deviation is about 5 to 6 °F (about 3 °C). Errors of 10 to 20 °F (about 6 to 11 °C) are common.
+
+</More>
+
+## Building an error budget at 200 °C
+
+<Example>
+<dl>
+<dt>Given</dt><dd>A 200 °C oil line. Option 1: Pt100, Class A or Class B. Option 2: a thermocouple with the RS typical tolerance of ±2.5 °C. The RTD cable has a total lead loop resistance of 1.0 Ω.</dd>
+
+<dt>Find</dt><dd>Sensor tolerance for each option, the Pt100 resistance, and the error a 2-wire connection would add.</dd>
+
+<dt>Assumptions</dt><dd>Linear Pt100 model with α = 0.00385 per °C; lead resistance constant; transmitter error ignored.</dd>
+
+<dt>Solution</dt><dd>Class A: ±(0.15 + 0.002 × 200) = ±0.55 °C<br />Class B: ±(0.3 + 0.005 × 200) = ±1.3 °C<br />Thermocouple, typical: ±2.5 °C, about 2 to 4.5 times wider</dd>
+
+<dd>Pt100 resistance: 100 × (1 + 0.00385 × 200) = 177.0 Ω<br />Sensitivity: 100 × 0.00385 = 0.385 Ω/°C, so 1.0 Ω of leads reads 1.0 ÷ 0.385 = 2.6 °C high on a 2-wire hookup</dd>
+
+<dt>Answer</dt><dd><strong>A Class A Pt100 holds about ±0.55 °C, but a 2-wire connection can add 2.6 °C, more than the thermocouple's whole tolerance. Use 3 or 4 wires.</strong></dd>
+
+<dt>Limitations</dt><dd>The real IEC 60751 curve is slightly non-linear, so check the standard table for exact resistance. Thermowell lag, self-heating and transmitter accuracy add further error.</dd>
+</dl>
+</Example>
+
+A precise sensor can still give a poor reading if the wiring is wrong. The calculator below gives the exact Pt100 resistance at any temperature.
+
+<Calculator path="engineering/pt100-resistance" title="Pt100 Resistance Calculator" />
+
+## Wiring decides whether the accuracy survives
+
+<Tabs><div data-tab="2-wire RTD">
+
+Lead resistance adds straight to the element. RS says this suits only short cables.
+
+</div><div data-tab="3-wire RTD">
+
+This is the most common industrial hookup. It cancels lead resistance as long as all three leads have the same resistance and sit at the same ambient temperature.
+
+</div><div data-tab="4-wire RTD">
+
+Two wires carry current and two measure voltage. RS says this gives optimum accuracy.
+
+</div><div data-tab="Thermocouple">
+
+Extension or compensating cable must match the thermocouple type and be connected with the right polarity. The instrument then corrects for the reference junction temperature.
+
+</div></Tabs>
+
+Keep the RTD current at 1 mA or less, as RS suggests, because it heats the element; flowing fluid reduces the effect. RS also suggests keeping the sensor loop resistance below 100 Ω for thermocouples and 4-wire PRTs.
+
+## A five-minute selection pass
+
+Take the first row that fits your job.
+
+| If your job has... | Pick | Why |
+| --- | --- | --- |
+| Temperature above about 600 °C | Thermocouple | Beyond most RTD ranges; type B reaches 1820 °C |
+| Tight accuracy and long-term stability within the RTD range | RTD | Platinum's stability and IEC 60751 classes |
+| Fast changes or a fine tip in a small space | Thermocouple, exposed or grounded junction | Small mass, tip sensing |
+| Heavy vibration or high pressure | Thermocouple, or a thin-film RTD | Rugged build; wire-wound RTDs dislike shock |
+| Food, pharma, HVAC or lab work | RTD | Accuracy and repeatability |
+
+A thermowell protects either sensor but slows its response. If the reading feeds a [PID controller](/automation-robotics/pid-controller/), that lag becomes part of the loop you tune.
+
+For the wider family of devices, see [sensors and actuators](/automation-robotics/sensors-and-actuators/).
+
+## Check yourself before the plant walkdown
+
+<QA items={[
+  {"q": "Where is the voltage generated in a thermocouple?", "a": "Along the wires, in the temperature gradient between the hot junction and the reference junction. The junction itself is only a short circuit."},
+  {"q": "What is a Pt100?", "a": "A platinum RTD with 100.0 Ω at 0 °C that rises by 38.50 Ω between 0 and 100 °C, which gives α = 0.00385 per °C."},
+  {"q": "Why is a 3-wire RTD connection used in plants?", "a": "It cancels lead resistance if all three leads are equal and at the same temperature, at lower cost than 4-wire."},
+  {"q": "A furnace runs at 1100 °C. Which sensor?", "a": "A thermocouple, because 1100 °C is well above the usual RTD range of about 600 °C."},
+]} />

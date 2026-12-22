@@ -12,6 +12,7 @@ export const EXAM_PREP_PAGES: SectionPage[] = [
   { href: '/exam-prep/gate-heat-transfer-practice-solutions/', title: 'GATE ME Heat Transfer Practice Problems with Solutions', sub: '9 original MCQ and NAT problems, from composite walls and lagging to Biot checks, NTU sizing, condensers and radiation, with a thermal resistance builder', date: '2026-12-13', group: 'gate' },
   { href: '/exam-prep/gate-strength-of-materials-practice-solutions/', title: 'GATE ME Strength of Materials Practice Problems with Solutions', sub: '10 original MCQ and NAT problems on Mohr circle, failure theories, beam deflection, Euler columns, strain energy and thermal stress, with a Mohr circle checker', date: '2026-12-16', group: 'gate' },
   { href: '/exam-prep/gate-ee-power-systems-practice-solutions/', title: 'GATE EE Power Systems Practice Problems with Solutions', sub: '10 original MCQ and NAT problems on per unit, faults, symmetrical components, ABCD lines, stability, dispatch and load flow, with a fault current checker', date: '2026-12-19', group: 'gate' },
+  { href: '/exam-prep/gate-vibrations-practice-solutions/', title: 'GATE ME Vibrations Practice Problems with Solutions', sub: '10 original MCQ and NAT problems on natural frequency, springs, torsion, damping, log decrement, Coulomb friction and isolation, with a damping checker', date: '2026-12-22', group: 'gate' },
 ];
 
 export const DATA_PAGES: SectionPage[] = [
@@ -24,6 +25,7 @@ export const DATA_PAGES: SectionPage[] = [
   { href: '/engineering-data/standard-resistor-values-e-series/', title: 'Standard Resistor Values: E6 to E192 Series Table (IEC 60063)', sub: 'E3 to E192 tables with search and decade switching, a nearest value finder, a 4 and 5 band colour code tool and a worked divider example', date: '2026-12-13', group: 'electrical' },
   { href: '/engineering-data/awg-wire-gauge-table/', title: 'AWG Wire Gauge Table: Diameter, Area and Resistance (ASTM B258)', sub: '0000 to 40 AWG in mm and mils, mm² and cmil, copper resistance per km, with a gauge finder and a voltage drop tool', date: '2026-12-16', group: 'electrical' },
   { href: '/engineering-data/pipe-schedule-chart/', title: 'Pipe Schedule Chart: Steel Pipe Sizes and Wall Thickness (ASME B36.10M)', sub: 'NPS 1/8 to 24 in schedules 10, 40, 80, 160, STD, XS and XXS: OD, wall, ID, flow area and mass, with a velocity and weight comparison tool', date: '2026-12-19', group: 'mechanical' },
+  { href: '/engineering-data/ip-rating-chart-iec-60529/', title: 'IP Rating Chart: IEC 60529 Ingress Protection Codes', sub: 'IP code decoder, first and second digit tables with test conditions, letters, K codes and a NEMA to IP table', date: '2026-12-22', group: 'standards' },
 ];
 
 // Toolkits and Ebooks (owner plan 7 Dec 2026): real items only, listed on /toolkits/ and in the sitemap.

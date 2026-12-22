@@ -1,0 +1,236 @@
+---
+title: "Shaft Design for Torsion and Bending, with a Solved Example"
+description: "Shaft design for combined torsion and bending: the stress formulas, Tresca and von Mises sizing, keyseat factors and a 15 kW shaft sized step by step."
+pubDate: 2026-12-22
+reviewedDate: 2026-12-22
+discipline: mechanical-engineering
+subcategory: machine-design
+focusKeyword: "shaft design"
+image: { src: /images/featured/shaft-design-basics.webp, alt: "Shaft Design for Torsion and Bending, with a Solved Example: featured diagram" }
+format: application
+pillar: false
+design: v2
+math: true
+quickFacts:
+  - ["Bending stress", "32M ÷ (πD³)"]
+  - ["Torsion stress", "16T ÷ (πD³)"]
+  - ["Typical design factor", "N = 2.0 (Mott)"]
+  - ["Keyseat, profile", "Kt = 2.0"]
+tags: [shaft-design, torsion, bending, machine-design, von-mises, tresca]
+references:
+  - text: "D. Wright, Design of Shafts, Design and Analysis of Machine Elements notes, University of Cambridge Engineering Department library"
+    url: "https://www-mdp.eng.cam.ac.uk/web/library/enginfo/textbooks_dvd_only/DAN/SSS/shafts/shafts.html"
+  - text: "C. Furlong, ME 3320 Machine Design, Lectures 18 to 20: Shafts, Worcester Polytechnic Institute"
+    url: "https://users.wpi.edu/~cfurlong/me3320/lect20/Lect18-19-20.pdf"
+  - text: "T. Burks, ABE 4171 Shaft Design, after R. L. Mott, Machine Elements in Mechanical Design, 4th ed., Pearson, 2003, University of Florida"
+    url: "https://abe.ufl.edu/faculty/tburks/Presentations/ABE4171/Shaft%20Design.pdf"
+  - text: "J. Thomas, Transmission of Power by Circular Shafts, Missouri S&T Mechanics of Materials concepts"
+    url: "https://web.mst.edu/jthomas/classes/2210/concepts/06/power/index.html"
+  - text: "The Engineering ToolBox, Torque: Work Done and Power Transmitted"
+    url: "https://www.engineeringtoolbox.com/work-torque-d_1377.html"
+---
+import More from '../../../components/More.astro';
+import Key from '../../../components/Key.astro';
+import Calculator from '../../../components/Calculator.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Look at the shaft between a motor and a gearbox. It twists because it carries torque, and it bends because the gear or pulley on it pushes sideways while bearings hold the ends. **Shaft design** means choosing a diameter that survives both at once, at the spot where they are worst.
+
+Here we will turn power and speed into torque, combine it with bending using two failure theories, and size a real 15 kW shaft. Then we will see how much a keyseat changes that answer.
+
+<Featured src="/images/featured/shaft-design-basics.webp" alt="Shaft design diagram: a rotating shaft between two bearings carrying torque from a coupling to a gear, with the bending moment peaking under the gear" />
+
+<Key title="Short answer" term="shaft design" kind="noun, machine design" lead="Size the shaft where bending and torque peak together">
+
+Shaft design is choosing the diameter, material and features of a rotating shaft so that combined torsion and bending stay safely below the material strength.
+
+- Torque from power and speed
+- Bending from gear and pulley loads
+- Combine with Tresca or von Mises
+- Apply a design factor
+- Check keyseats and shoulders
+
+</Key>
+
+
+<ArticleVideo slug="shaft-design-basics" title="How a shaft is sized for torsion and bending" uploadDate="2026-12-22" />
+
+## Two loads on one rotating bar
+
+Torque comes straight from the power the shaft carries. Power is torque times angular speed, so a slow shaft needs far more torque for the same kilowatts.
+
+<FormulaCard title="Power, torque and speed" legend={[['P', 'power, W'], ['T', 'torque, N·m'], ['ω', 'angular speed, rad/s'], ['n', 'speed, rev/min']]}>
+
+$$
+P = T\,\omega = \frac{2\pi n}{60}\,T
+$$
+
+</FormulaCard>
+
+The Engineering ToolBox example shows the scale: a machine using 5 kW at 3000 rpm carries about 15.9 N·m.
+
+Bending comes from the side loads. A gear pushes on its shaft with a tangential force equal to the torque divided by the pitch radius, plus a radial force equal to that force times the tangent of the pressure angle (Mott lists 14½°, 20° and 25°).
+
+Bearings react these forces, and the bending moment peaks under the load.
+
+<figure class="anim">
+<svg width="640" height="300" viewBox="0 0 640 300" fill="none" role="img" aria-label="Shaft design diagram: a motor coupling feeds torque into a shaft supported by bearings A and B; a gear between the bearings takes a downward tooth load, the bending moment diagram peaks under the gear, and an end view shows the shaft and gear turning">
+<rect x="30" y="100" width="40" height="40" rx="4" fill="#dfe6ee" stroke="#0b2545" stroke-width="2" />
+<rect x="60" y="110" width="410" height="20" fill="#c9d3df" stroke="#0b2545" stroke-width="2" />
+<rect x="115" y="100" width="30" height="40" fill="#13a89e" fill-opacity="0.35" stroke="#0b2545" stroke-width="2" />
+<rect x="415" y="100" width="30" height="40" fill="#13a89e" fill-opacity="0.35" stroke="#0b2545" stroke-width="2" />
+<rect x="288" y="72" width="24" height="96" fill="#f5b800" stroke="#0b2545" stroke-width="2" />
+<path d="M70 120H288" stroke="#b42318" stroke-width="2" />
+<path class="anim-flow" d="M70 120H288" stroke="#ffffff" stroke-width="2" />
+<g stroke="#b42318" stroke-width="2.5"><path d="M300 32V66" /><path d="M294 58L300 68L306 58" /></g>
+<path d="M130 250H430" stroke="#0b2545" stroke-width="1.5" />
+<path d="M130 250L300 205L430 250Z" fill="#13a89e" fill-opacity="0.25" stroke="#13a89e" stroke-width="2" />
+<path d="M300 205V250" stroke="#7b8794" stroke-width="1" stroke-dasharray="4 4" />
+<g class="anim-spin">
+<circle cx="560" cy="120" r="44" fill="#f5b800" fill-opacity="0.35" stroke="#0b2545" stroke-width="2" />
+<circle cx="560" cy="120" r="12" fill="#c9d3df" stroke="#0b2545" stroke-width="2" />
+<path d="M560 76V68M604 120H612M560 164V172M516 120H508M591 89L597 83M591 151L597 157M529 151L523 157M529 89L523 83" stroke="#0b2545" stroke-width="4" />
+<path d="M560 108V100" stroke="#b42318" stroke-width="3" />
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545">
+<text x="50" y="90" text-anchor="middle">Coupling</text>
+<text x="130" y="158" text-anchor="middle">Bearing A</text>
+<text x="430" y="158" text-anchor="middle">Bearing B</text>
+<text x="215" y="148" text-anchor="middle" fill="#b42318">Torque T to gear</text>
+<text x="312" y="40">Gear load W</text>
+<text x="325" y="90">Gear</text>
+<text x="300" y="276" text-anchor="middle">Bending moment M, peak under the gear</text>
+<text x="560" y="194" text-anchor="middle">End view:</text>
+<text x="560" y="210" text-anchor="middle">shaft and gear turn</text>
+</g>
+</svg>
+<figcaption>A shaft carries torque from the coupling to the gear, while the gear load bends it between the bearings. Both stresses are largest just beside the gear.</figcaption>
+</figure>
+
+For a solid round shaft of diameter D, the outer fibre sees both stresses.
+
+<div class="v2-ftable">
+
+| Load | Stress at the surface | Section property used |
+| --- | --- | --- |
+| Bending moment M | σ = 32M / (πD³) | S = πD³/32 |
+| Torque T | τ = 16T / (πD³) | Zp = πD³/16 |
+
+</div>
+
+Torque is constant along the loaded length, while bending changes from point to point. The critical section is where the moment is highest within that length.
+
+## Which theory should drive the shaft design?
+
+Wright's notes write each static theory as the section modulus Z times strength S equal to a design factor n times an equivalent moment. They differ only in how M and T combine.
+
+<Tabs><div data-tab="Maximum shear (Tresca)">
+
+Z·S = n·√(M² + T²). The term √(M² + T²) is the equivalent moment. Put Z = πD³/32 and you get the diameter directly:
+
+$$
+D^3 = \frac{32\,n\sqrt{M^2 + T^2}}{\pi S}
+$$
+
+If you call the allowable shear stress τ = S/2, this rearranges to the familiar textbook form D³ = 16√(M² + T²)/(πτ). That form is only a rearrangement, so it carries the same assumption.
+
+</div><div data-tab="Distortion energy (von Mises)">
+
+Z·S = n·√(M² + ¾T²). Torque counts a little less here, so this theory gives a slightly smaller shaft than Tresca. Wright notes it applies to a stationary shaft, with stress concentrations and direct stresses ignored.
+
+</div><div data-tab="Modified Mohr">
+
+Z·S = n·[√(M² + T²) + M] / 2, based on the maximum principal stress. Wright points out that the compressive strength plays no part, so this form suits brittle materials checked against tensile strength.
+
+</div></Tabs>
+
+These are static theories. Wright stresses that they are only approximate for a rotating shaft, whose bending stress reverses every turn, and suggests large safety factors. The fatigue methods in WPI and Mott replace S with an endurance strength for the bending term.
+
+## Sizing a 15 kW shaft running at 720 rpm
+
+<WorkedExample
+  title="Diameter for 15 kW at 720 rpm with 400 N·m of bending"
+  given="Power 15 kW at 720 rpm; maximum bending moment 400 N·m at the gear; steel with yield strength S = 400 MPa (given for this problem); design factor n = 2.0"
+  find="Minimum solid shaft diameter by the maximum shear and distortion energy theories"
+  assumptions="Static theories as in Wright; no stress concentration at the critical section; steady torque; axial load neglected"
+  steps={[
+    'ω = 2π × 720 / 60 = 75.40 rad/s',
+    'T = P / ω = 15 000 / 75.40 = 198.9 N·m',
+    'Tresca: √(400² + 198.9²) = 446.7 N·m, D³ = 32 × 2 × 446.7 / (π × 400 × 10⁶), D = 28.3 mm',
+    'von Mises: √(400² + 0.75 × 198.9²) = 435.5 N·m, D = 28.1 mm',
+    'Check at D = 30 mm: σ = 150.9 MPa, τ = 37.5 MPa, Tresca factor = 400 / (2 × √(75.5² + 37.5²)) = 2.37',
+  ]}
+  answer="At least 28.3 mm by Tresca (28.1 mm by von Mises). Choosing 30 mm gives a design factor of about 2.37."
+  limitations="Bending reverses every turn, so a fatigue check is still needed. Any keyseat, shoulder or groove at this section raises the local stress, as the next section shows."
+/>
+
+The two theories differ by only 0.2 mm here. Bending dominates, so the way torque is weighted hardly matters.
+
+To try other loads, use the calculator below.
+
+<Calculator path="engineering/shaft-diameter" title="Shaft Diameter Calculator" />
+
+## Keyseats and shoulders change the answer
+
+A shaft is never a plain bar. Gears sit on keys, bearings sit against shoulders and retaining rings sit in grooves. Each one concentrates stress. Mott gives these preliminary design values of the stress concentration factor Kt.
+
+| Feature | Kt for preliminary design |
+| --- | --- |
+| Profile keyseat (end mill) | 2.0 |
+| Sled runner keyseat | 1.6 |
+| Sharp shoulder fillet | 2.5 |
+| Well rounded shoulder fillet | 1.5 |
+| Retaining ring groove (bending) | 3.0 |
+
+We reran our example with Kt applied to the bending moment, using the Tresca form and the same torque.
+
+| Kt on bending | Equivalent moment | Required D |
+| --- | --- | --- |
+| 1.0 (plain shaft) | 446.7 N·m | 28.3 mm |
+| 1.6 | 670.2 N·m | 32.4 mm |
+| 2.0 | 824.4 N·m | 34.8 mm |
+| 2.5 | 1019.6 N·m | 37.3 mm |
+
+A profile keyseat under the gear takes the shaft from 28.3 mm to almost 35 mm. A sled runner keyseat (1.6) or a well rounded fillet (1.5) keeps that penalty much smaller.
+
+## Steel, design factor and twist
+
+Mott recommends medium carbon plain or alloy steels such as AISI 1040, 4140, 4340, 5150, 6150 and 8650, with elongation above about 12% so the shaft is not brittle. The WPI examples use SAE 1020, chosen for its good notch sensitivity.
+
+For the design factor, Mott suggests N = 2.0 for typical shafts with average confidence in the loads and material data. Use more for shock and impact or uncertain data. For steady torsion his design shear stress is 0.577 Sy / N.
+
+<More title="Why does twist matter as well as strength?">
+
+A shaft can be strong enough and still twist too much. WPI gives the angle of twist as θ = TL / (GJ), and a torsional stiffness kt = GJ / l. A stepped shaft acts like springs in series, so 1/k = 1/k1 + 1/k2 + 1/k3. Stiffness also sets the torsional natural frequency, ω = √(kt / I).
+
+</More>
+
+## Before you release the drawing
+
+<div class="v2-do">
+
+- Torque found from power and the slowest running speed
+- Bending moment diagram drawn and its maximum located
+- Equivalent moment by Tresca or von Mises, with design factor stated
+- Kt applied at every keyseat, shoulder and groove near high moment
+- Fatigue check for reversed bending
+- Angle of twist and natural frequency reviewed
+
+</div>
+
+### Five questions to test your shaft sizing
+
+<QA items={[
+  {"q": "Why is torque the same along a shaft but bending is not?", "a": "Torque enters at the coupling and leaves at the gear, so every section between them carries the full value. Bending depends on the distance from the bearings, so it peaks under the load."},
+  {"q": "Which theory gives the larger diameter, Tresca or von Mises?", "a": "Tresca. It uses the square root of M² plus T², while von Mises uses M² plus three quarters of T², so Tresca is slightly more conservative."},
+  {"q": "What does halving the speed do to torque at the same power?", "a": "It doubles the torque, because P equals T times ω. A slow shaft therefore needs a larger diameter for the same power."},
+  {"q": "Why are static theories only approximate for a rotating shaft?", "a": "A point on the surface moves from tension to compression every revolution, so the bending stress is fully reversed. Fatigue, not static yield, usually governs."},
+  {"q": "Where should a keyseat go if you have a choice?", "a": "Away from the section of peak bending moment. Its stress concentration multiplies the bending stress, and in our example a factor of 2.0 raised the required diameter from 28.3 mm to 34.8 mm."},
+]} />
+
+The section modulus in all these formulas comes from the [moment of inertia](/civil-engineering/what-is-moment-of-inertia/) of the circle. For a deeper look at the reversed loading check, read about [fatigue failure](/materials-engineering/fatigue-failure/), and pick your margin with the [factor of safety](/mechanical-engineering/factor-of-safety/). The parts mounted on the shaft are covered in [types of gears](/mechanical-engineering/types-of-gears/) and [types of bearings](/mechanical-engineering/types-of-bearings/).

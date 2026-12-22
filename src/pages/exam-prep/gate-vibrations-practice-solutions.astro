@@ -1,0 +1,432 @@
+---
+import Content from '../../layouts/Content.astro';
+
+// Ten original GATE ME style vibrations problems. Every number was checked in Python on 22 Dec 2026.
+// All masses, stiffnesses and material values are given inside each problem statement.
+const data = {
+  title: 'GATE ME Vibrations Practice Problems with Solutions',
+  description: 'Ten original GATE ME vibrations problems on natural frequency, springs, torsion, damping ratio, logarithmic decrement, Coulomb friction and isolation, fully worked.',
+  pubDate: new Date('2026-12-22'),
+  reviewedDate: new Date('2026-12-22'),
+  discipline: 'mechanical-engineering',
+  author: 'santaji-gadepatil',
+  faq: [
+    { q: 'Are these questions from past GATE papers?', a: 'No. All ten were written for this page in the style of GATE Mechanical Engineering MCQ and numerical answer questions. Past papers, answer keys and the syllabus are published on the official website of the institute that organises GATE in a given year.' },
+    { q: 'Should I work in rad/s or in Hz?', a: 'Work in rad/s while you calculate, because ωn = √(k/m) comes out in rad/s. Convert to Hz only at the end with fn = ωn/2π, and read the question again to see which one the answer box wants.' },
+  ],
+  references: [
+    { text: 'IIT Madras, GATE 2027 syllabus for Mechanical Engineering (ME), Applied Mechanics and Design: Vibrations', url: 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/ME_GATE2027_Syllabus.pdf' },
+    { text: 'Florida International University EML 4220, Chapter 2: Free vibration of single degree of freedom systems (lecture slides)', url: 'https://web.eng.fiu.edu/LEVY/images/EML4220/Mechanical%20Vibration%20CH%202%20Free%20vibration%20of%20SDOF%20System%20(1).pdf' },
+    { text: 'Carleton University MAAE 3004, Lecture slide set 1: free vibration of single degree of freedom systems', url: 'https://carleton.ca/johnhayes/wp-content/uploads/3004Lecture_1_Handout.pdf' },
+    { text: 'NPTEL, Module 1 Lecture 22: vibration isolation and transmissibility', url: 'https://archive.nptel.ac.in/content/storage2/courses/112107088/module1/lecture22/lecture22.pdf' },
+    { text: 'Purdue University, Vibrations animations: vibration isolation', url: 'https://www.purdue.edu/freeform/ervibrations/chapter-v-animations/vibration-isolation' },
+  ],
+};
+const headings = [
+  { depth: 2, slug: 'syllabus', text: 'What the vibrations line in the syllabus asks for' },
+  { depth: 2, slug: 'stiffness', text: 'Stiffness over mass, and nothing else' },
+  { depth: 3, slug: 'p1', text: 'Problem 1: a motor that sags 2 mm' },
+  { depth: 3, slug: 'p2', text: 'Problem 2: two springs, two ways' },
+  { depth: 3, slug: 'p3', text: 'Problem 3: a pulley that adds mass' },
+  { depth: 3, slug: 'p4', text: 'Problem 4: a disc on a twisting shaft' },
+  { depth: 2, slug: 'damping', text: 'How much damping is in the system?' },
+  { depth: 3, slug: 'p5', text: 'Problem 5: a damper on a test rig' },
+  { depth: 3, slug: 'p6', text: 'Problem 6: does damping change ωn?' },
+  { depth: 3, slug: 'p7', text: 'Problem 7: reading ζ from a decay record' },
+  { depth: 2, slug: 'checker', text: 'Damping and isolation checker' },
+  { depth: 2, slug: 'friction', text: 'Dry friction dies away in a straight line' },
+  { depth: 3, slug: 'p8', text: 'Problem 8: a block sliding on a bench' },
+  { depth: 2, slug: 'mounts', text: 'Keeping a running machine off the floor' },
+  { depth: 3, slug: 'p9', text: 'Problem 9: soft enough mounts for 1500 rpm' },
+  { depth: 3, slug: 'p10', text: 'Problem 10: more damping on a fan mount' },
+  { depth: 2, slug: 'card', text: 'The whole topic on one card' },
+];
+
+---
+<Content data={data} type="Exam Prep" headings={headings} crumbs={[['Exam Prep', '/exam-prep/'], ['GATE ME vibrations practice']]} chips={[{ label: 'GATE ME', cls: 'chip-navy', href: '/exam-prep/#gate' }]}>
+  <p>Vibrations questions in GATE Mechanical Engineering are short to write and quick to lose. Nearly all of them come down to one stiffness, one mass and sometimes one damper. The trouble is the units: static deflection in millimetres, a speed in rpm, an answer box in hertz. One slip between them and a correct method gives a wrong number.</p>
+  <p>Below are ten original problems, seven numerical answer type (NAT) and three multiple choice (MCQ). Give each one about three minutes, then open the working. Each solution has a quicker route and the slip that usually costs the mark. Halfway down there is a checker for damping and isolation, so you can test your own numbers as well.</p>
+
+  <div class="key key-sa"><b class="key-t" style="color:var(--ze-navy)">Short answer</b>
+    <p>GATE vibrations problems rest on a few results: ωn = √(k/m) = √(g/δst), springs adding in parallel and as reciprocals in series, ζ = c/(2√(km)) with ωd = ωn√(1 − ζ²), the logarithmic decrement δ = 2πζ/√(1 − ζ²), a linear 4μN/k loss per cycle under dry friction, and isolation only when the frequency ratio is above √2.</p>
+  </div>
+
+  <h2 id="syllabus">What the vibrations line in the syllabus asks for</h2>
+  <p>The <a href="https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/ME_GATE2027_Syllabus.pdf" rel="noopener">GATE 2027 ME syllabus from IIT Madras</a> puts vibrations under Applied Mechanics and Design. It covers free and forced vibration of linear systems with one and two degrees of freedom, damping estimation and its effects, vibration isolation and transmissibility, resonance and critical speeds of shafts.</p>
+  <p>This set stays with single degree of freedom systems, which carry most of the marks. The map shows what each problem tests. Tap a number to jump to it.</p>
+  <div class="gvb-map">
+    <a href="#p1"><b>1</b><span>ωn from static deflection</span><i>NAT</i></a>
+    <a href="#p2"><b>2</b><span>Series and parallel springs</span><i>MCQ</i></a>
+    <a href="#p3"><b>3</b><span>Equivalent mass of a pulley</span><i>NAT</i></a>
+    <a href="#p4"><b>4</b><span>Torsional natural frequency</span><i>NAT</i></a>
+    <a href="#p5"><b>5</b><span>Critical damping and ζ</span><i>NAT</i></a>
+    <a href="#p6"><b>6</b><span>Damping against ωn and ωd</span><i>MCQ</i></a>
+    <a href="#p7"><b>7</b><span>Logarithmic decrement over n cycles</span><i>NAT</i></a>
+    <a href="#p8"><b>8</b><span>Coulomb friction decay</span><i>NAT</i></a>
+    <a href="#p9"><b>9</b><span>Mount deflection for isolation</span><i>NAT</i></a>
+    <a href="#p10"><b>10</b><span>Damping above r = √2</span><i>MCQ</i></a>
+  </div>
+
+  <figure class="anim gvb-fig">
+    <svg viewBox="0 0 745 340" role="img" aria-label="Spring, mass and damper model hanging from a fixed support, with the unstretched spring length, the static deflection delta st and the displacement x marked, next to a decaying free vibration record for damping ratio 0.08 showing two successive peaks x1 and x2 one damped period apart, whose natural log ratio is the logarithmic decrement" xmlns="http://www.w3.org/2000/svg" font-family="Open Sans, Arial, sans-serif">
+      <rect x="40" y="26" width="260" height="14" fill="#cbd5e1"/>
+      <g stroke="#64748b" stroke-width="1.5">
+        <line x1="50" y1="26" x2="60" y2="16"/><line x1="80" y1="26" x2="90" y2="16"/><line x1="110" y1="26" x2="120" y2="16"/><line x1="140" y1="26" x2="150" y2="16"/><line x1="170" y1="26" x2="180" y2="16"/><line x1="200" y1="26" x2="210" y2="16"/><line x1="230" y1="26" x2="240" y2="16"/><line x1="260" y1="26" x2="270" y2="16"/><line x1="290" y1="26" x2="300" y2="16"/>
+      </g>
+      <g class="gvb-spring">
+        <polyline points="120,40 120,56 100,66 140,82 100,98 140,114 100,130 140,146 120,156 120,170" fill="none" stroke="#0f766e" stroke-width="3" stroke-linejoin="round"/>
+      </g>
+      <text x="70" y="110" font-size="16" font-weight="700" fill="#0f766e">k</text>
+      <line x1="225" y1="40" x2="225" y2="70" stroke="#0b2545" stroke-width="3"/>
+      <path d="M 205 70 L 205 130 M 245 70 L 245 130 M 205 130 L 245 130" fill="none" stroke="#0b2545" stroke-width="3"/>
+      <text x="256" y="104" font-size="16" font-weight="700" fill="#0b2545">c</text>
+      <g class="gvb-bob">
+        <line x1="225" y1="108" x2="225" y2="170" stroke="#0b2545" stroke-width="3"/>
+        <rect x="211" y="104" width="28" height="7" fill="#0b2545"/>
+        <rect x="80" y="170" width="190" height="62" rx="6" fill="#0b2545"/>
+        <text x="175" y="208" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">m</text>
+      </g>
+      <line x1="40" y1="150" x2="78" y2="150" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <line x1="40" y1="170" x2="78" y2="170" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="12" y="144" font-size="12" fill="#7c2d12">unstretched</text>
+      <text x="24" y="165" font-size="13" fill="#7c2d12" font-weight="700">δst</text>
+      <line x1="290" y1="170" x2="290" y2="214" stroke="#1d4ed8" stroke-width="2"/>
+      <polygon points="290,222 285,212 295,212" fill="#1d4ed8"/>
+      <text x="298" y="200" font-size="15" font-weight="700" fill="#1d4ed8">x</text>
+      <line x1="175" y1="246" x2="175" y2="282" stroke="#475569" stroke-width="2"/>
+      <polygon points="175,290 170,280 180,280" fill="#475569"/>
+      <text x="186" y="278" font-size="14" fill="#475569" font-weight="700">mg = k δst</text>
+      <text x="40" y="324" font-size="12" fill="#475569">x is measured from static equilibrium.</text>
+
+      <line x1="395" y1="190" x2="735" y2="190" stroke="#64748b" stroke-width="1.5"/>
+      <polygon points="739,190 729,185 729,195" fill="#64748b"/>
+      <text x="726" y="212" font-size="14" fill="#334155">t</text>
+      <line x1="400" y1="320" x2="400" y2="52" stroke="#64748b" stroke-width="1.5"/>
+      <polygon points="400,48 395,58 405,58" fill="#64748b"/>
+      <text x="408" y="60" font-size="14" fill="#334155">x</text>
+      <path d="M400.0,80.0 L407.7,85.4 L415.5,90.6 L423.2,95.4 L431.0,100.1 L438.7,104.5 L446.4,108.7 L454.2,112.7 L461.9,116.5 L469.6,120.1 L477.4,123.6 L485.1,126.8 L492.9,129.9 L500.6,132.9 L508.3,135.7 L516.1,138.4 L523.8,140.9 L531.5,143.3 L539.3,145.6 L547.0,147.8 L554.8,149.9 L562.5,151.9 L570.2,153.7 L578.0,155.5 L585.7,157.2 L593.5,158.8 L601.2,160.4 L608.9,161.8 L616.7,163.2 L624.4,164.5 L632.1,165.8 L639.9,167.0 L647.6,168.1 L655.4,169.2 L663.1,170.2 L670.8,171.2 L678.6,172.1 L686.3,173.0 L694.0,173.8 L701.8,174.6 L709.5,175.4 L717.3,176.1 L725.0,176.8 L725.0,176.8" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <path d="M400.0,300.0 L407.7,294.6 L415.5,289.4 L423.2,284.6 L431.0,279.9 L438.7,275.5 L446.4,271.3 L454.2,267.3 L461.9,263.5 L469.6,259.9 L477.4,256.4 L485.1,253.2 L492.9,250.1 L500.6,247.1 L508.3,244.3 L516.1,241.6 L523.8,239.1 L531.5,236.7 L539.3,234.4 L547.0,232.2 L554.8,230.1 L562.5,228.1 L570.2,226.3 L578.0,224.5 L585.7,222.8 L593.5,221.2 L601.2,219.6 L608.9,218.2 L616.7,216.8 L624.4,215.5 L632.1,214.2 L639.9,213.0 L647.6,211.9 L655.4,210.8 L663.1,209.8 L670.8,208.8 L678.6,207.9 L686.3,207.0 L694.0,206.2 L701.8,205.4 L709.5,204.6 L717.3,203.9 L725.0,203.2 L725.0,203.2" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <path d="M400.0,80.0 L400.8,80.8 L401.5,82.0 L402.3,83.6 L403.1,85.6 L403.9,88.0 L404.6,90.8 L405.4,93.9 L406.2,97.4 L407.0,101.2 L407.7,105.4 L408.5,109.8 L409.3,114.5 L410.1,119.5 L410.8,124.7 L411.6,130.1 L412.4,135.6 L413.2,141.4 L413.9,147.2 L414.7,153.2 L415.5,159.3 L416.2,165.4 L417.0,171.6 L417.8,177.7 L418.6,183.9 L419.3,190.0 L420.1,196.1 L420.9,202.0 L421.7,207.9 L422.4,213.6 L423.2,219.2 L424.0,224.6 L424.8,229.9 L425.5,234.9 L426.3,239.7 L427.1,244.2 L427.9,248.5 L428.6,252.5 L429.4,256.2 L430.2,259.6 L431.0,262.7 L431.7,265.5 L432.5,268.0 L433.3,270.1 L434.0,271.9 L434.8,273.4 L435.6,274.5 L436.4,275.3 L437.1,275.7 L437.9,275.7 L438.7,275.5 L439.5,274.9 L440.2,274.0 L441.0,272.7 L441.8,271.1 L442.6,269.3 L443.3,267.1 L444.1,264.7 L444.9,261.9 L445.7,259.0 L446.4,255.8 L447.2,252.3 L448.0,248.7 L448.8,244.8 L449.5,240.8 L450.3,236.6 L451.1,232.3 L451.8,227.8 L452.6,223.2 L453.4,218.6 L454.2,213.9 L454.9,209.1 L455.7,204.3 L456.5,199.5 L457.3,194.8 L458.0,190.0 L458.8,185.3 L459.6,180.6 L460.4,176.1 L461.1,171.6 L461.9,167.3 L462.7,163.1 L463.5,159.0 L464.2,155.1 L465.0,151.4 L465.8,147.9 L466.5,144.6 L467.3,141.4 L468.1,138.6 L468.9,135.9 L469.6,133.5 L470.4,131.3 L471.2,129.4 L472.0,127.7 L472.7,126.3 L473.5,125.2 L474.3,124.3 L475.1,123.7 L475.8,123.4 L476.6,123.4 L477.4,123.6 L478.2,124.0 L478.9,124.8 L479.7,125.7 L480.5,126.9 L481.2,128.4 L482.0,130.1 L482.8,132.0 L483.6,134.1 L484.3,136.4 L485.1,138.9 L485.9,141.6 L486.7,144.4 L487.4,147.4 L488.2,150.5 L489.0,153.8 L489.8,157.2 L490.5,160.6 L491.3,164.2 L492.1,167.8 L492.9,171.4 L493.6,175.1 L494.4,178.9 L495.2,182.6 L496.0,186.3 L496.7,190.0 L497.5,193.7 L498.3,197.3 L499.0,200.8 L499.8,204.3 L500.6,207.6 L501.4,210.9 L502.1,214.1 L502.9,217.1 L503.7,220.0 L504.5,222.7 L505.2,225.3 L506.0,227.7 L506.8,230.0 L507.6,232.0 L508.3,233.9 L509.1,235.6 L509.9,237.1 L510.7,238.4 L511.4,239.5 L512.2,240.4 L513.0,241.0 L513.8,241.5 L514.5,241.7 L515.3,241.8 L516.1,241.6 L516.8,241.3 L517.6,240.7 L518.4,240.0 L519.2,239.0 L519.9,237.9 L520.7,236.6 L521.5,235.1 L522.3,233.5 L523.0,231.7 L523.8,229.7 L524.6,227.6 L525.4,225.4 L526.1,223.1 L526.9,220.7 L527.7,218.1 L528.5,215.5 L529.2,212.8 L530.0,210.1 L530.8,207.3 L531.5,204.4 L532.3,201.5 L533.1,198.7 L533.9,195.8 L534.6,192.9 L535.4,190.0 L536.2,187.2 L537.0,184.4 L537.7,181.6 L538.5,178.9 L539.3,176.3 L540.1,173.7 L540.8,171.3 L541.6,168.9 L542.4,166.7 L543.2,164.6 L543.9,162.6 L544.7,160.7 L545.5,158.9 L546.2,157.3 L547.0,155.9 L547.8,154.6 L548.6,153.4 L549.3,152.4 L550.1,151.5 L550.9,150.9 L551.7,150.3 L552.4,150.0 L553.2,149.8 L554.0,149.8 L554.8,149.9 L555.5,150.2 L556.3,150.6 L557.1,151.2 L557.9,151.9 L558.6,152.8 L559.4,153.8 L560.2,155.0 L561.0,156.2 L561.7,157.6 L562.5,159.1 L563.3,160.8 L564.0,162.5 L564.8,164.3 L565.6,166.2 L566.4,168.1 L567.1,170.2 L567.9,172.3 L568.7,174.4 L569.5,176.6 L570.2,178.8 L571.0,181.0 L571.8,183.3 L572.6,185.5 L573.3,187.8 L574.1,190.0 L574.9,192.2 L575.7,194.4 L576.4,196.5 L577.2,198.6 L578.0,200.7 L578.8,202.6 L579.5,204.5 L580.3,206.4 L581.1,208.1 L581.8,209.8 L582.6,211.3 L583.4,212.8 L584.2,214.1 L584.9,215.4 L585.7,216.5 L586.5,217.5 L587.3,218.4 L588.0,219.2 L588.8,219.9 L589.6,220.4 L590.4,220.8 L591.1,221.1 L591.9,221.2 L592.7,221.3 L593.5,221.2 L594.2,221.0 L595.0,220.6 L595.8,220.2 L596.5,219.6 L597.3,218.9 L598.1,218.1 L598.9,217.2 L599.6,216.2 L600.4,215.2 L601.2,214.0 L602.0,212.7 L602.7,211.4 L603.5,210.0 L604.3,208.5 L605.1,207.0 L605.8,205.4 L606.6,203.8 L607.4,202.1 L608.2,200.4 L608.9,198.7 L609.7,197.0 L610.5,195.2 L611.2,193.5 L612.0,191.7 L612.8,190.0 L613.6,188.3 L614.3,186.6 L615.1,184.9 L615.9,183.3 L616.7,181.7 L617.4,180.2 L618.2,178.7 L619.0,177.3 L619.8,175.9 L620.5,174.6 L621.3,173.4 L622.1,172.3 L622.9,171.2 L623.6,170.3 L624.4,169.4 L625.2,168.6 L626.0,167.9 L626.7,167.3 L627.5,166.8 L628.3,166.4 L629.0,166.1 L629.8,165.8 L630.6,165.7 L631.4,165.7 L632.1,165.8 L632.9,165.9 L633.7,166.2 L634.5,166.6 L635.2,167.0 L636.0,167.5 L636.8,168.1 L637.6,168.8 L638.3,169.6 L639.1,170.4 L639.9,171.4 L640.7,172.3 L641.4,173.4 L642.2,174.5 L643.0,175.6 L643.8,176.8 L644.5,178.0 L645.3,179.3 L646.1,180.6 L646.8,181.9 L647.6,183.2 L648.4,184.6 L649.2,185.9 L649.9,187.3 L650.7,188.7 L651.5,190.0 L652.3,191.3 L653.0,192.7 L653.8,193.9 L654.6,195.2 L655.4,196.4 L656.1,197.6 L656.9,198.8 L657.7,199.9 L658.5,200.9 L659.2,201.9 L660.0,202.9 L660.8,203.8 L661.5,204.6 L662.3,205.3 L663.1,206.0 L663.9,206.6 L664.6,207.2 L665.4,207.7 L666.2,208.0 L667.0,208.4 L667.7,208.6 L668.5,208.8 L669.3,208.9 L670.1,208.9 L670.8,208.8 L671.6,208.7 L672.4,208.5 L673.2,208.2 L673.9,207.9 L674.7,207.5 L675.5,207.0 L676.2,206.4 L677.0,205.8 L677.8,205.2 L678.6,204.5 L679.3,203.7 L680.1,202.9 L680.9,202.1 L681.7,201.2 L682.4,200.3 L683.2,199.3 L684.0,198.3 L684.8,197.3 L685.5,196.3 L686.3,195.3 L687.1,194.2 L687.9,193.2 L688.6,192.1 L689.4,191.0 L690.2,190.0 L691.0,189.0 L691.7,187.9 L692.5,186.9 L693.3,186.0 L694.0,185.0 L694.8,184.1 L695.6,183.2 L696.4,182.3 L697.1,181.5 L697.9,180.7 L698.7,180.0 L699.5,179.3 L700.2,178.7 L701.0,178.1 L701.8,177.5 L702.6,177.1 L703.3,176.6 L704.1,176.3 L704.9,176.0 L705.7,175.7 L706.4,175.5 L707.2,175.4 L708.0,175.3 L708.8,175.3 L709.5,175.4 L710.3,175.5 L711.1,175.6 L711.8,175.8 L712.6,176.1 L713.4,176.4 L714.2,176.8 L714.9,177.2 L715.7,177.7 L716.5,178.2 L717.3,178.7 L718.0,179.3 L718.8,180.0 L719.6,180.6 L720.4,181.3 L721.1,182.0 L721.9,182.8 L722.7,183.5 L723.5,184.3 L724.2,185.1 L725.0,185.9" fill="none" stroke="#0f766e" stroke-width="2.5"/>
+      <circle class="anim-pulse" cx="477.4" cy="123.6" r="6" fill="#c2410c"/>
+      <circle class="anim-pulse anim-d1" cx="554.8" cy="149.9" r="6" fill="#c2410c"/>
+      <text x="462" y="110" font-size="14" font-weight="700" fill="#7c2d12">x1</text>
+      <text x="547" y="137" font-size="14" font-weight="700" fill="#7c2d12">x2</text>
+      <line x1="477.4" y1="300" x2="554.8" y2="300" stroke="#1d4ed8" stroke-width="1.5"/>
+      <polygon points="477.4,300 485,296 485,304" fill="#1d4ed8"/>
+      <polygon points="554.8,300 547,296 547,304" fill="#1d4ed8"/>
+      <line x1="477.4" y1="292" x2="477.4" y2="308" stroke="#1d4ed8" stroke-width="1.5"/>
+      <line x1="554.8" y1="292" x2="554.8" y2="308" stroke="#1d4ed8" stroke-width="1.5"/>
+      <text x="516" y="324" font-size="13" font-weight="700" fill="#1d4ed8" text-anchor="middle">τd = 2π/ωd</text>
+      <text x="600" y="66" font-size="14" font-weight="700" fill="#0b2545">δ = ln(x1/x2)</text>
+      <text x="600" y="86" font-size="13" fill="#475569">ζ = 0.08 gives δ = 0.504</text>
+    </svg>
+    <figcaption>Left: the single degree of freedom model, with the static deflection that sets ωn. Right: its free decay drawn to scale for ζ = 0.08. Successive peaks one damped period apart keep the same ratio, and the log of that ratio is the logarithmic decrement.</figcaption>
+  </figure>
+
+  <h2 id="stiffness">Stiffness over mass, and nothing else</h2>
+  <p>An undamped system vibrates at ωn = √(k/m) rad/s, and fn = ωn/2π in hertz. At rest the spring holds the weight, so k δst = mg. Put that into the first formula and the mass cancels: ωn = √(g/δst). One measured sag is enough to get the frequency.</p>
+  <p>Springs side by side share the deflection, so their stiffnesses add: k<sub>eq</sub> = k₁ + k₂. Springs end to end share the force, so the reciprocals add: 1/k<sub>eq</sub> = 1/k₁ + 1/k₂. Parts that rotate with the motion add mass. A pulley of inertia I and radius R that turns with the rope adds I/R².</p>
+
+  <h3 id="p1">Problem 1: a motor that sags 2 mm</h3>
+  <div class="gvb-q"><span class="gvb-no">1</span><span class="gvb-tag">NAT</span>
+    <p>A motor on four identical springs settles 2 mm under its own weight. Take g = 9.81 m/s². Find the natural frequency of vertical vibration in Hz.</p>
+  </div>
+  <details class="gvb-sol"><summary>Show the working</summary>
+    <ol class="gvb-steps">
+      <li>δst = 2 mm = 0.002 m.</li>
+      <li>ωn = √(g/δst) = √(9.81/0.002) = √4905 = 70.04 rad/s.</li>
+      <li>fn = 70.04/2π = 11.15 Hz.</li>
+    </ol>
+    <p class="gvb-ans">Answer: <strong>fn = 11.15 Hz</strong> (range 11.0 to 11.3).</p>
+    <dl class="gvb-rows"><dt>Faster</dt><dd>The number of springs and the motor mass do not matter. The combined sag already includes them.</dd><dt>Watch out</dt><dd>Keeping δst in millimetres gives √(9.81/2) = 2.2 rad/s, which is plainly wrong for a motor. Entering 70.04 as the answer forgets the 2π.</dd></dl>
+  </details>
+
+  <h3 id="p2">Problem 2: two springs, two ways</h3>
+  <div class="gvb-q"><span class="gvb-no">2</span><span class="gvb-tag">MCQ</span>
+    <p>A 10 kg mass is supported by two springs, k₁ = 20 kN/m and k₂ = 30 kN/m. The ratio of its natural frequency with the springs in parallel to its natural frequency with the springs in series is closest to:</p>
+    <ol class="gvb-opts" type="A"><li>1.22</li><li>1.67</li><li>2.04</li><li>4.17</li></ol>
+  </div>
+  <details class="gvb-sol"><summary>Show the working</summary>
+    <ol class="gvb-steps">
+      <li>Parallel: k<sub>p</sub> = 20 + 30 = 50 kN/m.</li>
+      <li>Series: k<sub>s</sub> = (20 × 30)/(20 + 30) = 12 kN/m.</li>
+      <li>Frequency goes as √k for a fixed mass, so the ratio is √(50/12) = √4.167 = 2.04.</li>
+      <li>Check: fn = 11.25 Hz in parallel and 5.51 Hz in series.</li>
+    </ol>
+    <p class="gvb-ans">Answer: <strong>Option C, 2.04</strong>.</p>
+    <dl class="gvb-rows"><dt>Faster</dt><dd>For two springs, the series value is product over sum. You never need the mass, because it cancels in the ratio.</dd><dt>Watch out</dt><dd>Option D is the stiffness ratio, 4.17, without the square root.</dd></dl>
+  </details>
+
+  <h3 id="p3">Problem 3: a pulley that adds mass</h3>
+  <div class="gvb-q"><span class="gvb-no">3</span><span class="gvb-tag">NAT</span>
+    <p>A 10 kg block hangs from a rope that passes over a pulley of radius 0.1 m and mass moment of inertia 0.2 kg·m² about its axle. The other end of the rope is tied to a spring of stiffness 48 kN/m fixed to the ground. The rope does not slip. Find the natural frequency in rad/s.</p>
+  </div>
+  <details class="gvb-sol"><summary>Show the working</summary>
+    <ol class="gvb-steps">
+      <li>The pulley turns as the block moves, so it adds I/R² = 0.2/0.1² = 20 kg.</li>
+      <li>m<sub>eq</sub> = 10 + 20 = 30 kg.</li>
+      <li>ωn = √(48 000/30) = √1600 = 40 rad/s, or 6.37 Hz.</li>
+    </ol>
+    <p class="gvb-ans">Answer: <strong>ωn = 40 rad/s</strong>.</p>
+    <dl class="gvb-rows"><dt>Faster</dt><dd>Write the kinetic energy as ½(m + I/R²)v². Whatever multiplies ½v² is the equivalent mass.</dd><dt>Watch out</dt><dd>Leaving the pulley out gives √(48 000/10) = 69.3 rad/s. A small pulley radius makes its share large, because R is squared underneath.</dd></dl>
+  </details>
+
+  <h3 id="p4">Problem 4: a disc on a twisting shaft</h3>
+  <div class="gvb-q"><span class="gvb-no">4</span><span class="gvb-tag">NAT</span>
+    <p>A steel disc 300 mm in diameter and 20 mm thick (density 7800 kg/m³) is fixed to the free end of a 20 mm diameter shaft, 0.5 m long, whose other end is clamped. G = 80 GPa. Ignore the shaft inertia. Find the torsional natural frequency in Hz.</p>
+  </div>
+  <details class="gvb-sol"><summary>Show the working</summary>
+    <ol class="gvb-steps">
+      <li>Shaft stiffness k<sub>t</sub> = πGd⁴/(32l) = π × 80 × 10⁹ × 0.02⁴/(32 × 0.5) = 2513 N·m/rad.</li>
+      <li>Disc inertia J₀ = ρtπD⁴/32 = 7800 × 0.02 × π × 0.3⁴/32 = 0.1241 kg·m².</li>
+      <li>ωn = √(k<sub>t</sub>/J₀) = √(2513/0.1241) = 142.3 rad/s.</li>
+      <li>fn = 142.3/2π = 22.65 Hz.</li>
+    </ol>
+    <p class="gvb-ans">Answer: <strong>fn = 22.65 Hz</strong> (range 22.4 to 22.9).</p>
+    <dl class="gvb-rows"><dt>Faster</dt><dd>It is the same formula as a spring and mass. Torsional stiffness replaces k and the disc inertia replaces m.</dd><dt>Watch out</dt><dd>Both formulas use diameters to the fourth power. Mixing millimetres and metres, or using the radius in a formula written for diameter, moves the answer by a factor of 16 or more.</dd></dl>
+  </details>
+
+  <h2 id="damping">How much damping is in the system?</h2>
+  <p>A viscous damper adds a force c·ẋ. The value that just stops oscillation is the critical damping, c<sub>c</sub> = 2√(km) = 2mωn. The damping ratio ζ = c/c<sub>c</sub> tells you the regime: below 1 the system oscillates as it decays, at 1 it returns fastest without overshoot, and above 1 it creeps back.</p>
+  <p>Below critical, the system oscillates at ωd = ωn√(1 − ζ²). Damping does not change ωn, because ωn depends only on k and m. To measure ζ, record a free decay and take the log of the ratio of two peaks. That is the logarithmic decrement: δ = ln(x₁/x₂) = 2πζ/√(1 − ζ²). Over n cycles, δ = (1/n) ln(x₁/x<sub>n+1</sub>).</p>
+
+  <h3 id="p5">Problem 5: a damper on a test rig</h3>
+  <div class="gvb-q"><span class="gvb-no">5</span><span class="gvb-tag">NAT</span>
+    <p>A 5 kg mass sits on a spring of 20 kN/m with a viscous damper of 200 N·s/m. Find the damping ratio and the damped natural frequency in rad/s.</p>
+  </div>
+  <details class="gvb-sol"><summary>Show the working</summary>
+    <ol class="gvb-steps">
+      <li>ωn = √(20 000/5) = √4000 = 63.25 rad/s.</li>
+      <li>c<sub>c</sub> = 2√(km) = 2√(20 000 × 5) = 632.5 N·s/m.</li>
+      <li>ζ = 200/632.5 = 0.316, so the system is underdamped.</li>
+      <li>ωd = 63.25 × √(1 − 0.1) = 63.25 × 0.9487 = 60.0 rad/s.</li>
+    </ol>
+    <p class="gvb-ans">Answer: <strong>ζ = 0.316</strong> and <strong>ωd = 60.0 rad/s</strong>.</p>
+    <dl class="gvb-rows"><dt>Faster</dt><dd>ζ² = c²/(4km) = 40 000/400 000 = 0.1. Then 1 − ζ² = 0.9 without any rounding along the way.</dd><dt>Watch out</dt><dd>Writing c<sub>c</sub> = 2√(k/m) gives 126.5, which has the units of rad/s, not N·s/m. Check the units of c<sub>c</sub> before you divide.</dd></dl>
+  </details>
+
+  <h3 id="p6">Problem 6: does damping change ωn?</h3>
+  <div class="gvb-q"><span class="gvb-no">6</span><span class="gvb-tag">MCQ</span>
+    <p>A damper is fitted to an undamped spring and mass system, so its damping ratio goes from 0 to 0.6. Which statement is correct?</p>
+    <ol class="gvb-opts" type="A"><li>ωn drops by 40 percent</li><li>ωn is unchanged and ωd = 0.8 ωn</li><li>ωd becomes larger than ωn</li><li>ωn and ωd both drop by 20 percent</li></ol>
+  </div>
+  <details class="gvb-sol"><summary>Show the working</summary>
+    <ol class="gvb-steps">
+      <li>ωn = √(k/m). Neither k nor m changed, so ωn stays the same.</li>
+      <li>ωd = ωn√(1 − 0.6²) = ωn√0.64 = 0.8 ωn.</li>
+    </ol>
+    <p class="gvb-ans">Answer: <strong>Option B</strong>.</p>
+    <dl class="gvb-rows"><dt>Faster</dt><dd>0.6 and 0.8 are the sides of a 3, 4, 5 triangle. Examiners like ζ = 0.6 for exactly that reason.</dd><dt>Watch out</dt><dd>Option D treats ωn as if it depended on damping. Only ωd falls, and ωd/ωn = √(1 − ζ²) gets smaller as damping grows.</dd></dl>
+  </details>
+
+  <h3 id="p7">Problem 7: reading ζ from a decay record</h3>
+  <div class="gvb-q"><span class="gvb-no">7</span><span class="gvb-tag">NAT</span>
+    <p>A struck machine frame vibrates freely. One peak measures 12 mm and the peak five full cycles later measures 3 mm. Find the damping ratio.</p>
+  </div>
+  <details class="gvb-sol"><summary>Show the working</summary>
+    <ol class="gvb-steps">
+      <li>δ = (1/n) ln(x₁/x<sub>n+1</sub>) = (1/5) ln(12/3) = (1/5)(1.3863) = 0.2773.</li>
+      <li>Invert δ = 2πζ/√(1 − ζ²): ζ = δ/√(4π² + δ²) = 0.2773/√(39.48 + 0.077) = 0.0441.</li>
+    </ol>
+    <p class="gvb-ans">Answer: <strong>ζ = 0.044</strong> (range 0.043 to 0.045).</p>
+    <dl class="gvb-rows"><dt>Faster</dt><dd>For small damping, δ ≈ 2πζ, so ζ ≈ 0.2773/6.283 = 0.0441. The two answers agree to three figures here.</dd><dt>Watch out</dt><dd>Forgetting to divide by the five cycles gives δ = 1.386 and ζ = 0.215, five times too big. Count the cycles between the peaks, not the peaks.</dd></dl>
+  </details>
+
+  <h2 id="checker">Damping and isolation checker</h2>
+  <p>Enter a mass, a stiffness and a damping coefficient to get ωn, ζ, ωd and δ. The second row turns two peak readings into δ and ζ. The third row compares a running speed with ωn and tells you whether the mounts isolate. Try the numbers from Problems 5, 7 and 9.</p>
+  <div class="gvb-tool">
+    <p class="gvb-tt">1. System from m, k and c</p>
+    <div class="gvb-in">
+      <label>Mass m (kg)<input id="gvb-m" type="number" value="5" min="0" step="any"/></label>
+      <label>Stiffness k (N/m)<input id="gvb-k" type="number" value="20000" min="0" step="any"/></label>
+      <label>Damping c (N·s/m)<input id="gvb-c" type="number" value="200" min="0" step="any"/></label>
+    </div>
+    <div id="gvb-out1" class="gvb-out"></div>
+    <p class="gvb-tt">2. Damping from a decay record</p>
+    <div class="gvb-in">
+      <label>First peak x₁<input id="gvb-x1" type="number" value="12" min="0" step="any"/></label>
+      <label>Later peak x<sub>n+1</sub><input id="gvb-x2" type="number" value="3" min="0" step="any"/></label>
+      <label>Cycles between, n<input id="gvb-n" type="number" value="5" min="1" step="1"/></label>
+    </div>
+    <div id="gvb-out2" class="gvb-out"></div>
+    <p class="gvb-tt">3. Isolation check, using ωn from row 1</p>
+    <div class="gvb-in">
+      <label>Running speed (rpm)<input id="gvb-rpm" type="number" value="1500" min="0" step="any"/></label>
+    </div>
+    <div id="gvb-out3" class="gvb-out"></div>
+  </div>
+
+  <h2 id="friction">Dry friction dies away in a straight line</h2>
+  <p>With Coulomb (dry) friction the damping force has a fixed size, F = μN = μmg, and always opposes the motion. Each cycle the amplitude falls by the same amount, 4μN/k. So the peaks drop in a straight line, not along an exponential. The motion stops once the spring force at a turning point can no longer beat friction, that is when the amplitude falls below μN/k.</p>
+
+  <h3 id="p8">Problem 8: a block sliding on a bench</h3>
+  <div class="gvb-q"><span class="gvb-no">8</span><span class="gvb-tag">NAT</span>
+    <p>A 2 kg block on a horizontal bench is tied to a wall by a spring of 8 kN/m. The friction coefficient is 0.1 and g = 9.81 m/s². It is pulled 20 mm from the unstretched position and released. Find the amplitude after five full cycles, in mm.</p>
+  </div>
+  <details class="gvb-sol"><summary>Show the working</summary>
+    <ol class="gvb-steps">
+      <li>μN/k = 0.1 × 2 × 9.81/8000 = 2.4525 × 10⁻⁴ m = 0.245 mm.</li>
+      <li>Loss per cycle = 4μN/k = 0.981 mm.</li>
+      <li>After five cycles: 20 − 5 × 0.981 = 15.10 mm.</li>
+      <li>For interest: n ≥ (20 − 0.245)/0.981 = 20.1, so the block stops during its 21st cycle.</li>
+    </ol>
+    <p class="gvb-ans">Answer: <strong>15.1 mm</strong> (range 15.0 to 15.2).</p>
+    <dl class="gvb-rows"><dt>Faster</dt><dd>Find the loss per cycle once, then multiply. No logarithms are needed with dry friction.</dd><dt>Watch out</dt><dd>Using a logarithmic decrement here treats the loss as a fixed fraction of each peak. Friction takes a fixed amount instead.</dd></dl>
+  </details>
+
+  <h2 id="mounts">Keeping a running machine off the floor</h2>
+  <p>Put a machine on springs and drive it at ω. What happens depends on the frequency ratio r = ω/ωn. Below r = √2 the mounts amplify the vibration, and the worst amplification is at resonance. At r = √2 the response equals the input whatever the damping. Above r = √2 the mounts isolate, and the higher r goes the better they work.</p>
+  <p>The catch sits above √2. In that range, extra damping increases the response. A little damping is still useful to get through resonance at start up. The Purdue isolation notes describe a 5 percent damping ratio as a very effective design.</p>
+
+  <h3 id="p9">Problem 9: soft enough mounts for 1500 rpm</h3>
+  <div class="gvb-q"><span class="gvb-no">9</span><span class="gvb-tag">NAT</span>
+    <p>A compressor runs at 1500 rpm. It will stand on springs and nothing else. Take g = 9.81 m/s². Find the smallest static deflection of the mounts, in mm, that gives any isolation at all.</p>
+  </div>
+  <details class="gvb-sol"><summary>Show the working</summary>
+    <ol class="gvb-steps">
+      <li>Forcing frequency f = 1500/60 = 25 Hz.</li>
+      <li>Isolation needs r &gt; √2, so fn &lt; 25/√2 = 17.68 Hz.</li>
+      <li>From fn = (1/2π)√(g/δst): δst = g/(2πfn)² = 9.81/(2π × 17.68)² = 7.95 × 10⁻⁴ m.</li>
+    </ol>
+    <p class="gvb-ans">Answer: <strong>δst ≥ 0.80 mm</strong> (range 0.78 to 0.81).</p>
+    <dl class="gvb-rows"><dt>Faster</dt><dd>δst (mm) ≈ 248/fn² for fn in Hz, from 9810/(4π²) = 248.5. For fn = 17.68 Hz that gives 0.795 mm.</dd><dt>Watch out</dt><dd>Setting fn equal to 25 Hz gives 0.40 mm. That is the resonance condition, the worst choice of all.</dd></dl>
+  </details>
+
+  <h3 id="p10">Problem 10: more damping on a fan mount</h3>
+  <div class="gvb-q"><span class="gvb-no">10</span><span class="gvb-tag">MCQ</span>
+    <p>A fan on spring mounts runs at three times the natural frequency of the mounts. A technician fits stiffer rubber dampers in parallel with the springs to add damping, without changing the stiffness. At the running speed, the vibration passed to the floor will:</p>
+    <ol class="gvb-opts" type="A"><li>fall, because damping always reduces vibration</li><li>rise, because above r = √2 more damping increases the response</li><li>stay the same, because r is above √2</li><li>fall to zero, because r = 3 is far from resonance</li></ol>
+  </div>
+  <details class="gvb-sol"><summary>Show the working</summary>
+    <ol class="gvb-steps">
+      <li>r = 3, which is above √2 = 1.414, so the mounts are already isolating.</li>
+      <li>In this range, extra damping makes the response larger, not smaller.</li>
+    </ol>
+    <p class="gvb-ans">Answer: <strong>Option B</strong>.</p>
+    <dl class="gvb-rows"><dt>Faster</dt><dd>Remember the crossover. At r = √2 every damping curve passes through the same point, and on the far side the curves swap order.</dd><dt>Watch out</dt><dd>Option A is the intuition from below resonance. It holds only for r below √2.</dd></dl>
+  </details>
+
+  <h2 id="card">The whole topic on one card</h2>
+  <p>Every answer on this page came from the lines below. Writing them from memory before you start a mock paper takes about a minute.</p>
+  <div class="gvb-card">
+    <div><b>Natural frequency</b><span>ωn = √(k/m) = √(g/δst), fn = ωn/2π</span></div>
+    <div><b>Springs</b><span>parallel: k₁ + k₂; series: k₁k₂/(k₁ + k₂)</span></div>
+    <div><b>Extra mass</b><span>m<sub>eq</sub> = m + I/R²</span></div>
+    <div><b>Torsion</b><span>k<sub>t</sub> = πGd⁴/(32l), disc J₀ = ρtπD⁴/32</span></div>
+    <div><b>Damping</b><span>c<sub>c</sub> = 2√(km) = 2mωn, ζ = c/c<sub>c</sub>, ωd = ωn√(1 − ζ²)</span></div>
+    <div><b>Decay</b><span>δ = (1/n) ln(x₁/x<sub>n+1</sub>) = 2πζ/√(1 − ζ²) ≈ 2πζ</span></div>
+    <div><b>Dry friction</b><span>loss 4μN/k per cycle, stops below μN/k</span></div>
+    <div><b>Isolation</b><span>only for r = ω/ωn above √2</span></div>
+  </div>
+  <p>For the theory behind these lines, read <a href="/mechanical-engineering/stress-and-strain/">stress and strain</a>, <a href="/civil-engineering/what-is-moment-of-inertia/">moment of inertia</a> and <a href="/mechanical-engineering/types-of-bearings/">types of bearings</a>. Vibration readings are also the raw data for <a href="/ai-data-engineering/predictive-maintenance-machine-learning/">predictive maintenance with machine learning</a>. For more GATE practice, try the <a href="/exam-prep/gate-strength-of-materials-practice-solutions/">strength of materials problems</a>, the <a href="/exam-prep/gate-fluid-mechanics-practice-solutions/">fluid mechanics problems</a> and the timed <a href="/exam-prep/gate-mechanical-mock-test/">GATE Mechanical mock test</a>.</p>
+
+  <script>
+    const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+    const o1 = document.getElementById('gvb-out1')!, o2 = document.getElementById('gvb-out2')!, o3 = document.getElementById('gvb-out3')!;
+    const n = (id: string) => parseFloat($(id).value);
+    const fx = (x: number, d = 3) => (Number.isFinite(x) ? x.toFixed(d) : 'n/a');
+    let wnNow = NaN;
+
+    function row1() {
+      const m = n('gvb-m'), k = n('gvb-k'), c = n('gvb-c');
+      if (!(m > 0 && k > 0 && c >= 0)) { o1.innerHTML = '<p class="gvb-warn">Enter a positive mass and stiffness, and a damping of zero or more.</p>'; wnNow = NaN; return; }
+      const wn = Math.sqrt(k / m), cc = 2 * Math.sqrt(k * m), z = c / cc;
+      wnNow = wn;
+      let regime = 'undamped', wd = wn, dl = 0;
+      if (z > 0 && z < 1) { regime = 'underdamped'; wd = wn * Math.sqrt(1 - z * z); dl = (2 * Math.PI * z) / Math.sqrt(1 - z * z); }
+      else if (Math.abs(z - 1) < 1e-9) { regime = 'critically damped'; }
+      else if (z > 1) { regime = 'overdamped'; }
+      const osc = z < 1;
+      o1.innerHTML = `<table class="gvb-res"><tbody>
+        <tr><td>ωn</td><td><b>${fx(wn, 2)} rad/s</b> (${fx(wn / (2 * Math.PI), 2)} Hz)</td></tr>
+        <tr><td>Critical damping c<sub>c</sub></td><td>${fx(cc, 1)} N·s/m</td></tr>
+        <tr><td>Damping ratio ζ</td><td><b>${fx(z, 4)}</b> <span class="gvb-pill">${regime}</span></td></tr>
+        <tr><td>ωd</td><td>${osc ? fx(wd, 2) + ' rad/s' : 'no oscillation'}</td></tr>
+        <tr><td>Log decrement δ</td><td>${osc ? fx(dl, 4) : 'n/a'}</td></tr>
+      </tbody></table>`;
+    }
+    function row2() {
+      const a = n('gvb-x1'), b = n('gvb-x2'), c = Math.round(n('gvb-n'));
+      if (!(a > 0 && b > 0 && c >= 1)) { o2.innerHTML = '<p class="gvb-warn">Enter two positive peaks and at least one cycle.</p>'; return; }
+      if (b >= a) { o2.innerHTML = '<p class="gvb-warn">The later peak must be smaller than the first one.</p>'; return; }
+      const dl = Math.log(a / b) / c, z = dl / Math.sqrt(4 * Math.PI * Math.PI + dl * dl);
+      o2.innerHTML = `<table class="gvb-res"><tbody>
+        <tr><td>Log decrement δ</td><td><b>${fx(dl, 4)}</b></td></tr>
+        <tr><td>ζ, exact inverse</td><td><b>${fx(z, 4)}</b></td></tr>
+        <tr><td>ζ ≈ δ/2π</td><td>${fx(dl / (2 * Math.PI), 4)}</td></tr>
+      </tbody></table>`;
+    }
+    function row3() {
+      const rpm = n('gvb-rpm');
+      if (!(rpm > 0) || !Number.isFinite(wnNow)) { o3.innerHTML = '<p class="gvb-warn">Enter a running speed, and valid m and k in row 1.</p>'; return; }
+      const w = (2 * Math.PI * rpm) / 60, r = w / wnNow;
+      let verdict = '', cls = '';
+      if (Math.abs(r - Math.SQRT2) < 0.005) { verdict = 'r = √2: response equals the input whatever the damping'; cls = 'gvb-mid'; }
+      else if (r > Math.SQRT2) { verdict = 'r above √2: the mounts isolate'; cls = 'gvb-ok'; }
+      else if (Math.abs(r - 1) < 0.1) { verdict = 'near resonance: largest amplification'; cls = 'gvb-bad'; }
+      else { verdict = 'r below √2: the mounts amplify'; cls = 'gvb-bad'; }
+      o3.innerHTML = `<table class="gvb-res"><tbody>
+        <tr><td>Forcing ω</td><td>${fx(w, 2)} rad/s</td></tr>
+        <tr><td>Frequency ratio r</td><td><b>${fx(r, 3)}</b></td></tr>
+        <tr><td>Verdict</td><td><span class="gvb-pill ${cls}">${verdict}</span></td></tr>
+      </tbody></table>`;
+    }
+    const all = () => { row1(); row2(); row3(); };
+    ['gvb-m', 'gvb-k', 'gvb-c', 'gvb-x1', 'gvb-x2', 'gvb-n', 'gvb-rpm'].forEach((id) => $(id).addEventListener('input', all));
+    all();
+  </script>
+</Content>
+
+<style is:global>
+  .gvb-fig svg { width: 100%; height: auto; max-width: 745px; display: block; margin: 0 auto; }
+  .gvb-bob { animation: gvb-bob 1.6s ease-in-out infinite; }
+  .gvb-spring { transform-box: fill-box; transform-origin: top; animation: gvb-stretch 1.6s ease-in-out infinite; }
+  @keyframes gvb-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
+  @keyframes gvb-stretch { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.0769); } }
+  .gvb-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin: 12px 0 22px; }
+  .gvb-map a { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--ze-line); border-radius: 10px; background: #fff; text-decoration: none; color: var(--ze-navy); font-size: 14px; line-height: 1.3; }
+  .gvb-map a:hover { border-color: #c2410c; background: #fff7ed; }
+  .gvb-map b { width: 30px; height: 30px; border-radius: 50%; background: #c2410c; color: #fff; display: grid; place-items: center; font-size: 14px; }
+  .gvb-map i { font-style: normal; font-size: 11px; font-weight: 800; color: #c2410c; border: 1px solid #fdba74; border-radius: 999px; padding: 1px 7px; }
+  .gvb-q { border: 1px solid #fdba74; border-top: 5px solid #c2410c; border-radius: 10px; padding: 12px 16px 4px; margin: 12px 0 8px; background: #fff7ed; }
+  .gvb-q p { margin: 0 0 10px; }
+  .gvb-no { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #c2410c; color: #fff; font-weight: 800; margin-right: 8px; vertical-align: middle; }
+  .gvb-tag { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .06em; color: #7c2d12; vertical-align: middle; }
+  .gvb-q > p:first-of-type { margin-top: 8px; }
+  .gvb-opts { margin: 0 0 10px; padding-left: 1.6em; }
+  .gvb-sol { margin: 0 0 26px; border: 1px solid var(--ze-line); border-radius: 10px; background: #f8fafc; }
+  .gvb-sol > summary { cursor: pointer; font-weight: 700; color: #c2410c; padding: 9px 14px; }
+  .gvb-sol > :not(summary) { margin-left: 14px; margin-right: 14px; }
+  .gvb-steps { padding-left: 1.4em; margin-top: 6px; }
+  .gvb-steps li { margin: 6px 0; }
+  .gvb-ans { border-left: 4px solid #15803d; border-radius: 0 8px 8px 0; padding: 8px 12px; background: #f0fdf4; }
+  .gvb-rows { display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; margin: 0 0 14px; font-size: 15px; line-height: 1.5; }
+  .gvb-rows dt { font-weight: 800; color: #0b2545; border-bottom: 3px solid #0f766e; align-self: start; padding: 2px 0; }
+  .gvb-rows dt:nth-of-type(2) { border-bottom-color: #b91c1c; }
+  .gvb-rows dd { margin: 0; }
+  .gvb-tool { border: 2px solid #c2410c; border-radius: 12px; padding: 6px 16px 16px; background: #fff; margin: 12px 0 24px; }
+  .gvb-tt { font-weight: 800; color: #7c2d12; margin: 14px 0 8px; }
+  .gvb-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 14px; }
+  .gvb-in label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; color: var(--ze-navy); }
+  .gvb-in input { font: inherit; font-size: 16px; padding: 7px 9px; border: 1px solid var(--ze-line); border-radius: 8px; width: 100%; box-sizing: border-box; }
+  .gvb-out { margin-top: 10px; }
+  .gvb-res { width: 100%; margin: 0; }
+  .gvb-res td { font-size: 14px; padding: 5px 8px; }
+  .gvb-res td:last-child { text-align: right; }
+  .gvb-pill { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 9px; background: #e2e8f0; color: #0b2545; }
+  .gvb-pill.gvb-ok { background: #dcfce7; color: #166534; }
+  .gvb-pill.gvb-bad { background: #fee2e2; color: #991b1b; }
+  .gvb-pill.gvb-mid { background: #fef9c3; color: #854d0e; }
+  .gvb-warn { color: #b91c1c; font-weight: 600; }
+  .gvb-card { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 2px solid #0b2545; border-radius: 12px; overflow: hidden; margin: 12px 0 18px; }
+  .gvb-card > div { padding: 10px 14px; border-bottom: 1px solid var(--ze-line); background: #fff; }
+  .gvb-card > div:nth-child(4n+1), .gvb-card > div:nth-child(4n+2) { background: #f8fafc; }
+  .gvb-card b { display: block; font-size: 13px; color: #c2410c; text-transform: uppercase; letter-spacing: .04em; }
+  .gvb-card span { font-size: 15px; }
+  @media (max-width: 640px) {
+    .gvb-rows { grid-template-columns: 1fr; }
+    .gvb-card { grid-template-columns: 1fr; }
+    .gvb-card > div:nth-child(n) { background: #fff; }
+    .gvb-card > div:nth-child(odd) { background: #f8fafc; }
+  }
+</style>
