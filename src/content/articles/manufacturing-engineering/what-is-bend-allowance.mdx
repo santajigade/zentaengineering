@@ -1,0 +1,212 @@
+---
+title: "Bend Allowance and K Factor in Sheet Metal"
+description: "Bend allowance explained through a bracket blank cut too long: the K factor, outside setback, bend deduction and a checked flat length for 2 mm steel."
+pubDate: 2026-12-23
+reviewedDate: 2026-12-23
+focusKeyword: "bend allowance"
+image: { src: /images/featured/what-is-bend-allowance.webp, alt: "Bend Allowance and K Factor in Sheet Metal: featured diagram" }
+discipline: manufacturing-engineering
+subcategory: manufacturing-processes
+format: fundamentals
+pillar: false
+math: true
+design: v2
+quickFacts:
+  - ["K factor range", "0.33 to 0.50"]
+  - ["Fabricator average K", "0.446"]
+  - ["Air forming minimum K", "0.27324"]
+  - ["Bend deduction", "2 OSSB minus BA"]
+tags: [bend-allowance, k-factor, sheet-metal, press-brake, bend-deduction, flat-pattern]
+references:
+  - text: "S. Benson, Analyzing the k-factor in sheet metal bending, The Fabricator, updated 20 Oct 2023"
+    url: "https://www.thefabricator.com/article/bending/analyzing-the-k-factor-in-sheet-metal-bending"
+  - text: "S. Benson, Calculating k-factors for the press brake, The Fabricator, 24 Aug 2023"
+    url: "https://thefabricator.com/thefabricator/article/bending/calculating-k-factors-for-the-press-brake"
+  - text: "S. Benson, Sheet metal bending calculation basics, The Fabricator"
+    url: "https://www.thefabricator.com/thefabricator/article/bending/the-basics-of-applying-bend-functions"
+  - text: "M. Bussey (KETIV), Sheet Metal Unfold Rule Equations, Autodesk Knowledge Network"
+    url: "https://www.autodesk.com/akn-aknsite-article-attachments/8ca65522-d3ea-4478-8de6-0a86eba6d64c.pdf"
+  - text: "Sheet Metal Work, MECH 114 course notes, Middle East Technical University"
+    url: "https://users.metu.edu.tr/sonmez/MECH%20114/Sheet%20Metal%20Work.pdf"
+---
+import Key from '../../../components/Key.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Steps from '../../../components/Steps.astro';
+import More from '../../../components/More.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Picture a simple L bracket in 2 mm steel, drawn with outside legs of 50 mm and 30 mm. Someone adds the two numbers, shears an 80 mm strip, bends it, and the part comes off the press brake about 3.5 mm too long. The missing idea is **bend allowance**: the length of material that actually sits in the curved part of the bend.
+
+We will follow that blank from the shear to the gauge. You will see where the extra length comes from, how the K factor moves the neutral axis, and how to get the right flat length before the first cut.
+
+<Featured src="/images/featured/what-is-bend-allowance.webp" alt="Bend allowance diagram: a 90 degree sheet metal bend with inside radius, thickness, the neutral axis at K times T and the outside setback to the apex" />
+
+<Key title="Short answer" term="bend allowance" kind="noun, sheet metal" lead="The arc length of the neutral axis through a bend">
+
+Bend allowance is the length of the neutral axis inside a bend, added to the flat legs to give the blank length.
+
+- BA = A × (π/180) × (R + K × T)
+- A is the angle bent through
+- K sets the neutral axis
+- Practical K: 0.33 to 0.50
+
+</Key>
+
+
+<ArticleVideo slug="what-is-bend-allowance" title="How bend allowance works" uploadDate="2026-12-23" />
+
+## Why the 80 mm blank came out long
+
+The drawing gave both legs as dimensions to the outside apex, the sharp corner you would get if the bend had no radius. A real bend has a radius, so the part never reaches that sharp corner. The material wraps around a curve that is shorter than the two outside lines meeting at a point.
+
+So the 80 mm strip held more steel than the bracket needed. Before cutting, you need to know how much length the curve uses, and that number is the bend allowance.
+
+## Inside the bend, one surface stretches and one squeezes
+
+When sheet bends, the outer surface is pulled in tension and the inner surface is pushed in compression. Somewhere between them is a layer that keeps its original length: the neutral axis. Its arc length is the bend allowance.
+
+<figure class="anim">
+<svg width="640" height="360" viewBox="0 0 640 360" fill="none" role="img" aria-label="Bend allowance diagram of a 90 degree sheet metal bend with thickness T equal to inside radius R. The neutral axis sits at a distance K times T from the inside surface, and its arc through the bend is the bend allowance. Dimension lines show the outside setback from each tangent point to the outside apex, equal to tan of half the bend angle times R plus T.">
+<path d="M80 260H300A40 40 0 0 0 340 220V40H380V220A80 80 0 0 1 300 300H80Z" fill="#dbe7f3" stroke="#0b2545" stroke-width="2" />
+<path d="M80 278H300A58 58 0 0 0 358 220V40" stroke="#13a89e" stroke-width="1.5" stroke-dasharray="6 4" />
+<path d="M300 278A58 58 0 0 0 358 220" stroke="#13a89e" stroke-width="5" class="anim-pulse" />
+<path d="M300 300A80 80 0 0 0 380 220" stroke="#d62828" stroke-width="4" />
+<path d="M300 300A80 80 0 0 0 380 220" stroke="#ffffff" stroke-width="2" class="anim-flow-slow" />
+<path d="M300 260A40 40 0 0 0 340 220" stroke="#1f6feb" stroke-width="4" />
+<path d="M300 260A40 40 0 0 0 340 220" stroke="#ffffff" stroke-width="2" class="anim-flow-rev" />
+<path d="M300 220L300 300M300 220L380 220" stroke="#7b8794" stroke-width="1" stroke-dasharray="3 3" />
+<circle cx="300" cy="220" r="3" fill="#0b2545" />
+<path d="M300 220L328 248" stroke="#0b2545" stroke-width="1.2" />
+<path d="M380 300H392M380 300V312" stroke="#7b8794" stroke-width="1" />
+<path d="M300 300L380 300M380 220L380 300" stroke="#7b8794" stroke-width="1" stroke-dasharray="2 4" />
+<circle cx="380" cy="300" r="3.5" fill="#d62828" />
+<path d="M300 330H380" stroke="#0b2545" stroke-width="1.2" />
+<path d="M300 324V336M380 324V336" stroke="#0b2545" stroke-width="1.2" />
+<path d="M410 220V300" stroke="#0b2545" stroke-width="1.2" />
+<path d="M404 220H416M404 300H416" stroke="#0b2545" stroke-width="1.2" />
+<path d="M70 260V300" stroke="#0b2545" stroke-width="1.2" />
+<path d="M64 260H76M64 300H76" stroke="#0b2545" stroke-width="1.2" />
+<text x="58" y="285" font-size="13" fill="#0b2545" text-anchor="end" font-weight="600">T</text>
+<text x="250" y="212" font-size="13" fill="#0b2545" text-anchor="end">Inside radius R</text>
+<path d="M254 208L310 232" stroke="#0b2545" stroke-width="1" />
+<text x="340" y="352" font-size="13" fill="#0b2545" text-anchor="middle">OSSB</text>
+<text x="420" y="265" font-size="13" fill="#0b2545">OSSB</text>
+<text x="398" y="322" font-size="12" fill="#d62828">Apex</text>
+<text x="420" y="120" font-size="13" fill="#d62828" font-weight="600">Outer fibre stretches</text>
+<text x="420" y="140" font-size="13" fill="#1f6feb" font-weight="600">Inner fibre squeezes</text>
+<text x="420" y="160" font-size="13" fill="#13a89e" font-weight="600">Neutral axis, t = K × T</text>
+<text x="420" y="180" font-size="13" fill="#13a89e">Thick arc = bend allowance</text>
+<text x="100" y="60" font-size="13" fill="#0b2545">Bend angle A = 90°</text>
+<text x="100" y="80" font-size="12" fill="#475569">OSSB = tan(A/2) × (R + T)</text>
+</svg>
+<figcaption>A 90° bend with R equal to T. The neutral axis (dashed teal) keeps its length; its arc through the bend is the bend allowance. The outside setback runs from each tangent point to the outside apex.</figcaption>
+</figure>
+
+The K factor says where that layer sits. Steve Benson defines it in The Fabricator as t divided by the material thickness, where t is the distance of the neutral axis from the inside surface. In his 1 mm example the axis moves from 0.5 mm to 0.446 mm, so K is 0.446.
+
+<More title="Why can K never be above 0.5?">
+
+At the start of a bend the neutral axis sits at mid thickness, so K is 0.5. As the bend forms, the inner side compresses and the axis shifts inward, which lowers K. Benson notes you will never see a K factor above 0.50 in practical work, and his chart runs down to 0.33, sometimes lower.
+
+</More>
+
+## Bend allowance, setback and bend deduction in three lines
+
+Three numbers describe every bend. Shops use either of two routes to the blank, and both give the same answer when done right.
+
+<FormulaCard title="Bend allowance" legend={[['BA', 'bend allowance, mm'], ['A', 'angle bent through, degrees'], ['R', 'inside bend radius, mm'], ['K', 'K factor, t/T'], ['T', 'material thickness, mm']]}>
+
+$$
+BA = A\,\frac{\pi}{180}\,(R + K\,T)
+$$
+
+</FormulaCard>
+
+<Tabs><div data-tab="Outside setback">
+
+OSSB = tan(A/2) × (R + T). It is the distance from the tangent point of the bend to the outside apex. The KETIV unfold rule guide gives the same form and notes it is typically used for angles up to 90°.
+
+</div><div data-tab="Bend deduction">
+
+BD = 2 × OSSB − BA. Add the two apex dimensions, then subtract BD once per bend. The KETIV guide adds that some systems call the negative of BD the bend compensation.
+
+</div><div data-tab="Which angle?">
+
+A is the angle the sheet is bent through, which Benson calls the complementary angle. For a 20° included angle you use 160°. His note: never use the inside bend angle when calculating BA.
+
+</div></Tabs>
+
+Benson writes the same formula with numbers in it: BA = (0.017453 × R + 0.0078 × T) × A. Here 0.017453 is π/180, and 0.0078 is π/180 times 0.446, the K value taken from Machinery's Handbook for mild cold rolled steel.
+
+## Fixing the blank for a 2 mm steel bracket
+
+Now we redo the bracket properly, with both routes side by side as a check.
+
+<WorkedExample
+  title="Flat length of a 90° bracket in 2 mm steel"
+  given="T = 2 mm, inside radius R = 2 mm, bend angle A = 90°, legs 50 mm and 30 mm to the outside apex"
+  find="Bend allowance, bend deduction and the flat blank length"
+  assumptions="K = 0.446 (Benson's average for mild cold rolled steel); one bend; the press brake actually produces R = 2 mm"
+  steps={[
+    'OSSB = tan(45°) × (2 + 2) = 4.000 mm',
+    'BA = 90 × (π/180) × (2 + 0.446 × 2) = 1.5708 × 2.892 = 4.543 mm',
+    'BD = 2 × 4.000 − 4.543 = 3.457 mm',
+    'Route 1: 50 + 30 − 3.457 = 76.543 mm',
+    'Route 2: flat legs (50 − 4) + (30 − 4) = 72 mm, plus BA 4.543 = 76.543 mm',
+  ]}
+  answer="Cut the blank about 76.5 mm long, not 80 mm. The 80 mm strip was 3.46 mm too long."
+  limitations="K depends on material, radius, tooling and forming method. Confirm with a test bend before running a batch. The OSSB formula here applies up to 90°."
+/>
+
+How much does the choice of K matter? Holding everything else fixed, we ran the same bracket across the range quoted by Benson, plus his calculated value for R/T = 1.
+
+| K used | Where it comes from | BA, mm | Blank, mm |
+| --- | --- | --- | --- |
+| 0.33 | Low end of Benson's chart | 4.178 | 76.18 |
+| 0.349 | Benson's formula at R/T = 1 | 4.237 | 76.24 |
+| 0.446 | Machinery's Handbook average | 4.543 | 76.54 |
+| 0.50 | Neutral axis at mid thickness | 4.712 | 76.71 |
+
+The spread is about 0.53 mm for one bend. A U channel has two bends, so the same guess shifts it by twice as much.
+
+## Choosing K before anyone touches the brake
+
+The METU sheet metal course notes give a generic K table by forming method and radius. Each cell lists three values for soft, medium and hard material.
+
+| Method | R from 0 to T | R from T to 3T | R above 3T |
+| --- | --- | --- | --- |
+| Air bending | 0.33, 0.38, 0.40 | 0.40, 0.43, 0.45 | 0.50 |
+| Bottoming | 0.42, 0.44, 0.46 | 0.46, 0.47, 0.48 | 0.50 |
+| Coining | 0.38, 0.41, 0.44 | 0.44, 0.46, 0.47 | 0.50 |
+
+Benson offers a formula for air forming instead. K = 0.07558 × (R/T) + 0.27324. The constant 0.27324 is the minimum K, (4 − π)/π, and K is capped at 0.50 once R/T passes 4. His own example, R = 0.093 in and T = 0.062 in, gives R/T = 1.5 and K = 0.386.
+
+Two trends sit behind both sources. A tighter radius relative to thickness lowers K, and harder material lowers it too.
+
+## Next time the blank is wrong, do this
+
+<Steps>
+
+1. Check the drawing first. Are the legs given to the outside apex, to the inside, or as flat lengths? Each needs a different route.
+2. Use the angle bent through: 160°, not the 20° included angle.
+3. Pick K from the forming method and R/T. Start from the table above or Benson's formula.
+4. Bend one test piece, measure the legs and back out the real BD. The KETIV guide gives K = [180/(A π) × (2 OSSB − BD) − R]/T for that step.
+5. Record that K against the tool and material, and use it for every part on that setup.
+
+</Steps>
+
+Test yourself on these before you talk to the press brake lead:
+
+<QA items={[
+  {"q": "Why is the flat blank shorter than the sum of the outside dimensions?", "a": "The outside dimensions meet at a sharp apex, but the real bend follows a radius. The curved neutral axis is shorter than two outside setbacks, and the difference is the bend deduction."},
+  {"q": "What does a K factor of 0.446 mean physically?", "a": "The neutral axis sits 0.446 of the thickness away from the inside surface. In 1 mm sheet that is 0.446 mm."},
+  {"q": "Which angle goes into the bend allowance formula?", "a": "The angle the sheet is bent through. A part with a 20° included angle is bent through 160°."},
+  {"q": "How do the two blank routes relate?", "a": "Flat legs plus BA equals apex dimensions minus BD. In the bracket both give 76.543 mm."},
+  {"q": "What is the minimum K in air forming according to Benson?", "a": "0.27324, from (4 − π)/π. His formula adds 0.07558 for every unit of R/T, up to 0.50."},
+]} />
+
+For the cutting step before the brake, see how parts move through [manufacturing processes classification](/manufacturing-engineering/manufacturing-processes-classification/). Material behaviour in the bend links back to [stress and strain](/mechanical-engineering/stress-and-strain/) and the [tensile test](/materials-engineering/tensile-test/). If tolerances on the bent part matter, [GD&T basics](/mechanical-engineering/gdt-basics/) and [process capability](/manufacturing-engineering/what-is-process-capability/) are the next reads.
