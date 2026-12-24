@@ -1,0 +1,230 @@
+---
+title: "Synchronous Generator Working Principle Explained"
+description: "Synchronous generator working principle: why speed sets frequency, the EMF equation, salient and round rotors, load angle and how to synchronize."
+pubDate: 2026-12-24
+reviewedDate: 2026-12-24
+discipline: electrical-engineering
+subcategory: electrical-machines
+focusKeyword: "synchronous generator"
+image: { src: /images/featured/synchronous-generator-working-principle.webp, alt: "Synchronous Generator Working Principle Explained: featured diagram" }
+format: working-principle
+pillar: false
+math: true
+design: v2
+quickFacts:
+  - ["Speed and frequency", "Ns = 120 f / P"]
+  - ["32 pole hydro unit", "225 rpm at 60 Hz"]
+  - ["2 pole turbo unit", "3600 rpm at 60 Hz"]
+  - ["Winding factor", "0.85 to 0.95"]
+tags: [synchronous-generator, alternator, emf-equation, load-angle, synchronization, electrical-machines]
+references:
+  - text: "6.5 Synchronous Generators (Alternators), NEC License electrical engineering notes"
+    url: "https://nec-license.gitbook.io/books/electrical/6.-electrical-machines/6.5-synchronous-generators-alternators"
+  - text: "T. R. Kuphaldt, Modular Electronics Learning Project: AC Generators, last updated 18 March 2026 (CC BY 4.0)"
+    url: "https://ibiblio.org/kuphaldt/socratic/model/mod_acgen.pdf"
+  - text: "Power Engineering 2nd Class, B3 Chapter 3: Alternating Current Generators, course notes"
+    url: "https://ryleymcc.github.io/Power-Engineering/2%20B3/2%20B3%20Chapter%203%20-%20Alternating%20Current%20Generators/index.html"
+  - text: "G. Klempner and I. Kerszenbaum, Operation and Maintenance of Large Turbo Generators, Chapter 1: Principles of Operation of Synchronous Machines, Wiley, 2004"
+    url: "https://ocw.nthu.edu.tw/ocw/upload/124/news/[%E9%9B%BB%E5%8B%95%E6%A9%9F%E6%A2%B0L1b%E8%A3%9C%E5%85%85%E6%95%99%E6%9D%90]John%20Wiley%20&%20Sons,%20Inc._PRINCIPLES%20OF%20OPERATION%20OF%20SYNCHRONOUS%20MACHINES.pdf"
+---
+import Key from '../../../components/Key.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Steps from '../../../components/Steps.astro';
+import More from '../../../components/More.astro';
+import Calculator from '../../../components/Calculator.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Picture two machines feeding the same 60 Hz grid. One is a 100 MW hydro unit whose rotor creeps round at 225 rpm. The other is a turbo unit behind a steam turbine, spinning at 3600 rpm. Both are a **synchronous generator**, and both put out exactly the same frequency.
+
+How can a machine sixteen times slower give the same frequency? Following both gives you the whole working principle: how the rotor field makes voltage, why speed and pole count are locked together, what happens under load, and what you must check before closing the breaker.
+
+<Featured src="/images/featured/synchronous-generator-working-principle.webp" alt="Synchronous generator diagram: a two pole rotor field spinning inside a stator with three phase windings 120 degrees apart, producing three sine waves" />
+
+<Key title="Short answer" term="synchronous generator" kind="noun, electrical machines" lead="A rotating DC field inside a fixed three-phase winding">
+
+A **synchronous generator** converts shaft power into AC by spinning a DC field past a stationary three-phase armature, at a speed locked to the output frequency.
+
+- Ns = 120 f / P
+- E = 4.44 Kp Kd f φ T per phase
+- Salient rotors for slow hydro units
+- Round rotors for steam and gas turbines
+
+</Key>
+
+
+<ArticleVideo slug="synchronous-generator-working-principle" title="How a synchronous generator works" uploadDate="2026-12-24" />
+
+## A 225 rpm hydro unit and a 3600 rpm turbo generator
+
+Every generator rests on Faraday's law. A coil of N turns sees a voltage V = N dΦ/dt whenever the flux through it changes. In a synchronous generator the rotor carries a DC field winding, and turning it sweeps that flux past the coils fixed in the stator.
+
+This is the rotating field arrangement, the opposite of most DC and induction machines. The high voltage, high power armature sits on the stator. The rotor carries only the field.
+
+<figure class="anim">
+<svg width="640" height="360" viewBox="0 0 640 360" fill="none" role="img" aria-label="Synchronous generator cross section: a stator ring holds six coil sides, phase A, B and C placed 120 degrees apart with their return sides opposite; a two pole rotor with north and south poles turns inside it; on the right, the three induced phase voltages a, b and c are sine waves shifted 120 degrees from each other">
+<circle cx="190" cy="180" r="140" fill="#e8eef6" stroke="#0b2545" stroke-width="3" />
+<circle cx="190" cy="180" r="92" fill="#fff" stroke="#0b2545" stroke-width="2" />
+<g stroke="#0b2545" stroke-width="2">
+<circle cx="190" cy="68" r="12" fill="#ffe9e7" /><circle cx="190" cy="292" r="12" fill="#ffe9e7" />
+<circle cx="287" cy="236" r="12" fill="#fff4cc" /><circle cx="93" cy="124" r="12" fill="#fff4cc" />
+<circle cx="93" cy="236" r="12" fill="#e6f7f5" /><circle cx="287" cy="124" r="12" fill="#e6f7f5" />
+</g>
+<g class="anim-spin">
+<rect x="172" y="112" width="36" height="136" rx="6" fill="#0b2545" />
+<path d="M150 104 H230 L222 124 H158 Z" fill="#b42318" />
+<path d="M150 256 H230 L222 236 H158 Z" fill="#13a89e" />
+<circle cx="190" cy="180" r="10" fill="#f5b800" />
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-weight="700" font-size="13" fill="#0b2545" text-anchor="middle">
+<text x="190" y="73">A</text><text x="190" y="297">A'</text>
+<text x="287" y="241">B</text><text x="93" y="129">B'</text>
+<text x="93" y="241">C</text><text x="287" y="129">C'</text>
+<text x="190" y="346">Stator: three-phase armature</text>
+</g>
+<path d="M390 180 H632" stroke="#c9d2de" stroke-width="1.5" />
+<path d="M390 115 V245" stroke="#c9d2de" stroke-width="1.5" />
+<path d="M390 180.0 L396 171.4 L402 163.0 L408 155.0 L414 147.7 L420 141.1 L426 135.5 L432 131.0 L438 127.7 L444 125.7 L450 125.0 L456 125.7 L462 127.7 L468 131.0 L474 135.5 L480 141.1 L486 147.7 L492 155.0 L498 163.0 L504 171.4 L510 180.0 L516 188.6 L522 197.0 L528 205.0 L534 212.3 L540 218.9 L546 224.5 L552 229.0 L558 232.3 L564 234.3 L570 235.0 L576 234.3 L582 232.3 L588 229.0 L594 224.5 L600 218.9 L606 212.3 L612 205.0 L618 197.0 L624 188.6 L630 180.0" stroke="#b42318" stroke-width="2.5" />
+<path d="M390 227.6 L396 231.3 L402 233.8 L408 234.9 L414 234.7 L420 233.1 L426 230.2 L432 226.1 L438 220.9 L444 214.6 L450 207.5 L456 199.7 L462 191.4 L468 182.9 L474 174.3 L480 165.8 L486 157.6 L492 150.0 L498 143.2 L504 137.3 L510 132.4 L516 128.7 L522 126.2 L528 125.1 L534 125.3 L540 126.9 L546 129.8 L552 133.9 L558 139.1 L564 145.4 L570 152.5 L576 160.3 L582 168.6 L588 177.1 L594 185.7 L600 194.2 L606 202.4 L612 210.0 L618 216.8 L624 222.7 L630 227.6" stroke="#d99a00" stroke-width="2.5" />
+<path d="M390 132.4 L396 137.3 L402 143.2 L408 150.0 L414 157.6 L420 165.8 L426 174.3 L432 182.9 L438 191.4 L444 199.7 L450 207.5 L456 214.6 L462 220.9 L468 226.1 L474 230.2 L480 233.1 L486 234.7 L492 234.9 L498 233.8 L504 231.3 L510 227.6 L516 222.7 L522 216.8 L528 210.0 L534 202.4 L540 194.2 L546 185.7 L552 177.1 L558 168.6 L564 160.3 L570 152.5 L576 145.4 L582 139.1 L588 133.9 L594 129.8 L600 126.9 L606 125.3 L612 125.1 L618 126.2 L624 128.7 L630 132.4" stroke="#13a89e" stroke-width="2.5" />
+<path class="anim-flow-slow" d="M390 180 H632" stroke="#0b2545" stroke-width="1.5" />
+<g font-family="Open Sans Variable, Arial, sans-serif" font-weight="700" font-size="13">
+<text x="510" y="100" text-anchor="middle" fill="#0b2545">Induced phase voltages</text>
+<text x="452" y="117" text-anchor="middle" fill="#b42318">a</text>
+<text x="531" y="117" text-anchor="middle" fill="#d99a00">b</text>
+<text x="612" y="117" text-anchor="middle" fill="#13a89e">c</text>
+<text x="510" y="275" text-anchor="middle" fill="#0b2545">120° apart, one cycle per pole pair</text>
+<text x="190" y="22" text-anchor="middle" fill="#0b2545">Rotor: DC field, N red, S teal</text>
+</g>
+</svg>
+<figcaption>The rotor's DC field turns inside the stator. Coil sides A, B and C sit 120° apart, so the three induced voltages are 120° apart in time.</figcaption>
+</figure>
+
+Why put the field on the rotor? A design with a stationary field and rotating armature is impractical, because it is hard to pass large power through slip rings or commutators. The rotor field needs only a small current and voltage compared with the stator's kVA output, so slip rings or a brushless exciter can handle it easily.
+
+<More title="How a brushless exciter feeds the rotor">
+
+A brushless exciter is a small AC generator on the main shaft. Its rotating winding feeds a diode bridge that turns with the shaft, and the bridge supplies DC to the main field. An AVR sets the current in the stationary exciter field. With no collector rings or brushes, there is less maintenance.
+
+</More>
+
+One electrical cycle is induced each time a pair of poles passes a conductor, so a machine with P poles gives P/2 cycles per revolution. That fixes the synchronous speed.
+
+$$
+N_s = \frac{120 f}{P}
+$$
+
+A 2 pole rotor on a 60 Hz grid must turn at 120 × 60 / 2 = 3600 rpm. The hydro units in Kuphaldt's example have 32 poles, so they turn at 120 × 60 / 32 = 225 rpm for the same 60 Hz. On a 50 Hz grid a 2 pole machine runs at 3000 rpm.
+
+<Calculator path="electrical/generator-frequency" title="Generator Frequency Calculator" />
+
+<Tabs><div data-tab="Salient pole rotor">
+
+Projecting poles bolted on a spider, with a large diameter and short length. They suit lower speeds, typically 100 to 1500 rpm, and are found on hydro turbines and diesel engine sets. Large centrifugal forces keep them out of high speed duty. Damper (amortisseur) windings in the pole faces suppress hunting.
+
+</div><div data-tab="Cylindrical rotor">
+
+A solid steel forging with slots and a distributed winding, usually 2 or 4 poles, small in diameter and long. It stays robust at very high speeds, and its uniform air gap gives a better waveform and less noise. It drives steam and gas turbine generators. The largest have a body diameter of about 1070 mm, a body length of 6 m and a mass of 50 or 60 tonnes.
+
+</div></Tabs>
+
+## Where the volts come from, and where they go under load
+
+The stator carries a three-phase, double layer winding distributed in slots, usually connected in star. Each phase's RMS voltage follows the EMF equation.
+
+<FormulaCard title="EMF per phase" legend={[["E_ph", "RMS EMF per phase, V"], ["K_p", "pitch factor"], ["K_d", "distribution factor"], ["f", "frequency, Hz"], ["φ", "flux per pole, Wb"], ["T_ph", "series turns per phase"]]}>
+
+$$
+E_{ph} = 4.44\, K_p K_d\, f\, \phi\, T_{ph}
+$$
+
+</FormulaCard>
+
+The two factors account for how the coils are laid out. Short pitched (chorded) coils span less than 180° electrical, which cuts harmonics and saves copper.
+
+$$
+K_p = \cos\frac{\alpha}{2} \qquad K_d = \frac{\sin(m\gamma/2)}{m \sin(\gamma/2)}
+$$
+
+Here α is the chording angle, m the slots per pole per phase and γ the slot angle, both angles in electrical degrees. Their product, the winding factor, is typically 0.85 to 0.95.
+
+Under load, model each phase of a round rotor machine as the internal EMF E_f behind R_a + jX_s. The synchronous reactance X_s is the leakage reactance plus the armature reaction reactance.
+
+$$
+E_f = V_{ph} + I_a (R_a + jX_s)
+$$
+
+For a lagging power factor load, E_f leads V by the load angle δ. Neglecting R_a, three-phase power is
+
+$$
+P = \frac{3 E_f V_{ph}}{X_s} \sin\delta
+$$
+
+Power peaks at δ = 90°. Push past that and the machine pulls out of step and loses synchronism.
+
+<WorkedExample
+  title="EMF and load angle of a 3.3 kV, 50 Hz machine"
+  given="f = 50 Hz, φ = 0.05 Wb, T_ph = 200 series turns, m = 3 slots per pole per phase, slot angle γ = 20°, coils chorded by α = 20°. Terminal voltage 3.3 kV line, star connected. X_s = 2 Ω per phase. Load 3 MW."
+  find="E per phase, the load angle δ at 3 MW, and the pull-out power"
+  assumptions="Round rotor, R_a neglected, field current held so E stays at the no load value, balanced load"
+  steps={[
+    'K_p = cos(20°/2) = 0.985',
+    'K_d = sin(3 × 20°/2) / (3 × sin 10°) = 0.5 / 0.5209 = 0.960',
+    'Winding factor = 0.985 × 0.960 = 0.945',
+    'E = 4.44 × 0.945 × 50 × 0.05 × 200 = 2098 V per phase',
+    'V_ph = 3300 / √3 = 1905 V',
+    'sin δ = P X_s / (3 E V) = 3,000,000 × 2 / (3 × 2098 × 1905) = 0.500',
+    'δ = 30.0°',
+    'P_max = 3 × 2098 × 1905 / 2 = 6.0 MW',
+  ]}
+  answer="E ≈ 2098 V per phase, the load angle is about 30° at 3 MW, and the machine would pull out of step near 6.0 MW."
+  limitations="A salient pole rotor needs a two reaction model. Saturation changes X_s, and a real AVR would raise E as load grows."
+/>
+
+The winding factor of 0.945 sits inside the usual 0.85 to 0.95 band, and at 30° the machine carries half its pull-out power.
+
+The load's power factor also moves the terminal voltage. Voltage regulation compares no load and full load voltage at constant field current and speed.
+
+$$
+\%VR = \frac{E_0 - V_{FL}}{V_{FL}} \times 100
+$$
+
+Lagging loads always give positive regulation, because armature reaction demagnetizes the field. Leading loads can give zero or negative regulation, because the leading current magnetizes it. The [per unit system](/electrical-engineering/what-is-per-unit-system/) makes such numbers easier to compare between machines.
+
+<QA items={[
+  {"q": "Why does a 32 pole hydro generator turn so slowly?", "a": "Each pole pair gives one cycle per revolution. With 16 pairs it needs only 225 rpm to make 60 Hz, which matches a slow water turbine."},
+  {"q": "Why is the armature on the stator?", "a": "It carries the high voltage, high power output. Only the small field power has to cross slip rings or come from a brushless exciter."},
+  {"q": "What does a winding factor of 0.945 mean?", "a": "Short pitching and distributing the coils give 94.5% of the EMF that full pitch, concentrated coils would give, in return for a cleaner waveform."},
+  {"q": "What happens if the load angle passes 90°?", "a": "Electrical power can no longer rise to match the shaft, so the rotor slips poles and the machine loses synchronism."},
+  {"q": "Why can a leading load give negative regulation?", "a": "Leading armature current magnetizes the field, so the terminal voltage at full load can rise above the no load value."},
+]} />
+
+## Putting a synchronous generator on the grid
+
+All this assumes the machine is already locked to the grid. To get it there, four things must match at the instant the breaker closes.
+
+| Must match | Adjusted with |
+| --- | --- |
+| RMS voltage magnitude | Field current (field rheostat or AVR) |
+| Frequency | Prime mover speed (governor) |
+| Phase sequence | Checked once with a phase sequence indicator or three lamps |
+| Phase angle | Small speed trims until the synchroscope reaches 12 o'clock |
+
+Kuphaldt's lamp test shows why. A lamp across each open breaker pole stays dark only when frequency, phase and voltage are all equal. Any mismatch leaves a voltage across the open contacts.
+
+<Steps>
+
+1. **Confirm phase sequence.** Use a phase sequence indicator or the three lamp method before the first closing.
+2. **Bring the set to speed.** Raise speed with the governor until frequency is near the grid's.
+3. **Match the voltage.** Adjust the field until the generator voltage equals the bus voltage.
+4. **Watch the synchroscope.** Trim speed so the pointer turns slowly in the Fast direction.
+5. **Close at 12 o'clock.** Close the breaker as the pointer passes 12 o'clock. With the dark lamp method, close at maximum darkness.
+
+</Steps>
+
+Once paralleled, the grid holds the speed. If the prime mover slows, the machine starts to act as a motor and draws power from the grid. After closing, the governor setting decides how much real power the machine carries, and more field current makes it supply more reactive power.
+
+To place these machines in the bigger picture, read [generation, transmission and distribution](/electrical-engineering/generation-transmission-distribution/), then compare the rotating field idea with the [induction motor](/electrical-engineering/induction-motor-working-principle/), and see how a [transformer](/electrical-engineering/transformer-working-principle/) steps 13.8 kV up to 500 kV. If the reactive power talk was new, read up on [power factor](/electrical-engineering/power-factor/).

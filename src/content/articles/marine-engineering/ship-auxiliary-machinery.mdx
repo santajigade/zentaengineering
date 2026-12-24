@@ -3,7 +3,7 @@ title: "Ship Auxiliary Machinery: Purifiers, FWG and Compressors"
 description: "Ship auxiliary machinery explained: centrifugal purifiers, freshwater generators, air compressors, pumps, boilers, oily water separators and an example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-24
 discipline: marine-engineering
 subcategory: auxiliary-systems
 focusKeyword: "ship auxiliary machinery"
@@ -19,8 +19,6 @@ quickFacts:
   - ["FWG output", "20 to 50 t/day"]
 tags: [marine-engineering, purifier, freshwater-generator, air-compressor, engine-room]
 faq:
-  - q: "What is the difference between a purifier and a clarifier?"
-    a: "A purifier separates two liquids of different density, water and oil, plus solids, and discharges the water continuously through an outlet set by a gravity disc or controlled by a water transducer. A clarifier separates only solids (and small amounts of water) from oil and has no water outlet. Fuel is often treated by a purifier followed by a clarifier."
   - q: "How does a freshwater generator work at low temperature?"
     a: "It operates under vacuum, typically around 90 to 95% vacuum, so seawater boils at about 40 to 60 °C. Waste heat from the main engine jacket cooling water, at about 80 to 90 °C, is then hot enough to evaporate seawater. The vapour is condensed by cold seawater to produce distilled water."
   - q: "Why do ships need starting air compressors?"
@@ -44,7 +42,7 @@ import ArticleVideo from '../../../components/ArticleVideo.astro';
 
 On any ship the main engine gets most of the attention, but the vessel cannot sail without the **ship auxiliary machinery** around it. Dozens of auxiliary systems work reliably around the clock, and as a marine engineer you will spend much of your time operating and maintaining them.
 
-In this article we will look closely at three key systems: centrifugal purifiers, freshwater generators and air compressors. Then we will summarise the rest, size a purifier for a real fuel consumption, and finish with the formulas and viva questions you are likely to meet.
+In this article we will look closely at three key systems: centrifugal purifiers, freshwater generators and air compressors. Then we will run through the rest of the engine room and size a purifier for a real fuel consumption.
 
 <Featured src="/images/featured/ship-auxiliary-machinery.webp" alt="Ship Auxiliary Machinery: Purifiers, FWG and Compressors: featured diagram" />
 
@@ -60,10 +58,9 @@ In this article we will look closely at three key systems: centrifugal purifiers
 
 </Key>
 
-
 <ArticleVideo slug="ship-auxiliary-machinery" title="How ship auxiliary machinery works" uploadDate="2026-12-10" />
 
-## Centrifugal purifiers and clarifiers
+## Purifiers spin the water and dirt out of fuel
 
 Heavy fuel oil and lubricating oil contain water, catalytic fines from refining, sludge and other contaminants that would damage fuel pumps, injectors, piston rings, liners and bearings. Gravity settling in tanks is too slow, so ships use **disc stack centrifugal separators**.
 
@@ -98,8 +95,6 @@ $$
 
 </FormulaCard>
 
-Here v is the settling velocity of a particle or droplet, d its diameter, ρ_p its density, ρ_o the oil density, ω the bowl angular speed, r the radius and μ the oil viscosity.
-
 <Cards items={[
   {"icon": "", "title": "Purifier", "text": "Separates oil, water and solids; a gravity disc sized for oil density positions the oil and water interface."},
   {"icon": "", "title": "Clarifier", "text": "Removes solids only, more efficient for fine particles."},
@@ -108,11 +103,40 @@ Here v is the settling velocity of a particle or droplet, d its diameter, ρ_p i
   {"icon": "", "title": "Alcap or flexible separators", "text": "Modern units handle fuels up to 1010 kg/m³ at 15 °C using water sensors instead of fixed gravity discs."},
 ]} />
 
-## Freshwater generators
+### Sizing a purifier for 40 t of fuel a day
+
+<Example>
+<dl>
+<dt>Given</dt><dd>A ship's main engine burns 40 t of heavy fuel per day. The fuel contains 0.5% water by mass. The purifier must handle the daily consumption in 20 hours of operation, and the manufacturer recommends running at about 70% of rated throughput for good separation.</dd>
+
+<dt>Find</dt><dd>Required throughput and water removed per day.</dd>
+
+<dt>Assumptions</dt><dd>Fuel density about 0.97 t/m³ at separation temperature; all water removed.</dd>
+
+<dt>Solution</dt><dd>Volume per day = 40 ÷ 0.97 = 41.2 m³; flow = 41.2 ÷ 20 = 2.06 m³/h = 2060 L/h<br />Rated capacity needed = 2060 ÷ 0.70 ≈ 2940 L/h<br />Water removed = 0.005 × 40 = 0.2 t = 200 kg per day</dd>
+
+<dt>Answer</dt><dd><strong>Run the purifier at about 2060 L/h, using a unit rated for about 3000 L/h; it removes about 200 kg of water per day</strong></dd>
+
+<dt>Limitations</dt><dd>Lower flow improves separation of catalytic fines; fuel quality reports may require slower rates or series operation.</dd>
+</dl>
+</Example>
+
+<div class="v2-ftable">
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Settling velocity in a centrifuge (Stokes) | v = d² (ρ_p − ρ_o) ω² r ÷ (18 μ) | v in m/s, d in m, ρ in kg/m³, ω in rad/s, r in m, μ in Pa·s |
+| Purifier throughput | Q = m_fuel ÷ (ρ × t) | Q in m³/h, m_fuel in t per day, ρ in t/m³, t = operating hours per day |
+| Rated purifier capacity | Q_rated = Q ÷ load fraction | load fraction about 0.70 for good separation |
+| Water removed | m_w = water fraction × m_fuel | t per day |
+
+</div>
+
+## Making fresh water from seawater
 
 Ships need fresh water for boilers, engine cooling, drinking (after treatment) and washing. Most produce it on board.
 
-### Vacuum evaporator type
+### Vacuum evaporators run on engine waste heat
 
 A **plate or shell and tube evaporator** works under vacuum and uses heat from the main engine **jacket cooling water**. Output on large ships is typically 20 to 50 tonnes per day, with very low energy cost because the heat is waste heat.
 
@@ -128,11 +152,13 @@ A **plate or shell and tube evaporator** works under vacuum and uses heat from t
 
 Heat exchanger principles are explained in [heat exchanger types](/chemical-engineering/heat-exchanger-types/).
 
-### Reverse osmosis
+### Reverse osmosis on passenger ships
 
 High pressure pumps force seawater through semi-permeable membranes that reject salts. RO plants are common on passenger ships and offshore units, where demand is high, and need pre-filtration and periodic membrane cleaning.
 
-## Air compressors
+## Starting air, and the rest of the engine room
+
+### Compressed air at three pressures
 
 Ships have several compressed air systems:
 
@@ -152,7 +178,7 @@ A hand or diesel driven emergency compressor starts an auxiliary engine from a d
 
 Safety features include relief valves on each stage and receiver, fusible plugs, drain valves for condensate and oil, and non return valves. Multistage compression with intercooling reduces the work needed, a direct application of the [laws of thermodynamics](/mechanical-engineering/laws-of-thermodynamics/).
 
-## Other ship auxiliary machinery
+### Other ship auxiliary machinery
 
 <Cards items={[
   {"icon": "", "title": "Pumps", "text": "Centrifugal pumps for seawater and freshwater cooling, ballast, fire and general service; positive displacement pumps for fuel, lube oil and sludge, as described in [centrifugal pump working principle](/mechanical-engineering/centrifugal-pump-working-principle/)."},
@@ -164,22 +190,6 @@ Safety features include relief valves on each stage and receiver, fusible plugs,
   {"icon": "", "title": "Generators", "text": "Diesel generators, shaft generators and emergency generator, covered in [ship electrical power system](/marine-engineering/ship-electrical-power-system/)."},
 ]} />
 
-<Example>
-<dl>
-<dt>Given</dt><dd>A ship's main engine burns 40 t of heavy fuel per day. The fuel contains 0.5% water by mass. The purifier must handle the daily consumption in 20 hours of operation, and the manufacturer recommends running at about 70% of rated throughput for good separation.</dd>
-
-<dt>Find</dt><dd>Required throughput and water removed per day.</dd>
-
-<dt>Assumptions</dt><dd>Fuel density about 0.97 t/m³ at separation temperature; all water removed.</dd>
-
-<dt>Solution</dt><dd>Volume per day = 40 ÷ 0.97 = 41.2 m³; flow = 41.2 ÷ 20 = 2.06 m³/h = 2060 L/h<br />Rated capacity needed = 2060 ÷ 0.70 ≈ 2940 L/h<br />Water removed = 0.005 × 40 = 0.2 t = 200 kg per day</dd>
-
-<dt>Answer</dt><dd><strong>Run the purifier at about 2060 L/h, using a unit rated for about 3000 L/h; it removes about 200 kg of water per day</strong></dd>
-
-<dt>Limitations</dt><dd>Lower flow improves separation of catalytic fines; fuel quality reports may require slower rates or series operation.</dd>
-</dl>
-</Example>
-
 ## Maintaining ship auxiliary machinery
 
 Many auxiliary systems are duplicated, with one running and one on standby, so that a single failure does not stop the ship.
@@ -188,20 +198,7 @@ Planned maintenance systems schedule overhauls of purifier bowls, compressor val
 
 Engineers must also comply with MARPOL record keeping for oil, sludge and bilge water. Well maintained ship auxiliary machinery keeps the main [two-stroke marine diesel engine](/marine-engineering/two-stroke-marine-diesel-engine/) supplied with clean fuel, cooling water and starting air, and keeps the ship safe and compliant.
 
-## Key formulas for ship auxiliary machinery
-
-<div class="v2-ftable">
-
-| Quantity | Formula | Symbols and units |
-| --- | --- | --- |
-| Settling velocity in a centrifuge (Stokes) | v = d² (ρ_p − ρ_o) ω² r ÷ (18 μ) | v in m/s, d in m, ρ in kg/m³, ω in rad/s, r in m, μ in Pa·s |
-| Purifier throughput | Q = m_fuel ÷ (ρ × t) | Q in m³/h, m_fuel in t per day, ρ in t/m³, t = operating hours per day |
-| Rated purifier capacity | Q_rated = Q ÷ load fraction | load fraction about 0.70 for good separation |
-| Water removed | m_w = water fraction × m_fuel | t per day |
-
-</div>
-
-## Ship auxiliary machinery interview and viva questions
+### Questions a chief engineer might ask you
 
 <QA items={[
   {"q": "What is the difference between a purifier and a clarifier?", "a": "A purifier separates oil, water and solids and discharges water through an outlet set by a gravity disc or water transducer, while a clarifier removes only solids and has no water outlet."},

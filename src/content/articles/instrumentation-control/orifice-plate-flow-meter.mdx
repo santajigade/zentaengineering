@@ -1,0 +1,229 @@
+---
+title: "Orifice Plate Flow Meter: Working Principle and Equation"
+description: "How an orifice plate flow meter works: vena contracta, the ISO 5167 equation, tappings, beta limits, pressure loss and a worked water flow example."
+pubDate: 2026-12-24
+reviewedDate: 2026-12-24
+discipline: instrumentation-control
+subcategory: process-measurement-principles
+focusKeyword: "orifice plate flow meter"
+image: { src: /images/featured/orifice-plate-flow-meter.webp, alt: "Orifice Plate Flow Meter: Working Principle and Equation: featured diagram" }
+format: working-principle
+pillar: false
+math: true
+design: v2
+quickFacts:
+  - ["Discharge coefficient", "about 0.6 to 0.65"]
+  - ["Beta ratio range", "0.1 to 0.75"]
+  - ["Pipe size range", "50 to 1000 mm"]
+  - ["Permanent loss", "40 to 95% of DP"]
+tags: [orifice-plate, flow-measurement, differential-pressure, iso-5167, vena-contracta, beta-ratio]
+references:
+  - text: "ISO 5167-2:2022 Measurement of fluid flow by means of pressure differential devices inserted in circular cross-section conduits running full, Part 2: Orifice plates"
+  - text: "IS 14615 (Part 2):2024, identical adoption of ISO 5167-2:2022, Bureau of Indian Standards draft"
+    url: "https://services.bis.gov.in/tmp/WRD9122080_29112024_2.pdf"
+  - text: "ABB, Differential Pressure Flowmeters, Primary elements data sheet SS/DP_2, Issue 2"
+    url: "https://library.e.abb.com/public/e8765ea5080f1862c1257b0900587c7f/SS_DP_2.pdf"
+  - text: "Orifice Plate Sizing Calculator to ISO 5167-2, instrumentationandcontrol.net"
+    url: "https://instrumentationandcontrol.net/orifice-plate-calculator-size.php"
+  - text: "ISO 5167-2:2022 preview pages, ANSI Webstore"
+    url: "https://webstore.ansi.org/preview-pages/ISO/preview_ISO%2B5167-2-2022.pdf"
+---
+import Key from '../../../components/Key.astro';
+import Tabs from '../../../components/Tabs.astro';
+import More from '../../../components/More.astro';
+import Calculator from '../../../components/Calculator.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Walk along almost any process pipe rack and you will find a thin steel disc clamped between two flanges, with two small tubes running to a transmitter. That disc is an **orifice plate flow meter**, and DP devices like it make up the largest installed base of all flow measurement loops. ABB notes they have been in use for over 100 years.
+
+It looks too simple to be accurate, yet a square edged plate is typically good to about ±0.5%. Below we take the questions students ask: what the fluid does at the plate, how the equation works, which plate to pick and where the method stops being trustworthy.
+
+<Featured src="/images/featured/orifice-plate-flow-meter.webp" alt="Orifice plate flow meter diagram: flow through a plate in a pipe, the jet narrowing to a vena contracta, the pressure profile and the D and D/2 tappings" />
+
+<Key title="Short answer" term="orifice plate flow meter" kind="noun, instrumentation" lead="A restriction that turns flow into a pressure difference">
+
+An **orifice plate flow meter** is a thin plate with a bore that narrows the flow, so the pressure drop across it gives the flow rate.
+
+- Flow rises with the square root of DP
+- Discharge coefficient about 0.6
+- Beta ratio d/D from 0.1 to 0.75
+- Sized and installed to ISO 5167-2
+
+</Key>
+
+
+<ArticleVideo slug="orifice-plate-flow-meter" title="How an orifice plate flow meter works" uploadDate="2026-12-24" />
+
+## What happens to the fluid as it passes the plate?
+
+To get through the smaller bore the fluid must speed up, and by Bernoulli the extra velocity is paid for with static pressure. The difference grows as flow grows.
+
+The stream cannot follow the sharp edge exactly. It keeps converging past the plate into a jet whose narrowest diameter, the **vena contracta**, is smaller than the bore. The lowest static pressure sits there.
+
+Beyond it the jet spreads out and pressure only partly recovers, leaving a permanent loss.
+
+<figure class="anim">
+<svg width="640" height="360" viewBox="0 0 640 360" fill="none" role="img" aria-label="Orifice plate flow meter cutaway: fluid flows left to right through a pipe, passes the bore of a thin plate, narrows to a vena contracta just downstream and then spreads out again; an upstream tapping one pipe diameter before the plate and a downstream tapping half a diameter after it connect to a DP transmitter; below, the static pressure profile falls to a minimum at the vena contracta and recovers only partly, leaving a permanent pressure loss">
+<rect x="20" y="60" width="600" height="18" fill="#c9d2de" />
+<rect x="20" y="162" width="600" height="18" fill="#c9d2de" />
+<rect x="20" y="78" width="600" height="84" fill="#e6f2fb" />
+<rect x="236" y="70" width="8" height="34" fill="#0b2545" />
+<rect x="236" y="136" width="8" height="34" fill="#0b2545" />
+<path d="M30 92 C150 92 220 104 244 108 C270 112 290 114 310 114 C380 114 430 92 610 92" stroke="#13a89e" stroke-width="2.5" />
+<path d="M30 148 C150 148 220 136 244 132 C270 128 290 126 310 126 C380 126 430 148 610 148" stroke="#13a89e" stroke-width="2.5" />
+<path d="M30 120 H610" stroke="#13a89e" stroke-width="2.5" />
+<path class="anim-flow" d="M30 120 H610" stroke="#fff" stroke-width="1.2" />
+<path class="anim-flow" d="M30 92 C150 92 220 104 244 108 C270 112 290 114 310 114 C380 114 430 92 610 92" stroke="#fff" stroke-width="1.2" />
+<path class="anim-flow" d="M30 148 C150 148 220 136 244 132 C270 128 290 126 310 126 C380 126 430 148 610 148" stroke="#fff" stroke-width="1.2" />
+<path d="M40 120 l-8 -5 v10 z" fill="#0b2545" />
+<rect x="150" y="38" width="6" height="22" fill="#0b2545" />
+<rect x="276" y="38" width="6" height="22" fill="#0b2545" />
+<path d="M153 38 V24 H230" stroke="#0b2545" stroke-width="2" />
+<path d="M279 38 V24 H262" stroke="#0b2545" stroke-width="2" />
+<rect x="230" y="12" width="32" height="24" rx="3" fill="#f5b800" />
+<circle cx="310" cy="120" r="5" fill="#b42318" class="anim-pulse" />
+<path d="M20 290 H236 C262 290 280 320 310 324 C360 328 420 306 620 304" stroke="#0b2545" stroke-width="2.5" />
+<path d="M600 290 V304" stroke="#b42318" stroke-width="2" />
+<path d="M592 290 H620" stroke="#b42318" stroke-width="1.5" stroke-dasharray="4 3" />
+<path d="M310 290 V324" stroke="#f5b800" stroke-width="1.5" stroke-dasharray="4 3" />
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545">
+<text x="46" y="52">Flow</text>
+<text x="153" y="20" text-anchor="middle">D</text>
+<text x="285" y="20" text-anchor="start">D/2</text>
+<text x="246" y="8" text-anchor="middle" font-size="11">DP transmitter</text>
+<text x="240" y="198" text-anchor="middle">Orifice plate</text>
+<text x="330" y="198" text-anchor="start" fill="#b42318">Vena contracta</text>
+<text x="20" y="250" font-weight="700">Static pressure along the pipe</text>
+<text x="20" y="282">Upstream pressure</text>
+<text x="318" y="344">Lowest pressure</text>
+<text x="612" y="276" text-anchor="end" fill="#b42318">Permanent loss</text>
+</g>
+</svg>
+<figcaption>Flow speeds up through the bore, narrows to the vena contracta and spreads again. Pressure falls to a minimum at the vena contracta and never fully recovers.</figcaption>
+</figure>
+
+A DP transmitter reads both sides through two tappings. ABB writes the simplest form as Q = k√h, where h is the pressure difference and k a constant for that device. Double the flow and the DP rises four times.
+
+## How does the ISO 5167 equation turn DP into flow?
+
+ISO 5167-2 gives the mass flow through a standard plate in one line.
+
+<FormulaCard title="Orifice mass flow, ISO 5167-2" legend={[["q_m", "mass flow, kg/s"], ["C", "discharge coefficient"], ["β", "diameter ratio d/D"], ["ε", "expansibility factor, 1 for liquids"], ["d", "bore diameter at working conditions, m"], ["Δp", "differential pressure, Pa"], ["ρ₁", "upstream fluid density, kg/m³"]]}>
+
+$$
+q_m = \frac{C}{\sqrt{1-\beta^4}}\,\varepsilon\,\frac{\pi}{4}\,d^2\sqrt{2\,\Delta p\,\rho_1}
+$$
+
+</FormulaCard>
+
+Volume flow is then q_V = q_m / ρ.
+
+The **discharge coefficient** C is a factor below 1 that corrects the ideal Bernoulli result for the real jet. ABB quotes 0.6 to 0.65 for an orifice plate.
+
+The standard calculates C from the Reader-Harris/Gallagher (1998) equation. C depends on the Reynolds number, which depends on the flow you want, so the calculation is iterated.
+
+<More title="What does the expansibility factor do?">
+
+A gas expands as its pressure falls, and ε corrects for that. ISO 5167-2 gives ε = 1 minus (0.351 + 0.256β⁴ + 0.93β⁸) times (1 minus (p₂/p₁)^(1/κ)), where κ is the isentropic exponent. It applies only when p₂/p₁ is 0.75 or more. For liquids ε = 1.
+
+</More>
+
+## How much water flows through a 50 mm bore at 25 kPa?
+
+<WorkedExample
+  title="Water flow through a 100 mm line with a 50 mm bore"
+  given="D = 100 mm, d = 50 mm, Δp = 25 kPa, water at ρ = 998 kg/m³ and μ = 1 mPa·s"
+  find="Mass flow, volume flow, pipe velocity, Reynolds number and the permanent pressure loss"
+  assumptions="C = 0.600 taken as a first estimate; ε = 1 for a liquid; pipe full, single phase, steady flow; diameters at working temperature"
+  steps={[
+    'β = 50 / 100 = 0.500, so 1 / √(1 − 0.5⁴) = 1 / √0.9375 = 1.0328',
+    'Bore area = π/4 × 0.050² = 1.9635 × 10⁻³ m²',
+    '√(2 × 25,000 × 998) = √49,900,000 = 7064.0',
+    'Mass flow = 0.600 × 1.0328 × 1 × 1.9635 × 10⁻³ × 7064.0 = 8.595 kg/s',
+    'Volume flow = 8.595 / 998 = 8.612 × 10⁻³ m³/s = 31.0 m³/h',
+    'Pipe velocity = 8.612 × 10⁻³ / (π/4 × 0.100²) = 1.097 m/s',
+    'Re = 998 × 1.097 × 0.100 / 0.001 = 109,400',
+    'Permanent loss ≈ (1 − 0.5^1.9) × 25 = 0.732 × 25 = 18.3 kPa',
+  ]}
+  answer="About 8.60 kg/s, or 31.0 m³/h, with roughly 18.3 kPa lost for good"
+  limitations="C was fixed at 0.600 instead of iterated with the Reader-Harris/Gallagher equation, so treat the flow as an estimate. The loss uses the simpler ISO approximation."
+/>
+
+Every limit check passes: β, d and D are inside the ISO range, and Re = 109,400 is far above the 5,000 minimum.
+
+Notice the loss: nearly three quarters of the 25 kPa signal never comes back.
+
+## Which plate and which tappings should you choose?
+
+| Plate | Bore position and edge | Typical accuracy | Notes |
+| --- | --- | --- | --- |
+| Concentric square edge | Central, sharp inlet edge | About ±0.5% | The default for clean fluids |
+| Concentric conical entry | Central, conical inlet | About ±2% | Used only with corner taps |
+| Quarter circle | Central, inlet shaped as a radius | About ±2 to 2.5% | No sharp edge at the inlet |
+| Eccentric | Bore next to the pipe wall | About 1 to 2% | Lets solids pass; corner taps |
+| Segmental | Curved edge at the pipe wall | No figure given | Eccentric preferred for solids |
+
+Solids build up in front of a concentric plate, so accuracy drifts and the bore can block.
+
+ABB gives minimum square edged plate thicknesses of 3 mm for 25 to 250 mm pipe, 6 mm for 300 to 600 mm and 10 mm for 600 to 1000 mm.
+
+The standard recognises three tapping positions, and the C equation changes with each.
+
+<Tabs><div data-tab="Corner">
+
+The tapping centrelines break into the pipe right at the corners formed by the plate faces and the pipe wall. A single tapping hole is 1 to 10 mm across for clean fluids.
+
+</div><div data-tab="Flange">
+
+Each tapping centreline is nominally 25.4 mm (1 inch) from its plate face, upstream and downstream. Tolerance is ±0.5 mm when β is above 0.6 and D is below 150 mm, and ±1 mm otherwise.
+
+</div><div data-tab="D and D/2">
+
+The upstream tapping is one pipe diameter before the plate, allowed between 0.9D and 1.1D. The downstream tapping is half a diameter after it, held to 0.48D to 0.52D when β is 0.6 or less.
+
+</div></Tabs>
+
+<Calculator path="engineering/orifice-flow" title="Orifice Flow Calculator" />
+
+For the full C iteration and limit checks, use the free [orifice flow calculator](/resources/free-tools/orifice-flow-calculator/) in Excel.
+
+## When does an orifice plate flow meter stop telling the truth?
+
+ISO 5167-2 stands behind its coefficients only inside a defined box:
+
+- Bore d of at least 12.5 mm, pipe D from 50 to 1000 mm, β from 0.1 to 0.75.
+- Corner or D and D/2 taps: Re_D at least 5,000 for β up to 0.56, and at least 16,000β² above that.
+- Flange taps: Re_D at least 5,000 and at least 170β²D, with D in mm.
+- Flow subsonic and single phase, and not pulsating.
+
+Even inside it, C carries 0.5% uncertainty for β from 0.2 to 0.6, more toward the ends.
+
+**Low flow is the weak spot.** The DP signal shrinks with the square of flow, so one plate has a narrow usable range (see [turndown ratio](/instrumentation-control/what-is-turndown-ratio/)).
+
+**Upstream disturbances shift C.** A single bend just upstream of a β = 0.6 plate needs 42D of straight pipe before the plate when no flow conditioner is fitted. ABB's packaged meter runs use 16D upstream and 8D downstream.
+
+**Pressure loss stays.** ABB puts the permanent loss at 40 to 95% of the generated DP, depending on d/D. ISO gives a quick estimate of the loss as a fraction of DP: 1 minus β^1.9.
+
+The energy balance is in [Bernoulli's equation in flow measurement](/instrumentation-control/bernoulli-equation-flow-measurement/), and the flow regimes in [Reynolds number](/mechanical-engineering/reynolds-number/).
+
+### Questions to test yourself
+
+<QA items={[
+  {"q": "Why is the lowest pressure found downstream of the plate and not in the bore?", "a": "The jet keeps converging past the edge and is narrowest at the vena contracta, where velocity is highest."},
+  {"q": "What is the beta ratio and what range does ISO 5167-2 allow?", "a": "It is the bore diameter divided by the pipe inside diameter, d/D. The standard allows 0.1 to 0.75."},
+  {"q": "If the flow halves, what happens to the DP?", "a": "It falls to a quarter, because DP rises with the square of flow."},
+  {"q": "Why must the discharge coefficient be found by iteration?", "a": "C depends on Re, and Re depends on the unknown flow, so you guess C, find the flow, update Re and C, and repeat."},
+  {"q": "Which plate would you fit in a line carrying solids?", "a": "An eccentric plate, with its bore next to the pipe wall so solids can pass."},
+]} />
+
+### Commissioning checklist
+
+- [ ] Bore and pipe diameters match the calculation
+- [ ] Tappings at the positions the C equation assumed
+- [ ] Straight lengths upstream and downstream meet ISO 5167-2
+- [ ] Gas service: p₂/p₁ at least 0.75 so the ε formula holds
+- [ ] Reynolds number at minimum flow still inside the limit

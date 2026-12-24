@@ -1,0 +1,244 @@
+---
+title: "Darcy-Weisbach Equation and Friction Factor Explained"
+description: "The Darcy-Weisbach equation for pipe head loss, with friction factor values from Colebrook, Swamee-Jain and Haaland compared, and a worked steel pipe example."
+pubDate: 2026-12-24
+reviewedDate: 2026-12-24
+focusKeyword: "darcy weisbach equation"
+image: { src: /images/featured/what-is-darcy-weisbach-equation.webp, alt: "Darcy-Weisbach Equation and Friction Factor Explained: featured diagram" }
+discipline: mechanical-engineering
+subcategory: fluid-mechanics
+format: fundamentals
+pillar: false
+math: true
+design: v2
+quickFacts:
+  - ["Laminar friction factor", "f = 64/Re"]
+  - ["Transition band", "Re 2300 to 4000"]
+  - ["Commercial steel roughness", "0.046 mm"]
+  - ["Example head loss", "1.90 m in 50 m"]
+tags: [darcy-weisbach-equation, friction-factor, colebrook-equation, moody-chart, pipe-flow, head-loss]
+references:
+  - text: "C. Wassgren, ME309 Chapter 11: Pipe Flows, Purdue University lecture notes, 2016"
+    url: "https://engineering.purdue.edu/~wassgren/teaching/ME30900/NotesAndReading/PipeFlows_Losses_Reading.pdf"
+  - text: "Experiment #4: Energy Loss in Pipes, Applied Fluid Mechanics Lab Manual, University of Texas at Arlington"
+    url: "https://uta.pressbooks.pub/appliedfluidmechanics/chapter/experiment-4/"
+  - text: "Y. A. Cengel and J. M. Cimbala, Fluid Mechanics, Chapter 8 summary: Flow in Pipes, McGraw-Hill"
+    url: "https://highered.mheducation.com/sites/dl/free/0072472367/211345/chp8_summ.pdf"
+  - text: "J. Jaric et al., A Review of Explicit Approximations of Colebrook's Equation, FME Transactions 39(2), 2011, pp. 67 to 71"
+    url: "https://simlab.mas.bg.ac.rs/_media/istrazivanje/fme/vol39/2/04_mjaric.pdf"
+  - text: "Friction factor equations, Autodesk Moldflow Communicator 2019 help"
+    url: "https://help.autodesk.com/cloudhelp/2019/ENU/MoldflowComm-Analyses/files/GUID-0547A86B-B46B-4D30-BB62-B56CB13ED486.htm"
+---
+import Key from '../../../components/Key.astro';
+import Calculator from '../../../components/Calculator.astro';
+import Tabs from '../../../components/Tabs.astro';
+import More from '../../../components/More.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Fit two clear tubes to a long water pipe, one near the start and one near the end, and the water in the second tube always stands lower. That drop is energy lost to friction at the wall. The **Darcy-Weisbach equation** turns that loss into a number you can design with.
+
+The equation is simple; the friction factor f inside it is where the work is. We start with numbers: friction factors we computed ourselves from three published formulas, then the equation, a worked steel pipe, and a table that tells you which formula to reach for.
+
+<Featured src="/images/featured/what-is-darcy-weisbach-equation.webp" alt="Darcy-Weisbach equation diagram: water flows through a pipe of length L and diameter D, and the level in the downstream piezometer sits lower than the upstream one by the friction head loss" />
+
+<Key title="Short answer" term="darcy weisbach equation" kind="noun, fluid mechanics" lead="Head loss from friction in a full pipe">
+
+The Darcy-Weisbach equation gives the friction head loss in a pipe as h_f = f (L/D) V²/2g.
+
+- f is the Darcy friction factor
+- Laminar flow: f = 64/Re
+- Turbulent flow: Colebrook or Moody chart
+- Works for any fluid in full pipes
+
+</Key>
+
+
+<ArticleVideo slug="what-is-darcy-weisbach-equation" title="How the Darcy-Weisbach equation works" uploadDate="2026-12-24" />
+
+## Friction factors we computed from three formulas
+
+We solved the Colebrook equation by iteration for three Reynolds numbers and four relative roughness values, then ran the explicit Swamee-Jain and Haaland formulas at the same points. The percentages show how far each explicit formula sits from Colebrook.
+
+| Re | ε/D | Colebrook f | Swamee-Jain f | Haaland f |
+| --- | --- | --- | --- | --- |
+| 10,000 | 0 (smooth) | 0.0309 | 0.0310 (+0.29%) | 0.0309 (+0.01%) |
+| 10,000 | 0.001 | 0.0324 | 0.0327 (+0.88%) | 0.0322 (−0.64%) |
+| 10,000 | 0.01 | 0.0431 | 0.0440 (+2.12%) | 0.0430 (−0.19%) |
+| 100,000 | 0.0001 | 0.0185 | 0.0185 (−0.33%) | 0.0183 (−1.34%) |
+| 100,000 | 0.001 | 0.0222 | 0.0223 (+0.76%) | 0.0220 (−0.94%) |
+| 100,000 | 0.01 | 0.0385 | 0.0388 (+0.64%) | 0.0385 (+0.09%) |
+| 1,000,000 | 0 (smooth) | 0.0116 | 0.0116 (−0.33%) | 0.0116 (−0.50%) |
+| 1,000,000 | 0.001 | 0.0199 | 0.0200 (+0.43%) | 0.0199 (−0.01%) |
+| 1,000,000 | 0.01 | 0.0380 | 0.0380 (+0.12%) | 0.0380 (+0.19%) |
+
+Read down the columns and three patterns show.
+
+- **Roughness takes over at high Re.** With ε/D = 0.01, f hardly moves between Re = 100,000 and 1,000,000. Purdue's ME309 notes call this the fully rough zone, where f depends weakly on Re and strongly on relative roughness.
+- **Smooth pipes keep falling.** At ε/D = 0 the factor drops from 0.0309 to 0.0116 as Re rises a hundredfold.
+- **The explicit formulas are close.** Every value sits within about 2% of Colebrook, and most within 1%.
+
+These also match chart readings. Purdue's notes read f ≈ 0.0225 from the Moody chart at Re = 10⁵ and ε/D = 0.001 (we computed 0.0222), and about 0.012 for a smooth pipe at Re = 10⁶ (we got 0.0116).
+
+## The Darcy-Weisbach equation: head loss grows with L, V² and f
+
+The Darcy-Weisbach equation has two forms. One gives a head of fluid in metres, the other a pressure drop. The McGraw-Hill chapter summary writes both and calls ρV²/2 the dynamic pressure.
+
+<FormulaCard title="Darcy-Weisbach equation" legend={[['h_f', 'friction head loss, m'], ['f', 'Darcy friction factor, dimensionless'], ['L', 'pipe length, m'], ['D', 'inside diameter, m'], ['V', 'mean velocity, m/s'], ['g', '9.81 m/s²'], ['ρ', 'fluid density, kg/m³']]}>
+
+$$
+h_f = f\,\frac{L}{D}\,\frac{V^2}{2g} \qquad \Delta p = f\,\frac{L}{D}\,\frac{\rho V^2}{2}
+$$
+
+</FormulaCard>
+
+Double the length and the loss doubles. Double the velocity and it rises four times, before any change in f. For a duct that is not round, use the hydraulic diameter D_h = 4A/P, where A is the flow area and P the wetted perimeter.
+
+<figure class="anim">
+<svg width="600" height="300" viewBox="0 0 600 300" fill="none" role="img" aria-label="Darcy-Weisbach equation diagram: water flows left to right through a horizontal pipe of diameter D; two piezometer tubes a length L apart show the water level falling from the upstream tube to the downstream tube, and the sloping dashed hydraulic grade line between them marks the friction head loss h_f">
+<rect x="0" y="0" width="600" height="300" fill="#f7f9fc" />
+<rect x="60" y="190" width="480" height="50" fill="#dbeafe" stroke="#0b2545" stroke-width="2" />
+<path d="M70 215H530" stroke="#13a89e" stroke-width="3" />
+<path class="anim-flow" d="M70 215H530" stroke="#fff" stroke-width="1.5" stroke-dasharray="8 10" />
+<path d="M520 207L534 215L520 223Z" fill="#13a89e" />
+<rect x="142" y="60" width="16" height="130" fill="#fff" stroke="#0b2545" stroke-width="1.5" />
+<rect x="144" y="80" width="12" height="110" fill="#7fb3e6" />
+<rect x="432" y="60" width="16" height="130" fill="#fff" stroke="#0b2545" stroke-width="1.5" />
+<rect x="434" y="122" width="12" height="68" fill="#7fb3e6" />
+<path d="M150 80L440 122" stroke="#b42318" stroke-width="2" stroke-dasharray="6 5" />
+<path d="M150 80H500" stroke="#8a96a8" stroke-width="1" stroke-dasharray="3 4" />
+<path d="M490 84V118" stroke="#b42318" stroke-width="1.5" />
+<path d="M485 90L490 82L495 90M485 112L490 120L495 112" stroke="#b42318" stroke-width="1.5" fill="none" />
+<circle cx="150" cy="80" r="4" fill="#b42318" class="anim-pulse" />
+<circle cx="440" cy="122" r="4" fill="#b42318" class="anim-pulse anim-d2" />
+<path d="M150 262H440" stroke="#0b2545" stroke-width="1.2" />
+<path d="M150 256V268M440 256V268" stroke="#0b2545" stroke-width="1.2" />
+<path d="M560 190V240" stroke="#0b2545" stroke-width="1.2" />
+<path d="M554 190H566M554 240H566" stroke="#0b2545" stroke-width="1.2" />
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545">
+<text x="295" y="284" text-anchor="middle" font-weight="700">L</text>
+<text x="578" y="220" text-anchor="middle" font-weight="700">D</text>
+<text x="502" y="106" font-weight="700" fill="#b42318">h<tspan font-size="10" dy="4">f</tspan></text>
+<text x="150" y="48" text-anchor="middle">Piezometer 1</text>
+<text x="440" y="48" text-anchor="middle">Piezometer 2</text>
+<text x="280" y="128" text-anchor="middle" fill="#b42318" font-size="12">Hydraulic grade line</text>
+<text x="90" y="182" font-size="12">Flow</text>
+</g>
+</svg>
+<figcaption>The upstream piezometer stands higher than the downstream one. For a level pipe of constant diameter, that difference is the friction head loss h_f over length L.</figcaption>
+</figure>
+
+The UTA pipe friction experiment uses exactly this picture. For a horizontal pipe with the same velocity at both taps, the energy equation reduces to h_L = (p_in − p_out)/γ, so the manometer difference is the friction loss.
+
+<More title="Where does 64/Re come from?">
+
+In fully developed laminar flow the velocity profile is a paraboloid, and the Purdue notes give Δp = 32μVL/D². Divide by ρV²/2 and you get (64/Re)(L/D), which is the Darcy-Weisbach form with f = 64/Re. UTA's lab manual calls this the Hagen-Poiseuille result.
+
+</More>
+
+## Picking f: laminar, Colebrook, Moody and the explicit forms
+
+The right formula for f depends on the flow regime. Purdue's notes give Re below 2300 as laminar and about 2300 to 4000 as transitional. Autodesk's help treats flow above Re = 4000 as fully turbulent.
+
+<Tabs><div data-tab="Laminar">
+
+Below Re = 2300, f = 64/Re. Roughness plays no part. At Re = 1000, f = 0.064.
+
+</div><div data-tab="Colebrook">
+
+Colebrook published his equation in 1939. It covers the whole turbulent region, and Jaric's review says it has been widely accepted for Re from 4000 to 10⁸ and ε/D from 0 to 0.05.
+
+$$
+\frac{1}{\sqrt{f}} = -2\log_{10}\!\left(\frac{\varepsilon/D}{3.7} + \frac{2.51}{Re\sqrt{f}}\right)
+$$
+
+f sits on both sides, so you iterate. Start with f = 0.02 and it settles in three or four passes.
+
+</div><div data-tab="Moody chart">
+
+Moody plotted the Colebrook equation in 1944, and that plot is the Moody chart. Read Re along the bottom, pick the curve for ε/D, and read f on the left. It is quick but only as good as your eye.
+
+</div><div data-tab="Swamee-Jain">
+
+Swamee and Jain gave an explicit form in 1976, valid for Re from 5000 to 10⁸ and ε/D from 10⁻⁶ to 0.05:
+
+$$
+f = \frac{0.25}{\left[\log_{10}\left(\dfrac{\varepsilon/D}{3.7} + \dfrac{5.74}{Re^{0.9}}\right)\right]^2}
+$$
+
+Jaric's review found a mean error of 0.0406% against Colebrook, with extremes of +0.708% and −3.358%. Autodesk calls it the most favoured approximation and uses it by default.
+
+</div><div data-tab="Haaland">
+
+Haaland's 1983 form covers Re from 4000 to 10⁸:
+
+$$
+\frac{1}{\sqrt{f}} = -1.8\log_{10}\left[\left(\frac{\varepsilon/D}{3.7}\right)^{1.11} + \frac{6.9}{Re}\right]
+$$
+
+Jaric's review gives a mean error of 0.207% and extremes of +1.420% and −1.314%, and notes it suits hand calculation.
+
+</div></Tabs>
+
+For smooth pipes in turbulent flow, the UTA manual also uses the Blasius formula, f = 0.316 Re^−0.25. At Re = 10,000 it gives 0.0316, against 0.0309 from Colebrook.
+
+Absolute roughness ε comes from tables. These values for new pipe are from Purdue's ME309 notes.
+
+| Pipe material | ε, mm |
+| --- | --- |
+| Drawn tubing | 0.0015 |
+| Commercial steel or wrought iron | 0.046 |
+| Asphalted cast iron | 0.12 |
+| Galvanized iron | 0.15 |
+| Cast iron | 0.26 |
+| Concrete | 0.3 to 3.0 |
+| Riveted steel | 0.9 to 9.0 |
+
+### Head loss in 50 m of 100 mm steel pipe
+
+<WorkedExample
+  title="Friction loss for water at 2 m/s in commercial steel pipe"
+  given="L = 50 m, D = 0.100 m, V = 2.0 m/s, commercial steel ε = 0.046 mm"
+  find="Reynolds number, friction factor, head loss h_f and pressure drop Δp"
+  assumptions="Water with ν = 1.0 × 10⁻⁶ m²/s and ρ = 998 kg/m³; straight, level, full pipe; fully developed flow; no fittings"
+  steps={[
+    'Re = VD/ν = 2.0 × 0.100 / 1.0 × 10⁻⁶ = 200,000, so turbulent',
+    'ε/D = 0.046 / 100 = 0.00046',
+    'Colebrook from f = 0.02: 0.01855, 0.01862, 0.01861, 0.01861, so f = 0.0186',
+    'L/D = 500 and V²/2g = 4 / 19.62 = 0.2039 m',
+    'h_f = 0.0186 × 500 × 0.2039 = 1.90 m',
+    'Δp = ρ g h_f = 998 × 9.81 × 1.897 = 18,576 Pa, about 18.6 kPa',
+    'Check: Swamee-Jain gives f = 0.0187 and Haaland 0.0184',
+  ]}
+  answer="h_f ≈ 1.90 m of water, Δp ≈ 18.6 kPa over 50 m"
+  limitations="Bends, valves and entry losses add minor losses on top. Old pipe is rougher than the new pipe value. Viscosity changes with temperature, which shifts Re."
+/>
+
+<Calculator path="engineering/darcy-weisbach-head-loss" title="Darcy-Weisbach Head Loss Calculator" />
+
+That 1.90 m is head your [centrifugal pump](/mechanical-engineering/centrifugal-pump-working-principle/) must supply on top of the static lift. On a suction line, the same loss eats into the margin against [cavitation and NPSH](/mechanical-engineering/pump-cavitation-and-npsh/).
+
+<QA items={[
+  {"q": "Why does the head loss rise roughly with V squared?", "a": "The equation multiplies f by V²/2g. In the fully rough zone f barely changes with Re, so doubling velocity gives close to four times the loss."},
+  {"q": "Does pipe roughness matter in laminar flow?", "a": "No. In laminar flow f = 64/Re, which contains no roughness term."},
+  {"q": "Why is the Colebrook equation solved by iteration?", "a": "f appears on both sides, inside the square root on the right and on the left. You guess f, compute a new value and repeat until it stops changing."},
+  {"q": "When would you use Haaland instead of Swamee-Jain?", "a": "Both are explicit. Jaric's review notes Haaland needs few operations and is convenient for hand calculation, while Swamee-Jain has the smaller mean error."},
+  {"q": "How do you apply the equation to a square duct?", "a": "Replace D with the hydraulic diameter, 4A/P. For a square of side a, that is 4a²/4a = a."},
+]} />
+
+## Which friction factor formula to use
+
+Work out the [Reynolds number](/mechanical-engineering/reynolds-number/) first, then pick from this table. Use the [Bernoulli equation](/mechanical-engineering/bernoulli-equation/) with h_f added as a loss term to link pressures at the two ends.
+
+| Your situation | Use | Why |
+| --- | --- | --- |
+| Re below 2300 | f = 64/Re | Exact for laminar flow |
+| Re 2300 to 4000 | Treat with caution | Transitional, f is uncertain |
+| Turbulent, spreadsheet or code | Colebrook, iterated | The reference the others are judged against |
+| Turbulent, one line, Re 5000 to 10⁸ | Swamee-Jain | Mean error 0.04% against Colebrook |
+| Turbulent, by hand | Haaland | Few operations, errors within about 1.4% |
+| Smooth pipe, quick estimate | Blasius, 0.316 Re^−0.25 | Simple, smooth pipes only |
+| Checking a result by eye | Moody chart | A plot of Colebrook |

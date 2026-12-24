@@ -3,7 +3,7 @@ title: "Ship Electrical Power System Layout"
 description: "Ship electrical power system explained: generators, main and emergency switchboards, distribution, insulated neutral, protection, load sharing and shore power."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-24
 discipline: marine-engineering
 subcategory: ship-electrical-systems
 focusKeyword: "ship electrical power system"
@@ -18,12 +18,8 @@ quickFacts:
   - ["Emergency supply", "within 45 s"]
 tags: [marine-electrical, switchboard, generators, emergency-power, shore-power]
 faq:
-  - q: "Why do ships use insulated neutral systems?"
-    a: "In an insulated (unearthed) neutral system, a single earth fault does not cause a short circuit or trip the supply, so essential services such as steering gear and propulsion keep running. The fault is shown by an earth fault monitor, and engineers can locate and fix it. A second fault on another phase would trip, so the first must be cleared promptly."
   - q: "What does the emergency generator supply?"
     a: "The emergency generator, located above the bulkhead deck outside the machinery space, must start automatically and supply essential services within 45 seconds of a main power failure. These include emergency lighting, navigation lights, communications, fire detection and alarms, fire pump, steering gear (in some cases) and other services listed in SOLAS Chapter II-1, for 18 hours on cargo ships and 36 hours on passenger ships."
-  - q: "What is a preferential trip?"
-    a: "A preferential trip disconnects non-essential loads such as galley equipment, air conditioning and some pumps when generators become overloaded. This prevents a complete blackout by keeping essential services such as propulsion auxiliaries, steering and navigation running."
 references:
   - text: "SOLAS Chapter II-1, Part D, Electrical installations"
   - text: "IEC 60092 series, Electrical installations in ships"
@@ -61,7 +57,9 @@ A **ship electrical power system** generates, distributes and protects power on 
 
 <ArticleVideo slug="ship-electrical-power-system" title="How a ship electrical power system works" uploadDate="2026-12-10" />
 
-## Typical layout
+## From four generators to one switchboard
+
+Power flows down from the generators, across the main busbar and out to the loads.
 
 <figure class="anim">
 <svg width="600" height="310" viewBox="0 0 600 310" fill="none" role="img" aria-label="Single line diagram of a ship electrical system: three diesel generators and a shaft generator feed a main switchboard with a bus tie; the main switchboard supplies large motors, a 440 to 230 volt transformer for lighting and small power distribution boards, and the emergency switchboard through an interconnector; the emergency generator feeds the emergency switchboard which supplies emergency lighting, communications and fire pump; a shore connection box connects to the main switchboard">
@@ -83,7 +81,7 @@ A **ship electrical power system** generates, distributes and protects power on 
 </g>
 <path d="M440 250H580" stroke="#b42318" stroke-width="6" />
 <g stroke="#0b2545" stroke-width="2"><path d="M470 250V285M520 250V285M560 250V285" /></g>
-<g stroke="#fff" stroke-width="2" fill="none"><path class="anim-flow" d="M70 62V110M150 62V110M230 62V110M310 62V110" /><path class="anim-flow" d="M70 110V160M150 110V160M300 110V250H440" /><path class="anim-flow" d="M520 212V247" /><path class="anim-flow" d="M470 253V285M520 253V285M560 253V285" /></g>
+<g stroke="#fff" stroke-width="1" fill="none"><path class="anim-flow" d="M70 62V110M150 62V110M230 62V110M310 62V110" /><path class="anim-flow" d="M70 110V160M150 110V160M300 110V250H440" /><path class="anim-flow" d="M520 212V247" /><path class="anim-flow" d="M470 253V285M520 253V285M560 253V285" /></g>
 <rect x="360" y="90" width="60" height="40" rx="4" fill="#ffffff" stroke="#0b2545" stroke-width="2" />
 <path d="M340 110H360" stroke="#0b2545" stroke-width="2" />
 <g font-family="Open Sans Variable, Arial, sans-serif" font-size="11" fill="#0b2545" text-anchor="middle">
@@ -122,7 +120,13 @@ A **ship electrical power system** generates, distributes and protects power on 
 
 ### Main switchboard
 
-The main switchboard collects generator output and distributes it. It contains **air circuit breakers** for each generator with protection relays, **synchronising equipment**, **bus tie breakers** splitting the board into two sections for redundancy, feeders for large consumers and section boards, **power management system** controls, metering and the **earth fault monitor**.
+The main switchboard collects generator output and sends it out to the ship. Inside you will find:
+
+- **air circuit breakers** for each generator, with protection relays
+- **synchronising equipment**
+- **bus tie breakers** that split the board into two sections for redundancy
+- feeders for large consumers and section boards
+- **power management system** controls, metering and the **earth fault monitor**
 
 Switchboard protection devices follow the same principles as on land, see [circuit breaker working principle](/electrical-engineering/circuit-breaker-working-principle/) and [overcurrent relay](/electrical-engineering/overcurrent-relay/).
 
@@ -139,13 +143,15 @@ Switchboard protection devices follow the same principles as on land, see [circu
 
 SOLAS requires a self-contained emergency source capable of supplying essential services: emergency lighting, navigation lights, radio and internal communications, fire detection and alarms, emergency fire pump, watertight doors, and others. A **transitional source** (batteries or UPS) covers the gap until the emergency generator starts, within 45 seconds.
 
-## Insulated neutral system and earth faults
+## Why one earth fault does not stop the ship
 
-Most low voltage ship systems are **insulated neutral (IT)**: the generator star point is not connected to the hull. A single earth fault does not trip supplies, keeping essential services running, while the **earth fault monitor** alarms.
+Most low voltage ship systems are **insulated neutral (IT)**: the generator star point is not connected to the hull. A single earth fault does not trip the supply, so steering and propulsion keep running while the **earth fault monitor** alarms.
+
+That grace lasts for one fault only. A second fault on another phase would trip, so engineers locate and clear the first one promptly.
 
 Insulation must be maintained high; engineers test with insulation resistance testers, as in the [insulation resistance test](/electrical-engineering/insulation-resistance-test/). High voltage ship systems often use **high resistance earthing** to limit fault current while allowing selective protection.
 
-## Power management and load sharing
+## Can two generators take a 300 kW ballast pump?
 
 When generators run in parallel, they must be **synchronised** before connecting (matching voltage, frequency and phase) and must share load:
 
@@ -170,7 +176,16 @@ A **power management system (PMS)** starts and stops generators according to loa
 </dl>
 </Example>
 
-## Blackout and recovery
+<div class="v2-ftable">
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Three phase line current | I = P ÷ (√3 × V × pf) | I in A, P in W, V = line voltage in V, pf = power factor |
+| Generator loading | Loading = P_load ÷ (n × P_rated) × 100% | P_load and P_rated in kW, n = number of sets running |
+
+</div>
+
+## When every breaker opens: blackout and recovery
 
 A blackout happens when all generators trip, for example from a fuel problem, governor fault or overload. Recovery follows a set sequence:
 
@@ -185,13 +200,15 @@ A blackout happens when all generators trip, for example from a fuel problem, go
 
 Blackout recovery is practised in drills because loss of propulsion near a coast or in heavy traffic is very dangerous.
 
-## Electric propulsion and hybrid ships
+## Where the ship electrical power system is heading
+
+### Electric propulsion and hybrid ships
 
 Cruise ships, offshore vessels, icebreakers and LNG carriers often use **diesel electric propulsion**: generators feed a high voltage switchboard and large **variable frequency drives** power propulsion motors. This allows flexible engine loading and redundancy.
 
 **Battery hybrid** ships store energy for peak shaving, spinning reserve and zero emission port operations, similar to [battery energy storage systems](/renewable-energy/battery-energy-storage-systems/) on land.
 
-## Shore power and safety of the ship electrical power system
+### Shore power and safety
 
 **Shore power** (cold ironing) lets ships switch off generators in port, reducing emissions and noise, with high voltage shore connections standardised in IEC/IEEE 80005-1.
 
@@ -199,18 +216,7 @@ Electrical safety on board covers enclosure ratings for wet and hazardous areas,
 
 A well designed ship electrical power system keeps the vessel powered and safe, from the [ship auxiliary machinery](/marine-engineering/ship-auxiliary-machinery/) in the engine room to the lifesaving and firefighting equipment required by [SOLAS](/marine-engineering/solas-lifesaving-firefighting/).
 
-## Key formulas for the ship electrical power system
-
-<div class="v2-ftable">
-
-| Quantity | Formula | Symbols and units |
-| --- | --- | --- |
-| Three phase line current | I = P ÷ (√3 × V × pf) | I in A, P in W, V = line voltage in V, pf = power factor |
-| Generator loading | Loading = P_load ÷ (n × P_rated) × 100% | P_load and P_rated in kW, n = number of sets running |
-
-</div>
-
-## Ship electrical power system interview and viva questions
+### Questions an examiner might ask you
 
 <QA items={[
   {"q": "Why do most low voltage ship systems use an insulated neutral?", "a": "A single earth fault does not cause a short circuit or trip the supply, so essential services keep running while the earth fault monitor raises an alarm."},
