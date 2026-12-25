@@ -1,0 +1,153 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import EbookCover from '../../components/EbookCover.astro';
+import { SITE } from '../../data/site';
+import { EBOOKS, EBOOK_GROUPS, EBOOK_AUTHOR, EBOOKS_ON_SALE, ebookTitle } from '../../data/ebooks';
+const first = EBOOKS.filter((b) => b.first);
+const usd = (n: number) => `$${n.toFixed(2)}`;
+const low = Math.min(...EBOOKS.map((b) => b.price));
+const jsonld = EBOOKS_ON_SALE ? [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Engineering e-books', url: `${SITE.url}/ebooks/`,
+  hasPart: EBOOKS.filter((b) => b.buyUrl).map((b) => ({ '@type': 'Book', name: ebookTitle(b), author: { '@type': 'Person', name: EBOOK_AUTHOR }, bookFormat: 'https://schema.org/EBook', offers: { '@type': 'Offer', price: b.price.toFixed(2), priceCurrency: 'USD', url: b.buyUrl, availability: 'https://schema.org/InStock' } })) }] : [];
+---
+<Base title={`Engineering E-Books: Practical PDF Guides | ${SITE.name}`} description="Practical engineering e-books by Santaji Gadepatil: PLC programming, pumps and piping, motors, HVAC, GD&T and more. 400 to 500 page PDFs with solved examples." noindex={!EBOOKS_ON_SALE} jsonld={jsonld}>
+  <section class="eb-hero"><div class="wrap">
+    <div>
+      <Breadcrumbs items={[['E-Books']]} />
+      <h1>Engineering books that work the problem through to the answer</h1>
+      <p class="lead">Each PDF runs 400 to 500 pages, with photos, graphs, drawings, solved examples and exercises with answers. Written by {EBOOK_AUTHOR}.</p>
+      <p class="eb-cta"><a class="eb-btn" href="#books">See all the books</a><span>From {usd(low)} each. Pay once, keep the PDF.</span></p>
+    </div>
+    <div class="eb-fan">{first.map((b) => <a href={`#${b.slug}`} aria-label={ebookTitle(b)}><EbookCover book={b} /></a>)}</div>
+  </div></section>
+
+  <div class="wrap section" id="books">
+    <div class="section-head"><h2 class="h2">Choose your subject</h2>
+      <div class="eb-filter" role="group" aria-label="Filter books by subject">
+        <button type="button" data-g="all" aria-pressed="true">All</button>
+        {EBOOK_GROUPS.map((g) => <button type="button" data-g={g.id} aria-pressed="false">{g.name}</button>)}
+      </div>
+    </div>
+    <div class="eb-list">
+      {EBOOKS.map((b) => (
+        <article class="card eb-item" id={b.slug} data-g={b.group}>
+          <div class="eb-cv"><EbookCover book={b} /></div>
+          <div class="eb-bd">
+            <h3>{ebookTitle(b)}</h3>
+            <p class="eb-sub">{b.sub}</p>
+            <ul>{b.topics.map((t) => <li>{t}</li>)}</ul>
+            <p class="eb-meta">{b.pages ? `${b.pages} page PDF` : '400 to 500 page PDF'}{b.excel && <><br />Includes: {b.excel}</>}</p>
+            <p class="eb-read">Read free first: <a href={b.read[1]}>{b.read[0]}</a></p>
+            <div class="eb-buy"><b>{usd(b.price)}</b>
+              {b.buyUrl ? <a class="btn btn-primary" href={b.buyUrl} target="_blank" rel="noopener">Buy the PDF</a>
+                : <a class="btn btn-ghost" href="#notify" data-book={b.slug}>Notify me</a>}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+
+  <div class="wrap section eb-inside">
+    <div><h2 class="h2">Inside every book</h2>
+      <p>The same layout runs through the whole series, so you always know where to look.</p></div>
+    <dl>
+      <div><dt>Solved examples</dt><dd>Problem, solution and answer, ending in a real choice: a pipe size, a relay setting, a bar diameter.</dd></div>
+      <div><dt>Photos, graphs and drawings</dt><dd>Equipment as you meet it on site, with labelled diagrams and plotted curves beside the text.</dd></div>
+      <div><dt>Common mistakes</dt><dd>What goes wrong, what it looks like, and the fix.</dd></div>
+      <div><dt>Exercises with answers</dt><dd>Practice at the end of each chapter, with the answers at the back.</dd></div>
+      <div><dt>Links to live simulators</dt><dd>QR codes open the matching free simulator on this site where there is one.</dd></div>
+      <div><dt>Formula sheets and glossary</dt><dd>The pages you print and keep on the desk.</dd></div>
+    </dl>
+  </div>
+
+  <div class="wrap section eb-two">
+    <section class="eb-author">
+      <img src="/images/authors/santaji-gadepatil.webp" alt={EBOOK_AUTHOR} width="96" height="96" loading="lazy" />
+      <div><h2 class="h2">{EBOOK_AUTHOR}</h2>
+        <p>B.E. Electronics and Telecommunication. Founder and Editor of Zenta Engineering, working in industrial instrumentation and automation. Author of the ZentaCircuits electronics e-books.</p>
+        <a href="/author/santaji-gadepatil/">More about the author</a></div>
+    </section>
+    <section class="faq">
+      <h2 class="h2">Before you buy</h2>
+      <details><summary>What format are the books?</summary><p>A4 PDF. You can read them on a phone, tablet or computer, or print them for your own use.</p></details>
+      <details><summary>Do I need Excel?</summary><p>Only for the books that come with a workbook. The book itself works without it.</p></details>
+      <details><summary>Can I share a book with my team or class?</summary><p>Each purchase is for one person. For team, classroom or training centre licences, write to <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p></details>
+      <details><summary>Are the articles on the site still free?</summary><p>Yes. Articles, simulators and tools stay free. The books go further, with a full course order, more solved problems and exercises.</p></details>
+    </section>
+  </div>
+
+  {EBOOKS.some((b) => !b.buyUrl) && <div class="wrap section"><section class="eb-notify" id="notify">
+    <div><h2>Hear when a book is released</h2><p>Pick a book and leave your email. We will write when it is ready.</p></div>
+    <form id="eb-form" novalidate>
+      <label>Book<select name="book"><option value="all">All books</option>{EBOOKS.filter((b) => !b.buyUrl).map((b) => <option value={b.slug}>{ebookTitle(b)}</option>)}</select></label>
+      <label>Email<input type="email" name="email" autocomplete="email" required /></label>
+      <input type="text" name="website" tabindex="-1" autocomplete="off" class="eb-hp" aria-hidden="true" />
+      <button type="submit" class="eb-btn">Notify me</button>
+      <p role="status" class="eb-msg"></p>
+    </form>
+  </section></div>}
+</Base>
+
+<style>
+  .eb-hero { background: var(--ze-navy); color: #fff; padding: 20px 0 0; overflow: hidden; }
+  .eb-hero .wrap { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+  .eb-hero :global(.crumbs), .eb-hero :global(.crumbs a) { color: #c9d6e3; }
+  .eb-hero h1 { color: #fff; font-size: clamp(30px, 3.9vw, 46px); line-height: 1.14; margin: 26px 0 16px; text-wrap: balance; }
+  .eb-hero .lead { color: #d5dfea; font-size: 18px; line-height: 1.65; margin: 0; max-width: 540px; }
+  .eb-cta { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; margin: 26px 0 48px; font-size: 15px; color: #d5dfea; }
+  .eb-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border: 0; border-radius: 8px; background: #f5b800; color: var(--ze-navy); font: 700 16px var(--ze-font); text-decoration: none; cursor: pointer; }
+  .eb-btn:hover { background: #ffd04a; color: var(--ze-navy); }
+  .eb-fan { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-self: end; padding-top: 34px; }
+  .eb-fan a { display: block; border-radius: 6px 6px 0 0; overflow: hidden; border: 1px solid rgba(255,255,255,.28); border-bottom: 0; transition: transform .2s; }
+  .eb-fan a:nth-child(2) { transform: translateY(-14px); margin-bottom: -14px; } .eb-fan a:hover { transform: translateY(-20px); }
+  .eb-filter { display: flex; flex-wrap: wrap; gap: 8px; }
+  .eb-filter button { min-height: 44px; padding: 0 14px; border: 1px solid var(--ze-line); border-radius: 8px; background: #fff; color: var(--ze-navy); font: 600 14px var(--ze-font); cursor: pointer; }
+  .eb-filter button[aria-pressed='true'] { background: var(--ze-navy); color: #fff; border-color: var(--ze-navy); }
+  .eb-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 500px), 1fr)); gap: 20px; }
+  .eb-item { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 20px; padding: 18px; scroll-margin-top: 16px; align-items: start; }
+  .eb-item[hidden] { display: none; } .eb-item:target { border-color: var(--ze-teal); }
+  .eb-cv { border-radius: 4px; overflow: hidden; }
+  .eb-bd { display: flex; flex-direction: column; height: 100%; }
+  .eb-bd h3 { margin: 0 0 4px; font-size: 19px; } .eb-sub { margin: 0; color: var(--ze-ink-2); font-size: 15px; line-height: 1.45; }
+  .eb-bd ul { margin: 10px 0; padding-left: 18px; font-size: 14.5px; line-height: 1.55; } .eb-bd li::marker { color: var(--ze-teal); }
+  .eb-meta, .eb-read { margin: 0 0 4px; font-size: 13.5px; color: var(--ze-ink-2); }
+  .eb-buy { margin-top: auto; padding-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; } .eb-buy b { font-size: 22px; color: var(--ze-navy); }
+  .eb-inside { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 40px; } .eb-inside p { color: var(--ze-ink-2); }
+  .eb-inside dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0 36px; }
+  .eb-inside dl div { border-top: 2px solid var(--ze-navy); padding: 12px 0 22px; } dt { font-weight: 700; color: var(--ze-navy); } dd { margin: 4px 0 0; font-size: 15.5px; }
+  .eb-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 48px; align-items: start; }
+  .eb-author { display: flex; gap: 20px; } .eb-author img { border-radius: 50%; width: 96px; height: 96px; object-fit: cover; flex: none; } .eb-author p { margin: 8px 0; }
+  .eb-notify { background: var(--ze-navy); color: #fff; border-radius: 12px; padding: 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 28px; scroll-margin-top: 16px; }
+  .eb-notify h2 { color: #fff; margin: 0 0 8px; } .eb-notify p { margin: 0; color: #d5dfea; }
+  .eb-notify form { display: grid; gap: 12px; } .eb-notify label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+  .eb-notify select, .eb-notify input { width: 100%; min-width: 0; min-height: 48px; padding: 0 12px; border: 1px solid #9fb3c8; border-radius: 8px; background: #fff; color: var(--ze-ink); font: 400 16px var(--ze-font); }
+  .eb-notify .eb-hp { position: absolute; left: -9999px; width: 1px; }
+  @media (max-width: 860px) { .eb-hero .wrap, .eb-inside { grid-template-columns: minmax(0, 1fr); gap: 16px; } .eb-cta { margin-bottom: 8px; } }
+  @media (max-width: 520px) { .eb-item { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; padding: 14px; } .eb-fan { gap: 8px; } }
+  @media (prefers-reduced-motion: reduce) { .eb-fan a { transition: none; } }
+</style>
+
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('.eb-filter button');
+  const items = document.querySelectorAll<HTMLElement>('.eb-item');
+  const show = (g: string) => { btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.g === g))); items.forEach((i) => (i.hidden = g !== 'all' && i.dataset.g !== g)); };
+  btns.forEach((b) => b.addEventListener('click', () => show(b.dataset.g!)));
+  document.querySelectorAll('.eb-fan a').forEach((a) => a.addEventListener('click', () => show('all')));
+  const form = document.getElementById('eb-form') as HTMLFormElement | null;
+  if (form) {
+    const sel = form.elements.namedItem('book') as HTMLSelectElement;
+    document.querySelectorAll<HTMLElement>('[data-book]').forEach((a) => a.addEventListener('click', () => (sel.value = a.dataset.book!)));
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = form.querySelector('.eb-msg')!, btn = form.querySelector('button')!;
+      const email = (form.elements.namedItem('email') as HTMLInputElement).value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Please enter a valid email address.'; return; }
+      const body = new FormData(form); body.delete('book'); body.set('page', `/ebooks/${sel.value}`); body.set('form', 'ebook');
+      btn.disabled = true; msg.textContent = 'Saving...';
+      try { const r = await fetch('/api/subscribe.php', { method: 'POST', body }); if (!(await r.json()).ok) throw 0; msg.textContent = 'Thanks. We will email you when it is released.'; form.reset(); }
+      catch { msg.textContent = 'That did not save. Please try again.'; }
+      btn.disabled = false;
+    });
+  }
+</script>

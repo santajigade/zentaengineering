@@ -15,7 +15,7 @@ $fh = @fopen($file, 'c+');
 if (!$fh) { http_response_code(500); echo '{"ok":false,"error":"storage"}'; exit; }
 flock($fh, LOCK_EX);
 $exists = false;
-while (($row = fgetcsv($fh)) !== false) { if (isset($row[1]) && $row[1] === $email) { $exists = true; break; } }
+while (($row = fgetcsv($fh)) !== false) { if (isset($row[1]) && $row[1] === $email && ($form !== 'ebook' || (($row[3] ?? '') === 'ebook' && ($row[2] ?? '') === $page))) { $exists = true; break; } }
 if (!$exists) {
   fseek($fh, 0, SEEK_END);
   if (ftell($fh) === 0) fputcsv($fh, ['date_utc', 'email', 'page', 'form']);

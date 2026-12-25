@@ -4,6 +4,7 @@ import { SITE, AUTHORS, authorFor } from '../data/site';
 import { DISCIPLINES } from '../data/disciplines';
 import { SERIES } from '../data/series';
 import { EXAM_PREP_PAGES, DATA_PAGES, TOOLKIT_PAGES } from '../data/section-pages';
+import { EBOOKS_ON_SALE } from '../data/ebooks';
 import { liveArticles, liveLessons, liveInterview, liveProjects, liveResources, liveSimulators, simulatorUrl, articleUrl, lessonUrl, interviewUrl, projectUrl, resourceUrl, counts, disciplineIndexable, subcategoryIndexable } from '../lib/content';
 
 export async function GET() {
@@ -32,6 +33,7 @@ export async function GET() {
   [...new Set(sims.map((x) => x.data.discipline))].filter((d) => sims.filter((x) => x.data.discipline === d).length >= 3).forEach((d) => urls.push([`/simulators/${d}/`]));
   sims.forEach((x) => urls.push([simulatorUrl(x), last(x)]));
   [...EXAM_PREP_PAGES, ...DATA_PAGES, ...TOOLKIT_PAGES].forEach((p) => urls.push([p.href, new Date(p.date)]));
+  if (EBOOKS_ON_SALE) urls.push(['/ebooks/', now]);
   Object.values(AUTHORS).filter((a) => articles.some((x) => authorFor(x.data).slug === a.slug)).forEach((a) => urls.push([`/author/${a.slug}/`]));
   const body = SITE.launched
     ? urls.map(([u, d]) => `<url><loc>${SITE.url}${u}</loc>${d ? `<lastmod>${d.toISOString().slice(0, 10)}</lastmod>` : ''}${((diagrams as any)[u] ?? []).map((x: { src: string }) => `<image:image><image:loc>${SITE.url}${x.src}</image:loc></image:image>`).join('')}</url>`).join('')

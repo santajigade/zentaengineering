@@ -1,0 +1,46 @@
+---
+// Vector e-book cover: brand, title, a drawing of the subject and the author. Decorative; the title is repeated beside it.
+import { EBOOK_GROUPS, EBOOK_AUTHOR, type Ebook } from '../data/ebooks';
+interface Props { book: Ebook }
+const { book } = Astro.props;
+const g = EBOOK_GROUPS.find((x) => x.id === book.group)!;
+const H = g.hi;
+const pts = (f: (t: number) => [number, number], n = 48) => Array.from({ length: n + 1 }, (_, i) => f(i / n).map((v) => v.toFixed(1)).join(',')).join(' ');
+// Drawings live in a 260 x 160 box.
+const step = pts((t) => [24 + t * 216, 130 - 82 * (1 - Math.exp(-4.2 * t) * (Math.cos(15 * t) + 0.28 * Math.sin(15 * t)))]);
+const pump = pts((t) => [28 + t * 200, 34 + 84 * t * t]);
+const sys = pts((t) => [28 + t * 200, 118 - 84 * t * t]);
+const iv = pts((t) => [28 + t * 196, 40 + 92 * (Math.exp(13 * (t - 1)) - Math.exp(-13)) / (1 - Math.exp(-13))]);
+const sat = (k: number) => pts((t) => [28 + t * 196, 134 - k * (10 + 92 * (Math.exp(2.1 * t) - 1) / (Math.exp(2.1) - 1))]);
+const ART: Record<string, string> = {
+  plc: `<path d="M20 14V150M240 14V150" stroke-width="3"/><path d="M20 44H62M74 44H122M134 44H186M218 44H240M62 32V56M74 32V56M122 32V56M134 32V56M116 58L140 30"/><path d="M194 30Q180 44 194 58M210 30Q224 44 210 58" stroke="${H}" stroke-width="3"/><path d="M40 44V86H62M74 86H98V44M62 74V98M74 74V98"/><path d="M20 128H62M74 128H104M62 116V140M74 116V140M184 128H240"/><rect x="104" y="108" width="80" height="40" stroke="${H}"/><text x="144" y="133" text-anchor="middle" style="fill:${H}">TON 5 s</text>`,
+  pid: `<path d="M10 122H106M154 122H250" stroke-width="3"/><path d="M106 106V138L154 106V138Z" stroke="${H}" stroke-width="3"/><path d="M130 122V92M112 92A18 18 0 0 1 148 92Z"/><circle cx="60" cy="40" r="24"/><path d="M36 40H84"/><text x="60" y="35" text-anchor="middle">FIC</text><text x="60" y="54" text-anchor="middle">101</text><path d="M60 64V122M84 40H130V74" stroke-dasharray="6 5"/>`,
+  step: `<path d="M24 14V136H244"/><path d="M24 48H240" stroke-dasharray="6 5"/><polyline points="${step}" stroke="${H}" stroke-width="3.5"/><text x="240" y="154" text-anchor="end">time</text><text x="190" y="${82}">set point</text><path d="M212 68V52"/>`,
+  motor: `<path d="M106 8V28M130 8V28M154 8V28M106 28L98 48M130 28L122 48M154 28L146 48M106 50V64M130 50V64M154 50V64"/><rect x="92" y="64" width="76" height="20"/><path d="M106 84V97M130 84V90M154 84V97"/><circle cx="130" cy="122" r="32" stroke="${H}" stroke-width="3"/><text x="130" y="119" text-anchor="middle" style="fill:${H};font-size:18px">M</text><text x="130" y="138" text-anchor="middle" style="fill:${H}">3~</text><text x="182" y="42">contactor</text><text x="182" y="79">overload</text>`,
+  transformer: `<path d="M14 80H72M188 80H246" stroke-width="3"/><circle cx="108" cy="80" r="36"/><circle cx="152" cy="80" r="36" stroke="${H}" stroke-width="3"/><path d="M26 68L38 92M34 68L46 92M42 68L54 92M206 68L218 92M214 68L226 92M222 68L234 92"/><text x="108" y="140" text-anchor="middle">11 kV</text><text x="158" y="140" text-anchor="middle" style="fill:${H}">415 V</text>`,
+  solar: `<path d="M28 14V134H244"/><polyline points="${iv}" stroke="${H}" stroke-width="3.5"/><circle cx="189" cy="50" r="6" fill="${H}" stroke="none"/><path d="M189 50V134M189 50H28" stroke-dasharray="5 5"/><text x="180" y="72" text-anchor="end">max power</text><text x="22" y="26" text-anchor="end">I</text><text x="240" y="152" text-anchor="end">V</text>`,
+  pump: `<path d="M28 14V134H244"/><polyline points="${pump}" stroke-width="3"/><polyline points="${sys}" stroke="${H}" stroke-width="3"/><circle cx="169.4" cy="76" r="7" fill="${H}" stroke="none"/><path d="M169 84V134" stroke-dasharray="5 5"/><text x="58" y="30">pump</text><text x="58" y="102" style="fill:${H}">system</text><text x="22" y="26" text-anchor="end">H</text><text x="240" y="152" text-anchor="end">Q</text>`,
+  hvac: `<path d="M28 134H224V32"/><polyline points="${sat(1)}" stroke="${H}" stroke-width="3.5"/><polyline points="${sat(0.6)}"/><polyline points="${sat(0.3)}"/><path d="M80 134V113M129 134V96M176 134V68" stroke-width="1.2"/><text x="60" y="60" style="fill:${H}">100% RH</text><text x="222" y="152" text-anchor="end">dry bulb</text>`,
+  gdt: `<rect x="20" y="18" width="204" height="40" stroke="${H}" stroke-width="3"/><path d="M62 18V58M144 18V58M184 18V58" stroke="${H}"/><circle cx="41" cy="38" r="8"/><path d="M27 38H55M41 24V52"/><text x="103" y="44" text-anchor="middle">Ø 0.1</text><text x="164" y="44" text-anchor="middle">A</text><text x="204" y="44" text-anchor="middle">B</text><rect x="70" y="84" width="150" height="62"/><circle cx="145" cy="115" r="18"/><path d="M118 115H172M145 90V140" stroke-dasharray="9 3 2 3"/><path d="M40 58V115H127"/>`,
+  cnc: `<path d="M20 140H244M20 140V14"/><path d="M50 116V60A24 24 0 0 1 74 36H190L214 60V92A24 24 0 0 1 190 116Z" stroke="${H}" stroke-width="3"/><path d="M20 140L50 116" stroke-dasharray="6 5"/><circle cx="50" cy="116" r="9"/><text x="132" y="72" text-anchor="middle">G01 X30 Y80</text><text x="132" y="94" text-anchor="middle">G02 X54 Y104 R24</text>`,
+  weld: `<path d="M30 56H204L238 26" stroke-width="3"/><path d="M30 56L96 122" stroke-width="3"/><path d="M98 124L84 118L92 110Z" fill="#fff"/><path d="M146 56V86L176 56" style="stroke:${H}" stroke-width="3.5"/><text x="136" y="80" text-anchor="end">6</text><circle cx="30" cy="56" r="7"/><path d="M40 124H210V142H40ZM100 124V96H118V124"/>`,
+  fish: `<path d="M20 80H196" stroke-width="3"/><rect x="196" y="58" width="54" height="44" stroke="${H}" stroke-width="3"/><text x="223" y="85" text-anchor="middle" style="fill:${H}">effect</text><path d="M44 30L74 80M104 30L134 80M164 30L184 80M44 130L74 80M104 130L134 80M164 130L184 80"/><text x="44" y="22" text-anchor="middle">people</text><text x="104" y="22" text-anchor="middle">method</text><text x="164" y="22" text-anchor="middle">machine</text><text x="44" y="146" text-anchor="middle">material</text><text x="104" y="146" text-anchor="middle">measure</text><text x="168" y="146" text-anchor="middle">site</text>`,
+  rcc: `<rect x="30" y="10" width="96" height="140" stroke-width="3"/><rect x="42" y="22" width="72" height="116" rx="8" stroke="${H}"/><g fill="${H}" stroke="none"><circle cx="52" cy="32" r="5"/><circle cx="104" cy="32" r="5"/><circle cx="52" cy="128" r="7"/><circle cx="78" cy="128" r="7"/><circle cx="104" cy="128" r="7"/></g><path d="M156 10V128M150 10H162M150 128H162"/><text x="168" y="74">d</text><path d="M190 128H246M190 128V112M246 128V112" stroke="${H}" stroke-width="3"/><path d="M30 80H126" stroke-dasharray="6 5"/>`,
+  hazop: `<path d="M14 24L108 80L14 136ZM246 24L152 80L246 136Z"/><circle cx="130" cy="80" r="22" fill="${H}" stroke="none"/><text x="130" y="85" text-anchor="middle" style="fill:${g.bg}">event</text><path d="M48 32V128M74 46V114M186 46V114M212 32V128" stroke="${H}" stroke-width="4"/><text x="48" y="154" text-anchor="middle">prevent</text><text x="212" y="154" text-anchor="middle">mitigate</text>`,
+  talk: `<path d="M20 16H160V72H64L44 92V72H20Z"/><text x="90" y="50" text-anchor="middle">Why a star delta?</text><path d="M100 88H240V140H220V156L202 140H100Z" stroke="${H}" stroke-width="3"/><path d="M116 106H222M116 122H190" stroke="${H}"/>`,
+};
+---
+<svg class="eb-cover" viewBox="0 0 300 424" aria-hidden="true" focusable="false">
+  <defs><pattern id={`gr-${book.art}`} width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#fff" stroke-opacity=".09" /></pattern></defs>
+  <rect width="300" height="424" fill={g.bg} /><rect y="196" width="300" height="228" fill={`url(#gr-${book.art})`} />
+  <g transform="translate(24 24)"><circle cx="9" cy="9" r="8" fill="none" stroke="#f5b800" stroke-width="2" /><path d="M5.5 5.5H12.5L5.5 12.5H12.5" fill="none" stroke="#fff" stroke-width="1.8" /><text x="25" y="13" fill="#fff" font-size="11.5" font-weight="700">Zenta Engineering</text></g>
+  {book.lines.map((l, i) => <text x="24" y={88 + i * 31} fill="#fff" font-size="26" font-weight="800" textLength={l.length > 15 ? 250 : undefined} lengthAdjust="spacingAndGlyphs">{l}</text>)}
+  <text x="24" y={88 + book.lines.length * 31} fill={H} font-size="26" font-weight="800">{book.accent}</text>
+  <g class="eb-art" transform="translate(20 212)" set:html={ART[book.art]} />
+  <rect x="24" y="386" width="3" height="16" fill="#f5b800" /><text x="35" y="399" fill="#fff" font-size="12.5" font-weight="700">{EBOOK_AUTHOR}</text>
+</svg>
+<style is:global>
+  .eb-cover { display: block; width: 100%; height: auto; font-family: var(--ze-font); }
+  .eb-art { fill: none; stroke: #fff; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .eb-art text { fill: #fff; stroke: none; font-size: 12.5px; font-weight: 600; }
+</style>
