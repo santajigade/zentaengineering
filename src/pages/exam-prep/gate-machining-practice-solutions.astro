@@ -1,0 +1,438 @@
+---
+import Content from '../../layouts/Content.astro';
+
+// Ten original GATE ME style metal cutting problems. Every number was checked in Python on 25 Dec 2026.
+// Formulas: KSU lecture 03 (mechanics of metal cutting), NSEC ME 602 question bank, Brown and Schoop (2020).
+const data = {
+  title: 'GATE ME Machining Practice Problems with Solutions',
+  description: 'Ten original GATE ME metal cutting problems on shear angle, Merchant circle forces, shear strain, cutting power, Taylor tool life, MRR, milling feed and surface finish.',
+  pubDate: new Date('2026-12-25'),
+  reviewedDate: new Date('2026-12-25'),
+  discipline: 'manufacturing-engineering',
+  author: 'santaji-gadepatil',
+  faq: [
+    { q: 'Are these questions taken from past GATE papers?', a: 'No. All ten were written for this page in the style of GATE Mechanical Engineering MCQ and numerical answer questions. Past papers, answer keys and the syllabus are published on the official website of the institute that organises GATE in a given year.' },
+    { q: 'Do I need to draw the Merchant circle in the exam?', a: 'Rarely. The circle is a way to remember the projections. In the exam you write F, N, Fs and Fn straight from the cutting and thrust forces with sines and cosines of the rake angle and the shear angle, as the solutions below do.' },
+  ],
+  references: [
+    { text: 'IIT Madras, GATE 2027 syllabus for Mechanical Engineering (ME)', url: 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/ME_GATE2027_Syllabus.pdf' },
+    { text: 'S. Saqib, Lecture 03: Mechanics of metal cutting, King Saud University (lecture slides)', url: 'https://faculty.ksu.edu.sa/sites/default/files/lecture-03-mechanics_of_metal_cutting_-_dr_saqib.pdf' },
+    { text: 'Netaji Subhash Engineering College, ME 602 Machining Principles and Machine Tools, question bank', url: 'https://www.nsec.ac.in/circular/QB-ME-602-Machining%20Principles%20&%20Machine%20Tools.pdf' },
+    { text: 'I. Brown and J. Schoop, An Iterative Size Effect Model of Surface Generation in Finish Machining, Journal of Manufacturing and Materials Processing 4(3), 63, 2020', url: 'https://mdpi.com/2504-4494/4/3/63/htm' },
+  ],
+};
+const headings = [
+  { depth: 2, slug: 'one-cut', text: 'One cut, followed from chip to finish' },
+  { depth: 2, slug: 'chip', text: 'The chip gives away the shear angle' },
+  { depth: 3, slug: 'p1', text: 'Problem 1: a chip three times thicker' },
+  { depth: 2, slug: 'forces', text: 'Two measured forces, six derived ones' },
+  { depth: 3, slug: 'p2', text: 'Problem 2: friction on the rake face' },
+  { depth: 3, slug: 'p3', text: 'Problem 3: how hard the shear plane works' },
+  { depth: 3, slug: 'p4', text: 'Problem 4: predicting φ before the cut' },
+  { depth: 2, slug: 'circle', text: 'Merchant circle calculator' },
+  { depth: 2, slug: 'motion', text: 'Strain and speed along the shear plane' },
+  { depth: 3, slug: 'p5', text: 'Problem 5: chip speed, shear speed and strain' },
+  { depth: 3, slug: 'p6', text: 'Problem 6: power drawn by the cut' },
+  { depth: 2, slug: 'tool-life', text: 'When the insert wears out' },
+  { depth: 3, slug: 'p7', text: 'Problem 7: Taylor constants from two tests' },
+  { depth: 2, slug: 'machine-time', text: 'Minutes on the lathe and the mill' },
+  { depth: 3, slug: 'p8', text: 'Problem 8: turning a shaft in two passes' },
+  { depth: 3, slug: 'p9', text: 'Problem 9: table feed for a face mill' },
+  { depth: 2, slug: 'finish', text: 'The finish the feed leaves behind' },
+  { depth: 3, slug: 'p10', text: 'Problem 10: a 0.8 mm nose radius' },
+  { depth: 2, slug: 'lookup', text: 'Which formula answers which question' },
+];
+---
+<Content data={data} type="Exam Prep" headings={headings} crumbs={[['Exam Prep', '/exam-prep/'], ['GATE ME machining practice']]} chips={[{ label: 'GATE ME', cls: 'chip-navy', href: '/exam-prep/#gate' }]}>
+  <p>Metal cutting questions in GATE Mechanical Engineering look like a page of trigonometry. They all describe one event. A wedge pushes into the work, a thin layer shears off along a plane, and a chip slides up the tool face. If you can picture that one cut, every formula on this page follows from it.</p>
+  <p>The ten original problems below (seven numerical answer type and three multiple choice) follow a single cut from the chip to the finished surface. Try each one before you open the working. Every solution gives a quicker route and the slip that usually costs the mark, and the Merchant circle calculator halfway down lets you test your own numbers.</p>
+
+  <div class="key key-sa"><b class="key-t" style="color:var(--ze-navy)">Short answer</b>
+    <p>GATE machining problems rest on a short list: chip ratio r = t₁/t₂ and tan φ = r cos α/(1 − r sin α); F, N, Fs and Fn as projections of Fc and Ft; μ = tan β; 2φ + β − α = 90°; γ = cot φ + tan(φ − α); P = Fc V; Taylor's VTⁿ = C; and Rt = f²/(8r<sub>c</sub>).</p>
+  </div>
+
+  <h2 id="one-cut">One cut, followed from chip to finish</h2>
+  <p>Problems 1 to 6 share one orthogonal cut, so you can carry numbers forward the way a long GATE question does. The tool has a rake angle α = 10°, the uncut chip thickness is t₁ = 0.25 mm, the width of cut is w = 2.5 mm and the cutting speed is V = 120 m/min. A dynamometer reads a cutting force Fc = 1200 N and a thrust force Ft = 500 N. The chip comes off 0.75 mm thick.</p>
+  <p>Problems 7 to 10 move to the shop floor: tool life, machining time and surface finish. The <a href="https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/ME_GATE2027_Syllabus.pdf" rel="noopener">GATE 2027 ME syllabus</a> lists the full scope of the manufacturing section. Tap a number to jump to a problem.</p>
+  <div class="gmc-map">
+    <a href="#p1"><b>1</b><span>Chip ratio and shear angle</span><i>NAT</i></a>
+    <a href="#p2"><b>2</b><span>Friction coefficient on the rake face</span><i>MCQ</i></a>
+    <a href="#p3"><b>3</b><span>Shear force and shear stress</span><i>NAT</i></a>
+    <a href="#p4"><b>4</b><span>Merchant's shear angle relation</span><i>MCQ</i></a>
+    <a href="#p5"><b>5</b><span>Chip velocity, shear velocity, strain</span><i>NAT</i></a>
+    <a href="#p6"><b>6</b><span>Cutting power and specific energy</span><i>NAT</i></a>
+    <a href="#p7"><b>7</b><span>Taylor n and C from two tests</span><i>NAT</i></a>
+    <a href="#p8"><b>8</b><span>Turning MRR and machining time</span><i>NAT</i></a>
+    <a href="#p9"><b>9</b><span>Milling table feed</span><i>MCQ</i></a>
+    <a href="#p10"><b>10</b><span>Peak to valley roughness</span><i>NAT</i></a>
+  </div>
+
+  <figure class="anim gmc-fig">
+    <svg viewBox="0 0 960 360" role="img" aria-label="Orthogonal cutting drawn to scale for a 10 degree rake angle and a chip ratio of one third: the tool moves left along the workpiece, the uncut layer of thickness t1 shears along a plane inclined at the shear angle phi of 19.2 degrees, and the chip of thickness t2, three times t1, slides up the rake face" xmlns="http://www.w3.org/2000/svg" font-family="Open Sans, Arial, sans-serif">
+      <rect x="30" y="260" width="900" height="80" fill="#cbd5e1"/>
+      <polygon points="30,200 247.8,200 420,260 30,260" fill="#cbd5e1"/>
+      <line x1="30" y1="260" x2="930" y2="260" stroke="#64748b" stroke-width="1" stroke-dasharray="3 4"/>
+      <polygon points="247.8,200 420,260 451.3,82.7 274,51.5" fill="#0f766e" opacity="0.88"/>
+      <polygon points="420,260 454.7,63 660,63 660,240 600,238" fill="#0b2545"/>
+      <line x1="247.8" y1="200" x2="420" y2="260" stroke="#c2410c" stroke-width="3"/>
+      <path d="M 110 232 L 215 232" fill="none" stroke="#fff" stroke-width="3" class="anim-flow-slow"/>
+      <path d="M 341.8 185.3 L 360.9 77" fill="none" stroke="#fff" stroke-width="3" class="anim-flow-slow"/>
+      <line x1="420" y1="260" x2="420" y2="140" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <path d="M 420 170 A 90 90 0 0 1 435.6 171.4" fill="none" stroke="#93c5fd" stroke-width="2"/>
+      <text x="444" y="172" font-size="17" font-weight="700" fill="#93c5fd">α</text>
+      <line x1="420" y1="260" x2="320" y2="260" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <path d="M 330 260 A 90 90 0 0 1 335 230.4" fill="none" stroke="#c2410c" stroke-width="2"/>
+      <text x="306" y="252" font-size="16" font-weight="700" fill="#c2410c">φ</text>
+      <line x1="70" y1="200" x2="70" y2="260" stroke="#7c2d12" stroke-width="1.5"/>
+      <polygon points="70,200 66,209 74,209" fill="#7c2d12"/>
+      <polygon points="70,260 66,251 74,251" fill="#7c2d12"/>
+      <text x="80" y="220" font-size="15" font-weight="700" fill="#7c2d12">t₁</text>
+      <line x1="446" y1="112.3" x2="268.8" y2="81" stroke="#fff" stroke-width="1.5"/>
+      <text x="300" y="112" font-size="15" font-weight="700" fill="#fff">t₂</text>
+      <line x1="232" y1="126" x2="244" y2="60" stroke="#0f766e" stroke-width="2.5"/>
+      <polygon points="245.5,52 239.5,62 248.5,63.5" fill="#0f766e"/>
+      <text x="196" y="96" font-size="15" font-weight="700" fill="#0f766e">Vc</text>
+      <line x1="920" y1="222" x2="720" y2="222" stroke="#0b2545" stroke-width="2.5"/>
+      <polygon points="710,222 722,216 722,228" fill="#0b2545"/>
+      <text x="720" y="208" font-size="14" font-weight="700" fill="#0b2545">Tool moves at V</text>
+      <text x="40" y="190" font-size="14" font-weight="700" fill="#334155">Uncut layer</text>
+      <text x="300" y="320" font-size="15" font-weight="700" fill="#334155">Workpiece</text>
+      <text x="560" y="160" font-size="16" font-weight="700" fill="#fff">Tool</text>
+      <text x="300" y="36" font-size="15" font-weight="700" fill="#0f766e">Chip</text>
+      <text x="470" y="96" font-size="14" font-weight="700" fill="#fff">Rake face</text>
+      <text x="150" y="290" font-size="14" font-weight="700" fill="#c2410c">Shear plane</text>
+      <line x1="232" y1="282" x2="290" y2="214" stroke="#c2410c" stroke-width="1.2"/>
+      <text x="690" y="300" font-size="13" fill="#475569">Machined surface</text>
+    </svg>
+    <figcaption>The cut used in Problems 1 to 6, drawn to scale: α = 10°, t₂ = 3t₁, so φ = 19.2°. Seen from the tool, the work flows in from the left, shears along the red plane and leaves as a thicker, slower chip up the rake face.</figcaption>
+  </figure>
+
+  <h2 id="chip">The chip gives away the shear angle</h2>
+  <p>Metal does not vanish in the cut, so the volume of the uncut layer equals the volume of the chip. With no sideways flow, t₁L₁ = t₂L₂. The chip thickness ratio is r = t₁/t₂ = L₂/L₁, and it is always less than 1 because the chip thickens as it shears. Its inverse, 1/r, is called the chip reduction coefficient.</p>
+  <p>Geometry links r to the shear angle φ: r = sin φ/cos(φ − α). Solved for φ, that becomes tan φ = r cos α/(1 − r sin α). The shear plane length is t₁/sin φ, which you need for shear stress later.</p>
+
+  <h3 id="p1">Problem 1: a chip three times thicker</h3>
+  <div class="gmc-q"><span class="gmc-no">1</span><span class="gmc-tag">NAT</span>
+    <p>In orthogonal cutting with a rake angle of 10°, the uncut chip thickness is 0.25 mm and the measured chip thickness is 0.75 mm. Find the shear angle in degrees.</p>
+  </div>
+  <details class="gmc-sol"><summary>Show the working</summary>
+    <ol class="gmc-steps">
+      <li>r = t₁/t₂ = 0.25/0.75 = 0.3333.</li>
+      <li>tan φ = r cos α/(1 − r sin α) = (0.3333 × 0.9848)/(1 − 0.3333 × 0.1736) = 0.3283/0.9421 = 0.3485.</li>
+      <li>φ = tan⁻¹(0.3485) = 19.21°.</li>
+    </ol>
+    <p class="gmc-ans">Answer: <strong>φ = 19.2°</strong> (range 19.0 to 19.4).</p>
+    <dl class="gmc-rows"><dt>Faster</dt><dd>Check with r = sin φ/cos(φ − α): sin 19.21°/cos 9.21° = 0.3290/0.9871 = 0.333. If your φ returns r, it is right.</dd><dt>Watch out</dt><dd>Writing tan φ = r ignores the rake angle and gives 18.4°, just outside the range. That shortcut is only true for zero rake.</dd></dl>
+  </details>
+
+  <h2 id="forces">Two measured forces, six derived ones</h2>
+  <p>A dynamometer measures only two forces: Fc along the cutting direction and Ft normal to it. Every other force is the same resultant R seen from a different angle. On the rake face it splits into a friction force F along the face and a normal force N across it. On the shear plane it splits into Fs along the plane and Fn across it.</p>
+  <div class="gmc-eq">
+    <div><b>Rake face</b><span>F = Fc sin α + Ft cos α</span><span>N = Fc cos α − Ft sin α</span><span>μ = F/N = tan β</span></div>
+    <div><b>Shear plane</b><span>Fs = Fc cos φ − Ft sin φ</span><span>Fn = Fc sin φ + Ft cos φ</span><span>τs = Fs sin φ/(t₁w)</span></div>
+  </div>
+  <p>Merchant added one more idea: the shear plane settles at the angle that makes the cutting force smallest. That gives φ = 45° + α/2 − β/2, usually written 2φ + β − α = 90°. It lets you predict the shear angle from the friction angle without measuring the chip.</p>
+
+  <h3 id="p2">Problem 2: friction on the rake face</h3>
+  <div class="gmc-q"><span class="gmc-no">2</span><span class="gmc-tag">MCQ</span>
+    <p>For the cut in Problem 1, the cutting force is 1200 N and the thrust force is 500 N. The coefficient of friction between chip and tool is closest to:</p>
+    <ol class="gmc-opts" type="A"><li>0.42</li><li>0.64</li><li>0.78</li><li>1.56</li></ol>
+  </div>
+  <details class="gmc-sol"><summary>Show the working</summary>
+    <ol class="gmc-steps">
+      <li>F = 1200 sin 10° + 500 cos 10° = 208.4 + 492.4 = 700.8 N.</li>
+      <li>N = 1200 cos 10° − 500 sin 10° = 1181.8 − 86.8 = 1094.9 N.</li>
+      <li>μ = 700.8/1094.9 = 0.640, so the friction angle β = tan⁻¹ 0.640 = 32.6°.</li>
+    </ol>
+    <p class="gmc-ans">Answer: <strong>Option B, 0.64</strong>.</p>
+    <dl class="gmc-rows"><dt>Faster</dt><dd>μ = (Ft + Fc tan α)/(Fc − Ft tan α). Dividing both forces by cos α saves two multiplications: (500 + 211.6)/(1200 − 88.2) = 0.640.</dd><dt>Watch out</dt><dd>Option A is Ft/Fc = 0.417, which is μ only when the rake angle is zero. Option D is N/F, the ratio upside down.</dd></dl>
+  </details>
+
+  <h3 id="p3">Problem 3: how hard the shear plane works</h3>
+  <div class="gmc-q"><span class="gmc-no">3</span><span class="gmc-tag">NAT</span>
+    <p>Using the forces of Problem 2, the shear angle of Problem 1 and a width of cut of 2.5 mm, find the mean shear stress on the shear plane in MPa.</p>
+  </div>
+  <details class="gmc-sol"><summary>Show the working</summary>
+    <ol class="gmc-steps">
+      <li>Fs = Fc cos φ − Ft sin φ = 1200 × 0.9443 − 500 × 0.3290 = 1133.1 − 164.5 = 968.7 N.</li>
+      <li>Shear plane area A<sub>s</sub> = t₁w/sin φ = (0.25 × 2.5)/0.3290 = 1.899 mm².</li>
+      <li>τs = Fs/A<sub>s</sub> = 968.7/1.899 = 510 MPa.</li>
+    </ol>
+    <p class="gmc-ans">Answer: <strong>τs = 510 MPa</strong> (range 505 to 515).</p>
+    <dl class="gmc-rows"><dt>Faster</dt><dd>N/mm² is MPa, so keep t₁ and w in millimetres and the answer comes out ready to enter.</dd><dt>Watch out</dt><dd>Dividing Fs by t₁w = 0.625 mm² gives 1550 MPa. The shear plane is longer than the depth of cut by 1/sin φ, about three times here.</dd></dl>
+  </details>
+
+  <h3 id="p4">Problem 4: predicting φ before the cut</h3>
+  <div class="gmc-q"><span class="gmc-no">4</span><span class="gmc-tag">MCQ</span>
+    <p>A tool with a 6° rake angle cuts a steel for which the chip to tool friction coefficient is 0.7. By Merchant's minimum energy theory, the shear angle is closest to:</p>
+    <ol class="gmc-opts" type="A"><li>16.0°</li><li>27.5°</li><li>30.5°</li><li>61.0°</li></ol>
+  </div>
+  <details class="gmc-sol"><summary>Show the working</summary>
+    <ol class="gmc-steps">
+      <li>β = tan⁻¹ 0.7 = 35.0°.</li>
+      <li>φ = 45° + α/2 − β/2 = 45 + 3 − 17.5 = 30.5°.</li>
+    </ol>
+    <p class="gmc-ans">Answer: <strong>Option C, 30.5°</strong>.</p>
+    <dl class="gmc-rows"><dt>Faster</dt><dd>Larger rake raises φ and more friction lowers it, each by half. You can rank options by that alone.</dd><dt>Watch out</dt><dd>Option D drops the halves (90 − β + α = 61°), and Option A uses 45 + α − β. Merchant's relation halves both angles.</dd></dl>
+  </details>
+
+  <h2 id="circle">Merchant circle calculator</h2>
+  <p>Enter the two dynamometer forces, the rake angle and the chip thicknesses. The calculator returns every derived force and redraws the circle to scale: all three pairs of components meet on the circle because each pair is at right angles. The defaults are the cut from Problems 1 to 5.</p>
+  <div class="gmc-tool">
+    <div class="gmc-in">
+      <label>Cutting force Fc (N)<input id="gmc-fc" type="number" value="1200" min="0" step="any"/></label>
+      <label>Thrust force Ft (N)<input id="gmc-ft" type="number" value="500" step="any"/></label>
+      <label>Rake angle α (°)<input id="gmc-al" type="number" value="10" min="-30" max="45" step="any"/></label>
+      <label>Uncut thickness t₁ (mm)<input id="gmc-t1" type="number" value="0.25" min="0" step="any"/></label>
+      <label>Chip thickness t₂ (mm)<input id="gmc-t2" type="number" value="0.75" min="0" step="any"/></label>
+      <label>Width of cut w (mm)<input id="gmc-w" type="number" value="2.5" min="0" step="any"/></label>
+      <label>Cutting speed V (m/min)<input id="gmc-v" type="number" value="120" min="0" step="any"/></label>
+    </div>
+    <div class="gmc-split">
+      <div id="gmc-out" class="gmc-out"></div>
+      <svg id="gmc-svg" viewBox="0 0 360 360" role="img" aria-label="Merchant force circle redrawn from the entered forces, showing the resultant as a diameter and the cutting and thrust, friction and normal, and shear and normal components meeting on the circle"></svg>
+    </div>
+    <p class="gmc-legend"><span class="gmc-k1">Fc, Ft</span> <span class="gmc-k2">F, N</span> <span class="gmc-k3">Fs, Fn</span> <span class="gmc-k4">R</span></p>
+  </div>
+
+  <h2 id="motion">Strain and speed along the shear plane</h2>
+  <p>Because the chip is thicker than the uncut layer, it moves slower. Continuity gives V t₁ = Vc t₂, so Vc = rV. The metal also slides along the shear plane at the shear velocity Vs = V cos α/cos(φ − α), and the chip velocity can be written Vc = V sin φ/cos(φ − α). The shear strain in the chip is γ = cot φ + tan(φ − α).</p>
+  <p>Those speeds turn forces into power. The cutting power is Fc V, the power spent shearing is Fs Vs and the power lost to friction on the rake face is F Vc. Divide the cutting power by the metal removal rate V w t₁ and you get the specific cutting energy, the energy needed per cubic millimetre of metal removed.</p>
+
+  <h3 id="p5">Problem 5: chip speed, shear speed and strain</h3>
+  <div class="gmc-q"><span class="gmc-no">5</span><span class="gmc-tag">NAT</span>
+    <p>The cut of Problem 1 runs at 120 m/min. Find the chip velocity and the shear velocity in m/min, and the shear strain in the chip.</p>
+  </div>
+  <details class="gmc-sol"><summary>Show the working</summary>
+    <ol class="gmc-steps">
+      <li>Vc = rV = 0.3333 × 120 = 40.0 m/min. Check: V sin φ/cos(φ − α) = 120 × 0.3290/0.9871 = 40.0 m/min.</li>
+      <li>Vs = V cos α/cos(φ − α) = 120 × 0.9848/0.9871 = 119.7 m/min.</li>
+      <li>γ = cot φ + tan(φ − α) = 1/0.3485 + tan 9.21° = 2.870 + 0.162 = 3.03.</li>
+    </ol>
+    <p class="gmc-ans">Answer: <strong>Vc = 40.0 m/min</strong>, <strong>Vs = 119.7 m/min</strong>, <strong>γ = 3.03</strong> (range 3.00 to 3.06).</p>
+    <dl class="gmc-rows"><dt>Faster</dt><dd>Vc = rV needs no angles at all. Use the angle formula only to check.</dd><dt>Watch out</dt><dd>Putting tan φ instead of cot φ gives γ = 0.51, which would mean the chip barely deforms. Real chips are strained several times over, so a strain below 1 is a warning sign.</dd></dl>
+  </details>
+
+  <h3 id="p6">Problem 6: power drawn by the cut</h3>
+  <div class="gmc-q"><span class="gmc-no">6</span><span class="gmc-tag">NAT</span>
+    <p>For the same cut (Fc = 1200 N, V = 120 m/min, t₁ = 0.25 mm, w = 2.5 mm), find the specific cutting energy in J/mm³. Find also the motor power in kW if the drive is 80% efficient.</p>
+  </div>
+  <details class="gmc-sol"><summary>Show the working</summary>
+    <ol class="gmc-steps">
+      <li>V = 120/60 = 2 m/s, so Pc = Fc V = 1200 × 2 = 2400 W.</li>
+      <li>MRR = V w t₁ = 2000 mm/s × 2.5 mm × 0.25 mm = 1250 mm³/s.</li>
+      <li>Specific energy = 2400/1250 = 1.92 J/mm³. It also equals Fc/(w t₁) = 1200/0.625 = 1920 N/mm², because J/mm³ and N/mm² are the same thing scaled.</li>
+      <li>Motor power = 2400/0.80 = 3000 W = 3.0 kW.</li>
+    </ol>
+    <p class="gmc-ans">Answer: <strong>1.92 J/mm³</strong> and <strong>3.0 kW</strong>.</p>
+    <dl class="gmc-rows"><dt>Faster</dt><dd>Specific energy = Fc/(w t₁) skips the speed entirely. With forces in N and areas in mm², divide by 1000 to read J/mm³.</dd><dt>Watch out</dt><dd>Leaving V in m/min makes the power 60 times too large. Multiplying by the efficiency instead of dividing gives 1.92 kW, smaller than the cut itself needs.</dd></dl>
+  </details>
+
+  <h2 id="tool-life">When the insert wears out</h2>
+  <p>Taylor's equation ties cutting speed to tool life: VTⁿ = C, with T in minutes. Two tests at different speeds give two equations, and dividing one by the other removes C: n = ln(V₂/V₁)/ln(T₁/T₂). Then C follows from either test. Extended forms add feed and depth of cut, for example VT<sup>a</sup>f<sup>b</sup>d<sup>c</sup> = C, but the method is the same.</p>
+
+  <h3 id="p7">Problem 7: Taylor constants from two tests</h3>
+  <div class="gmc-q"><span class="gmc-no">7</span><span class="gmc-tag">NAT</span>
+    <p>A turning tool lasts 60 min at 100 m/min and 15 min at 160 m/min. Find the Taylor exponent n, the constant C, and the tool life in minutes at 130 m/min.</p>
+  </div>
+  <details class="gmc-sol"><summary>Show the working</summary>
+    <ol class="gmc-steps">
+      <li>n = ln(160/100)/ln(60/15) = ln 1.6/ln 4 = 0.4700/1.3863 = 0.339.</li>
+      <li>C = 100 × 60<sup>0.339</sup> = 100 × 4.007 = 400.7 m/min. Check: 160 × 15<sup>0.339</sup> = 400.7 m/min.</li>
+      <li>At 130 m/min: T = (C/V)<sup>1/n</sup> = (400.7/130)<sup>2.950</sup> = 3.082<sup>2.950</sup> = 27.7 min.</li>
+    </ol>
+    <p class="gmc-ans">Answer: <strong>n = 0.339</strong>, <strong>C = 400.7 m/min</strong>, <strong>T = 27.7 min</strong> (range 27.3 to 28.1).</p>
+    <dl class="gmc-rows"><dt>Faster</dt><dd>C is the speed that gives a one minute life. Once you have n, T at any speed is (C/V) to the power 1/n.</dd><dt>Watch out</dt><dd>Taking the ratio of times the wrong way round gives a negative n. Speed goes up as life goes down, so the faster test always has the shorter life.</dd></dl>
+  </details>
+
+  <h2 id="machine-time">Minutes on the lathe and the mill</h2>
+  <p>On a lathe the cutting speed is V = πDN, the metal removal rate is πDN f d (feed f per revolution, depth of cut d), and the time for one pass is L/(fN). Several passes multiply that time. On a milling machine the cutter speed comes from N = 1000V/(πD), and the table moves at f<sub>z</sub> z N, the feed per tooth times the number of teeth times the speed.</p>
+
+  <h3 id="p8">Problem 8: turning a shaft in two passes</h3>
+  <div class="gmc-q"><span class="gmc-no">8</span><span class="gmc-tag">NAT</span>
+    <p>An 80 mm diameter bar is turned over a length of 200 mm at 500 rpm with a feed of 0.2 mm/rev and a depth of cut of 1.5 mm. Two passes are needed. Find the material removal rate in cm³/min (using the bar diameter) and the total machining time in minutes. Ignore approach and overtravel.</p>
+  </div>
+  <details class="gmc-sol"><summary>Show the working</summary>
+    <ol class="gmc-steps">
+      <li>V = πDN = π × 80 × 500/1000 = 125.7 m/min.</li>
+      <li>MRR = πDN f d = π × 80 × 500 × 0.2 × 1.5 = 37 699 mm³/min = 37.7 cm³/min.</li>
+      <li>Time per pass = L/(fN) = 200/(0.2 × 500) = 2.0 min, so two passes take 4.0 min.</li>
+    </ol>
+    <p class="gmc-ans">Answer: <strong>MRR = 37.7 cm³/min</strong> (range 37.3 to 38.1) and <strong>4.0 min</strong>.</p>
+    <dl class="gmc-rows"><dt>Faster</dt><dd>MRR = 1000 V f d with V in m/min: 1000 × 125.7 × 0.2 × 1.5 gives the same 37 700 mm³/min.</dd><dt>Watch out</dt><dd>The feed f is per revolution, so fN is the tool's travel per minute. Using the cutting speed in place of fN gives a time of a fraction of a second.</dd></dl>
+  </details>
+
+  <h3 id="p9">Problem 9: table feed for a face mill</h3>
+  <div class="gmc-q"><span class="gmc-no">9</span><span class="gmc-tag">MCQ</span>
+    <p>An 80 mm diameter milling cutter with 10 teeth runs at a cutting speed of 25 m/min with a feed of 0.08 mm per tooth. The table feed in mm/min is closest to:</p>
+    <ol class="gmc-opts" type="A"><li>8.0</li><li>20.0</li><li>79.6</li><li>99.5</li></ol>
+  </div>
+  <details class="gmc-sol"><summary>Show the working</summary>
+    <ol class="gmc-steps">
+      <li>N = 1000V/(πD) = 1000 × 25/(π × 80) = 99.5 rpm.</li>
+      <li>Table feed = f<sub>z</sub> z N = 0.08 × 10 × 99.5 = 79.6 mm/min.</li>
+    </ol>
+    <p class="gmc-ans">Answer: <strong>Option C, 79.6 mm/min</strong>.</p>
+    <dl class="gmc-rows"><dt>Faster</dt><dd>Feed per revolution is f<sub>z</sub> z = 0.8 mm. Multiply by about 100 rpm and you are done.</dd><dt>Watch out</dt><dd>Option A forgets the 10 teeth. Option B multiplies by the cutting speed in m/min instead of the spindle speed, and Option D is the spindle speed itself.</dd></dl>
+  </details>
+
+  <h2 id="finish">The finish the feed leaves behind</h2>
+  <p>A round tool nose sweeps a row of arcs across the surface, one per revolution, and the peaks between them set the roughness. Brown and Schoop give the kinematic values as Rt = f²/(8r<sub>c</sub>) for peak to valley and Ra = f²/(32r<sub>c</sub>), where f is the feed and r<sub>c</sub> the nose radius. Feed is squared and the radius is not, so halving the feed cuts the roughness to a quarter while doubling the radius only halves it.</p>
+  <p>These are geometric ideals. The same paper adds a minimum chip thickness term for fine feeds, where the tool ploughs rather than cuts, so measured roughness can be higher.</p>
+
+  <h3 id="p10">Problem 10: a 0.8 mm nose radius</h3>
+  <div class="gmc-q"><span class="gmc-no">10</span><span class="gmc-tag">NAT</span>
+    <p>The shaft of Problem 8 is finish turned at 0.2 mm/rev with a tool of 0.8 mm nose radius. Find the ideal peak to valley roughness in µm. What feed in mm/rev would bring it down to 4 µm with the same tool?</p>
+  </div>
+  <details class="gmc-sol"><summary>Show the working</summary>
+    <ol class="gmc-steps">
+      <li>Rt = f²/(8r<sub>c</sub>) = 0.2²/(8 × 0.8) = 0.04/6.4 = 0.00625 mm = 6.25 µm.</li>
+      <li>For Rt = 4 µm = 0.004 mm: f = √(8 r<sub>c</sub> Rt) = √(8 × 0.8 × 0.004) = √0.0256 = 0.16 mm/rev.</li>
+      <li>For interest, Ra = f²/(32r<sub>c</sub>) = 1.56 µm at the original feed, a quarter of Rt.</li>
+    </ol>
+    <p class="gmc-ans">Answer: <strong>Rt = 6.25 µm</strong> and <strong>f = 0.16 mm/rev</strong>.</p>
+    <dl class="gmc-rows"><dt>Faster</dt><dd>Rt scales with f², so cutting Rt from 6.25 to 4 µm needs f × √(4/6.25) = 0.2 × 0.8 = 0.16 mm/rev.</dd><dt>Watch out</dt><dd>The formula gives millimetres when f and r<sub>c</sub> are in millimetres. Entering 0.00625 in a box that asks for µm loses the mark.</dd></dl>
+  </details>
+
+  <h2 id="lookup">Which formula answers which question</h2>
+  <p>Before a mock paper, cover the middle column and try to write each formula from the left column. The right column tells you where to practise it.</p>
+  <div class="gmc-table-wrap">
+    <table class="gmc-table">
+      <thead><tr><th>If the question gives or asks for</th><th>Use</th><th>Practise</th></tr></thead>
+      <tbody>
+        <tr><td>Chip thickness or chip length</td><td>r = t₁/t₂, tan φ = r cos α/(1 − r sin α)</td><td><a href="#p1">1</a></td></tr>
+        <tr><td>Friction on the tool face</td><td>F = Fc sin α + Ft cos α, N = Fc cos α − Ft sin α, μ = F/N</td><td><a href="#p2">2</a></td></tr>
+        <tr><td>Shear stress of the work</td><td>Fs = Fc cos φ − Ft sin φ, τs = Fs sin φ/(t₁w)</td><td><a href="#p3">3</a></td></tr>
+        <tr><td>Shear angle without a chip</td><td>2φ + β − α = 90°</td><td><a href="#p4">4</a></td></tr>
+        <tr><td>Chip or shear speed, strain</td><td>Vc = rV, Vs = V cos α/cos(φ − α), γ = cot φ + tan(φ − α)</td><td><a href="#p5">5</a></td></tr>
+        <tr><td>Power or energy</td><td>Pc = Fc V, u = Fc/(w t₁), motor = Pc/η</td><td><a href="#p6">6</a></td></tr>
+        <tr><td>Tool life at a new speed</td><td>VTⁿ = C, n = ln(V₂/V₁)/ln(T₁/T₂)</td><td><a href="#p7">7</a></td></tr>
+        <tr><td>Turning rate or time</td><td>MRR = πDN f d, T = L/(fN) × passes</td><td><a href="#p8">8</a></td></tr>
+        <tr><td>Milling table feed</td><td>N = 1000V/(πD), feed = f<sub>z</sub> z N</td><td><a href="#p9">9</a></td></tr>
+        <tr><td>Surface roughness from feed</td><td>Rt = f²/(8r<sub>c</sub>), Ra = f²/(32r<sub>c</sub>)</td><td><a href="#p10">10</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>For the machines behind these numbers, read <a href="/manufacturing-engineering/cnc-machine-working-principle/">how a CNC machine works</a> and <a href="/manufacturing-engineering/cnc-turning-vs-milling/">CNC turning vs milling</a>. For more GATE practice, try the <a href="/exam-prep/gate-strength-of-materials-practice-solutions/">strength of materials problems</a>, the <a href="/exam-prep/gate-vibrations-practice-solutions/">vibrations problems</a> and the timed <a href="/exam-prep/gate-mechanical-mock-test/">GATE Mechanical mock test</a>.</p>
+
+  <script>
+    const gid = (id: string) => document.getElementById(id) as HTMLInputElement;
+    const val = (id: string) => parseFloat(gid(id).value);
+    const out = document.getElementById('gmc-out')!;
+    const svg = document.getElementById('gmc-svg')!;
+    const deg = Math.PI / 180;
+    const f = (x: number, d = 1) => (Number.isFinite(x) ? x.toFixed(d) : 'n/a');
+
+    function calc() {
+      const Fc = val('gmc-fc'), Ft = val('gmc-ft'), al = val('gmc-al'), t1 = val('gmc-t1'), t2 = val('gmc-t2'), w = val('gmc-w'), V = val('gmc-v');
+      if (!(Fc > 0 && t1 > 0 && t2 > 0 && w > 0 && V >= 0 && Number.isFinite(Ft) && Number.isFinite(al))) {
+        out.innerHTML = '<p class="gmc-warn">Enter a positive cutting force, chip thicknesses and width of cut.</p>'; svg.innerHTML = ''; return;
+      }
+      if (t2 <= t1) { out.innerHTML = '<p class="gmc-warn">The chip must be thicker than the uncut layer, so t₂ must exceed t₁.</p>'; svg.innerHTML = ''; return; }
+      const a = al * deg, r = t1 / t2;
+      const phi = Math.atan((r * Math.cos(a)) / (1 - r * Math.sin(a)));
+      const F = Fc * Math.sin(a) + Ft * Math.cos(a), N = Fc * Math.cos(a) - Ft * Math.sin(a);
+      const mu = F / N, beta = Math.atan2(F, N);
+      const Fs = Fc * Math.cos(phi) - Ft * Math.sin(phi), Fn = Fc * Math.sin(phi) + Ft * Math.cos(phi);
+      const R = Math.hypot(Fc, Ft), tau = (Fs * Math.sin(phi)) / (t1 * w);
+      const gam = 1 / Math.tan(phi) + Math.tan(phi - a);
+      const Vc = r * V, Vs = (V * Math.cos(a)) / Math.cos(phi - a);
+      const phiM = 45 + al / 2 - beta / deg / 2;
+      out.innerHTML = `<table class="gmc-res"><tbody>
+        <tr><td>Chip ratio r</td><td><b>${f(r, 4)}</b></td></tr>
+        <tr><td>Shear angle φ</td><td><b>${f(phi / deg, 2)}°</b></td></tr>
+        <tr><td>Friction F, normal N</td><td>${f(F)} N, ${f(N)} N</td></tr>
+        <tr><td>μ and β</td><td><b>${f(mu, 3)}</b>, ${f(beta / deg, 2)}°</td></tr>
+        <tr><td>Shear Fs, normal Fn</td><td>${f(Fs)} N, ${f(Fn)} N</td></tr>
+        <tr><td>Resultant R</td><td>${f(R)} N</td></tr>
+        <tr><td>Shear stress τs</td><td><b>${f(tau)} MPa</b></td></tr>
+        <tr><td>Shear strain γ</td><td>${f(gam, 3)}</td></tr>
+        <tr><td>Vc, Vs</td><td>${f(Vc)} m/min, ${f(Vs)} m/min</td></tr>
+        <tr><td>Merchant φ from β</td><td>${f(phiM, 2)}°</td></tr>
+      </tbody></table>`;
+      draw(Fc, Ft, a, phi);
+    }
+
+    function draw(Fc: number, Ft: number, a: number, phi: number) {
+      const R = Math.hypot(Fc, Ft), s = 280 / R;
+      const ux = Fc / R, uy = Ft / R;
+      const P = [180 - (ux * 280) / 2, 180 - (uy * 280) / 2];
+      const pt = (x: number, y: number) => [P[0] + x * s, P[1] + y * s];
+      const Q = pt(Fc, Ft);
+      const corner = (ex: number, ey: number) => { const d = Fc * ex + Ft * ey; return pt(d * ex, d * ey); };
+      const c1 = corner(1, 0), c2 = corner(Math.cos(a), -Math.sin(a)), c3 = corner(Math.cos(phi), -Math.sin(phi));
+      const ln = (A: number[], B: number[], cls: string) => `<line x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}" class="${cls}"/>`;
+      const dot = (A: number[], cls: string) => `<circle cx="${A[0].toFixed(1)}" cy="${A[1].toFixed(1)}" r="4" class="${cls}"/>`;
+      svg.innerHTML = `<circle cx="180" cy="180" r="140" class="gmc-c"/>`
+        + ln(P, c1, 'gmc-l1') + ln(c1, Q, 'gmc-l1')
+        + ln(P, c2, 'gmc-l2') + ln(c2, Q, 'gmc-l2')
+        + ln(P, c3, 'gmc-l3') + ln(c3, Q, 'gmc-l3')
+        + ln(P, Q, 'gmc-l4') + dot(c1, 'gmc-d1') + dot(c2, 'gmc-d2') + dot(c3, 'gmc-d3') + dot(P, 'gmc-d4') + dot(Q, 'gmc-d4');
+    }
+
+    ['gmc-fc', 'gmc-ft', 'gmc-al', 'gmc-t1', 'gmc-t2', 'gmc-w', 'gmc-v'].forEach((id) => gid(id).addEventListener('input', calc));
+    calc();
+  </script>
+</Content>
+
+<style is:global>
+  .gmc-fig svg { width: 100%; height: auto; max-width: 960px; display: block; margin: 0 auto; }
+  .gmc-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin: 12px 0 22px; }
+  .gmc-map a { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--ze-line); border-radius: 10px; background: #fff; text-decoration: none; color: var(--ze-navy); font-size: 14px; line-height: 1.3; }
+  .gmc-map a:hover { border-color: #0f766e; background: #f0fdfa; }
+  .gmc-map b { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-size: 14px; }
+  .gmc-map i { font-style: normal; font-size: 11px; font-weight: 800; color: #0f766e; border: 1px solid #5eead4; border-radius: 999px; padding: 1px 7px; }
+  .gmc-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 16px; }
+  .gmc-eq > div { border: 1px solid var(--ze-line); border-left: 5px solid #0f766e; border-radius: 8px; padding: 10px 14px; background: #fff; display: flex; flex-direction: column; gap: 4px; }
+  .gmc-eq > div:last-child { border-left-color: #c2410c; }
+  .gmc-eq b { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--ze-navy); }
+  .gmc-eq span { font-size: 15px; }
+  .gmc-q { border: 1px solid #99f6e4; border-left: 6px solid #0f766e; border-radius: 10px; padding: 12px 16px 4px; margin: 12px 0 8px; background: #f0fdfa; }
+  .gmc-q p { margin: 8px 0 10px; }
+  .gmc-no { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: #0f766e; color: #fff; font-weight: 800; margin-right: 8px; vertical-align: middle; }
+  .gmc-tag { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .06em; color: #115e59; vertical-align: middle; }
+  .gmc-opts { margin: 0 0 10px; padding-left: 1.6em; }
+  .gmc-sol { margin: 0 0 26px; border: 1px solid var(--ze-line); border-radius: 10px; background: #f8fafc; }
+  .gmc-sol > summary { cursor: pointer; font-weight: 700; color: #0f766e; padding: 9px 14px; }
+  .gmc-sol > :not(summary) { margin-left: 14px; margin-right: 14px; }
+  .gmc-steps { padding-left: 1.4em; margin-top: 6px; }
+  .gmc-steps li { margin: 6px 0; }
+  .gmc-ans { border-left: 4px solid #15803d; border-radius: 0 8px 8px 0; padding: 8px 12px; background: #f0fdf4; }
+  .gmc-rows { display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; margin: 0 0 14px; font-size: 15px; line-height: 1.5; }
+  .gmc-rows dt { font-weight: 800; color: #0b2545; border-bottom: 3px solid #0f766e; align-self: start; padding: 2px 0; }
+  .gmc-rows dt:nth-of-type(2) { border-bottom-color: #b91c1c; }
+  .gmc-rows dd { margin: 0; }
+  .gmc-tool { border: 2px solid #0f766e; border-radius: 12px; padding: 14px 16px 10px; background: #fff; margin: 12px 0 24px; }
+  .gmc-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 14px; }
+  .gmc-in label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; color: var(--ze-navy); }
+  .gmc-in input { font: inherit; font-size: 16px; padding: 7px 9px; border: 1px solid var(--ze-line); border-radius: 8px; width: 100%; box-sizing: border-box; }
+  .gmc-split { display: grid; grid-template-columns: 1fr 300px; gap: 16px; align-items: start; margin-top: 12px; }
+  .gmc-split svg { width: 100%; height: auto; background: #f8fafc; border-radius: 10px; }
+  .gmc-res { width: 100%; margin: 0; }
+  .gmc-res td { font-size: 14px; padding: 5px 8px; }
+  .gmc-res td:last-child { text-align: right; }
+  .gmc-warn { color: #b91c1c; font-weight: 600; }
+  .gmc-c { fill: none; stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .gmc-l1 { stroke: #1d4ed8; stroke-width: 2.5; }
+  .gmc-l2 { stroke: #0f766e; stroke-width: 2.5; }
+  .gmc-l3 { stroke: #c2410c; stroke-width: 2.5; }
+  .gmc-l4 { stroke: #0b2545; stroke-width: 3; }
+  .gmc-d1 { fill: #1d4ed8; } .gmc-d2 { fill: #0f766e; } .gmc-d3 { fill: #c2410c; } .gmc-d4 { fill: #0b2545; }
+  .gmc-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; font-weight: 700; margin: 10px 0 0; }
+  .gmc-legend span::before { content: ''; display: inline-block; width: 18px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+  .gmc-k1 { color: #1d4ed8; } .gmc-k1::before { background: #1d4ed8; }
+  .gmc-k2 { color: #0f766e; } .gmc-k2::before { background: #0f766e; }
+  .gmc-k3 { color: #c2410c; } .gmc-k3::before { background: #c2410c; }
+  .gmc-k4 { color: #0b2545; } .gmc-k4::before { background: #0b2545; }
+  .gmc-table-wrap { overflow-x: auto; margin: 12px 0 18px; }
+  .gmc-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .gmc-table th { background: #0b2545; color: #fff; text-align: left; padding: 8px 10px; }
+  .gmc-table td { border-bottom: 1px solid var(--ze-line); padding: 7px 10px; vertical-align: top; }
+  .gmc-table td:last-child { text-align: center; font-weight: 700; }
+  @media (max-width: 640px) {
+    .gmc-rows { grid-template-columns: 1fr; }
+    .gmc-eq { grid-template-columns: 1fr; }
+    .gmc-split { grid-template-columns: 1fr; }
+    .gmc-split svg { max-width: 300px; margin: 0 auto; display: block; }
+  }
+</style>

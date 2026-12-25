@@ -1,0 +1,224 @@
+---
+title: "Cascade Control Explained with Examples"
+description: "Cascade control explained with a steam heated water heater: primary and secondary loops, the inner loop speed rule, tuning order and when to use it."
+pubDate: 2026-12-25
+reviewedDate: 2026-12-25
+discipline: instrumentation-control
+subcategory: process-control-theory
+focusKeyword: "cascade control"
+image: { src: /images/featured/what-is-cascade-control.webp, alt: "Cascade Control Explained with Examples: featured diagram" }
+format: explanation
+pillar: false
+design: v2
+quickFacts:
+  - ["Loops", "2 controllers, 1 valve"]
+  - ["Inner loop speed", "3 to 5 times faster"]
+  - ["Tune first", "Inner loop"]
+  - ["Inner controller", "P only often enough"]
+tags: [cascade-control, process-control, pid-control, control-loops, loop-tuning]
+references:
+  - text: "V. VanDoren, Fundamentals of cascade control, Control Engineering"
+    url: "https://www.controleng.com/fundamentals-of-cascade-control"
+  - text: "R. R. Rhinehart, The benefits and challenges of cascade control, Control Global, 24 May 2023"
+    url: "https://www.controlglobal.com/control/article/33005627/the-benefits-and-challenges-of-cascade-control"
+  - text: "G. McMillan, Cascade control perspective tips, Control Global blog, 8 March 2014"
+    url: "https://www.controlglobal.com/home/blog/11333367/cascade-control-perspective-tips"
+  - text: "G. McMillan, Five rules (rules of thumb for process control), Washington University in St. Louis ChE 433 course notes"
+    url: "https://classes.engineering.wustl.edu/che433/article/Five%20Rules.pdf"
+---
+import Key from '../../../components/Key.astro';
+import Steps from '../../../components/Steps.astro';
+import More from '../../../components/More.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import QA from '../../../components/v2/QA.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Picture a tank of water heated by steam, with one temperature controller moving the steam valve. It works well until the boiler header pressure dips. Then less steam flows through the same valve opening, and the tank cools for minutes before the temperature loop notices. **Cascade control** is the standard fix for that kind of upset.
+
+In this article we take that water heater apart question by question. You will see how the two loops connect, how much faster the inner one has to be, which loop you tune first, and how to decide whether a loop on your plant deserves a cascade at all.
+
+<Featured src="/images/featured/what-is-cascade-control.webp" alt="Cascade control block diagram with a primary temperature controller setting the setpoint of a secondary steam flow controller" />
+
+<Key title="Short answer" term="cascade control" kind="noun, process control" lead="Two loops, one valve">
+
+**Cascade control** is a scheme in which the output of a primary (outer) controller becomes the setpoint of a secondary (inner) controller, which moves the final element.
+
+- Inner loop: fast, catches local upsets
+- Outer loop: slow, holds the main variable
+- Inner loop 3 to 5 times faster
+- Tune the inner loop first
+
+</Key>
+
+
+<ArticleVideo slug="what-is-cascade-control" title="How cascade control works" uploadDate="2026-12-25" />
+
+## What goes wrong with a single loop on a steam heated tank?
+
+In a single loop, the tank temperature controller moves the steam valve directly. The controller only learns about a problem when the tank temperature has already moved.
+
+A drop in steam supply pressure is the classic case. The valve position has not changed, but less steam passes through it. The water slowly cools, the temperature transmitter finally sees it, and only then does the controller open the valve further.
+
+Valve trouble causes the same delay. A sticking or worn valve, or one whose orifice is harder to close than to open, does not deliver the expected flow, and the error must reach the tank temperature before it is corrected.
+
+## How are the two controllers wired together?
+
+Cascade control adds a flow transmitter and a second controller on the steam line. VanDoren's description of this same water heater makes the tank temperature the **primary** variable, the steam flow rate the **secondary** variable, and the steam valve the actuator.
+
+<figure class="anim">
+<svg width="720" height="340" viewBox="0 0 720 340" fill="none" role="img" aria-label="Cascade control block diagram for a steam heated water heater: the temperature setpoint enters a summing junction and the primary temperature controller TIC, whose output is the setpoint of the secondary steam flow controller FIC; the FIC moves the steam valve, steam flows into the water heater and the tank temperature is the output; a flow transmitter feeds steam flow back to the FIC in a fast inner loop, and a temperature transmitter feeds tank temperature back to the TIC in a slow outer loop; a steam supply pressure upset enters the inner loop and a cold water upset enters the heater">
+<defs><marker id="cc-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b2545"/></marker>
+<marker id="cc-ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c0392b"/></marker></defs>
+<g stroke="#0b2545" stroke-width="2.5" fill="none">
+<path d="M38 120H56" marker-end="url(#cc-ah)"/>
+<path d="M82 120H98" marker-end="url(#cc-ah)"/>
+<path d="M200 120H226" marker-end="url(#cc-ah)"/>
+<path d="M252 120H268" marker-end="url(#cc-ah)"/>
+<path d="M370 120H398" marker-end="url(#cc-ah)"/>
+<path d="M480 120H558" marker-end="url(#cc-ah)"/>
+<path d="M680 120H712" marker-end="url(#cc-ah)"/>
+<path d="M520 120V210H430"/><path d="M370 210H240V134" marker-end="url(#cc-ah)"/>
+<path d="M698 120V290H420"/><path d="M360 290H70V134" marker-end="url(#cc-ah)"/>
+</g>
+<g stroke="#fff" stroke-width="2" stroke-dasharray="4 10" fill="none">
+<path class="anim-flow" d="M480 120H556"/>
+<path class="anim-flow" d="M520 122V210H430M370 210H240V136"/>
+<path class="anim-flow-slow" d="M698 122V290H420M360 290H70V136"/>
+<path class="anim-flow-slow" d="M200 120H224"/>
+</g>
+<circle cx="70" cy="120" r="12" fill="#fff" stroke="#0b2545" stroke-width="2.5"/>
+<circle cx="240" cy="120" r="12" fill="#fff" stroke="#0b2545" stroke-width="2.5"/>
+<rect x="100" y="92" width="100" height="56" rx="8" fill="#e6f7f5" stroke="#13a89e" stroke-width="2.5"/>
+<rect x="270" y="92" width="100" height="56" rx="8" fill="#e6f7f5" stroke="#13a89e" stroke-width="2.5"/>
+<rect x="400" y="92" width="80" height="56" rx="8" fill="#f7f9fc" stroke="#0b2545" stroke-width="2.5"/>
+<rect x="560" y="86" width="120" height="68" rx="8" fill="#fdf3d8" stroke="#b8860b" stroke-width="2.5"/>
+<rect x="370" y="192" width="60" height="36" rx="6" fill="#fff" stroke="#0b2545" stroke-width="2"/>
+<rect x="360" y="272" width="60" height="36" rx="6" fill="#fff" stroke="#0b2545" stroke-width="2"/>
+<g font-family="sans-serif" fill="#0b2545" text-anchor="middle">
+<text x="20" y="125" font-size="14" font-weight="700">SP</text>
+<text x="150" y="117" font-size="15" font-weight="700">TIC</text><text x="150" y="136" font-size="12">primary</text>
+<text x="320" y="117" font-size="15" font-weight="700">FIC</text><text x="320" y="136" font-size="12">secondary</text>
+<text x="440" y="117" font-size="13" font-weight="700">Steam</text><text x="440" y="134" font-size="13" font-weight="700">valve</text>
+<text x="620" y="116" font-size="14" font-weight="700">Water</text><text x="620" y="134" font-size="14" font-weight="700">heater</text>
+<text x="400" y="215" font-size="13" font-weight="700">FT</text>
+<text x="390" y="295" font-size="13" font-weight="700">TT</text>
+<text x="203" y="98" font-size="11" text-anchor="start">flow SP</text>
+<text x="540" y="111" font-size="12">steam</text>
+<text x="702" y="108" font-size="13" font-weight="700">T</text>
+<text x="300" y="248" font-size="12" font-style="italic">inner loop (fast)</text>
+<text x="215" y="326" font-size="12" font-style="italic">outer loop (slow)</text>
+</g>
+<g font-family="sans-serif" font-size="12" fill="#c0392b">
+<text x="522" y="34" text-anchor="end">steam pressure dip</text>
+<text x="612" y="34" text-anchor="start">cold water inflow</text>
+</g>
+<path d="M505 42V104" stroke="#c0392b" stroke-width="2" marker-end="url(#cc-ahr)"/>
+<path d="M640 42V82" stroke="#c0392b" stroke-width="2" marker-end="url(#cc-ahr)"/>
+</svg>
+<figcaption>Cascade control on a steam heated water heater. The fast inner loop (FIC and FT) corrects a steam pressure dip before the tank temperature moves. The slow outer loop (TIC and TT) trims the flow setpoint to hold the temperature.</figcaption>
+</figure>
+
+The primary controller is also called the master or outer loop, and the secondary the slave or inner loop.
+
+VanDoren puts the key idea neatly: the outer loop uses the entire inner loop as its actuator. To the TIC, the flow loop is just a valve that delivers the steam flow it asks for.
+
+Replay the pressure dip: steam flow falls, the FIC opens the valve until flow is back at setpoint, and the TIC has almost nothing to correct.
+
+## How much faster must the inner loop be?
+
+The inner loop must finish its correction well before the outer loop reacts. The sources agree on that but quote slightly different factors.
+
+| Source | Speed rule for the inner loop |
+| --- | --- |
+| VanDoren, Control Engineering | At least three or four times faster than the primary process |
+| McMillan, Control Global blog | An unofficial rule of 4 times faster; outer lambda about 4 times the inner lambda |
+| Rhinehart, Control Global | About five times faster for a substantial benefit |
+| McMillan, Five Rules (WUSTL) | Closed loop response at least five times faster than the primary |
+
+Aim for five times and treat three to four as the floor. VanDoren also warns that cascade can drive the system unstable when the inner loop is tuned too aggressively and both processes run on similar time scales.
+
+<WorkedExample
+  title="Does a jacket temperature loop qualify as an inner loop?"
+  given="Steam flow loop closed loop response 20 s; jacket temperature loop closed loop response 3 min; tank temperature loop lambda 8 min"
+  find="Which candidate meets the speed rule, and what outer lambda the slower candidate would need"
+  assumptions="Responses are closed loop time constants measured in step tests; factors of 4 (McMillan) and 5 (WUSTL rule) are applied"
+  steps={[
+    'Steam flow: 8 min = 480 s, and 480 / 20 = 24, far above 5',
+    'Jacket temperature: 8 / 3 = 2.7, below even the 3 to 4 floor',
+    'Outer lambda needed with a factor of 4: 4 × 3 = 12 min',
+    'Outer lambda needed with a factor of 5: 5 × 3 = 15 min',
+  ]}
+  answer="The steam flow loop qualifies easily. With a jacket loop, the tank loop would have to slow from 8 min to 12 to 15 min"
+  limitations="The numbers are an illustration. Real response times come from step tests on your own plant."
+/>
+
+McMillan adds that breaking the rule costs peak and integrated error, though tuning the lower loop faster and the upper loop slower still stops oscillation.
+
+## In what order do you tune a cascade?
+
+Both Rhinehart and VanDoren give the same order: inner loop first, then outer loop. Rhinehart also points out the cost: cascade needs twice as much tuning as a single loop.
+
+<Steps>
+
+1. **Tune the secondary (flow) controller first,** with the primary not yet driving its setpoint. Use the same tuning methods you would use on any single loop.
+2. **Switch the secondary to automatic.** From now on it is simply part of the process seen by the primary.
+3. **Tune the primary (temperature) controller** with the secondary in auto, using the same single loop tools.
+4. **Check the speed ratio** between the two closed loop responses against the table above.
+
+</Steps>
+
+<More title="Does the inner controller need integral action?">
+
+Rhinehart notes that proportional only control is often fully satisfactory for the inner loop. Any moderate offset left by the inner controller is removed by the integral action in the primary controller.
+
+McMillan adds a refinement for windup: feeding the lower loop process variable back to the upper PID as external reset feedback can prevent a burst of oscillation when the upper PID moves the lower setpoint faster than the lower loop can follow. Rhinehart says this external reset feedback is not required.
+
+</More>
+
+## Where else do plants use cascade control?
+
+The same structure turns up wherever a fast, measurable variable sits between the valve and the slow variable you care about.
+
+<Tabs><div data-tab="Reactor jacket">
+
+McMillan describes reactor temperature setting jacket temperature, which in turn sets a flow setpoint. The jacket loop corrects changes in coolant temperature before they reach the reactor temperature loop.
+
+</div><div data-tab="Heat exchanger">
+
+In a steam heated shell and tube exchanger, Rhinehart has the process outlet temperature controller set the steam flow setpoint. He also shows ratio control of steam flow to process flow added on top.
+
+</div><div data-tab="Distillation reflux">
+
+Rhinehart's column example has an analyser controller setting the setpoint of a tray temperature controller, which moves the reflux valve. Tray temperature acts as a leading indicator of product purity, and his advice is: if there is a leading indicator, control it.
+
+</div></Tabs>
+
+McMillan lists further gains from a lower flow loop: it makes the upper loop gain more linear, handles valve stiction and backlash, and corrects pressure disturbances before they upset the upper loop. More on PID modes is in our [PID controller guide](/automation-robotics/pid-controller/), and the tag letters on such drawings are decoded in [P&ID symbols](/chemical-engineering/pid-symbols/).
+
+Before the checklist, test yourself on five questions an interviewer might ask.
+
+<QA items={[
+  {"q": "In cascade control, what does the primary controller output represent?", "a": "The setpoint of the secondary controller. The primary never moves the valve directly."},
+  {"q": "Which variable is most often the secondary in cascade control?", "a": "A flow rate. A flow loop sits right at the valve, so it catches supply pressure upsets and valve problems before the main variable moves."},
+  {"q": "Which loop do you tune first, and why?", "a": "The inner loop, because the outer controller treats the tuned inner loop as part of its process."},
+  {"q": "A steam valve sticks. Which loop corrects it in a cascade?", "a": "The inner flow loop. It sees the flow error and keeps adjusting until the flow matches its setpoint."},
+  {"q": "What can happen if both loops have similar speeds?", "a": "With aggressive inner tuning the two loops interact and the system can become unstable."},
+]} />
+
+## Should you add cascade control to this loop?
+
+VanDoren observes that it is usually easier to predict when cascade won't help than when it will. Run this checklist before buying the extra transmitter.
+
+<div class="v2-do">
+
+- **Influence:** the secondary variable directly affects the primary one (steam flow drives tank temperature).
+- **Speed:** the inner closed loop is at least three to four times faster, ideally five, than the outer loop.
+- **Disturbances:** the upsets you care about enter the inner loop, such as supply pressure, coolant temperature or valve trouble.
+- **Measurement:** a reliable transmitter exists for the secondary variable, often a flow meter.
+- **Budget:** you accept an extra sensor and controller, and twice the tuning effort.
+
+</div>
+
+If a box stays unticked, McMillan's advice applies: when the lower loop gives none of these advantages and is not fast enough, abandon the cascade in favour of a single loop.

@@ -1,0 +1,265 @@
+---
+import Content from '../../layouts/Content.astro';
+import rows from '../../data/engineering-data/water-properties-1atm.json';
+
+// Columns: T (°C), density (kg/m³), cp (kJ/kg·K), dynamic viscosity (µPa·s), kinematic viscosity (mm²/s),
+// thermal conductivity (W/m·K), Prandtl number, thermal diffusivity (10⁻⁷ m²/s).
+// Liquid water at 0.101325 MPa, 0 to 99 °C, 1 °C steps. Generated with the Python package iapws 1.5.5:
+// IAPWS-95 for density and cp, IAPWS 2008 (R12-08) for viscosity, IAPWS 2011 for thermal conductivity.
+const data = {
+  title: 'Water Properties Table: Density, Viscosity and Conductivity at 1 atm',
+  description: 'Liquid water at 1 atm from 0 to 99 °C: density, specific heat, dynamic and kinematic viscosity, thermal conductivity and Prandtl number, with tools.',
+  pubDate: new Date('2026-12-25'),
+  reviewedDate: new Date('2026-12-25'),
+  discipline: 'mechanical-engineering',
+  author: 'santaji-gadepatil',
+  faq: [],
+  references: [
+    { text: 'IAPWS R12-08, Release on the IAPWS Formulation 2008 for the Viscosity of Ordinary Water Substance, International Association for the Properties of Water and Steam', url: 'https://iapws.org/relguide/viscosity.html' },
+    { text: 'J. Pátek, J. Hrubý, J. Klomfar, M. Součková and A. H. Harvey, Reference Correlations for Thermophysical Properties of Liquid Water at 0.1 MPa, J. Phys. Chem. Ref. Data 38(1), 21 to 29, 2009, DOI 10.1063/1.3043575', url: 'https://www.nist.gov/publications/reference-correlations-thermophysical-properties-liquid-water-01-mpa' },
+    { text: 'J. M. Romera, iapws Python library, version 1.5.5 (IAPWS-95, viscosity and thermal conductivity formulations used to generate the values)', url: 'https://pypi.org/project/iapws/' },
+    { text: 'A. Thompson and B. N. Taylor, NIST Special Publication 811, Guide for the Use of the International System of Units (SI), 2008 (conversion factors)', url: 'https://www.nist.gov/pml/special-publication-811' },
+  ],
+};
+const headings = [
+  { depth: 2, slug: 'trend', text: 'Viscosity falls six times, density barely moves' },
+  { depth: 2, slug: 'table', text: 'Liquid water at 1 atm, 0 to 99 °C' },
+  { depth: 2, slug: 'lookup', text: 'Properties at any temperature' },
+  { depth: 2, slug: 'reynolds', text: 'Reynolds number of a water flow' },
+  { depth: 2, slug: 'pipe-at-37', text: 'Cooling water at 37.5 °C in a 25 mm pipe' },
+  { depth: 2, slug: 'nist-check', text: 'How the numbers compare with NIST' },
+  { depth: 2, slug: 'limits', text: 'Where this table stops working' },
+];
+const R = rows as number[][];
+const staticRows = R.filter((r) => r[0] % 5 === 0 || r[0] === 4 || r[0] === 99);
+const fmt = (v: number, i: number) => (i === 0 ? String(v) : i === 1 ? v.toFixed(3) : i === 2 ? v.toFixed(4) : i === 3 ? v.toFixed(1) : i === 4 ? v.toFixed(4) : i === 5 ? v.toFixed(4) : i === 6 ? v.toFixed(3) : v.toFixed(4));
+const X = (t: number) => 80 + (t / 100) * 560;
+const Ym = (m: number) => 340 - (m / 2000) * 300;
+const Yd = (d: number) => 340 - ((d - 955) / 45) * 300;
+const muPts = R.map((r) => `${X(r[0]).toFixed(1)},${Ym(r[3]).toFixed(1)}`).join(' ');
+const rhoPts = R.map((r) => `${X(r[0]).toFixed(1)},${Yd(r[1]).toFixed(1)}`).join(' ');
+---
+<Content data={data} type="Engineering Data" headings={headings} crumbs={[['Engineering Data', '/engineering-data/'], ['Water properties table']]} chips={[{ label: 'Engineering Data', cls: 'chip-navy', href: '/engineering-data/' }]}>
+  <div class="key key-sa"><b class="key-t" style="color:var(--ze-navy)">Short answer</b>
+    <p>At 1 atm, liquid water at 20 °C has a density of 998.21 kg/m³, a dynamic viscosity of 1.0016 mPa·s (1.0034 mm²/s kinematic), a specific heat of 4.184 kJ/kg·K and a thermal conductivity of 0.598 W/m·K. The table below gives all of these, plus the Prandtl number and thermal diffusivity, at every degree from 0 to 99 °C.</p>
+  </div>
+
+  <p>Pump sizing, pipe friction, heat exchanger film coefficients: almost every water calculation you do starts with density and viscosity at the right temperature. Grab them from the table, interpolate with the lookup tool, or work out a Reynolds number straight away.</p>
+  <p>We calculated every value from the international IAPWS formulations and then checked them against the NIST reference correlations for liquid water at 0.1 MPa.</p>
+
+  <h2 id="trend">Viscosity falls six times, density barely moves</h2>
+  <figure class="wp-fig">
+    <svg viewBox="0 0 730 404" role="img" aria-label="Chart of liquid water at 1 atm from 0 to 99 °C: dynamic viscosity falls from 1.79 to 0.28 mPa·s while density falls only from 999.8 to 959.1 kg/m³, with the density peak at 4 °C" xmlns="http://www.w3.org/2000/svg">
+      <rect x="80" y="40" width="560" height="300" fill="#f7fbfd" stroke="#c9d8e2" />
+      {[0, 20, 40, 60, 80, 100].map((t) => <g><line x1={X(t)} y1="40" x2={X(t)} y2="340" stroke="#e1eaf0" /><text x={X(t)} y="364" font-size="18" text-anchor="middle" fill="#334">{t}</text></g>)}
+      {[0, 500, 1000, 1500, 2000].map((m) => <g><line x1="80" y1={Ym(m)} x2="640" y2={Ym(m)} stroke="#e1eaf0" /><text x="72" y={Ym(m) + 5} font-size="18" text-anchor="end" fill="#0e6f8f">{(m / 1000).toFixed(1)}</text></g>)}
+      {[960, 970, 980, 990, 1000].map((d) => <text x="648" y={Yd(d) + 5} font-size="18" fill="#b4531a">{d}</text>)}
+      <polyline points={muPts} fill="none" stroke="#0e6f8f" stroke-width="3" />
+      <polyline points={rhoPts} fill="none" stroke="#b4531a" stroke-width="3" stroke-dasharray="8 5" />
+      <circle cx={X(4)} cy={Yd(999.975)} r="5" fill="#b4531a" />
+      <text x={X(4) + 10} y="30" font-size="18" fill="#b4531a">Density peak, 4 °C</text>
+      <text x="360" y="398" font-size="18" text-anchor="middle" fill="#223">Temperature, °C</text>
+      <text x="20" y="190" font-size="18" text-anchor="middle" fill="#0e6f8f" transform="rotate(-90 20 190)">Viscosity, mPa·s</text>
+      <text x="716" y="190" font-size="18" text-anchor="middle" fill="#b4531a" transform="rotate(90 716 190)">Density, kg/m³</text>
+      <line x1="200" y1="300" x2="236" y2="300" stroke="#0e6f8f" stroke-width="3" /><text x="244" y="306" font-size="18" fill="#223">Dynamic viscosity</text>
+      <line x1="200" y1="326" x2="236" y2="326" stroke="#b4531a" stroke-width="3" stroke-dasharray="8 5" /><text x="244" y="332" font-size="18" fill="#223">Density</text>
+    </svg>
+    <figcaption>Liquid water at 1 atm. Between 0 and 99 °C the viscosity drops by a factor of 6.3 (1.79 to 0.28 mPa·s), while density drops by only 4.1 % (999.84 to 959.07 kg/m³).</figcaption>
+  </figure>
+  <p>Look at the two curves together. Take density at the wrong temperature and you are off by a few percent at most. Take viscosity at the wrong temperature and your Reynolds number can be out by a factor of two.</p>
+  <ul>
+    <li><b>Density</b> is highest at 4 °C (999.975 kg/m³) and then falls faster and faster as the water warms.</li>
+    <li><b>Specific heat</b> hardly changes. Its lowest value, 4.1792 kJ/kg·K, sits at 36 °C, and it climbs back to 4.2194 at 0 °C and 4.2145 at 99 °C.</li>
+    <li><b>Thermal conductivity</b> rises from 0.556 to 0.677 W/m·K as the water warms.</li>
+    <li><b>Prandtl number</b> falls from 13.6 to 1.77, mostly because the viscosity falls.</li>
+  </ul>
+
+  <h2 id="table">Liquid water at 1 atm, 0 to 99 °C</h2>
+  <div class="wp-row">
+    <label>Units
+      <select id="wp-sys"><option value="si">SI</option><option value="us">US customary</option></select>
+    </label>
+    <label><span>From, <span class="wp-tu">°C</span></span> <input id="wp-min" type="number" value="0" /></label>
+    <label><span>To, <span class="wp-tu">°C</span></span> <input id="wp-max" type="number" value="99" /></label>
+    <label>Rows
+      <select id="wp-step"><option value="1">every 1 °C</option><option value="5" selected>every 5 °C</option><option value="10">every 10 °C</option></select>
+    </label>
+  </div>
+  <p class="muted" id="wp-count" style="font-size:14px">{staticRows.length} rows</p>
+  <div class="table-wrap wp-wrap">
+    <table class="wp-table">
+      <thead><tr>
+        <th>T<br /><span class="wp-tu">°C</span></th>
+        <th>ρ<br /><span class="wp-u1">kg/m³</span></th>
+        <th>c<sub>p</sub><br /><span class="wp-u2">kJ/kg·K</span></th>
+        <th>μ<br /><span class="wp-u3">µPa·s</span></th>
+        <th>ν<br /><span class="wp-u4">mm²/s</span></th>
+        <th>k<br /><span class="wp-u5">W/m·K</span></th>
+        <th>Pr<br />&nbsp;</th>
+        <th>α<br /><span class="wp-u7">10⁻⁷ m²/s</span></th>
+      </tr></thead>
+      <tbody id="wp-body">
+        {staticRows.map((r) => <tr>{r.map((v, i) => (i === 0 ? <th scope="row">{fmt(v, i)}</th> : <td>{fmt(v, i)}</td>))}</tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted" style="font-size:14px">ρ density, c<sub>p</sub> specific heat at constant pressure, μ dynamic viscosity (1000 µPa·s = 1 mPa·s = 1 cP), ν = μ/ρ kinematic viscosity (1 mm²/s = 1 cSt), k thermal conductivity, Pr = μc<sub>p</sub>/k, α = k/(ρc<sub>p</sub>) thermal diffusivity. The 5 °C view also shows the 4 °C density peak and the last row, 99 °C.</p>
+
+  <h2 id="lookup">Properties at any temperature</h2>
+  <p>Enter any temperature from 0 to 99 °C (32 to 210.2 °F). The tool interpolates linearly between the two neighbouring 1 °C rows and follows the unit setting above.</p>
+  <div class="wp-tool">
+    <div class="wp-row">
+      <label><span>Temperature, <span class="wp-tu">°C</span></span><input id="wp-t" type="number" step="any" value="37.5" inputmode="decimal" /></label>
+    </div>
+    <div id="wp-out" aria-live="polite"></div>
+  </div>
+
+  <h2 id="reynolds">Reynolds number of a water flow</h2>
+  <p>Re = V·D/ν, using the kinematic viscosity at your temperature. Type in the mean velocity and the inside diameter of the pipe.</p>
+  <div class="wp-tool">
+    <div class="wp-row">
+      <label>Water temperature, °C<input id="re-t" type="number" step="any" value="37.5" /></label>
+      <label>Mean velocity, m/s<input id="re-v" type="number" step="any" value="1.2" /></label>
+      <label>Inside diameter, mm<input id="re-d" type="number" step="any" value="25" /></label>
+    </div>
+    <p id="re-out" class="wp-res" aria-live="polite"></p>
+  </div>
+  <p>Once you have Re, carry it into the friction factor. The <a href="/mechanical-engineering/what-is-darcy-weisbach-equation/">Darcy-Weisbach equation</a> article walks through the laminar formula, Colebrook and the Moody chart.</p>
+
+  <h2 id="pipe-at-37">Cooling water at 37.5 °C in a 25 mm pipe</h2>
+  <div class="example"><div class="label">Worked example</div>
+    <dl>
+      <dt>Given</dt><dd>Water at 37.5 °C and 1 atm flows at a mean velocity of 1.2 m/s through a pipe with a 25 mm inside diameter.</dd>
+      <dt>Find</dt><dd>The kinematic viscosity, read by interpolation, and the Reynolds number.</dd>
+      <dt>Assumptions</dt><dd>Liquid water at 1 atm. Linear interpolation between the 37 °C and 38 °C rows. Fully developed flow, and the pipe's inside diameter is used as the length scale.</dd>
+      <dt>Solution</dt><dd>From the table: ν = 0.6959 mm²/s at 37 °C and 0.6828 mm²/s at 38 °C. 37.5 °C sits exactly halfway, so ν = (0.6959 + 0.6828)/2 = 0.68935 mm²/s = 0.68935 × 10⁻⁶ m²/s.<br />
+        Re = V·D/ν = 1.2 × 0.025 / (0.68935 × 10⁻⁶) = 43,519.</dd>
+      <dt>Answer</dt><dd>ν = 0.689 mm²/s and Re ≈ 43,500.</dd>
+      <dt>Limitations</dt><dd>A direct IAPWS calculation at 37.5 °C gives ν = 0.68934 mm²/s, so here the interpolation error is about 0.002 %. Re is only as good as the temperature you pick: the same pipe at 20 °C has ν = 1.0034 mm²/s and Re = 29,898, roughly two thirds of the value at 37.5 °C.</dd>
+    </dl>
+  </div>
+  <p>The Reynolds tool above opens with these same inputs. Change the temperature and watch Re follow the viscosity.</p>
+
+  <h2 id="nist-check">How the numbers compare with NIST</h2>
+  <p>We computed the table with the open source <code>iapws</code> package (version 1.5.5). It uses IAPWS-95 for density and specific heat, the IAPWS 2008 viscosity formulation (release R12-08) for viscosity, and the IAPWS 2011 formulation for thermal conductivity. Every value is liquid water at 0.101325 MPa.</p>
+  <p>For an independent check we used the sample point published by Pátek, Hrubý, Klomfar, Součková and Harvey (J. Phys. Chem. Ref. Data, 2009). Their correlations reproduce the IAPWS data for liquid water at 0.1 MPa between 253.15 and 383.15 K, and they are simple enough for a spreadsheet.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>At 25 °C (298.15 K), 0.1 MPa</th><th>NIST correlation, 2009</th><th>This page's method</th><th>Difference</th><th>Stated uncertainty of the correlation</th></tr></thead>
+    <tbody>
+      <tr><td>Density, kg/m³</td><td>997.0470</td><td>997.0470</td><td>under 0.0001 %</td><td>about 0.0001 %</td></tr>
+      <tr><td>Specific heat, J/kg·K</td><td>4181.45</td><td>4181.32</td><td>0.003 %</td><td>about 0.1 %</td></tr>
+      <tr><td>Viscosity, µPa·s</td><td>890.00</td><td>890.02</td><td>0.003 %</td><td>about 1 %</td></tr>
+      <tr><td>Thermal conductivity, W/m·K</td><td>0.60720</td><td>0.60652</td><td>0.11 %</td><td>about 1.5 to 2 %</td></tr>
+    </tbody>
+  </table></div>
+  <p>All four agree well inside the uncertainty the authors state (expanded, k = 2). The 1 atm rows of the table (0.101325 MPa) differ from 0.1 MPa values only in digits we do not print.</p>
+  <details class="zmore"><summary>Why does conductivity differ more than the others?</summary><div class="zmore-b">
+    <p>The two methods fit the same IAPWS data in slightly different ways. The authors give their thermal conductivity correlation an uncertainty of roughly 1.5 to 2 %, against about 0.0001 % for density. A 0.11 % gap is small next to that.</p>
+  </div></details>
+
+  <h2 id="limits">Where this table stops working</h2>
+  <ul>
+    <li><b>Stops at 99 °C.</b> At 1 atm water boils at about 99.97 °C, so at 100 °C it is already steam. Above that, use the <a href="/engineering-data/saturated-steam-table/">saturated steam table</a>.</li>
+    <li><b>Pure water only.</b> Dissolved salts, glycol and suspended solids all change density and viscosity. Seawater and antifreeze mixtures need their own data.</li>
+    <li><b>1 atm only.</b> The table gives no pressure correction. The 2009 authors say their 0.1 MPa correlations may be stretched up to 0.3 MPa; beyond that, use the full IAPWS formulations.</li>
+    <li><b>No supercooled rows.</b> The 2009 correlations extend below 0 °C into metastable liquid. This table does not.</li>
+  </ul>
+  <p>For these properties at work, see the <a href="/mechanical-engineering/reynolds-number/">Reynolds number</a> article and the <a href="/exam-prep/gate-fluid-mechanics-practice-solutions/">GATE fluid mechanics practice set</a>.</p>
+
+  <script type="application/json" id="wp-data" set:html={JSON.stringify(R)}></script>
+</Content>
+
+<style is:global>
+  .wp-fig svg { width: 100%; height: auto; }
+  .wp-tool { border: 1px solid var(--ze-line); border-radius: var(--ze-radius); padding: 16px; background: #fff; margin-bottom: 16px; }
+  .wp-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+  .wp-row label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; flex: 1 1 140px; }
+  .wp-row input, .wp-row select { font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid var(--ze-line); border-radius: 8px; background: #fff; }
+  .wp-res { font-size: 16px; margin: 0; }
+  .wp-out-t { margin: 0; }
+  .wp-wrap { max-height: 620px; overflow: auto; }
+  .wp-table { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .wp-table thead th { position: sticky; top: 0; background: var(--ze-teal-100, #e6f4f3); z-index: 1; }
+  .wp-table td, .wp-table th { text-align: right; padding: 6px 8px; }
+</style>
+
+<script>
+  const R: number[][] = JSON.parse(document.getElementById('wp-data')!.textContent!);
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const sys = $<HTMLSelectElement>('wp-sys'), mn = $<HTMLInputElement>('wp-min'), mx = $<HTMLInputElement>('wp-max'), step = $<HTMLSelectElement>('wp-step');
+  const tIn = $<HTMLInputElement>('wp-t');
+  // NIST SP 811: 1 lb/ft³ = 16.01846 kg/m³; 1 Btu(IT)/(lb·°F) = 4.1868 kJ/(kg·K); 1 cP = 1000 µPa·s;
+  // 1 ft²/s = 0.09290304 m²/s; 1 Btu(IT)/(h·ft·°F) = 1.730735 W/(m·K).
+  const us = () => sys.value === 'us';
+  const toF = (c: number) => c * 1.8 + 32, toC = (f: number) => (f - 32) / 1.8;
+  const UNITS_SI = ['°C', 'kg/m³', 'kJ/kg·K', 'µPa·s', 'mm²/s', 'W/m·K', '', '10⁻⁷ m²/s'];
+  const UNITS_US = ['°F', 'lb/ft³', 'Btu/lb·°F', 'cP', '10⁻⁵ ft²/s', 'Btu/h·ft·°F', '', '10⁻⁶ ft²/s'];
+  const conv = (i: number, v: number) => {
+    if (!us()) return v;
+    switch (i) {
+      case 0: return toF(v);
+      case 1: return v / 16.01846;
+      case 2: return v / 4.1868;
+      case 3: return v / 1000;
+      case 4: return (v * 1e-6) / 0.09290304 * 1e5;
+      case 5: return v / 1.730735;
+      case 7: return (v * 1e-7) / 0.09290304 * 1e6;
+      default: return v;
+    }
+  };
+  const f = (i: number, v: number) => {
+    const x = conv(i, v);
+    if (i === 0) return us() ? x.toFixed(1) : String(+x.toFixed(2));
+    if (i === 1) return us() ? x.toFixed(4) : x.toFixed(3);
+    if (i === 3) return us() ? x.toFixed(4) : x.toFixed(1);
+    if (i === 6) return x.toFixed(3);
+    return x.toFixed(4);
+  };
+  const interp = (t: number): number[] | null => {
+    if (t < 0 || t > 99) return null;
+    const k = Math.min(Math.floor(t), 98), a = R[k], b = R[k + 1], s = t - a[0];
+    return a.map((v, i) => v + s * (b[i] - v));
+  };
+  const units = () => {
+    const U = us() ? UNITS_US : UNITS_SI;
+    document.querySelectorAll('.wp-tu').forEach((e) => (e.textContent = U[0]));
+    [1, 2, 3, 4, 5, 7].forEach((i) => document.querySelectorAll('.wp-u' + i).forEach((e) => (e.textContent = U[i])));
+    [...step.options].forEach((o) => (o.textContent = us() ? `every ${+(+o.value * 1.8).toFixed(1)} °F (${o.value} °C)` : `every ${o.value} °C`));
+  };
+  const table = () => {
+    const lo = parseFloat(mn.value), hi = parseFloat(mx.value), st = parseInt(step.value);
+    const loC = us() ? toC(lo) : lo, hiC = us() ? toC(hi) : hi;
+    const sel = R.filter((r) => (r[0] % st === 0 || (st === 5 && (r[0] === 4 || r[0] === 99))) && (!isFinite(loC) || r[0] >= loC - 1e-9) && (!isFinite(hiC) || r[0] <= hiC + 1e-9));
+    $('wp-body').innerHTML = sel.map((r) => `<tr>${r.map((v, i) => (i === 0 ? `<th scope="row">${f(i, v)}</th>` : `<td>${f(i, v)}</td>`)).join('')}</tr>`).join('');
+    $('wp-count').textContent = `${sel.length} rows`;
+  };
+  const lookup = () => {
+    const raw = parseFloat(tIn.value), out = $('wp-out');
+    if (!isFinite(raw)) { out.textContent = 'Enter a temperature.'; return; }
+    const r = interp(us() ? toC(raw) : raw);
+    if (!r) { out.textContent = us() ? 'Outside the table range, 32 to 210.2 °F.' : 'Outside the table range, 0 to 99 °C.'; return; }
+    const U = us() ? UNITS_US : UNITS_SI;
+    const names = ['Temperature', 'Density', 'Specific heat cp', 'Dynamic viscosity', 'Kinematic viscosity', 'Thermal conductivity', 'Prandtl number', 'Thermal diffusivity'];
+    out.innerHTML = `<div class="table-wrap"><table class="wp-out-t"><tbody>${r.map((v, i) => `<tr><th>${names[i]}</th><td>${f(i, v)} ${U[i]}</td></tr>`).join('')}</tbody></table></div>`;
+  };
+  const reynolds = () => {
+    const t = parseFloat(($('re-t') as HTMLInputElement).value), v = parseFloat(($('re-v') as HTMLInputElement).value), d = parseFloat(($('re-d') as HTMLInputElement).value);
+    const out = $('re-out');
+    const r = isFinite(t) ? interp(t) : null;
+    if (!r) { out.textContent = 'Enter a temperature from 0 to 99 °C.'; return; }
+    if (!(v > 0) || !(d > 0)) { out.textContent = 'Enter a positive velocity and diameter.'; return; }
+    const nu = r[4] * 1e-6, re = (v * d / 1000) / nu;
+    out.innerHTML = `ν = <b>${r[4].toFixed(4)} mm²/s</b> at ${t} °C, so Re = ${v} × ${d / 1000} / (${r[4].toFixed(4)} × 10⁻⁶) = <b>${Math.round(re).toLocaleString('en-US')}</b>`;
+  };
+  let prevUs = us();
+  sys.addEventListener('change', () => {
+    const c = (x: number) => (prevUs ? toC(x) : x), o = (x: number) => (us() ? toF(x) : x);
+    mn.value = String(+o(c(parseFloat(mn.value))).toFixed(1)); mx.value = String(+o(c(parseFloat(mx.value))).toFixed(1));
+    tIn.value = String(+o(c(parseFloat(tIn.value))).toFixed(2));
+    prevUs = us(); units(); table(); lookup();
+  });
+  [mn, mx, step].forEach((e) => e.addEventListener('input', table));
+  tIn.addEventListener('input', lookup);
+  ['re-t', 're-v', 're-d'].forEach((id) => $(id).addEventListener('input', reynolds));
+  units(); table(); lookup(); reynolds();
+</script>
