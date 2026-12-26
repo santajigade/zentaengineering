@@ -13,5 +13,5 @@ Daily work: DAILY_RUN.md. Videos: scripts/video/README.md and VIDEO_RUN.md. Writ
 - Local test: `python3 scripts/social/make_media.py <slug>` and `python3 scripts/social/post.py --dry-run <slug>`.
 
 ## E-books shop
-- /ebooks/ is live since 26 Dec 2026 with 15 paid books, sold on Topmate (topmate.io/santaji_gadepatil). Links and launch date: `src/data/ebooks.ts`. Book pages open 2 per day in RELEASE order by the scheduled deploys; the last one opens on 2 Jan 2027.
+- /ebooks/ is live since 26 Dec 2026 with 15 paid books, sold on Topmate (topmate.io/santaji_gadepatil). Links and launch date: `src/data/ebooks.ts`. All 15 book pages are open since 26 Dec 2026.
 - Never commit the full PDFs, manuscripts or the signature image. Only the free samples in `public/ebooks/samples/` are public.

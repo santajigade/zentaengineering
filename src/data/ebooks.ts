@@ -1,7 +1,7 @@
 // Paid e-books (owner plan 25 Dec 2026). Author: Santaji Gadepatil. 400 to 476 pages each, USD 4.99 to 9.99.
 // A book is on sale once buyUrl is set (checkout link). Without it the button collects an email address.
 // EBOOKS_LAUNCH: the day the section opens, 'YYYY-MM-DD' at 06:00 IST. Empty = everything stays noindex, out of the menu and the sitemap.
-// Book pages open two per day from that date, in RELEASE order (owner, 26 Dec 2026). The scheduled deploys publish them; no daily work needed.
+// All book pages are open since launch day (owner, 26 Dec 2026).
 // Never commit the full PDFs. Free samples go to public/ebooks/samples/<slug>-sample.pdf; the link shows only when the file is there.
 import toc from './ebook-toc.json';
 export const EBOOKS_LAUNCH = '2026-12-26';
@@ -41,7 +41,7 @@ const PREVIEW_ALL = process.env.SHOW_DRAFTS === '1' || process.env.PREVIEW === '
 const launch = EBOOKS_LAUNCH ? new Date(`${EBOOKS_LAUNCH}T00:00:00Z`).valueOf() : Infinity;
 export const EBOOKS_LIVE = PREVIEW_ALL || Date.now() >= launch;
 export const RELEASE = ['plc-programming-in-practice', 'pumps-and-piping-design', 'motors-starters-and-protection', 'gdt-and-engineering-drawings', 'fmea-and-root-cause-analysis', 'reading-pids-in-practice', 'hvac-load-and-duct-design', 'rcc-design-and-bar-bending', 'welding-symbols-and-inspection', 'pid-control-in-practice', 'cnc-programming-in-practice', 'transformer-and-cable-sizing', 'hazop-and-process-safety', 'solar-pv-design-in-practice', 'engineering-interview-guide'];
-export const releaseDate = (slug: string) => new Date((Number.isFinite(launch) ? launch : Date.now()) + Math.floor(RELEASE.indexOf(slug) / 2) * 864e5);
+export const releaseDate = (_slug: string) => new Date((Number.isFinite(launch) ? launch : Date.now()));
 export const pageLive = (slug: string) => PREVIEW_ALL || (EBOOKS_LIVE && Date.now() >= releaseDate(slug).valueOf());
 export type BookFacts = { pages: number; chapters: number; examples: number; figures: number; questions: number; parts: { n: string; t: string; b: string; ch: string[] }[] };
 export const facts = (slug: string) => (toc as Record<string, BookFacts>)[slug];
