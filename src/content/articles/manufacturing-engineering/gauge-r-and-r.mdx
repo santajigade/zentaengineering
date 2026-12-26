@@ -1,0 +1,229 @@
+---
+title: "Gauge R and R (GR&R): Measurement System Analysis"
+description: "Gauge R and R explained with a worked ANOVA study: split variation into repeatability and reproducibility, then judge %Study Var and ndc."
+pubDate: 2026-12-26
+reviewedDate: 2026-12-26
+discipline: manufacturing-engineering
+subcategory: quality
+focusKeyword: "gauge r and r"
+image: { src: /images/featured/gauge-r-and-r.webp, alt: "Gauge R and R (GR&R): Measurement System Analysis: featured diagram" }
+format: explanation
+pillar: false
+design: v2
+math: true
+quickFacts:
+  - ["Stands for", "Repeatability and reproducibility"]
+  - ["%Study Var", "Under 10% acceptable (AIAG)"]
+  - ["%Contribution", "Under 1% acceptable (AIAG)"]
+  - ["Distinct categories", "5 or more (AIAG)"]
+tags: [gauge-r-and-r, measurement-system-analysis, msa, repeatability, reproducibility, quality]
+references:
+  - text: "Minitab Support, Is my measurement system acceptable? (Gage R&R and Wheeler's EMP studies)"
+    url: "https://support.minitab.com/en-us/minitab/help-and-how-to/quality-and-process-improvement/measurement-system-analysis/supporting-topics/gage-r-r-and-wheeler-s-emp-studies/is-my-measurement-system-acceptable/"
+  - text: "Minitab Support, What is the number of distinct categories?"
+    url: "https://support.minitab.com/en-us/minitab/help-and-how-to/quality-and-process-improvement/measurement-system-analysis/supporting-topics/gage-r-r-and-wheeler-s-emp-studies/using-the-number-of-distinct-categories-in-a-gage-r-r-study/"
+  - text: "Minitab Blog, More on How to Interpret Gage R&R Output (2011)"
+    url: "https://blog.minitab.com/en/quality-data-analysis-and-statistics/how-to-interpret-gage-output-part-2"
+  - text: "M. Paret, Gage This or Gage That? How the Number of Distinct Categories Relates to the %Study Variation, Minitab Blog (2014)"
+    url: "https://blog.minitab.com/en/michelle-paret/gage-this-or-gage-that-how-the-number-of-distinct-categories-relates-to-the-study-variation"
+  - text: "NIST/SEMATECH e-Handbook of Statistical Methods, Section 2.4 Gauge R&R studies"
+    url: "https://itl.nist.gov/div898/handbook/mpc/section4/mpc4.htm"
+  - text: "NIST/SEMATECH e-Handbook of Statistical Methods, Section 2.4.2 Design considerations"
+    url: "https://itl.nist.gov/div898/handbook/mpc/section4/mpc42.htm"
+  - text: "NIST/SEMATECH e-Handbook of Statistical Methods, Section 2.4.4.1 Analysis of repeatability"
+    url: "https://itl.nist.gov/div898/handbook/mpc/section4/mpc441.htm"
+---
+import Key from '../../../components/Key.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import Stats from '../../../components/v2/Stats.astro';
+import QA from '../../../components/v2/QA.astro';
+import More from '../../../components/More.astro';
+import Tabs from '../../../components/Tabs.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Measure the same shaft twice with the same micrometer and you rarely get the same number. Hand it to a colleague and the reading moves again. A **gauge R and R** study (gauge R&R, repeatability and reproducibility) puts a size on that wobble and asks: is the gauge good enough to tell your parts apart?
+
+We'll run a small study ourselves: 30 readings, split with ANOVA, then the three numbers you get asked about.
+
+<Featured src="/images/featured/gauge-r-and-r.webp" alt="Tree showing total measured variation split into part to part variation and gauge R&R, and gauge R&R split into repeatability and reproducibility" />
+
+<Key title="Short answer" term="gauge r and r" kind="noun, measurement system analysis" lead="In one line">
+
+Gauge R and R is a study that measures how much of the observed variation comes from the measurement system itself.
+
+- Repeatability: same operator, same gauge, repeat readings
+- Reproducibility: differences between operators
+- %Study Var under 10% is acceptable (AIAG)
+- Distinct categories should be 5 or more
+
+</Key>
+
+
+<ArticleVideo slug="gauge-r-and-r" title="How gauge R and R works" uploadDate="2026-12-26" />
+
+## Where gauge R and R variation comes from
+
+Every reading carries two kinds of variation: the parts really differ, and the act of measuring adds some. Minitab puts it simply: total variation comprises part to part variation and the gauge (repeatability and reproducibility).
+
+<figure class="anim">
+<svg width="720" height="420" viewBox="0 0 720 420" fill="none" role="img" aria-label="Gauge R&R variance tree from the worked example: total observed variation splits into part to part variation of 98.39 percent and gauge R&R of 1.61 percent of the total variance; gauge R&R splits into repeatability of 0.57 percent and reproducibility of 1.04 percent, which is operator 1.04 percent and operator by part interaction 0 percent">
+<g stroke="#9fb3c8" stroke-width="2">
+<path d="M360 82V112M180 112H540M180 112V142M540 112V142" />
+<path d="M540 202V232M410 232H610M410 232V262M610 232V262" />
+<path d="M610 322V346M555 346H665M555 346V362M665 346V362" />
+</g>
+<path class="anim-flow" d="M360 82V112H540V142M540 202V232H610V262" stroke="#bff0ea" stroke-width="2" stroke-dasharray="6 8" />
+<g font-family="Open Sans Variable, Arial, sans-serif" text-anchor="middle">
+<rect class="anim-pulse" x="210" y="22" width="300" height="60" rx="10" fill="#0b2545" />
+<text x="360" y="48" font-size="16" font-weight="700" fill="#ffffff">Total observed variation</text>
+<text x="360" y="70" font-size="14" fill="#cfe3f5">100% of variance</text>
+<rect class="anim-blink anim-d1" x="70" y="142" width="220" height="60" rx="10" fill="#13a89e" />
+<text x="180" y="168" font-size="16" font-weight="700" fill="#ffffff">Part to part</text>
+<text x="180" y="190" font-size="14" fill="#ffffff">98.39%</text>
+<rect class="anim-blink anim-d2" x="430" y="142" width="220" height="60" rx="10" fill="#c0392b" />
+<text x="540" y="168" font-size="16" font-weight="700" fill="#ffffff">Gauge R&amp;R</text>
+<text x="540" y="190" font-size="14" fill="#ffffff">1.61%</text>
+<rect class="anim-blink anim-d3" x="325" y="262" width="170" height="60" rx="10" fill="#e8f1f8" stroke="#0b2545" stroke-width="2" />
+<text x="410" y="288" font-size="15" font-weight="700" fill="#0b2545">Repeatability</text>
+<text x="410" y="310" font-size="14" fill="#0b2545">0.57% (gauge)</text>
+<rect class="anim-blink anim-d4" x="525" y="262" width="170" height="60" rx="10" fill="#e8f1f8" stroke="#0b2545" stroke-width="2" />
+<text x="610" y="288" font-size="15" font-weight="700" fill="#0b2545">Reproducibility</text>
+<text x="610" y="310" font-size="14" fill="#0b2545">1.04% (people)</text>
+<text x="555" y="382" font-size="13" fill="#0b2545">Operator</text>
+<text x="555" y="400" font-size="13" fill="#0b2545">1.04%</text>
+<text x="665" y="382" font-size="13" fill="#0b2545">Op x part</text>
+<text x="665" y="400" font-size="13" fill="#0b2545">0%</text>
+</g>
+</svg>
+<figcaption>Where the variance in our 30 shaft readings went. Percentages are %Contribution, the share of total variance, from the worked example below.</figcaption>
+</figure>
+
+<Tabs><div data-tab="Repeatability">
+
+One operator measures the same part several times with the same gauge. The spread of those repeats is repeatability. NIST says repeatability quantifies the basic precision of the gauge, and it computes a level 1 standard deviation from each group of J repeat readings.
+
+</div><div data-tab="Reproducibility">
+
+Different operators measure the same parts. If one person reads consistently higher, or reads some parts differently from the others, that shows up as reproducibility. In ANOVA it is the operator term plus the operator by part interaction.
+
+</div><div data-tab="Stability">
+
+NIST lists a third component, stability: drift of the measurement process over time. A one off R&R study does not see it.
+
+</div></Tabs>
+
+## Thirty readings of a turned diameter, taken apart
+
+This is our own teaching study. The data is made up to show the method, not a real test. We chose 5 shafts, 3 operators (A, B, C), 2 trials each and a 25.00 ± 0.05 mm diameter.
+
+| Shaft | A, trial 1 | A, trial 2 | B, trial 1 | B, trial 2 | C, trial 1 | C, trial 2 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 25.012 | 25.014 | 25.016 | 25.015 | 25.011 | 25.013 |
+| 2 | 24.990 | 24.993 | 24.995 | 24.994 | 24.991 | 24.989 |
+| 3 | 25.031 | 25.029 | 25.034 | 25.035 | 25.030 | 25.032 |
+| 4 | 25.003 | 25.006 | 25.008 | 25.006 | 25.004 | 25.002 |
+| 5 | 24.978 | 24.981 | 24.983 | 24.982 | 24.980 | 24.977 |
+
+Operator averages are 25.0037 mm (A), 25.0068 mm (B) and 25.0029 mm (C). Operator B reads about 3 µm high.
+
+A two way crossed ANOVA with interaction gives these mean squares, in µm².
+
+| Source | DF | Mean square (µm²) |
+| --- | --- | --- |
+| Parts | 4 | 2364.87 |
+| Operators | 2 | 42.43 |
+| Part x operator | 8 | 0.64 |
+| Repeatability (error) | 15 | 2.27 |
+
+With p = 5 parts, o = 3 operators and r = 2 trials, the mean squares become variance components:
+
+<FormulaCard title="Variance components from the ANOVA mean squares" legend={[['MS_E', 'error mean square'], ['MS_O', 'operator mean square'], ['MS_PO', 'part by operator mean square'], ['MS_P', 'part mean square'], ['p, o, r', 'parts, operators, trials']]}>
+
+$$
+\sigma^2_{rep} = MS_E \qquad \sigma^2_{op} = \frac{MS_O - MS_{PO}}{p\,r} \qquad \sigma^2_{op\times p} = \frac{MS_{PO} - MS_E}{r}
+$$
+
+$$
+\sigma^2_{part} = \frac{MS_P - MS_{PO}}{o\,r} \qquad \sigma^2_{GRR} = \sigma^2_{rep} + \sigma^2_{op} + \sigma^2_{op\times p}
+$$
+
+</FormulaCard>
+
+The interaction mean square (0.64) is below the error mean square (2.27), which would give a negative variance, so we set that component to zero.
+
+| Component | Variance (µm²) | SD (µm) | %Contribution | %Study Var |
+| --- | --- | --- | --- | --- |
+| Repeatability | 2.27 | 1.51 | 0.57% | 7.52% |
+| Reproducibility (operator) | 4.18 | 2.04 | 1.04% | 10.22% |
+| Total gauge R&R | 6.45 | 2.54 | 1.61% | 12.69% |
+| Part to part | 394.04 | 19.85 | 98.39% | 99.19% |
+| Total variation | 400.48 | 20.01 | 100% | 100% |
+
+<Stats items={[
+  ['%Study Var, gauge', '12.69%', '2.54 / 20.01 µm'],
+  ['%Contribution, gauge', '1.61%', '6.45 / 400.48 µm²'],
+  ['Distinct categories', '11', '1.41 x 19.85 / 2.54 = 11.02'],
+]} />
+
+Variances add, so %Contribution sums to 100%. Standard deviations do not, so %Study Var does not. Study variation is 6 times the SD.
+
+Against the 0.10 mm tolerance, the gauge study variation of 6 x 2.54 = 15.23 µm gives a %Tolerance of 15.2%.
+
+<More title="Why operator B matters more than the gauge">
+
+Repeatability is only 1.51 µm. The bigger share, 2.04 µm, comes from operators, and the averages point at operator B. Look at method and training before the gauge, for example how hard the thimble is turned and where on the shaft the reading is taken.
+
+</More>
+
+## Reading %Study Var, %Contribution and ndc side by side
+
+Minitab quotes the AIAG guidelines. Our results land in the middle band on both percentages.
+
+| Measure | Acceptable | Depends on application | Not acceptable | Our study |
+| --- | --- | --- | --- | --- |
+| %Study Var (or %Tolerance, %Process) | under 10% | 10% to 30% | over 30% | 12.69% |
+| %Contribution | under 1% | 1% to 9% | over 9% | 1.61% |
+| Number of distinct categories | 5 or more | | | 11 |
+
+In the middle band, the system may be acceptable depending on the application, the cost of the device, the cost of repair or other factors.
+
+The number of distinct categories (ndc) asks how many groups of parts the gauge can separate. Minitab divides the part SD by the gauge SD, multiplies by 1.41 and truncates. The AIAG MSA manual recommends 5 or more. Below 2, Minitab says, the system is of no value for controlling the process.
+
+Since the variances add, ndc follows from the study variation fraction SV:
+
+$$
+ndc = 1.41\,\frac{\sqrt{1 - SV^2}}{SV}
+$$
+
+Michelle Paret's Minitab blog points out a catch. A gauge at 28% to 30% study variation sits inside the AIAG 10% to 30% band, yet its ndc truncates to 4 and fails the "5 or more" rule. At SV = 0.30: 1.41 x 0.954 / 0.30 = 4.48, so 4.
+
+<More title="Designing your own study: what NIST asks for">
+
+NIST asks for more than two artifacts and, when operators represent a larger pool, more than two chosen at random. Use only operators trained and experienced with the gauge. Our 5 x 3 x 2 layout is our choice, not a rule.
+
+</More>
+
+## What a quality engineer gets asked about measurement studies
+
+<QA items={[
+  {"q": "What is the difference between repeatability and reproducibility?", "a": "Repeatability is the spread when one operator measures the same part repeatedly with one gauge. Reproducibility is the extra spread between operators."},
+  {"q": "Why do %Contribution values add to 100% but %Study Var values do not?", "a": "%Contribution compares variances, which add. %Study Var compares standard deviations, which do not."},
+  {"q": "How is the number of distinct categories calculated?", "a": "Part SD divided by gauge R&R SD, times 1.41, truncated. Below 1, Minitab reports 1."},
+  {"q": "A study shows 25% study variation. Is the gauge acceptable?", "a": "It is in the 10% to 30% band: acceptable depending on the application and costs. Check the ndc too."},
+  {"q": "What does a high %Tolerance tell you?", "a": "The gauge spread eats much of the tolerance. Over 30%, it cannot reliably decide good from bad."},
+]} />
+
+A gauge study comes before [control charts for SPC](/manufacturing-engineering/control-charts-spc/) and [process capability](/manufacturing-engineering/what-is-process-capability/), since both trust your readings. If you are running a [Six Sigma DMAIC](/manufacturing-engineering/six-sigma-dmaic/) project, do the gauge study before you trust any baseline data. For where measurement checks fit in a quality system, see [quality control vs quality assurance](/manufacturing-engineering/quality-control-vs-quality-assurance/).
+
+## Keep the gauge, fix the method, or replace it?
+
+| What the study shows | Likely reading | Next step |
+| --- | --- | --- |
+| %Study Var under 10%, ndc 5 or more | Gauge fit for this job | Use it, and keep watching stability |
+| 10% to 30%, reproducibility larger than repeatability | Operators or method differ | Standardise the method, retrain, repeat the study |
+| 10% to 30%, repeatability larger than reproducibility | Gauge precision is the limit | Service, fixture or replace the gauge, then weigh the cost |
+| Over 30%, or ndc below 5 | Cannot separate parts | Do not use it for this tolerance or for SPC |
+| %Tolerance over 30% | Cannot judge good or bad parts | Find a finer gauge before inspection |
+
+Our study falls on the second row. Repeatability alone is 7.52% study variation, operators 10.22%. So start with a written measuring method and a fresh study, not a new micrometer.

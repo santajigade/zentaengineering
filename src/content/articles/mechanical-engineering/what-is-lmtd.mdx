@@ -1,0 +1,240 @@
+---
+title: "LMTD: Log Mean Temperature Difference in Heat Exchangers"
+description: "LMTD worked through one oil cooler: parallel and counter flow compared, the log mean formula, sizing UA, the F correction and when to use NTU."
+pubDate: 2026-12-26
+reviewedDate: 2026-12-26
+focusKeyword: "lmtd"
+image: { src: /images/featured/what-is-lmtd.webp, alt: "LMTD: Log Mean Temperature Difference in Heat Exchangers: featured diagram" }
+discipline: mechanical-engineering
+subcategory: heat-transfer
+format: fundamentals
+pillar: false
+math: true
+design: v2
+quickFacts:
+  - ["Duty equation", "Q = U A ΔTlm"]
+  - ["Log mean", "(ΔT1 - ΔT2) / ln(ΔT1/ΔT2)"]
+  - ["Other layouts", "Q = U A F ΔTlm,cf, F ≤ 1"]
+  - ["Example cooler", "UA = 3.24 kW/K in counter flow"]
+tags: [lmtd, log-mean-temperature-difference, heat-exchanger, counter-flow, correction-factor, heat-transfer]
+references:
+  - text: "Ansys Innovation Courses, Heat Exchanger Analysis: Design and Performance, Lesson 4 handout, 2019"
+    url: "https://innovationspace.ansys.com/courses/wp-content/uploads/sites/5/2021/02/LT4C3-Lesson4-Handout-NT.pdf"
+  - text: "MIT 16 Unified, Thermodynamics and Propulsion notes, Section 18.5: Heat exchangers"
+    url: "https://web.mit.edu/16.unified/www/FALL/thermodynamics/notes/node131.html"
+  - text: "Purdue University, ME 418 Heat Exchanger Analysis and Design, lecture slides, Fall 2024"
+    url: "https://www.purdue.edu/freeform/me418/wp-content/uploads/sites/30/2024/09/ME-418-Heat-Exchanger-Analysis-and-Design.pdf"
+  - text: "R. Dhari (reviewed by S. Wooding), LMTD Calculator: Log Mean Temperature Difference, Omni Calculator"
+    url: "https://www.omnicalculator.com/physics/lmtd"
+---
+import Key from '../../../components/Key.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Steps from '../../../components/Steps.astro';
+import Calculator from '../../../components/Calculator.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Put a hand on the shell of a running oil cooler and you can feel it: hot at one end, cooler at the other. The gap between the oil and the water changes all along the exchanger. The **LMTD**, the log mean temperature difference, is the single number that stands in for that changing gap when you size the unit.
+
+We'll keep one oil cooler and its four temperatures fixed throughout. You'll work out the LMTD for parallel and counter flow, see why a plain average misleads, size the cooler, correct it for a shell and tube layout, and end with a table for deciding when the LMTD method is the right tool.
+
+<Featured src="/images/featured/what-is-lmtd.webp" alt="Temperature profiles of hot oil and cooling water along a parallel flow and a counter flow heat exchanger with the same terminal temperatures" />
+
+<Key title="Short answer" term="lmtd" kind="noun, heat transfer" lead="The driving temperature for a heat exchanger">
+
+LMTD is the log mean of the two end temperature differences of a heat exchanger, used in Q = U A ΔTlm.
+
+- ΔTlm = (ΔT1 - ΔT2) / ln(ΔT1/ΔT2)
+- Counter flow gives a higher LMTD than parallel flow
+- Other layouts multiply by a factor F ≤ 1
+
+</Key>
+
+
+<ArticleVideo slug="what-is-lmtd" title="How LMTD works" uploadDate="2026-12-26" />
+
+## One oil cooler, two log means
+
+Our cooler takes oil in at 120 °C and sends it out at 70 °C. Cooling water comes in at 20 °C and leaves at 45 °C. Only the direction of the water changes between the two rows below.
+
+| Arrangement | ΔT1 (°C) | ΔT2 (°C) | Plain average (°C) | LMTD (°C) | Plain average too high by |
+| --- | --- | --- | --- | --- | --- |
+| Parallel flow | 120 - 20 = 100 | 70 - 45 = 25 | 62.5 | 54.1 | 15.5 % |
+| Counter flow | 120 - 45 = 75 | 70 - 20 = 50 | 62.5 | 61.7 | 1.4 % |
+
+Both arrangements have the same plain average, 62.5 °C, but different log means. The plain average is badly wrong for parallel flow, where the gap collapses from 100 to 25 °C.
+
+The Ansys heat exchanger handout gives the general rule: for the same inlet and outlet temperatures, counter flow has the higher log mean temperature difference, and so needs less surface area for the same heat transfer.
+
+<figure class="anim">
+<svg width="760" height="440" viewBox="0 0 760 440" fill="none" role="img" aria-label="Temperature profiles along a parallel flow and a counter flow heat exchanger with the same terminal temperatures: oil cooled from 120 to 70 degrees C and water heated from 20 to 45 degrees C. In parallel flow the gap shrinks from 100 to 25 degrees C and the LMTD is 54.1 degrees C. In counter flow the gap goes from 75 to 50 degrees C and the LMTD is 61.7 degrees C">
+<defs>
+<marker id="lmtd-ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c0392b" /></marker>
+<marker id="lmtd-ahb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f6fb2" /></marker>
+</defs>
+<g stroke="#0b2545" stroke-width="2"><path d="M70 60V340H330" /><path d="M450 60V340H710" /></g>
+<g stroke="#e3eaf1" stroke-width="1"><path d="M70 76H330 M70 186H330 M70 241H330 M70 296H330 M450 76H710 M450 186H710 M450 241H710 M450 296H710" /></g>
+<path d="M70.0 76.0 L83.0 85.8 L96.0 95.0 L109.0 103.5 L122.0 111.5 L135.0 119.0 L148.0 125.9 L161.0 132.4 L174.0 138.4 L187.0 144.1 L200.0 149.3 L213.0 154.2 L226.0 158.8 L239.0 163.1 L252.0 167.1 L265.0 170.8 L278.0 174.3 L291.0 177.5 L304.0 180.5 L317.0 183.4 L330.0 186.0" stroke="#c0392b" stroke-width="3.5" marker-end="url(#lmtd-ahr)" />
+<path d="M70.0 296.0 L83.0 291.1 L96.0 286.5 L109.0 282.2 L122.0 278.2 L135.0 274.5 L148.0 271.0 L161.0 267.8 L174.0 264.8 L187.0 262.0 L200.0 259.3 L213.0 256.9 L226.0 254.6 L239.0 252.4 L252.0 250.5 L265.0 248.6 L278.0 246.9 L291.0 245.2 L304.0 243.7 L317.0 242.3 L330.0 241.0" stroke="#1f6fb2" stroke-width="3.5" marker-end="url(#lmtd-ahb)" />
+<path d="M450.0 76.0 L463.0 82.6 L476.0 89.1 L489.0 95.5 L502.0 101.7 L515.0 107.8 L528.0 113.8 L541.0 119.7 L554.0 125.4 L567.0 131.0 L580.0 136.6 L593.0 142.0 L606.0 147.3 L619.0 152.5 L632.0 157.5 L645.0 162.5 L658.0 167.4 L671.0 172.2 L684.0 176.9 L697.0 181.5 L710.0 186.0" stroke="#c0392b" stroke-width="3.5" marker-end="url(#lmtd-ahr)" />
+<path d="M710.0 296.0 L697.0 293.7 L684.0 291.4 L671.0 289.1 L658.0 286.7 L645.0 284.3 L632.0 281.8 L619.0 279.2 L606.0 276.6 L593.0 274.0 L580.0 271.3 L567.0 268.5 L554.0 265.7 L541.0 262.8 L528.0 259.9 L515.0 256.9 L502.0 253.9 L489.0 250.7 L476.0 247.6 L463.0 244.3 L450.0 241.0" stroke="#1f6fb2" stroke-width="3.5" marker-end="url(#lmtd-ahb)" />
+<path class="anim-flow" d="M70.0 76.0 L83.0 85.8 L96.0 95.0 L109.0 103.5 L122.0 111.5 L135.0 119.0 L148.0 125.9 L161.0 132.4 L174.0 138.4 L187.0 144.1 L200.0 149.3 L213.0 154.2 L226.0 158.8 L239.0 163.1 L252.0 167.1 L265.0 170.8 L278.0 174.3 L291.0 177.5 L304.0 180.5 L317.0 183.4 L330.0 186.0" stroke="#ffd6d0" stroke-width="2" stroke-dasharray="6 10" />
+<path class="anim-flow" d="M70.0 296.0 L83.0 291.1 L96.0 286.5 L109.0 282.2 L122.0 278.2 L135.0 274.5 L148.0 271.0 L161.0 267.8 L174.0 264.8 L187.0 262.0 L200.0 259.3 L213.0 256.9 L226.0 254.6 L239.0 252.4 L252.0 250.5 L265.0 248.6 L278.0 246.9 L291.0 245.2 L304.0 243.7 L317.0 242.3 L330.0 241.0" stroke="#d3e8fa" stroke-width="2" stroke-dasharray="6 10" />
+<path class="anim-flow" d="M450.0 76.0 L463.0 82.6 L476.0 89.1 L489.0 95.5 L502.0 101.7 L515.0 107.8 L528.0 113.8 L541.0 119.7 L554.0 125.4 L567.0 131.0 L580.0 136.6 L593.0 142.0 L606.0 147.3 L619.0 152.5 L632.0 157.5 L645.0 162.5 L658.0 167.4 L671.0 172.2 L684.0 176.9 L697.0 181.5 L710.0 186.0" stroke="#ffd6d0" stroke-width="2" stroke-dasharray="6 10" />
+<path class="anim-flow" d="M710.0 296.0 L697.0 293.7 L684.0 291.4 L671.0 289.1 L658.0 286.7 L645.0 284.3 L632.0 281.8 L619.0 279.2 L606.0 276.6 L593.0 274.0 L580.0 271.3 L567.0 268.5 L554.0 265.7 L541.0 262.8 L528.0 259.9 L515.0 256.9 L502.0 253.9 L489.0 250.7 L476.0 247.6 L463.0 244.3 L450.0 241.0" stroke="#d3e8fa" stroke-width="2" stroke-dasharray="6 10" />
+<g stroke="#5b6b7b" stroke-width="1.5" stroke-dasharray="4 4"><path d="M76 80V292 M324 190V237 M456 80V237 M704 190V292" /></g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="15" font-weight="700" fill="#0b2545">
+<text x="200" y="40" text-anchor="middle">Parallel flow</text>
+<text x="580" y="40" text-anchor="middle">Counter flow</text>
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545">
+<text x="62" y="80" text-anchor="end">120</text>
+<text x="62" y="300" text-anchor="end">20</text>
+<text x="338" y="190">70</text>
+<text x="338" y="245">45</text>
+<text x="442" y="80" text-anchor="end">120</text>
+<text x="442" y="245" text-anchor="end">45</text>
+<text x="718" y="190">70</text>
+<text x="718" y="300">20</text>
+<text x="200" y="362" text-anchor="middle">length along exchanger</text>
+<text x="580" y="362" text-anchor="middle">length along exchanger</text>
+<text x="30" y="200" text-anchor="middle" transform="rotate(-90 30 200)">T (°C)</text>
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" font-weight="700" fill="#0b2545">
+<text x="84" y="190">ΔT₁ = 100</text>
+<text x="316" y="218" text-anchor="end">ΔT₂ = 25</text>
+<text x="464" y="165">ΔT₁ = 75</text>
+<text x="696" y="225" text-anchor="end">ΔT₂ = 50</text>
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="14" font-weight="700" fill="#13a89e">
+<text x="200" y="392" text-anchor="middle">LMTD = 54.1 °C</text>
+<text x="580" y="392" text-anchor="middle">LMTD = 61.7 °C</text>
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545">
+<path d="M250 418H280" stroke="#c0392b" stroke-width="3.5" />
+<text x="288" y="422">hot oil</text>
+<path d="M400 418H430" stroke="#1f6fb2" stroke-width="3.5" />
+<text x="438" y="422">cooling water</text>
+</g>
+</svg>
+<figcaption>Same four terminal temperatures, two flow arrangements. Arrows and moving dashes show each stream's direction. The counter flow gap stays more even, so its log mean is larger.</figcaption>
+</figure>
+
+## Why the mean has to be logarithmic
+
+Pick a short slice of the exchanger with area dA. Heat crosses it at dq = U ΔT dA, where ΔT is the local gap between the streams. Ansys treats the exchanger as a steady flow device and takes U and each stream's heat capacity rate C = ṁcp as constant.
+
+Each stream's temperature changes by dq divided by its C. So the gap changes in proportion to itself, and a quantity that does that decays exponentially along the length. You can see the curves in the plot. Integrate over the whole area and the average that falls out is the logarithmic one.
+
+<FormulaCard title="Duty and log mean temperature difference" legend={[['Q', 'heat duty, W'], ['U', 'overall heat transfer coefficient, W/(m² K)'], ['A', 'heat transfer area, m²'], ['ΔT1, ΔT2', 'temperature gap at each end, K or °C'], ['F', 'correction factor for other flow layouts, F ≤ 1']]}>
+
+$$
+Q = U A\,\Delta T_{lm}
+$$
+
+$$
+\Delta T_{lm} = \frac{\Delta T_1 - \Delta T_2}{\ln(\Delta T_1/\Delta T_2)}
+$$
+
+$$
+Q = U A F\,\Delta T_{lm,cf}
+$$
+
+</FormulaCard>
+
+Which temperatures you pair at each end depends on the flow direction. Get this wrong and the number is meaningless.
+
+<Tabs><div data-tab="Parallel flow">
+
+Both streams enter at the same end.
+
+- ΔT1 = Th,in - Tc,in
+- ΔT2 = Th,out - Tc,out
+
+</div><div data-tab="Counter flow">
+
+The streams enter at opposite ends, so pair each inlet with the other stream's outlet.
+
+- ΔT1 = Th,in - Tc,out
+- ΔT2 = Th,out - Tc,in
+
+</div><div data-tab="Equal capacity rates">
+
+The MIT notes point out a special counter flow case. When both streams have the same ṁcp, the temperature difference stays the same along the whole exchanger. There is nothing left to average: the gap at either end is the driving difference.
+
+</div></Tabs>
+
+## How much UA does the oil cooler need?
+
+Give the cooler a duty and size it, with the same temperatures as the table.
+
+<WorkedExample
+  title="UA for a 200 kW oil cooler"
+  given="Duty Q = 200 kW. Oil 120 °C in, 70 °C out. Water 20 °C in, 45 °C out"
+  find="The UA needed in counter flow and in parallel flow"
+  assumptions="Steady operation; U and both heat capacity rates constant; all heat lost by the oil is gained by the water"
+  steps={[
+    'Counter flow: ΔT1 = 120 - 45 = 75 °C and ΔT2 = 70 - 20 = 50 °C',
+    'LMTD = (75 - 50) / ln(75/50) = 25 / 0.4055 = 61.66 °C',
+    'UA = Q / LMTD = 200 / 61.66 = 3.24 kW/K',
+    'Parallel flow: ΔT1 = 100 °C, ΔT2 = 25 °C, LMTD = 75 / ln 4 = 75 / 1.3863 = 54.10 °C',
+    'UA = 200 / 54.10 = 3.70 kW/K',
+    'Ratio: 3.70 / 3.24 = 1.14',
+  ]}
+  answer="UA = 3.24 kW/K in counter flow and 3.70 kW/K in parallel flow. At the same U, parallel flow needs about 14 % more area."
+  limitations="U is rarely constant: it changes with fluid properties along the unit and with fouling. Heat lost to the surroundings is ignored."
+/>
+
+That 14 % is the area penalty of parallel flow for this duty, with nothing else changed.
+
+<Calculator path="engineering/lmtd" title="LMTD Calculator" />
+
+## Shell and tube units and the F factor
+
+Real [shell and tube exchangers](/chemical-engineering/shell-and-tube-heat-exchanger-design/) with several tube passes, and cross flow units, are neither pure counter flow nor pure parallel flow. Ansys handles them by working out the counter flow LMTD and multiplying by a correction factor: Q = U A F ΔTlm,cf.
+
+F depends on the exchanger geometry and on the inlet and outlet temperatures. It is never above 1, and F = 1 is pure counter flow. Purdue's ME 418 slides describe F the same way, as the correction for flow types other than counterflow.
+
+<Steps>
+
+1. **Compute the counter flow LMTD** from the four terminal temperatures. For our cooler it is 61.66 °C.
+2. **Compute P** = (t2 - t1) / (T1 - t1), with T for the shell side and t for the tube side. With oil in the shell and water in the tubes, P = (45 - 20) / (120 - 20) = 0.25.
+3. **Compute R** = (T1 - T2) / (t2 - t1) = (120 - 70) / (45 - 20) = 2.0.
+4. **Read F** from the chart for your shell and pass arrangement at those P and R values.
+5. **Size**: UA = Q / (F × ΔTlm,cf).
+
+</Steps>
+
+Suppose, purely as an illustration, the chart for your layout gave F = 0.9. Then UA = 200 / (0.9 × 61.66) = 3.60 kW/K. That is 11 % more than pure counter flow. Always read F from the chart for your actual arrangement; do not reuse our assumed value.
+
+For the shell and tube family and its relatives, see [heat exchanger types](/chemical-engineering/heat-exchanger-types/).
+
+## Five questions that test your grip on the log mean
+
+<QA items={[
+  {"q": "Why not just average the inlet and outlet temperature differences?", "a": "The gap changes exponentially along the exchanger, not linearly. In our parallel flow cooler the plain average of 62.5 °C is 15.5 % above the true 54.1 °C, so the area would come out too small."},
+  {"q": "For the same four temperatures, which flow arrangement gives the larger LMTD?", "a": "Counter flow. Our cooler gives 61.7 °C in counter flow against 54.1 °C in parallel flow, so counter flow needs less area for the same duty."},
+  {"q": "What does F = 1 mean?", "a": "The exchanger behaves as pure counter flow. Any other layout has F below 1, which lowers the effective driving temperature."},
+  {"q": "What assumptions sit behind the LMTD formula?", "a": "Steady flow, a constant overall coefficient U and constant heat capacity rates for both streams, with the heat given up by one stream taken up by the other."},
+  {"q": "In a counter flow exchanger both streams have the same ṁcp. What is the LMTD?", "a": "The temperature difference is the same along the whole length, so the driving difference is simply that constant gap."},
+]} />
+
+The heat crossing the tube wall still obeys the basics: [conduction through the wall](/mechanical-engineering/fouriers-law-of-heat-conduction/) and convection on each side, covered in [modes of heat transfer](/mechanical-engineering/modes-of-heat-transfer/).
+
+## LMTD or effectiveness NTU: which one to use
+
+The two methods describe the same physics. Purdue's slides say plainly that they are equivalent. The choice comes down to which numbers you already have.
+
+| What you know | Better method | Why |
+| --- | --- | --- |
+| All four terminal temperatures, or three plus an energy balance | LMTD | Ansys: easy to apply when inlet and outlet temperatures are known |
+| Required outlet conditions, size unknown (design) | LMTD | Purdue: easier when the desired outlet conditions are given |
+| Only the two inlet temperatures | Effectiveness NTU | Ansys: LMTD then needs a cumbersome iteration |
+| A given exchanger with known UA (rating) | Effectiveness NTU | Purdue: better when size and UA are given |
+
+For the NTU route, Ansys defines effectiveness as ε = q / qmax, with qmax = Cmin (Th,in - Tc,in), and NTU = UA / Cmin. The MIT notes work the same problem from the other side: knowing only the two inlet temperatures and finding the outlets.
+
+If you are sizing a new cooler for a set duty and set temperatures, use the LMTD. If you are checking what an existing exchanger will do with new inlet conditions, use NTU.

@@ -3,7 +3,7 @@ title: "Stress and Strain: Definitions, Types and Hooke's Law"
 description: "Stress and strain explained: normal, shear and bearing stress, strain types, Hooke's law, Young's modulus and the stress-strain curve with a worked example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-26
 discipline: mechanical-engineering
 subcategory: strength-of-materials
 focusKeyword: "stress and strain"
@@ -13,15 +13,6 @@ pillar: true
 math: true
 design: v2
 tags: [stress, strain, hookes-law, youngs-modulus, stress-strain-curve]
-faq:
-  - q: "What is the difference between stress and strain?"
-    a: "Stress is the internal force per unit area in a loaded material, measured in pascals (usually MPa). Strain is the deformation per unit length that the load produces, and it has no unit. Stress is the cause, strain is the response."
-  - q: "Is Hooke's law valid up to the ultimate strength?"
-    a: "No. Hooke's law, stress proportional to strain, holds only up to the proportional limit. Beyond that point the curve bends, the material yields and permanent deformation begins well before the ultimate tensile strength is reached."
-  - q: "Why is engineering stress used instead of true stress?"
-    a: "Engineering stress divides the load by the original area, which is known and easy to measure. Designs keep stresses in the elastic range where the area barely changes, so the difference from true stress is negligible there."
-  - q: "What is a typical Young's modulus for steel?"
-    a: "Carbon and alloy steels have a Young's modulus of about 200 to 210 GPa. Aluminium alloys are about 70 GPa, so an aluminium part stretches about three times as much as an identical steel part under the same stress."
 references:
   - text: "R. C. Hibbeler, Mechanics of Materials, 10th ed., Pearson"
   - text: "J. M. Gere and B. J. Goodno, Mechanics of Materials, 9th ed., Cengage"
@@ -39,33 +30,30 @@ import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 
-Every shaft, beam, bolt and pressure vessel you will design starts from **stress and strain**, the first ideas in strength of materials. A designer uses them to check that a part will not yield, break or stretch too much.
+Every shaft, beam, bolt and pressure vessel you design starts from **stress and strain**, the first ideas in strength of materials. They tell you whether a part will yield, break or stretch too much.
 
-In this guide we will define both quantities, explain Hooke's law and walk through the stress-strain curve from a tensile test. You will then work out the stress and stretch of a real steel tie rod.
+We'll define both, follow a tensile test along its curve, and then use Hooke's law to find the stress and stretch of a steel tie rod.
 
-<Featured src="/images/featured/stress-and-strain.webp" alt="Stress and Strain: Definitions, Types and Hooke's Law: featured diagram" />
+<Featured src="/images/featured/stress-and-strain.webp" alt="Stress and strain curve of ductile steel from elastic region through yield, strain hardening, necking and fracture" />
 
 <Key title="Short answer" term="Stress and strain" kind="noun, mechanics of materials" lead="Four things to remember">
 
 **Stress and strain**: stress is the internal force per unit area that a loaded material carries, and strain is the change in length divided by the original length.
 
-- Stress in pascals (MPa)
+- Stress in pascals, usually MPa
 - Strain has no unit
-- Proportional in the elastic range
-- Hooke's law: σ = E ε
+- Hooke's law in the elastic range: σ = E ε
 
 </Key>
 
 
 <ArticleVideo slug="stress-and-strain" title="How stress and strain work" uploadDate="2026-12-07" />
 
-## What is stress?
+## Stress: internal force per area, in five forms
 
 When an external load acts on a body, the material inside pushes back. The intensity of that internal resistance, force per unit area, is stress. It is written with the Greek letter σ (sigma) for normal stress and τ (tau) for shear stress.
 
 The SI unit is the pascal (1 Pa = 1 N/m²). Engineering values are large, so MPa (N/mm²) and GPa are used.
-
-### Types of stress
 
 <Tabs><div data-tab="Tensile">
 
@@ -85,7 +73,7 @@ The contact pressure between two parts, such as a bolt on the side of its hole. 
 
 </div><div data-tab="Bending and torsion">
 
-Combinations of tension, compression and shear produced by bending moments and twisting moments. They are covered by their own formulas (σ = M y / I and τ = T r / J).
+Tension, compression and shear produced by bending and twisting moments, with their own formulas (σ = M y / I and τ = T r / J).
 
 </div></Tabs>
 
@@ -95,9 +83,9 @@ $$
 \sigma = \frac{F}{A}
 $$
 
-This simple formula assumes the load passes through the centroid of the section and the section is far from holes, shoulders and grooves. Near such features the local stress is higher, which is described by a stress concentration factor.
+It assumes the load passes through the centroid and the section is far from holes, shoulders and grooves. Near such features the local stress is higher, which is described by a stress concentration factor.
 
-## What is strain?
+## Strain, and why a stretched bar gets thinner
 
 Strain measures how much a body deforms relative to its size. A 1 m bar that stretches 1 mm and a 10 m bar that stretches 10 mm have the same strain, 0.001.
 
@@ -107,36 +95,7 @@ Strain measures how much a body deforms relative to its size. A 1 m bar that str
 
 A bar that stretches also gets thinner. The ratio of lateral strain to axial strain is **Poisson's ratio**, ν. It is about 0.3 for steel and about 0.33 for aluminium.
 
-## Hooke's law and the elastic constants
-
-For most metals, stress and strain are proportional up to the proportional limit:
-
-<FormulaCard title="Hooke's law" legend={[['σ', 'normal stress, MPa'], ['E', "Young's modulus, GPa"], ['ε', 'normal strain'], ['τ', 'shear stress, MPa'], ['G', 'shear modulus, GPa'], ['γ', 'shear strain, radians']]}>
-
-$$
-\sigma = E\,\varepsilon \qquad \tau = G\,\gamma
-$$
-
-</FormulaCard>
-
-E is Young's modulus (the modulus of elasticity) and G is the shear modulus. For an isotropic material they are linked by Poisson's ratio:
-
-$$
-G = \frac{E}{2(1+\nu)}
-$$
-
-Combining σ = F / A with Hooke's law gives the elongation of a bar under axial load: ΔL = F L / (A E). This is how bolt stretch, tie rod extension and the stiffness of a structure are calculated.
-
-| Material | Young's modulus E | Poisson's ratio ν |
-| --- | --- | --- |
-| Carbon steel | about 200 to 210 GPa | about 0.29 |
-| Aluminium alloy | about 69 to 72 GPa | about 0.33 |
-| Copper | about 110 to 130 GPa | about 0.34 |
-| Grey cast iron | about 80 to 140 GPa | about 0.26 |
-
-Values are typical; use the material standard or supplier data for design. You can check the steel value yourself with a flat bar, a few weights and a dial gauge on a [beam deflection test rig](/projects/beam-deflection-test-rig/).
-
-## The stress and strain curve
+## Reading the stress and strain curve from a tensile test
 
 The relationship between stress and strain is measured in a tensile test (ISO 6892-1 or ASTM E8). A standard specimen is pulled at a controlled rate while the load and extension are recorded. Plotting engineering stress against engineering strain gives the curve below for a ductile steel.
 
@@ -168,11 +127,40 @@ The relationship between stress and strain is measured in a tensile test (ISO 68
 2. **Yield:** the material starts to deform permanently. Mild steel shows a distinct yield point; many alloys do not, so the **0.2 percent offset yield strength** (Rp0.2) is used instead.
 3. **Strain hardening:** stress must keep rising to produce more strain, because the metal's crystal structure is hardening.
 4. **Ultimate tensile strength (UTS):** the maximum engineering stress (Rm).
-5. **Necking and fracture:** deformation concentrates in one region, the cross section shrinks and the specimen breaks. Engineering stress appears to fall because it is still based on the original area.
+5. **Necking and fracture:** deformation concentrates in one region, the cross section shrinks and the specimen breaks. Engineering stress appears to fall because it is still based on the original area. Designs keep stresses in the elastic range, where the area barely changes, so the gap between engineering and true stress is negligible there.
 
 </Steps>
 
 Brittle materials such as grey cast iron show little or no yield and break close to the end of the elastic region, so they are designed against ultimate strength rather than yield. The margin between working stress and failure stress is set by the [factor of safety](/mechanical-engineering/factor-of-safety/).
+
+## Hooke's law on a 2 m steel tie rod
+
+For most metals, stress and strain are proportional up to the proportional limit:
+
+<FormulaCard title="Hooke's law" legend={[['σ', 'normal stress, MPa'], ['E', "Young's modulus, GPa"], ['ε', 'normal strain'], ['τ', 'shear stress, MPa'], ['G', 'shear modulus, GPa'], ['γ', 'shear strain, radians']]}>
+
+$$
+\sigma = E\,\varepsilon \qquad \tau = G\,\gamma
+$$
+
+</FormulaCard>
+
+E is Young's modulus (the modulus of elasticity) and G is the shear modulus. For an isotropic material they are linked by Poisson's ratio:
+
+$$
+G = \frac{E}{2(1+\nu)}
+$$
+
+Combining σ = F / A with Hooke's law gives the elongation of a bar under axial load: ΔL = F L / (A E). This is how bolt stretch, tie rod extension and the stiffness of a structure are calculated.
+
+| Material | Young's modulus E | Poisson's ratio ν |
+| --- | --- | --- |
+| Carbon steel | about 200 to 210 GPa | about 0.29 |
+| Aluminium alloy | about 69 to 72 GPa | about 0.33 |
+| Copper | about 110 to 130 GPa | about 0.34 |
+| Grey cast iron | about 80 to 140 GPa | about 0.26 |
+
+Values are typical; use the material standard or supplier data for design. With E near 70 GPa, an aluminium part stretches about three times as much as an identical steel part under the same stress. You can check the steel value yourself with a flat bar, a few weights and a dial gauge on a [beam deflection test rig](/projects/beam-deflection-test-rig/).
 
 <Example>
 <dl>
@@ -192,7 +180,7 @@ Brittle materials such as grey cast iron show little or no yield and break close
 
 <Calculator path="physics/youngs-modulus" title="Young's Modulus Calculator" />
 
-## Where stress and strain are used
+## Where stress and strain show up in design
 
 <Cards items={[
   { icon: '', title: 'Machine design', text: 'Shafts, keys, bolts and springs are sized so that working stress stays below allowable stress.' },
@@ -202,7 +190,7 @@ Brittle materials such as grey cast iron show little or no yield and break close
   { icon: '', title: 'Thermal effects', text: 'A restrained part that is heated develops thermal stress, σ = E α ΔT, even with no external load. [Heat transfer](/mechanical-engineering/modes-of-heat-transfer/) calculations give the temperature field that drives it.' },
 ]} />
 
-## Common mistakes
+### Four slips that spoil a stress check
 
 <div class="v2-dont">
 
@@ -213,33 +201,17 @@ Brittle materials such as grey cast iron show little or no yield and break close
 
 </div>
 
-## Key formulas for stress and strain
-
-<div class="v2-ftable">
-
-| Quantity | Formula | Symbols and units |
-| --- | --- | --- |
-| Normal stress | σ = F / A | F in N, A in mm², σ in MPa |
-| Direct shear stress | τ = F / A | A parallel to the load |
-| Normal strain | ε = ΔL / L | dimensionless |
-| Hooke's law | σ = E ε, τ = G γ | E and G in MPa or GPa, γ in radians |
-| Shear modulus | G = E / (2(1 + ν)) | ν = Poisson's ratio |
-| Axial elongation | ΔL = F L / (A E) | ΔL and L in mm |
-| Thermal stress (restrained) | σ = E α ΔT | α in 1/K, ΔT in K |
-
-</div>
-
-## Stress and strain interview and viva questions
+### Viva check
 
 <QA items={[
-  {"q": "What is the difference between stress and strain?", "a": "Stress is internal force per unit area, in pascals, while strain is the change in length divided by the original length and has no unit."},
-  {"q": "What is the 0.2 percent offset yield strength?", "a": "Many alloys do not show a distinct yield point, so the stress at 0.2 percent permanent strain (Rp0.2) is used as the yield strength."},
+  {"q": "What is the difference between stress and strain?", "a": "Stress is internal force per unit area, in pascals; strain is change in length over original length, with no unit."},
+  {"q": "What is the 0.2 percent offset yield strength?", "a": "The stress at 0.2 percent permanent strain (Rp0.2), used as yield strength when there is no distinct yield point."},
   {"q": "Why does engineering stress fall after the ultimate tensile strength?", "a": "During necking the cross section shrinks, but engineering stress is still based on the original area."},
-  {"q": "Why are brittle materials designed against ultimate strength?", "a": "Materials such as grey cast iron show little or no yield and break close to the end of the elastic region."},
-  {"q": "Can a part be stressed with no external load?", "a": "Yes. A restrained part that is heated develops thermal stress, σ = E α ΔT."},
+  {"q": "Why are brittle materials designed against ultimate strength?", "a": "They show little or no yield and break near the end of the elastic region."},
+  {"q": "Can a part be stressed with no external load?", "a": "Yes, a heated restrained part: σ = E α ΔT."},
 ]} />
 
-## Related reading
+Read next:
 
 <div class="v2-related">
 

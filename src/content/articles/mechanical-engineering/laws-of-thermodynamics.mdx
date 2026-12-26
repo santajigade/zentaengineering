@@ -3,7 +3,7 @@ title: "Laws of Thermodynamics Explained for Engineers"
 description: "The zeroth, first, second and third laws of thermodynamics explained for engineers, with energy balances, entropy, heat engine efficiency and a worked example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-26
 discipline: mechanical-engineering
 subcategory: thermodynamics
 focusKeyword: "laws of thermodynamics"
@@ -13,13 +13,6 @@ pillar: true
 math: true
 design: v2
 tags: [thermodynamics, first-law, second-law, entropy, carnot-efficiency]
-faq:
-  - q: "What are the four laws of thermodynamics in simple words?"
-    a: "Zeroth: two bodies each in thermal equilibrium with a third are in equilibrium with each other, which makes thermometers possible. First: energy is conserved. Second: heat flows naturally from hot to cold, and no engine can turn all heat into work. Third: the entropy of a perfect crystal approaches zero as temperature approaches absolute zero."
-  - q: "Why can no heat engine be 100 percent efficient?"
-    a: "The second law requires every heat engine to reject some heat to a colder reservoir. The best possible efficiency, the Carnot efficiency, is 1 minus Tc/Th with temperatures in kelvin, which is always less than 1 unless the cold reservoir is at absolute zero."
-  - q: "What is the sign convention for heat and work?"
-    a: "Most engineering texts take heat added to the system as positive and work done by the system as positive, giving Q minus W equals change in energy. Some physics and chemistry texts take work done on the system as positive. Always check which convention a book or software uses."
 references:
   - text: "Y. A. Cengel and M. A. Boles, Thermodynamics: An Engineering Approach, 9th ed., McGraw-Hill"
   - text: "C. Borgnakke and R. E. Sonntag, Fundamentals of Thermodynamics, 10th ed., Wiley"
@@ -36,11 +29,11 @@ import FormulaCard from '../../../components/v2/FormulaCard.astro';
 import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
 
-Every power plant, engine, compressor, refrigerator and boiler you will meet is analysed with the same four **laws of thermodynamics**. Thermodynamics is the science of energy and its conversion between heat and work.
+Every power plant, engine, compressor, refrigerator and boiler is analysed with the same four **laws of thermodynamics**. Thermodynamics is the science of energy and its conversion between heat and work.
 
-In this article we will go through each law as an engineer uses it, with the key equations. Then you will work out the efficiency limit of a real steam power plant.
+We'll take each law the way an engineer uses it, with its equations, and then work out the efficiency limit of a steam power plant.
 
-<Featured src="/images/featured/laws-of-thermodynamics.webp" alt="Laws of Thermodynamics Explained for Engineers: featured diagram" />
+<Featured src="/images/featured/laws-of-thermodynamics.webp" alt="Heat engine taking heat from a hot reservoir, delivering work and rejecting heat to a cold reservoir" />
 
 <Key title="Short answer" term="Laws of thermodynamics" kind="noun, thermodynamics" lead="Four laws to remember">
 
@@ -56,7 +49,7 @@ The **laws of thermodynamics** govern how energy behaves, as it converts between
 
 <ArticleVideo slug="laws-of-thermodynamics" title="How the laws of thermodynamics work" uploadDate="2026-11-30" />
 
-## Basic terms
+## Drawing the boundary before any law applies
 
 <Cards items={[
   { icon: '', title: 'System', text: 'The part of the world being studied, such as the gas in a cylinder or the water in a boiler.' },
@@ -68,13 +61,15 @@ The **laws of thermodynamics** govern how energy behaves, as it converts between
   { icon: '', title: 'Heat (Q) and work (W)', text: 'Energy in transit across the boundary. They are not properties of the system.' },
 ]} />
 
-## The zeroth law of thermodynamics
+## Zeroth and first laws: temperature, then the energy books
 
-If body A is in thermal equilibrium with body C, and body B is also in equilibrium with C, then A and B are in equilibrium with each other. This sounds obvious, but it is what makes a thermometer meaningful: body C can be a thermometer that compares A and B without them touching.
+### Zeroth law: why a thermometer works
+
+If body A is in thermal equilibrium with body C, and body B is also in equilibrium with C, then A and B are in equilibrium with each other. It sounds obvious, but it is what makes a thermometer meaningful: body C can be a thermometer that compares A and B without them touching.
 
 It establishes temperature as a property that every system has. Industrial [temperature measurement](https://www.instrumentationblog.in/category/process-instrumentation/temperature-measurements/) with RTDs and thermocouples relies on it.
 
-## The first law of thermodynamics
+### First law: energy is conserved
 
 The first law is conservation of energy. For a closed system:
 
@@ -86,7 +81,7 @@ $$
 
 </FormulaCard>
 
-with heat added to the system and work done by the system both taken as positive. Over a complete cycle the system returns to its original state, ΔU = 0, so the net heat added equals the net work done.
+with heat added to the system and work done by the system both taken as positive, as in most engineering texts. Some physics and chemistry texts take work done on the system as positive, so check which convention a book or software uses. Over a complete cycle the system returns to its original state, ΔU = 0, so the net heat added equals the net work done.
 
 For an open system with steady flow, the energy carried by the flowing mass is included through enthalpy h = u + p v. Neglecting kinetic and potential energy changes:
 
@@ -98,9 +93,9 @@ This steady flow energy equation is used for turbines, compressors, pumps, nozzl
 
 For example, the power absorbed by an adiabatic compressor is the mass flow times its enthalpy rise. The same energy balance, written for an incompressible fluid with no heat transfer, leads to the [Bernoulli equation](/mechanical-engineering/bernoulli-equation/).
 
-The first law tells us energy cannot be created or destroyed, so a machine that produces work without an energy input (a perpetual motion machine of the first kind) is impossible.
+Since energy cannot be created or destroyed, a machine that produces work without an energy input (a perpetual motion machine of the first kind) is impossible.
 
-## The second law of thermodynamics
+## Why a 550 °C steam plant cannot beat 62 percent
 
 The first law allows any energy conversion as long as the books balance. The second law says which direction processes actually go. It has two classical statements:
 
@@ -152,7 +147,7 @@ For refrigerators the equivalent idea is the coefficient of performance, which i
 
 ### Entropy
 
-The second law is expressed quantitatively with entropy, S. For a reversible process dS = δQ / T. For any process in an isolated system, entropy never decreases:
+Entropy, S, puts the second law into numbers. For a reversible process dS = δQ / T. For any process in an isolated system, entropy never decreases:
 
 $$
 \Delta S_{\text{isolated}} \ge 0
@@ -178,7 +173,9 @@ Equality holds only for ideal reversible processes. Entropy generation measures 
 
 <Calculator path="physics/carnot-efficiency" title="Carnot Efficiency Calculator" />
 
-## The third law of thermodynamics
+## The third law, and where the laws of thermodynamics earn their keep
+
+### Third law: a zero for entropy
 
 The entropy of a pure, perfect crystalline substance approaches zero as its temperature approaches absolute zero (0 K). The law gives a reference point for absolute entropy values in property tables.
 
@@ -188,14 +185,14 @@ A practical consequence is that absolute zero cannot be reached in a finite numb
 
 </More>
 
-## Where engineers use the laws of thermodynamics
+### In plant equipment
 
 - **Power plants and engines:** Rankine, Brayton, Otto and Diesel cycles are analysed with the first and second laws.
 - **Pumps, fans and compressors:** the steady flow energy equation gives power input; the [centrifugal pump working principle](/mechanical-engineering/centrifugal-pump-working-principle/) shows how that energy is added to the fluid.
 - **Refrigeration and air conditioning:** the Clausius statement explains why a compressor is needed.
 - **Heat exchangers and boilers:** energy balances size the heat duty and flow rates.
 
-## Key formulas for the laws of thermodynamics
+### Every equation above in one table
 
 <div class="v2-ftable">
 
@@ -211,17 +208,17 @@ A practical consequence is that absolute zero cannot be reached in a finite numb
 
 </div>
 
-## Laws of thermodynamics interview and viva questions
+## Viva questions on heat, work and entropy
 
 <QA items={[
-  {"q": "Why is the zeroth law needed?", "a": "It establishes temperature as a property of every system, which is what makes a thermometer meaningful when it compares two bodies that do not touch."},
+  {"q": "Why is the zeroth law needed?", "a": "It makes temperature a property of every system, so a thermometer can compare two bodies that never touch."},
   {"q": "What is the sign convention in Q − W = ΔU?", "a": "Heat added to the system and work done by the system are both taken as positive."},
-  {"q": "What does the Kelvin and Planck statement forbid?", "a": "A cyclic device that receives heat from a single reservoir and converts all of it into work; a heat engine must reject some heat to a colder reservoir."},
+  {"q": "What does the Kelvin and Planck statement forbid?", "a": "A cyclic device that turns all the heat from a single reservoir into work."},
   {"q": "Why must kelvin be used in the Carnot efficiency?", "a": "The Carnot expression is a ratio of absolute temperatures, so Celsius values give a wrong result."},
-  {"q": "What does entropy generation tell an engineer?", "a": "It measures lost work potential, which is why friction, throttling and large temperature differences are reduced."},
+  {"q": "What does entropy generation tell an engineer?", "a": "Lost work potential."},
 ]} />
 
-## Related reading
+Read next:
 
 <div class="v2-related">
 

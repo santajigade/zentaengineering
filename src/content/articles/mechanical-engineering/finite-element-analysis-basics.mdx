@@ -3,7 +3,7 @@ title: "Finite Element Analysis (FEA): Basic Steps Explained"
 description: "Finite element analysis explained: elements, nodes and meshing, the stiffness method, pre-processing, solving, post-processing and how to verify results."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-26
 discipline: mechanical-engineering
 subcategory: cad-cae-fea
 focusKeyword: "finite element analysis"
@@ -13,15 +13,6 @@ pillar: true
 math: true
 design: v2
 tags: [fea, finite-element-method, meshing, cae, simulation]
-faq:
-  - q: "What is the difference between FEA and FEM?"
-    a: "The finite element method (FEM) is the mathematical technique of dividing a domain into elements and solving approximate equations. Finite element analysis (FEA) is the engineering use of that method, usually through software, to predict stress, deflection, temperature or other responses."
-  - q: "How fine should an FEA mesh be?"
-    a: "Fine enough that the result of interest stops changing significantly when the mesh is refined further. This is checked with a mesh convergence study: refine the mesh in the critical region two or three times and compare the peak values."
-  - q: "Why does my FEA show very high stress at a sharp corner or point load?"
-    a: "A perfectly sharp re-entrant corner or a load applied at a single node is a mathematical singularity, where theoretical stress is infinite. The reported value keeps rising as the mesh is refined. Model a real fillet radius and spread loads over a realistic area, or judge the result away from the singular point."
-  - q: "Can FEA replace physical testing?"
-    a: "It reduces the number of prototypes and tests but does not remove them. Simulations rest on assumptions about loads, materials and boundary conditions, so critical designs are still validated by test, and test data is used to calibrate models."
 references:
   - text: "R. D. Cook, D. S. Malkus, M. E. Plesha and R. J. Witt, Concepts and Applications of Finite Element Analysis, 4th ed., Wiley"
   - text: "D. L. Logan, A First Course in the Finite Element Method, 6th ed., Cengage"
@@ -40,25 +31,25 @@ import ArticleVideo from '../../../components/ArticleVideo.astro';
 
 Look at most real parts and you will see shapes too complex for textbook formulas. **Finite element analysis** turns such a problem into a large but straightforward set of algebraic equations that a computer can solve. It is used for stress and deflection, heat transfer, vibration, fluid flow and electromagnetics.
 
-In this article we will go through the basic idea and the steps every engineer should follow. You will also check an FEA result with a hand calculation, so that results can be trusted rather than just admired.
+We'll go through the basic idea and the steps every engineer should follow. Then you'll check an FEA result against a hand calculation, so you can trust a result rather than just admire it.
 
-<Featured src="/images/featured/finite-element-analysis-basics.webp" alt="Finite Element Analysis (FEA): Basic Steps Explained: featured diagram" />
+<Featured src="/images/featured/finite-element-analysis-basics.webp" alt="Cantilever beam divided into finite elements and nodes with a point load at the free end" />
 
 <Key title="Short answer" term="Finite element analysis" kind="noun, mechanical engineering" lead="Four things to remember">
 
 **Finite element analysis** (FEA) predicts how a part behaves under load by dividing it into small, simple elements connected at nodes.
 
-- Element equations form one system
-- Solve for nodal displacements
-- Strains and stresses follow
-- Pre-processing, solution, post-processing
+- Element equations assemble into one system, K u = F
+- The solver finds the nodal displacements
+- Strains and stresses follow from them
+- Work runs as pre-processing, solution, post-processing
 
 </Key>
 
 
 <ArticleVideo slug="finite-element-analysis-basics" title="How finite element analysis works" uploadDate="2026-12-10" />
 
-## The basic idea of finite element analysis
+## Why a mesh of springs can stand in for a real part
 
 A continuous body has infinitely many points, so its exact deformation is hard to find. FEA approximates it with a finite number of nodes. Within each element, displacement is assumed to vary in a simple way (linearly or quadratically) between the nodes, through **shape functions**. The problem then reduces to finding the displacements at the nodes.
 
@@ -91,17 +82,17 @@ $$
 
 </FormulaCard>
 
-K is the global stiffness matrix, u the vector of unknown nodal displacements and F the vector of applied nodal forces. It is the same idea as a spring, F = k x, scaled up to thousands or millions of equations.
+This is the same idea as a spring, F = k x, scaled up to thousands or millions of equations.
 
 After the boundary conditions are applied, the solver finds u. Strains come from the derivatives of the displacements, and stresses from the material law, which for linear elastic materials is Hooke's law; see [stress and strain](/mechanical-engineering/stress-and-strain/).
 
-## Steps of a finite element analysis
+## Setting up a finite element analysis before you press Solve
 
-### 1. Define the problem
+### Define the problem
 
-Decide what question the analysis must answer: peak stress, deflection, natural frequency, temperature or fatigue life. Identify the loads, the operating conditions and the acceptance criteria, such as an allowable stress based on the [factor of safety](/mechanical-engineering/factor-of-safety/). Estimate the expected answer with a hand calculation before starting.
+Decide what question the analysis must answer: peak stress, deflection, natural frequency, temperature or fatigue life. Identify the loads, the operating conditions and the acceptance criteria, such as an allowable stress based on the [factor of safety](/mechanical-engineering/factor-of-safety/).
 
-### 2. Pre-processing
+### Pre-processing
 
 <Cards items={[
   { icon: '', title: 'Geometry', text: 'Import from CAD and simplify. Remove small features that do not affect the result (logos, small holes far from critical areas), but keep fillets and holes in high stress regions. Use symmetry to reduce model size.' },
@@ -112,9 +103,11 @@ Decide what question the analysis must answer: peak stress, deflection, natural 
   { icon: '', title: 'Loads', text: 'Forces, pressures, temperatures, accelerations, bolt preloads. Spread point loads over realistic areas.' },
 ]} />
 
-### 3. Solution
+## What the solver does, and what you read afterwards
 
-The software assembles and solves the equations. How it solves them depends on the type of analysis.
+### Solution
+
+The software assembles and solves the equations, in a way that depends on the type of analysis.
 
 <Tabs><div data-tab="Linear static">
 
@@ -134,20 +127,26 @@ Thermal analyses solve for temperature using the [modes of heat transfer](/mecha
 
 </div></Tabs>
 
-### 4. Post-processing
+### Post-processing
 
-Review deformed shape, displacement, stress and reaction forces. For ductile metals the von Mises (equivalent) stress is compared with yield strength. Do not stop at a colourful contour plot.
+Review the deformed shape, displacement, stress and reaction forces. For ductile metals the von Mises (equivalent) stress is compared with yield strength. Do not stop at a colourful contour plot.
 
-### 5. Verify and validate
+## Checking a 1 m steel cantilever by hand
+
+An FEA result earns trust through four checks, in this order.
 
 <Steps>
 
 1. **Sanity checks:** does the deformed shape look physically right? Do reaction forces balance the applied loads?
-2. **Mesh convergence:** refine the mesh and confirm the result of interest changes by only a few percent.
+2. **Mesh convergence:** refine the mesh in the critical region two or three times and confirm the result of interest changes by only a few percent.
 3. **Hand calculation:** compare with a simple formula for a simplified version of the problem.
 4. **Test data:** strain gauge or deflection measurements on a prototype validate the model.
 
 </Steps>
+
+FEA cuts the number of prototypes and tests, but it does not remove them. A simulation rests on assumptions about loads, materials and boundary conditions, so critical designs are still validated by test, and test data is used to calibrate models.
+
+Here is check 3 on a simple part.
 
 <Example>
 <dl>
@@ -165,47 +164,45 @@ Review deformed shape, displacement, stress and reaction forces. For ductile met
 </dl>
 </Example>
 
-## Key formulas for finite element analysis
+The formulas used in this check:
 
 <div class="v2-ftable">
 
 | Quantity | Formula | Symbols and units |
 | --- | --- | --- |
-| Global stiffness system | K u = F (matrix form) | K = global stiffness matrix, u = nodal displacements, F = nodal forces |
-| Single spring | F = k x | F in N, k in N/mm, x in mm |
 | Second moment of area (rectangle) | I = b h³ / 12 | b = width, h = depth, I in mm⁴ |
 | Cantilever tip deflection | δ = F L³ / (3 E I) | F in N, L in mm, E in MPa, δ in mm |
 | Bending stress | σ = M (h/2) / I | M = F L in N·mm, σ in MPa |
 
 </div>
 
-## Common mistakes in FEA
+## Five ways an FEA model misleads you
 
 <div class="v2-dont">
 
 - **Wrong boundary conditions:** fully fixing a face that really flexes, or under-constraining so the model can move freely.
 - **Trusting singularities:** sharp corners and point loads give stresses that grow without limit as the mesh is refined.
-- **Wrong units:** mixing mm with m or MPa with Pa. Check the unit system before solving.
+- **Wrong units:** mixing mm with m or MPa with Pa.
 - **Ignoring nonlinearity:** contact, large deflection and yielding need nonlinear analysis.
 - **No convergence study:** a coarse mesh usually under-predicts peak stress.
 
 </div>
 
-## Applications
+### Where you will meet FEA
 
 FEA is used across engineering: machine frames and shafts, pressure vessels, pump casings like that of a [centrifugal pump](/mechanical-engineering/centrifugal-pump-working-principle/), heat exchangers, vehicle crash structures, PCB thermal design and civil structures. It pairs with computational fluid dynamics, which applies similar numerical ideas to fluid flow governed by the same conservation laws behind the [Bernoulli equation](/mechanical-engineering/bernoulli-equation/).
 
-## Finite element analysis interview and viva questions
+## What examiners ask about meshes and singularities
 
 <QA items={[
   {"q": "What is the difference between FEM and FEA?", "a": "FEM is the mathematical technique of dividing a domain into elements and solving approximate equations. FEA is the engineering use of that method, usually through software, to predict stress, deflection or temperature."},
   {"q": "What are shape functions?", "a": "They describe how displacement varies inside an element between its nodes, usually linearly or quadratically, so the problem reduces to finding nodal displacements."},
-  {"q": "What is a mesh convergence study?", "a": "The mesh is refined in the critical region and the result of interest is compared each time; it is converged when the value changes by only a few percent."},
+  {"q": "What is a mesh convergence study?", "a": "Refining the mesh in the critical region and comparing the result each time until it changes by only a few percent."},
   {"q": "Why does stress keep rising at a sharp corner as the mesh is refined?", "a": "A sharp re-entrant corner or a point load is a singularity where theoretical stress is infinite, so a real fillet or a spread load must be modelled."},
-  {"q": "Why is a hand calculation done before trusting FEA results?", "a": "It gives an expected answer for a simplified version of the problem, so errors in units, loads or boundary conditions show up as a large mismatch."},
+  {"q": "Why is a hand calculation done before trusting FEA results?", "a": "Errors in units, loads or boundary conditions then show up as a large mismatch."},
 ]} />
 
-## Related reading
+Related pages on this site:
 
 <div class="v2-related">
 
