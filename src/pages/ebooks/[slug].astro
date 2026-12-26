@@ -1,6 +1,5 @@
 ---
 // One landing page per e-book. All open from EBOOKS_LAUNCH (see data/ebooks.ts).
-import { existsSync } from 'node:fs';
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import EbookCover from '../../components/EbookCover.astro';
@@ -12,7 +11,6 @@ export function getStaticPaths() { return RELEASE.filter(pageLive).map((slug) =>
 const { slug } = Astro.params;
 const b = EBOOKS.find((x) => x.slug === slug)!, p = BOOK_PAGES[slug!], f = facts(slug!), g = EBOOK_GROUPS.find((x) => x.id === b.group)!;
 const usd = `$${b.price.toFixed(2)}`, name = ebookTitle(b);
-const sampleUrl = `/ebooks/samples/${slug}-sample.pdf`, sample = existsSync(`public${sampleUrl}`);
 const others = [...EBOOKS.filter((x) => x.group === b.group && x.slug !== slug), ...EBOOKS.filter((x) => x.group !== b.group)].slice(0, 3);
 const faq: [string, string][] = [...p.faq, ['What do I get?', `One A4 PDF of ${f.pages} pages. Read it on a phone, tablet or computer, or print it for your own use.`], ['How do I pay and get the book?', 'Buy opens our shop on Topmate. Pay by card, or by UPI in India, and you get the PDF there. The shop is priced in rupees, so the dollar amount can move a little with the exchange rate, and Topmate adds a small platform fee.']];
 const stats = [[f.pages, 'pages'], [f.chapters, 'chapters'], f.questions ? [f.questions, 'questions with answers'] : [f.examples, 'worked examples'], [f.figures, 'drawings and graphs']];
@@ -27,7 +25,6 @@ const jsonld = [{ '@context': 'https://schema.org', '@type': 'Book', name, url: 
       <p class="lead">{p.lead}</p>
       <p class="bk-cta">
         {b.buyUrl ? <a class="bk-btn" href={b.buyUrl} target="_blank" rel="noopener">Buy the PDF, {usd}</a> : <a class="bk-btn" href="#notify">Email me when it is on sale</a>}
-        {sample && <a class="bk-alt" href={sampleUrl} target="_blank">Read a chapter free (PDF)</a>}
       </p>
       <p class="bk-by"><b>{name}</b> by <a href="/author/santaji-gadepatil/">{EBOOK_AUTHOR}</a>. {!b.buyUrl && `Price ${usd}, paid once.`}</p>
     </div>
@@ -48,7 +45,6 @@ const jsonld = [{ '@context': 'https://schema.org', '@type': 'Book', name, url: 
     {s === 'who' && <section class="wrap section bk-who"><div><h2 class="h2">Good for you if you are one of these</h2><ul>{p.who.map((t) => <li>{t}</li>)}</ul></div><div class="bk-not"><h2 class="h2">Skip it if</h2><p>{p.not}</p><p>Not sure? Read the free article on <a href={b.read[1]}>{b.read[0]}</a> first.</p></div></section>}
   </>))}
 
-  {sample && <div class="wrap section"><div class="bk-smp"><div><h2>Read "{p.sample}" free</h2><p>The cover, the contents and one complete chapter with its exercises. No email needed.</p></div><a class="bk-btn" href={sampleUrl} target="_blank">Open the sample PDF</a></div></div>}
 
   <section class="wrap section faq"><h2 class="h2">Questions</h2>{faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
     <p class="bk-note">The calculations were checked by a program. The book is for learning: for real work use the current codes, the maker's data and a qualified engineer.</p></section>
@@ -83,7 +79,6 @@ const jsonld = [{ '@context': 'https://schema.org', '@type': 'Book', name, url: 
   .bk-fl { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 0 28px; } .bk-fl li { padding: 11px 0; border-bottom: 1px solid var(--ze-line); font-weight: 600; color: var(--ze-navy); }
   .bk-toc { columns: 2; column-gap: 28px; margin-top: 12px; } .bk-toc details { break-inside: avoid; border-top: 1px solid var(--ze-line); padding: 4px 0; } .bk-toc summary { min-height: 44px; display: flex; align-items: center; gap: 12px; cursor: pointer; font-weight: 700; color: var(--ze-navy); } .bk-toc summary span { flex: none; width: 66px; font-size: 13px; font-weight: 600; color: var(--ze-teal-dark, #0b7a72); } .bk-toc p { margin: 0 0 6px; color: var(--ze-ink-2); font-size: 15px; } .bk-toc ul { margin: 0 0 14px; padding-left: 18px; font-size: 15px; line-height: 1.7; }
   .bk-who { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 32px 56px; } .bk-who ul { padding-left: 18px; line-height: 1.8; } .bk-not p { line-height: 1.7; }
-  .bk-smp { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between; border: 2px solid #f5b800; border-radius: 10px; padding: 24px 28px; } .bk-smp h2 { margin: 0 0 4px; font-size: 22px; } .bk-smp p { margin: 0; color: var(--ze-ink-2); }
   .bk-note { color: var(--ze-ink-2); font-size: 14.5px; }
   .bk-oth { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; margin: 12px 0; } .bk-oth a { display: grid; grid-template-columns: 76px 1fr; gap: 14px; padding: 12px; color: var(--ze-ink-2); font-size: 14.5px; line-height: 1.5; text-decoration: none; } .bk-oth b { color: var(--ze-navy); font-size: 16px; } .bk-oth a:hover { border-color: var(--ze-teal); }
   @media (max-width: 860px) { .bk-hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 28px; } .bk-cv { width: 200px; } .bk-split { grid-template-columns: minmax(0, 1fr); } .bk-look { grid-template-columns: repeat(2, 1fr); } .bk-toc { columns: 1; } .bk-stats { grid-template-columns: repeat(2, 1fr); } .bk-stats div { padding: 14px 8px 12px 0; } }

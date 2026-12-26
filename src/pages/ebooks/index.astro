@@ -1,12 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import { existsSync } from 'node:fs';
 import EbookCover from '../../components/EbookCover.astro';
 import EbookNotify from '../../components/EbookNotify.astro';
 import { SITE } from '../../data/site';
 import { EBOOKS, EBOOK_GROUPS, EBOOK_AUTHOR, EBOOKS_LAUNCH, EBOOK_PAGES_TOTAL, ebookTitle, facts, inr, pageLive } from '../../data/ebooks';
-const sample = (s: string) => (existsSync(`public/ebooks/samples/${s}-sample.pdf`) ? `/ebooks/samples/${s}-sample.pdf` : '');
 const first = EBOOKS.filter((b) => b.first);
 const usd = (n: number) => `$${n.toFixed(2)}`;
 const low = Math.min(...EBOOKS.map((b) => b.price));
@@ -40,7 +38,7 @@ const jsonld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', n
             <p class="eb-sub">{b.sub}</p>
             <ul>{b.topics.map((t) => <li>{t}</li>)}</ul>
             <p class="eb-meta">{facts(b.slug).pages} pages, {facts(b.slug).chapters} chapters, {facts(b.slug).examples} worked examples</p>
-            <p class="eb-read">{pageLive(b.slug) && <><a href={`/ebooks/${b.slug}/`}>Look inside</a> · </>}{sample(b.slug) ? <a href={sample(b.slug)} target="_blank">Free chapter (PDF)</a> : <>Read first: <a href={b.read[1]}>{b.read[0]}</a></>}</p>
+            <p class="eb-read">{pageLive(b.slug) && <><a href={`/ebooks/${b.slug}/`}>Look inside</a> · </>}Read first: <a href={b.read[1]}>{b.read[0]}</a></p>
             <div class="eb-buy"><b>{usd(b.price)}</b>
               {b.buyUrl ? <a class="btn btn-primary" href={b.buyUrl} target="_blank" rel="noopener">Buy the PDF</a>
                 : <a class="btn btn-ghost" href="#notify" data-book={b.slug}>Notify me</a>}

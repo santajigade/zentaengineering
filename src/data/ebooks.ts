@@ -2,7 +2,7 @@
 // A book is on sale once buyUrl is set (checkout link). Without it the button collects an email address.
 // EBOOKS_LAUNCH: the day the section opens, 'YYYY-MM-DD' at 06:00 IST. Empty = everything stays noindex, out of the menu and the sitemap.
 // All book pages are open since launch day (owner, 26 Dec 2026).
-// Never commit the full PDFs. Free samples go to public/ebooks/samples/<slug>-sample.pdf; the link shows only when the file is there.
+// Never commit the full PDFs. No free chapters on the site (owner, 26 Dec 2026).
 import toc from './ebook-toc.json';
 export const EBOOKS_LAUNCH = '2026-12-26';
 export interface Ebook {

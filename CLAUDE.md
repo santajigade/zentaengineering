@@ -14,4 +14,4 @@ Daily work: DAILY_RUN.md. Videos: scripts/video/README.md and VIDEO_RUN.md. Writ
 
 ## E-books shop
 - /ebooks/ is live since 26 Dec 2026 with 15 paid books, sold on Topmate (topmate.io/santaji_gadepatil). Links and launch date: `src/data/ebooks.ts`. All 15 book pages are open since 26 Dec 2026.
-- Never commit the full PDFs, manuscripts or the signature image. Only the free samples in `public/ebooks/samples/` are public.
+- Never commit the full PDFs, manuscripts or the signature image. No free chapters on the site (owner, 26 Dec 2026).
