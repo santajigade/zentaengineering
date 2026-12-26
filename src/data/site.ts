@@ -1,3 +1,4 @@
+import { EBOOKS_LIVE } from './ebooks';
 // Site-wide settings. Only true information here.
 // PREVIEW=1 builds the private review copy (preview.zentaengineering.com): drafts shown, never indexed.
 export const IS_PREVIEW = process.env.PREVIEW === '1';
@@ -156,7 +157,7 @@ export const MAIN_NAV: NavItem[] = [
   { label: 'Projects and Tools', href: '/projects/', children: [
     { label: 'Engineering Projects', href: '/projects/', sub: 'Build guides with components list' },
     { label: 'Free Engineering Tools', href: '/free-tools/', sub: 'Excel calculators' },
-    { label: 'E-Books', href: '/ebooks/', sub: 'Practical PDF guides', soon: true }, // remove soon when the first book is on sale
+    { label: 'E-Books', href: '/ebooks/', sub: 'Practical PDF guides', soon: !EBOOKS_LIVE },
     { label: 'Toolkits and Ebooks', href: '/toolkits/', sub: 'Engineering toolkits and ebooks' },
     { label: 'Resources', href: '/resources/', sub: 'Notes and reference guides' },
   ] },

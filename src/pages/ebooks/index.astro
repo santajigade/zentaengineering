@@ -1,21 +1,24 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { existsSync } from 'node:fs';
 import EbookCover from '../../components/EbookCover.astro';
+import EbookNotify from '../../components/EbookNotify.astro';
 import { SITE } from '../../data/site';
-import { EBOOKS, EBOOK_GROUPS, EBOOK_AUTHOR, EBOOKS_ON_SALE, ebookTitle } from '../../data/ebooks';
+import { EBOOKS, EBOOK_GROUPS, EBOOK_AUTHOR, EBOOKS_LAUNCH, EBOOK_PAGES_TOTAL, ebookTitle, facts, pageLive } from '../../data/ebooks';
+const sample = (s: string) => (existsSync(`public/ebooks/samples/${s}-sample.pdf`) ? `/ebooks/samples/${s}-sample.pdf` : '');
 const first = EBOOKS.filter((b) => b.first);
 const usd = (n: number) => `$${n.toFixed(2)}`;
 const low = Math.min(...EBOOKS.map((b) => b.price));
-const jsonld = EBOOKS_ON_SALE ? [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Engineering e-books', url: `${SITE.url}/ebooks/`,
-  hasPart: EBOOKS.filter((b) => b.buyUrl).map((b) => ({ '@type': 'Book', name: ebookTitle(b), author: { '@type': 'Person', name: EBOOK_AUTHOR }, bookFormat: 'https://schema.org/EBook', offers: { '@type': 'Offer', price: b.price.toFixed(2), priceCurrency: 'USD', url: b.buyUrl, availability: 'https://schema.org/InStock' } })) }] : [];
+const jsonld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Engineering e-books', url: `${SITE.url}/ebooks/`,
+  hasPart: EBOOKS.map((b) => ({ '@type': 'Book', name: ebookTitle(b), numberOfPages: facts(b.slug).pages, author: { '@type': 'Person', name: EBOOK_AUTHOR }, bookFormat: 'https://schema.org/EBook', ...(b.buyUrl && { offers: { '@type': 'Offer', price: b.price.toFixed(2), priceCurrency: 'USD', url: b.buyUrl, availability: 'https://schema.org/InStock' } }) })) }];
 ---
-<Base title={`Engineering E-Books: Practical PDF Guides | ${SITE.name}`} description="Practical engineering e-books by Santaji Gadepatil: PLC programming, pumps and piping, motors, HVAC, GD&T and more. 400 to 500 page PDFs with solved examples." noindex={!EBOOKS_ON_SALE} jsonld={jsonld}>
+<Base title={`Engineering E-Books: Practical PDF Guides | ${SITE.name}`} description="Practical engineering e-books by Santaji Gadepatil: PLC programming, pumps and piping, motors, HVAC, GD&T and more. 400 page PDFs with solved examples." noindex={!EBOOKS_LAUNCH} jsonld={jsonld}>
   <section class="eb-hero"><div class="wrap">
     <div>
       <Breadcrumbs items={[['E-Books']]} />
       <h1>Engineering books that work the problem through to the answer</h1>
-      <p class="lead">Each PDF runs 400 to 500 pages, with photos, graphs, drawings, solved examples and exercises with answers. Written by {EBOOK_AUTHOR}.</p>
+      <p class="lead">{EBOOKS.length} PDF books, {EBOOK_PAGES_TOTAL.toLocaleString('en-US')} pages. Each has at least 400 pages of plain explanation, drawings, graphs, solved examples and exercises with answers. Written by {EBOOK_AUTHOR}.</p>
       <p class="eb-cta"><a class="eb-btn" href="#books">See all the books</a><span>From {usd(low)} each. Pay once, keep the PDF.</span></p>
     </div>
     <div class="eb-fan">{first.map((b) => <a href={`#${b.slug}`} aria-label={ebookTitle(b)}><EbookCover book={b} /></a>)}</div>
@@ -33,11 +36,11 @@ const jsonld = EBOOKS_ON_SALE ? [{ '@context': 'https://schema.org', '@type': 'C
         <article class="card eb-item" id={b.slug} data-g={b.group}>
           <div class="eb-cv"><EbookCover book={b} /></div>
           <div class="eb-bd">
-            <h3>{ebookTitle(b)}</h3>
+            <h3>{pageLive(b.slug) ? <a href={`/ebooks/${b.slug}/`}>{ebookTitle(b)}</a> : ebookTitle(b)}</h3>
             <p class="eb-sub">{b.sub}</p>
             <ul>{b.topics.map((t) => <li>{t}</li>)}</ul>
-            <p class="eb-meta">{b.pages ? `${b.pages} page PDF` : '400 to 500 page PDF'}{b.excel && <><br />Includes: {b.excel}</>}</p>
-            <p class="eb-read">Read free first: <a href={b.read[1]}>{b.read[0]}</a></p>
+            <p class="eb-meta">{facts(b.slug).pages} pages, {facts(b.slug).chapters} chapters, {facts(b.slug).examples} worked examples</p>
+            <p class="eb-read">{pageLive(b.slug) && <><a href={`/ebooks/${b.slug}/`}>Look inside</a> · </>}{sample(b.slug) ? <a href={sample(b.slug)} target="_blank">Free chapter (PDF)</a> : <>Read first: <a href={b.read[1]}>{b.read[0]}</a></>}</p>
             <div class="eb-buy"><b>{usd(b.price)}</b>
               {b.buyUrl ? <a class="btn btn-primary" href={b.buyUrl} target="_blank" rel="noopener">Buy the PDF</a>
                 : <a class="btn btn-ghost" href="#notify" data-book={b.slug}>Notify me</a>}
@@ -53,7 +56,7 @@ const jsonld = EBOOKS_ON_SALE ? [{ '@context': 'https://schema.org', '@type': 'C
       <p>The same layout runs through the whole series, so you always know where to look.</p></div>
     <dl>
       <div><dt>Solved examples</dt><dd>Problem, solution and answer, ending in a real choice: a pipe size, a relay setting, a bar diameter.</dd></div>
-      <div><dt>Photos, graphs and drawings</dt><dd>Equipment as you meet it on site, with labelled diagrams and plotted curves beside the text.</dd></div>
+      <div><dt>Drawings and graphs</dt><dd>Labelled diagrams and calculated curves beside the text, not on a page at the back.</dd></div>
       <div><dt>Common mistakes</dt><dd>What goes wrong, what it looks like, and the fix.</dd></div>
       <div><dt>Exercises with answers</dt><dd>Practice at the end of each chapter, with the answers at the back.</dd></div>
       <div><dt>Links to live simulators</dt><dd>QR codes open the matching free simulator on this site where there is one.</dd></div>
@@ -71,22 +74,13 @@ const jsonld = EBOOKS_ON_SALE ? [{ '@context': 'https://schema.org', '@type': 'C
     <section class="faq">
       <h2 class="h2">Before you buy</h2>
       <details><summary>What format are the books?</summary><p>A4 PDF. You can read them on a phone, tablet or computer, or print them for your own use.</p></details>
-      <details><summary>Do I need Excel?</summary><p>Only for the books that come with a workbook. The book itself works without it.</p></details>
+      <details><summary>Can I use a book for a real design?</summary><p>Use it to learn the method and to check yourself. The calculations were checked by a program, but codes and product data change, so take the final values from the current standard and the maker, and let a qualified engineer approve safety and structural work.</p></details>
       <details><summary>Can I share a book with my team or class?</summary><p>Each purchase is for one person. For team, classroom or training centre licences, write to <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p></details>
       <details><summary>Are the articles on the site still free?</summary><p>Yes. Articles, simulators and tools stay free. The books go further, with a full course order, more solved problems and exercises.</p></details>
     </section>
   </div>
 
-  {EBOOKS.some((b) => !b.buyUrl) && <div class="wrap section"><section class="eb-notify" id="notify">
-    <div><h2>Hear when a book is released</h2><p>Pick a book and leave your email. We will write when it is ready.</p></div>
-    <form id="eb-form" novalidate>
-      <label>Book<select name="book"><option value="all">All books</option>{EBOOKS.filter((b) => !b.buyUrl).map((b) => <option value={b.slug}>{ebookTitle(b)}</option>)}</select></label>
-      <label>Email<input type="email" name="email" autocomplete="email" required /></label>
-      <input type="text" name="website" tabindex="-1" autocomplete="off" class="eb-hp" aria-hidden="true" />
-      <button type="submit" class="eb-btn">Notify me</button>
-      <p role="status" class="eb-msg"></p>
-    </form>
-  </section></div>}
+  {EBOOKS.some((b) => !b.buyUrl) && <div class="wrap section"><EbookNotify /></div>}
 </Base>
 
 <style>
@@ -109,7 +103,7 @@ const jsonld = EBOOKS_ON_SALE ? [{ '@context': 'https://schema.org', '@type': 'C
   .eb-item[hidden] { display: none; } .eb-item:target { border-color: var(--ze-teal); }
   .eb-cv { border-radius: 4px; overflow: hidden; }
   .eb-bd { display: flex; flex-direction: column; height: 100%; }
-  .eb-bd h3 { margin: 0 0 4px; font-size: 19px; } .eb-sub { margin: 0; color: var(--ze-ink-2); font-size: 15px; line-height: 1.45; }
+  .eb-bd h3 { margin: 0 0 4px; font-size: 19px; } .eb-bd h3 a { color: inherit; text-decoration: none; } .eb-bd h3 a:hover { text-decoration: underline; } .eb-sub { margin: 0; color: var(--ze-ink-2); font-size: 15px; line-height: 1.45; }
   .eb-bd ul { margin: 10px 0; padding-left: 18px; font-size: 14.5px; line-height: 1.55; } .eb-bd li::marker { color: var(--ze-teal); }
   .eb-meta, .eb-read { margin: 0 0 4px; font-size: 13.5px; color: var(--ze-ink-2); }
   .eb-buy { margin-top: auto; padding-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; } .eb-buy b { font-size: 22px; color: var(--ze-navy); }
@@ -118,11 +112,6 @@ const jsonld = EBOOKS_ON_SALE ? [{ '@context': 'https://schema.org', '@type': 'C
   .eb-inside dl div { border-top: 2px solid var(--ze-navy); padding: 12px 0 22px; } dt { font-weight: 700; color: var(--ze-navy); } dd { margin: 4px 0 0; font-size: 15.5px; }
   .eb-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 48px; align-items: start; }
   .eb-author { display: flex; gap: 20px; } .eb-author img { border-radius: 50%; width: 96px; height: 96px; object-fit: cover; flex: none; } .eb-author p { margin: 8px 0; }
-  .eb-notify { background: var(--ze-navy); color: #fff; border-radius: 12px; padding: 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 28px; scroll-margin-top: 16px; }
-  .eb-notify h2 { color: #fff; margin: 0 0 8px; } .eb-notify p { margin: 0; color: #d5dfea; }
-  .eb-notify form { display: grid; gap: 12px; } .eb-notify label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
-  .eb-notify select, .eb-notify input { width: 100%; min-width: 0; min-height: 48px; padding: 0 12px; border: 1px solid #9fb3c8; border-radius: 8px; background: #fff; color: var(--ze-ink); font: 400 16px var(--ze-font); }
-  .eb-notify .eb-hp { position: absolute; left: -9999px; width: 1px; }
   @media (max-width: 860px) { .eb-hero .wrap, .eb-inside { grid-template-columns: minmax(0, 1fr); gap: 16px; } .eb-cta { margin-bottom: 8px; } }
   @media (max-width: 520px) { .eb-item { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; padding: 14px; } .eb-fan { gap: 8px; } }
   @media (prefers-reduced-motion: reduce) { .eb-fan a { transition: none; } }
@@ -134,20 +123,4 @@ const jsonld = EBOOKS_ON_SALE ? [{ '@context': 'https://schema.org', '@type': 'C
   const show = (g: string) => { btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.g === g))); items.forEach((i) => (i.hidden = g !== 'all' && i.dataset.g !== g)); };
   btns.forEach((b) => b.addEventListener('click', () => show(b.dataset.g!)));
   document.querySelectorAll('.eb-fan a').forEach((a) => a.addEventListener('click', () => show('all')));
-  const form = document.getElementById('eb-form') as HTMLFormElement | null;
-  if (form) {
-    const sel = form.elements.namedItem('book') as HTMLSelectElement;
-    document.querySelectorAll<HTMLElement>('[data-book]').forEach((a) => a.addEventListener('click', () => (sel.value = a.dataset.book!)));
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const msg = form.querySelector('.eb-msg')!, btn = form.querySelector('button')!;
-      const email = (form.elements.namedItem('email') as HTMLInputElement).value.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Please enter a valid email address.'; return; }
-      const body = new FormData(form); body.delete('book'); body.set('page', `/ebooks/${sel.value}`); body.set('form', 'ebook');
-      btn.disabled = true; msg.textContent = 'Saving...';
-      try { const r = await fetch('/api/subscribe.php', { method: 'POST', body }); if (!(await r.json()).ok) throw 0; msg.textContent = 'Thanks. We will email you when it is released.'; form.reset(); }
-      catch { msg.textContent = 'That did not save. Please try again.'; }
-      btn.disabled = false;
-    });
-  }
 </script>

@@ -1,0 +1,90 @@
+---
+// One landing page per e-book. Opens two per day from EBOOKS_LAUNCH (see data/ebooks.ts).
+import { existsSync } from 'node:fs';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import EbookCover from '../../components/EbookCover.astro';
+import EbookNotify from '../../components/EbookNotify.astro';
+import { SITE } from '../../data/site';
+import { EBOOKS, EBOOKS_LAUNCH, EBOOK_AUTHOR, EBOOK_GROUPS, RELEASE, ebookTitle, facts, pageLive } from '../../data/ebooks';
+import { BOOK_PAGES } from '../../data/ebook-pages';
+export function getStaticPaths() { return RELEASE.filter(pageLive).map((slug) => ({ params: { slug } })); }
+const { slug } = Astro.params;
+const b = EBOOKS.find((x) => x.slug === slug)!, p = BOOK_PAGES[slug!], f = facts(slug!), g = EBOOK_GROUPS.find((x) => x.id === b.group)!;
+const usd = `$${b.price.toFixed(2)}`, name = ebookTitle(b);
+const sampleUrl = `/ebooks/samples/${slug}-sample.pdf`, sample = existsSync(`public${sampleUrl}`);
+const others = [...EBOOKS.filter((x) => x.group === b.group && x.slug !== slug), ...EBOOKS.filter((x) => x.group !== b.group)].slice(0, 3);
+const faq: [string, string][] = [...p.faq, ['What do I get?', `One A4 PDF of ${f.pages} pages. Read it on a phone, tablet or computer, or print it for your own use.`]];
+const stats = [[f.pages, 'pages'], [f.chapters, 'chapters'], f.questions ? [f.questions, 'questions with answers'] : [f.examples, 'worked examples'], [f.figures, 'drawings and graphs']];
+const jsonld = [{ '@context': 'https://schema.org', '@type': 'Book', name, url: `${SITE.url}/ebooks/${slug}/`, description: p.desc, author: { '@type': 'Person', name: EBOOK_AUTHOR, url: `${SITE.url}/author/santaji-gadepatil/` }, publisher: { '@id': `${SITE.url}/#org` }, inLanguage: 'en', numberOfPages: f.pages, bookFormat: 'https://schema.org/EBook',
+  ...(b.buyUrl && { offers: { '@type': 'Offer', price: b.price.toFixed(2), priceCurrency: 'USD', url: b.buyUrl, availability: 'https://schema.org/InStock' } }) }];
+---
+<Base title={`${p.title} | ${SITE.name}`} description={p.desc} noindex={!EBOOKS_LAUNCH} jsonld={jsonld}>
+  <section class="bk-hero" style={`--bg:${g.bg};--hi:${g.hi}`}><div class="wrap">
+    <div class="bk-tx">
+      <Breadcrumbs items={[['E-Books', '/ebooks/'], [b.lines.join(' ')]]} />
+      <h1>{p.h1}</h1>
+      <p class="lead">{p.lead}</p>
+      <p class="bk-cta">
+        {b.buyUrl ? <a class="bk-btn" href={b.buyUrl} target="_blank" rel="noopener">Buy the PDF, {usd}</a> : <a class="bk-btn" href="#notify">Email me when it is on sale</a>}
+        {sample && <a class="bk-alt" href={sampleUrl} target="_blank">Read a chapter free (PDF)</a>}
+      </p>
+      <p class="bk-by"><b>{name}</b> by <a href="/author/santaji-gadepatil/">{EBOOK_AUTHOR}</a>. {!b.buyUrl && `Price ${usd}, paid once.`}</p>
+    </div>
+    <div class="bk-cv"><EbookCover book={b} /></div>
+  </div></section>
+  <div class="wrap"><dl class="bk-stats">{stats.map(([n, l]) => <div><dt>{l}</dt><dd>{n}</dd></div>)}</dl></div>
+
+  {p.order.map((s) => (<>
+    {s === 'story' && <section class="wrap section bk-nar"><h2 class="h2">What this book is about</h2>{p.story.map((t) => <p>{t}</p>)}</section>}
+    {s === 'can' && <section class="wrap section bk-split"><h2 class="h2">After it you can</h2><ul class="bk-ck">{p.can.map((t) => <li>{t}</li>)}</ul></section>}
+    {s === 'look' && <section class="wrap section"><h2 class="h2">Look inside</h2><p class="bk-sub">Four real pages. Tap one to enlarge it.</p>
+      <div class="bk-look">{[1, 2, 3, 4].map((i) => <a href={`/images/ebooks/${slug}-page-${i}.webp`} target="_blank"><img src={`/images/ebooks/${slug}-page-${i}.webp`} width="720" height="1018" loading="lazy" alt={`Sample page ${i} from ${name}`} /></a>)}</div></section>}
+    {s === 'example' && <section class="bk-band"><div class="wrap bk-split"><div><h2 class="h2">One example from the book</h2><p class="bk-sub">Problem, solution, answer. {f.questions ? `The book has ${f.examples} worked examples beside its questions.` : `There are ${f.examples} of them.`}</p></div>
+      <div class="bk-ex"><h3>{p.ex.t}</h3><p><b>Problem.</b> {p.ex.p}</p><p><b>Solution.</b> {p.ex.s}</p><p><b>Answer.</b> {p.ex.a}</p></div></div></section>}
+    {s === 'feature' && <section class="wrap section bk-split"><div><h2 class="h2">{p.feature.h}</h2><p>{p.feature.p}</p></div><ol class="bk-fl">{p.feature.items.map((t) => <li>{t}</li>)}</ol></section>}
+    {s === 'toc' && <section class="wrap section" id="contents"><h2 class="h2">All {f.chapters} chapters</h2>
+      <div class="bk-toc">{f.parts.map((x, i) => <details open={i === 0}><summary><span>Part {x.n}</span>{x.t}</summary><p>{x.b}</p><ul>{x.ch.map((c) => <li>{c}</li>)}</ul></details>)}</div></section>}
+    {s === 'who' && <section class="wrap section bk-who"><div><h2 class="h2">Good for you if you are one of these</h2><ul>{p.who.map((t) => <li>{t}</li>)}</ul></div><div class="bk-not"><h2 class="h2">Skip it if</h2><p>{p.not}</p><p>Not sure? Read the free article on <a href={b.read[1]}>{b.read[0]}</a> first.</p></div></section>}
+  </>))}
+
+  {sample && <div class="wrap section"><div class="bk-smp"><div><h2>Read "{p.sample}" free</h2><p>The cover, the contents and one complete chapter with its exercises. No email needed.</p></div><a class="bk-btn" href={sampleUrl} target="_blank">Open the sample PDF</a></div></div>}
+
+  <section class="wrap section faq"><h2 class="h2">Questions</h2>{faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+    <p class="bk-note">The calculations were checked by a program. The book is for learning: for real work use the current codes, the maker's data and a qualified engineer.</p></section>
+
+  {!b.buyUrl && <div class="wrap section"><EbookNotify book={slug!} /></div>}
+
+  <section class="wrap section"><h2 class="h2">Other books in the series</h2>
+    <div class="bk-oth">{others.map((o) => <a class="card" href={pageLive(o.slug) ? `/ebooks/${o.slug}/` : `/ebooks/#${o.slug}`}><span class="bk-ocv"><EbookCover book={o} /></span><span><b>{ebookTitle(o)}</b><br />{o.sub}</span></a>)}</div>
+    <p><a href="/ebooks/">See all {EBOOKS.length} books</a></p></section>
+</Base>
+
+<style>
+  .bk-hero { background: var(--bg); color: #fff; padding: 20px 0 44px; }
+  .bk-hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 56px; align-items: center; }
+  .bk-hero :global(.crumbs), .bk-hero :global(.crumbs a) { color: #d5dfea; }
+  .bk-hero h1 { color: #fff; font-size: clamp(29px, 3.8vw, 44px); line-height: 1.15; margin: 26px 0 14px; text-wrap: balance; }
+  .bk-hero .lead { color: #e1e8f0; font-size: 18px; line-height: 1.65; margin: 0; max-width: 620px; }
+  .bk-cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 16px; }
+  .bk-btn, .bk-alt { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 8px; font: 700 16px var(--ze-font); text-decoration: none; }
+  .bk-btn { background: #f5b800; color: var(--ze-navy); } .bk-btn:hover { background: #ffd04a; color: var(--ze-navy); }
+  .bk-alt { border: 1.5px solid #fff; color: #fff; } .bk-alt:hover { background: #fff; color: var(--ze-navy); }
+  .bk-by { margin: 0; font-size: 15px; color: #d5dfea; } .bk-by a { color: #fff; }
+  .bk-cv { border: 1px solid rgba(255,255,255,.35); border-radius: 4px; overflow: hidden; }
+  .bk-stats { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; border-bottom: 1px solid var(--ze-line); }
+  .bk-stats div { display: flex; flex-direction: column-reverse; padding: 22px 12px 20px 0; } .bk-stats dd { margin: 0; font-size: 30px; font-weight: 700; color: var(--ze-navy); line-height: 1.1; } .bk-stats dt { color: var(--ze-ink-2); font-size: 14.5px; }
+  .bk-nar :global(h2) { margin-bottom: 10px; } .bk-nar p { margin: 0 0 14px; max-width: 720px; font-size: 17.5px; line-height: 1.75; } .bk-sub { color: var(--ze-ink-2); margin: 4px 0 0; }
+  .bk-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 20px 56px; align-items: start; } .bk-split p { line-height: 1.7; }
+  .bk-ck { list-style: none; margin: 0; padding: 0; } .bk-ck li { padding: 12px 0 12px 32px; border-top: 1px solid var(--ze-line); position: relative; line-height: 1.55; } .bk-ck li:first-child { border-top: 0; padding-top: 4px; }
+  .bk-ck li::before { content: ''; position: absolute; left: 4px; top: 18px; width: 14px; height: 7px; border: solid var(--ze-teal); border-width: 0 0 3px 3px; transform: rotate(-45deg); } .bk-ck li:first-child::before { top: 10px; }
+  .bk-look { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 14px; } .bk-look a { display: block; border: 1px solid var(--ze-line); border-radius: 4px; overflow: hidden; } .bk-look a:hover { border-color: var(--ze-teal); } .bk-look img { display: block; width: 100%; height: auto; }
+  .bk-band { background: #e6eff6; margin: 40px 0 8px; padding: 40px 0; } .bk-ex { background: #fff; border: 1px solid #0b2545; border-radius: 8px; overflow: hidden; } .bk-ex h3 { margin: 0; padding: 12px 20px; background: var(--ze-navy); color: #fff; font-size: 17px; } .bk-ex p { margin: 14px 20px; }
+  .bk-fl { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 0 28px; } .bk-fl li { padding: 11px 0; border-bottom: 1px solid var(--ze-line); font-weight: 600; color: var(--ze-navy); }
+  .bk-toc { columns: 2; column-gap: 28px; margin-top: 12px; } .bk-toc details { break-inside: avoid; border-top: 1px solid var(--ze-line); padding: 4px 0; } .bk-toc summary { min-height: 44px; display: flex; align-items: center; gap: 12px; cursor: pointer; font-weight: 700; color: var(--ze-navy); } .bk-toc summary span { flex: none; width: 66px; font-size: 13px; font-weight: 600; color: var(--ze-teal-dark, #0b7a72); } .bk-toc p { margin: 0 0 6px; color: var(--ze-ink-2); font-size: 15px; } .bk-toc ul { margin: 0 0 14px; padding-left: 18px; font-size: 15px; line-height: 1.7; }
+  .bk-who { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 32px 56px; } .bk-who ul { padding-left: 18px; line-height: 1.8; } .bk-not p { line-height: 1.7; }
+  .bk-smp { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between; border: 2px solid #f5b800; border-radius: 10px; padding: 24px 28px; } .bk-smp h2 { margin: 0 0 4px; font-size: 22px; } .bk-smp p { margin: 0; color: var(--ze-ink-2); }
+  .bk-note { color: var(--ze-ink-2); font-size: 14.5px; }
+  .bk-oth { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; margin: 12px 0; } .bk-oth a { display: grid; grid-template-columns: 76px 1fr; gap: 14px; padding: 12px; color: var(--ze-ink-2); font-size: 14.5px; line-height: 1.5; text-decoration: none; } .bk-oth b { color: var(--ze-navy); font-size: 16px; } .bk-oth a:hover { border-color: var(--ze-teal); }
+  @media (max-width: 860px) { .bk-hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 28px; } .bk-cv { width: 200px; } .bk-split { grid-template-columns: minmax(0, 1fr); } .bk-look { grid-template-columns: repeat(2, 1fr); } .bk-toc { columns: 1; } .bk-stats { grid-template-columns: repeat(2, 1fr); } .bk-stats div { padding: 14px 8px 12px 0; } }
+</style>

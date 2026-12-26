@@ -1,0 +1,42 @@
+---
+// Email form for books that have no checkout link yet. Saves to /api/subscribe.php (form=ebook).
+import { EBOOKS, ebookTitle } from '../data/ebooks';
+interface Props { book?: string }
+const { book = 'all' } = Astro.props;
+---
+<section class="eb-notify" id="notify">
+  <div><h2>Get the buying link by email</h2><p>Leave your email and we will send you one message when the book goes on sale.</p></div>
+  <form id="eb-form" novalidate>
+    <label>Book<select name="book"><option value="all" selected={book === 'all'}>All books</option>{EBOOKS.filter((b) => !b.buyUrl).map((b) => <option value={b.slug} selected={b.slug === book}>{ebookTitle(b)}</option>)}</select></label>
+    <label>Email<input type="email" name="email" autocomplete="email" required /></label>
+    <input type="text" name="website" tabindex="-1" autocomplete="off" class="eb-hp" aria-hidden="true" />
+    <button type="submit" class="eb-btn">Send me the link</button>
+    <p role="status" class="eb-msg"></p>
+  </form>
+</section>
+<style>
+  .eb-notify { background: var(--ze-navy); color: #fff; border-radius: 12px; padding: 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 28px; scroll-margin-top: 16px; }
+  .eb-notify h2 { color: #fff; margin: 0 0 8px; } .eb-notify p { margin: 0; color: #d5dfea; }
+  .eb-notify form { display: grid; gap: 12px; } .eb-notify label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+  .eb-notify select, .eb-notify input { width: 100%; min-width: 0; min-height: 48px; padding: 0 12px; border: 1px solid #9fb3c8; border-radius: 8px; background: #fff; color: var(--ze-ink); font: 400 16px var(--ze-font); }
+  .eb-notify .eb-hp { position: absolute; left: -9999px; width: 1px; }
+  .eb-btn { min-height: 48px; padding: 0 22px; border: 0; border-radius: 8px; background: #f5b800; color: var(--ze-navy); font: 700 16px var(--ze-font); cursor: pointer; } .eb-btn:hover { background: #ffd04a; }
+</style>
+<script>
+  const form = document.getElementById('eb-form') as HTMLFormElement | null;
+  if (form) {
+    const sel = form.elements.namedItem('book') as HTMLSelectElement;
+    document.querySelectorAll<HTMLElement>('[data-book]').forEach((a) => a.addEventListener('click', () => (sel.value = a.dataset.book!)));
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = form.querySelector('.eb-msg')!, btn = form.querySelector('button')!;
+      const email = (form.elements.namedItem('email') as HTMLInputElement).value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Please enter a valid email address.'; return; }
+      const body = new FormData(form); body.delete('book'); body.set('page', `/ebooks/${sel.value}`); body.set('form', 'ebook');
+      btn.disabled = true; msg.textContent = 'Saving...';
+      try { const r = await fetch('/api/subscribe.php', { method: 'POST', body }); if (!(await r.json()).ok) throw 0; msg.textContent = 'Thanks. We will email you when it is on sale.'; form.reset(); }
+      catch { msg.textContent = 'That did not save. Please try again.'; }
+      btn.disabled = false;
+    });
+  }
+</script>
