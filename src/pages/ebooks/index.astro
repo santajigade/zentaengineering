@@ -5,13 +5,13 @@ import { existsSync } from 'node:fs';
 import EbookCover from '../../components/EbookCover.astro';
 import EbookNotify from '../../components/EbookNotify.astro';
 import { SITE } from '../../data/site';
-import { EBOOKS, EBOOK_GROUPS, EBOOK_AUTHOR, EBOOKS_LAUNCH, EBOOK_PAGES_TOTAL, ebookTitle, facts, pageLive } from '../../data/ebooks';
+import { EBOOKS, EBOOK_GROUPS, EBOOK_AUTHOR, EBOOKS_LAUNCH, EBOOK_PAGES_TOTAL, ebookTitle, facts, inr, pageLive } from '../../data/ebooks';
 const sample = (s: string) => (existsSync(`public/ebooks/samples/${s}-sample.pdf`) ? `/ebooks/samples/${s}-sample.pdf` : '');
 const first = EBOOKS.filter((b) => b.first);
 const usd = (n: number) => `$${n.toFixed(2)}`;
 const low = Math.min(...EBOOKS.map((b) => b.price));
 const jsonld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Engineering e-books', url: `${SITE.url}/ebooks/`,
-  hasPart: EBOOKS.map((b) => ({ '@type': 'Book', name: ebookTitle(b), numberOfPages: facts(b.slug).pages, author: { '@type': 'Person', name: EBOOK_AUTHOR }, bookFormat: 'https://schema.org/EBook', ...(b.buyUrl && { offers: { '@type': 'Offer', price: b.price.toFixed(2), priceCurrency: 'USD', url: b.buyUrl, availability: 'https://schema.org/InStock' } }) })) }];
+  hasPart: EBOOKS.map((b) => ({ '@type': 'Book', name: ebookTitle(b), numberOfPages: facts(b.slug).pages, author: { '@type': 'Person', name: EBOOK_AUTHOR }, bookFormat: 'https://schema.org/EBook', ...(b.buyUrl && { offers: { '@type': 'Offer', price: inr(b), priceCurrency: 'INR', url: b.buyUrl, availability: 'https://schema.org/InStock' } }) })) }];
 ---
 <Base title={`Engineering E-Books: Practical PDF Guides | ${SITE.name}`} description="Practical engineering e-books by Santaji Gadepatil: PLC programming, pumps and piping, motors, HVAC, GD&T and more. 400 page PDFs with solved examples." noindex={!EBOOKS_LAUNCH} jsonld={jsonld}>
   <section class="eb-hero"><div class="wrap">
@@ -73,6 +73,7 @@ const jsonld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', n
     </section>
     <section class="faq">
       <h2 class="h2">Before you buy</h2>
+      <details><summary>How do I pay and get the book?</summary><p>Buy opens our shop on Topmate. Pay by card, or by UPI in India, and you get the PDF there. The shop is priced in rupees, so the dollar amount can move a little with the exchange rate, and Topmate adds a small platform fee.</p></details>
       <details><summary>What format are the books?</summary><p>A4 PDF. You can read them on a phone, tablet or computer, or print them for your own use.</p></details>
       <details><summary>Can I use a book for a real design?</summary><p>Use it to learn the method and to check yourself. The calculations were checked by a program, but codes and product data change, so take the final values from the current standard and the maker, and let a qualified engineer approve safety and structural work.</p></details>
       <details><summary>Can I share a book with my team or class?</summary><p>Each purchase is for one person. For team, classroom or training centre licences, write to <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p></details>

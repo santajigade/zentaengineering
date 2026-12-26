@@ -6,7 +6,7 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import EbookCover from '../../components/EbookCover.astro';
 import EbookNotify from '../../components/EbookNotify.astro';
 import { SITE } from '../../data/site';
-import { EBOOKS, EBOOKS_LAUNCH, EBOOK_AUTHOR, EBOOK_GROUPS, RELEASE, ebookTitle, facts, pageLive } from '../../data/ebooks';
+import { EBOOKS, EBOOKS_LAUNCH, EBOOK_AUTHOR, EBOOK_GROUPS, RELEASE, ebookTitle, facts, inr, pageLive } from '../../data/ebooks';
 import { BOOK_PAGES } from '../../data/ebook-pages';
 export function getStaticPaths() { return RELEASE.filter(pageLive).map((slug) => ({ params: { slug } })); }
 const { slug } = Astro.params;
@@ -14,10 +14,10 @@ const b = EBOOKS.find((x) => x.slug === slug)!, p = BOOK_PAGES[slug!], f = facts
 const usd = `$${b.price.toFixed(2)}`, name = ebookTitle(b);
 const sampleUrl = `/ebooks/samples/${slug}-sample.pdf`, sample = existsSync(`public${sampleUrl}`);
 const others = [...EBOOKS.filter((x) => x.group === b.group && x.slug !== slug), ...EBOOKS.filter((x) => x.group !== b.group)].slice(0, 3);
-const faq: [string, string][] = [...p.faq, ['What do I get?', `One A4 PDF of ${f.pages} pages. Read it on a phone, tablet or computer, or print it for your own use.`]];
+const faq: [string, string][] = [...p.faq, ['What do I get?', `One A4 PDF of ${f.pages} pages. Read it on a phone, tablet or computer, or print it for your own use.`], ['How do I pay and get the book?', 'Buy opens our shop on Topmate. Pay by card, or by UPI in India, and you get the PDF there. The shop is priced in rupees, so the dollar amount can move a little with the exchange rate, and Topmate adds a small platform fee.']];
 const stats = [[f.pages, 'pages'], [f.chapters, 'chapters'], f.questions ? [f.questions, 'questions with answers'] : [f.examples, 'worked examples'], [f.figures, 'drawings and graphs']];
 const jsonld = [{ '@context': 'https://schema.org', '@type': 'Book', name, url: `${SITE.url}/ebooks/${slug}/`, description: p.desc, author: { '@type': 'Person', name: EBOOK_AUTHOR, url: `${SITE.url}/author/santaji-gadepatil/` }, publisher: { '@id': `${SITE.url}/#org` }, inLanguage: 'en', numberOfPages: f.pages, bookFormat: 'https://schema.org/EBook',
-  ...(b.buyUrl && { offers: { '@type': 'Offer', price: b.price.toFixed(2), priceCurrency: 'USD', url: b.buyUrl, availability: 'https://schema.org/InStock' } }) }];
+  ...(b.buyUrl && { offers: { '@type': 'Offer', price: inr(b), priceCurrency: 'INR', url: b.buyUrl, availability: 'https://schema.org/InStock' } }) }];
 ---
 <Base title={`${p.title} | ${SITE.name}`} description={p.desc} noindex={!EBOOKS_LAUNCH} jsonld={jsonld}>
   <section class="bk-hero" style={`--bg:${g.bg};--hi:${g.hi}`}><div class="wrap">
