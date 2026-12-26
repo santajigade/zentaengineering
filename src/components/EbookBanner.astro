@@ -1,0 +1,36 @@
+---
+// Homepage banner for the paid e-books: four covers from different subjects. Hidden until the shop is live.
+import EbookCover from './EbookCover.astro';
+import { EBOOKS, EBOOK_PAGES_TOTAL, EBOOKS_LIVE, ebookTitle } from '../data/ebooks';
+const show = ['plc-programming-in-practice', 'pumps-and-piping-design', 'motors-starters-and-protection', 'engineering-interview-guide'].map((s) => EBOOKS.find((b) => b.slug === s)!);
+const low = Math.min(...EBOOKS.map((b) => b.price)).toFixed(2);
+---
+{EBOOKS_LIVE && <section class="ebb" aria-labelledby="ebb-h"><div class="wrap">
+  <div class="ebb-box">
+    <div class="ebb-tx">
+      <p class="ebb-k">E-Books</p>
+      <h2 id="ebb-h">Take the whole subject with you</h2>
+      <p>{EBOOKS.length} practical engineering books, {EBOOK_PAGES_TOTAL.toLocaleString('en-US')} pages. Clear explanations, drawings, solved examples and exercises with answers.</p>
+      <p class="ebb-cta"><a href="/ebooks/">See all e-books</a><span>PDF, from ${low} each</span></p>
+    </div>
+    <div class="ebb-fan">{show.map((b) => <a href={`/ebooks/${b.slug}/`} aria-label={ebookTitle(b)}><EbookCover book={b} /></a>)}</div>
+  </div>
+</div></section>}
+<style>
+  .ebb { padding: 48px 0 0; }
+  .ebb-box { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 48px; align-items: center; background: var(--ze-navy); color: #fff; border-radius: 14px; padding: 0 40px; overflow: hidden; }
+  .ebb-tx { padding: 40px 0; }
+  .ebb-k { margin: 0 0 8px; color: #f5b800; font-size: 14px; font-weight: 700; }
+  .ebb h2 { margin: 0 0 12px; color: #fff; font-size: clamp(25px, 2.8vw, 34px); line-height: 1.2; text-wrap: balance; }
+  .ebb-tx > p:not(.ebb-k):not(.ebb-cta) { margin: 0; color: #d5dfea; line-height: 1.65; }
+  .ebb-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 22px 0 0; font-size: 15px; color: #d5dfea; }
+  .ebb-cta a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 8px; background: #f5b800; color: var(--ze-navy); font-weight: 700; font-size: 16px; text-decoration: none; }
+  .ebb-cta a:hover { background: #ffd04a; }
+  .ebb-fan { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding: 40px 0; }
+  .ebb-fan a { display: block; border: 1px solid rgba(255, 255, 255, .4); border-radius: 6px; overflow: hidden; transition: transform .2s; }
+  .ebb-fan a :global(svg) { display: block; }
+  .ebb-fan a:hover, .ebb-fan a:focus-visible { transform: translateY(-8px); }
+  @media (max-width: 860px) { .ebb-box { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 22px; } .ebb-tx { padding: 28px 0 8px; } .ebb { padding-top: 36px; }
+    .ebb-fan { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 20px 0 28px; } .ebb-fan a:nth-child(4) { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .ebb-fan a { transition: none; } }
+</style>
