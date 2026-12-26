@@ -1,0 +1,15 @@
+---
+// Sidebar: numbered list of all e-books, the same on every page (owner, 26 Dec 2026).
+import { EBOOKS, EBOOKS_LIVE, RELEASE, ebookTitle, facts } from '../data/ebooks';
+const list = RELEASE.map((s) => EBOOKS.find((b) => b.slug === s)!);
+---
+{EBOOKS_LIVE && <section class="card side-rel side-eb">
+  <span class="toc-label">Engineering e-books</span>
+  <ul tabindex="0" aria-label="All e-books">{list.map((x, i) => <li><a href={`/ebooks/${x.slug}/`}><span class="side-n">{String(i + 1).padStart(2, '0')}</span><span><span class="side-t">{ebookTitle(x)}</span><span class="seb-s">{facts(x.slug).pages} pages, ${x.price.toFixed(2)}</span></span></a></li>)}</ul>
+  <a class="side-more" href="/ebooks/">All {EBOOKS.length} e-books →</a>
+</section>}
+<style>
+  .side-eb ul { max-height: 430px; overflow-y: auto; padding-right: 8px; scrollbar-width: thin; scrollbar-color: #9fb3c8 transparent; }
+  .side-eb li { flex: none; } .side-eb .side-n { font-weight: 700; }
+  .seb-s { display: block; margin-top: 3px; font-size: 12px; color: var(--ze-ink-2); }
+</style>
