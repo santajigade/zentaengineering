@@ -1,0 +1,229 @@
+---
+title: "Ferranti Effect in Transmission Lines Explained"
+description: "Ferranti effect explained: why a long, lightly loaded AC line or cable delivers a higher voltage than it receives, with a 400 km example and reactor sizing."
+pubDate: 2026-12-27
+reviewedDate: 2026-12-27
+focusKeyword: "ferranti effect"
+image: { src: /images/featured/what-is-ferranti-effect.webp, alt: "Ferranti Effect in Transmission Lines Explained: featured diagram" }
+discipline: electrical-engineering
+subcategory: power-systems
+format: fundamentals
+pillar: false
+math: true
+design: v2
+quickFacts:
+  - ["Happens when", "Long AC line or cable on no load or light load"]
+  - ["No load relation", "VR = VS / cos(βl)"]
+  - ["Rise grows with", "Square of length and of frequency"]
+  - ["Example line", "400 km gives a 9.4 % rise"]
+tags: [ferranti-effect, transmission-line, line-charging, shunt-reactor, power-systems, overvoltage]
+references:
+  - text: "Ferranti effect, Wikipedia"
+    url: "https://en.wikipedia.org/wiki/Ferranti_effect"
+  - text: "A. Sheikh, Ferranti Effect and Its Impact on Long Distance High Voltage AC Transmission Line Regulation, EEPower, Part 3, 2025"
+    url: "https://eepower.com/technical-articles/ferranti-effect-and-its-impact-on-long-distance-high-voltage-ac-transmission-line-regulation/"
+  - text: "Implications of the Ferranti Effect Under No Load and Light Load Conditions, EEPower, Part 4, 2025"
+    url: "https://eepower.com/technical-articles/implications-of-the-ferranti-effect-under-no-load-and-light-load-conditions/"
+  - text: "NPTEL, Power System Analysis, Chapter 2: Transmission Line Models, Example 2.4"
+    url: "https://archive.nptel.ac.in/content/storage2/courses/108104051/chapter_2/examp_2.4.html"
+  - text: "How to Reduce the Ferranti Effect in AC Transmission Lines, Cadence System Analysis blog"
+    url: "https://resources.system-analysis.cadence.com/blog/msa2021-how-to-reduce-the-ferranti-effect-in-ac-transmission-lines"
+---
+import Key from '../../../components/Key.astro';
+import Tabs from '../../../components/Tabs.astro';
+import More from '../../../components/More.astro';
+import Calculator from '../../../components/Calculator.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Open the breaker at the far end of a long overhead line and you might expect the voltage there to sag a little. It does the opposite. The **Ferranti effect** is the rise in voltage at the receiving end of a long AC line, or a cable, when it carries little or no load.
+
+We'll start with the cables where it was first seen, follow the charging current down the line, and then work out what a 400 km line does when you energise it with nothing connected. The last section is a checklist for energising a long line at light load.
+
+<Featured src="/images/featured/what-is-ferranti-effect.webp" alt="Long transmission line drawn as series inductors and shunt capacitors with an open receiving end, and its voltage rising from sending end to receiving end" />
+
+<Key title="Short answer" term="ferranti effect" kind="noun, power systems" lead="Why an unloaded line ends up higher than it started">
+
+The Ferranti effect is the rise in receiving end voltage above sending end voltage on a long AC line or cable at no load or light load.
+
+- Cause: line charging current through series inductance
+- Lossless no load line: VR = VS / cos(βl)
+- Grows with length squared and frequency squared
+- Cure: shunt reactors
+
+</Key>
+
+
+<ArticleVideo slug="what-is-ferranti-effect" title="How the Ferranti effect works" uploadDate="2026-12-27" />
+
+## Ferranti's cables in 1887
+
+The effect carries the name of Sebastian Ziani de Ferranti. Wikipedia records that it was first noticed in 1887, while underground cables were being installed for his 10,000 volt AC distribution system.
+
+Cables were where it showed up first because they have a high capacitance per unit length and a low impedance, so the effect is much stronger in underground cables, even in short lengths.
+
+On overhead lines you need distance before it matters. Wikipedia talks about very long lines of over 200 km. EEPower puts the threshold at roughly 200 to 250 km and classes lines as short (under 80 km), medium (80 to 250 km) and long (over 250 km).
+
+## What drives the Ferranti effect: charging current through inductance
+
+Every line is a long chain of series inductance with capacitance spread along it to the other conductors and to earth. Even with the far end open, the source has to charge that capacitance. This is the line charging current, and it leads the voltage.
+
+That leading current has to flow through the series inductance to reach the capacitance further down the line. With resistance neglected, the voltage it produces across the inductance comes out in phase with the sending end voltage. It adds to the voltage instead of taking from it, so each section down the line sits a little higher than the one before.
+
+Wikipedia stresses that both L and C are needed. You get the same kind of rise when an inductive current flows through a series capacitance.
+
+<figure class="anim">
+<svg width="760" height="440" viewBox="0 0 760 440" fill="none" role="img" aria-label="A long transmission line drawn as three series inductors with shunt capacitors to earth and an open receiving end. Charging current flows from the sending end source through the inductors into the capacitors. Below, the voltage along the 400 km example line rises from 1.00 per unit at the sending end to 1.094 per unit at the open receiving end">
+<g stroke="#0b2545" stroke-width="3">
+<circle cx="70" cy="125" r="28" fill="#e8f6f5" />
+<path d="M54 125 q8 -14 16 0 q8 14 16 0" fill="none" />
+<path d="M70 97 V80 H170 M230 80 H350 M410 80 H530 M590 80 H700" />
+<path d="M70 153 V180 H700" />
+<path d="M170 80 a7.5 9 0 0 1 15 0 a7.5 9 0 0 1 15 0 a7.5 9 0 0 1 15 0 a7.5 9 0 0 1 15 0" fill="none" />
+<path d="M350 80 a7.5 9 0 0 1 15 0 a7.5 9 0 0 1 15 0 a7.5 9 0 0 1 15 0 a7.5 9 0 0 1 15 0" fill="none" />
+<path d="M530 80 a7.5 9 0 0 1 15 0 a7.5 9 0 0 1 15 0 a7.5 9 0 0 1 15 0 a7.5 9 0 0 1 15 0" fill="none" />
+<path d="M290 80 V122 M270 122 H310 M270 134 H310 M290 134 V180" />
+<path d="M470 80 V122 M450 122 H490 M450 134 H490 M470 134 V180" />
+<path d="M650 80 V122 M630 122 H670 M630 134 H670 M650 134 V180" />
+</g>
+<circle cx="700" cy="80" r="5" fill="#fff" stroke="#0b2545" stroke-width="2.5" />
+<circle cx="700" cy="180" r="5" fill="#fff" stroke="#0b2545" stroke-width="2.5" />
+<path class="anim-flow" d="M70 97 V80 H650 V122" stroke="#13a89e" stroke-width="2.5" stroke-dasharray="6 10" />
+<path class="anim-flow" d="M290 80 V122 M470 80 V122" stroke="#13a89e" stroke-width="2.5" stroke-dasharray="6 10" />
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545">
+<text x="70" y="208" text-anchor="middle" font-weight="700">VS</text>
+<text x="700" y="208" text-anchor="middle" font-weight="700">VR</text>
+<text x="200" y="62" text-anchor="middle">series L</text>
+<text x="380" y="62" text-anchor="middle">series L</text>
+<text x="560" y="62" text-anchor="middle">series L</text>
+<text x="318" y="152">shunt C</text>
+<text x="498" y="152">shunt C</text>
+<text x="748" y="62" text-anchor="end" font-weight="700">open end, no load</text>
+<text x="120" y="38" fill="#13a89e" font-weight="700">charging current flows from the source into the shunt C</text>
+</g>
+<g stroke="#0b2545" stroke-width="2"><path d="M90 250 V370 H680" /></g>
+<g stroke="#e3eaf1" stroke-width="1"><path d="M90 310 H680 M90 258 H680" /></g>
+<path d="M90.0 370.0 L119.5 359.2 L149.0 348.9 L178.5 339.2 L208.0 329.9 L237.5 321.3 L267.0 313.1 L296.5 305.5 L326.0 298.5 L355.5 292.0 L385.0 286.1 L414.5 280.7 L444.0 275.9 L473.5 271.6 L503.0 267.9 L532.5 264.8 L562.0 262.2 L591.5 260.2 L621.0 258.8 L650.5 257.9 L680.0 257.7" stroke="#c0392b" stroke-width="3.5" />
+<circle class="anim-pulse" cx="680" cy="257.7" r="6" fill="#c0392b" />
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545">
+<text x="82" y="374" text-anchor="end">1.00</text>
+<text x="82" y="314" text-anchor="end">1.05</text>
+<text x="82" y="262" text-anchor="end">1.09</text>
+<text x="40" y="310" text-anchor="middle" transform="rotate(-90 40 310)">V / VS</text>
+<text x="90" y="392" text-anchor="middle">0 km</text>
+<text x="385" y="392" text-anchor="middle">200 km</text>
+<text x="680" y="392" text-anchor="middle">400 km</text>
+<text x="385" y="418" text-anchor="middle">distance from sending end</text>
+<text x="672" y="244" text-anchor="end" font-weight="700" fill="#c0392b">VR = 1.094 VS</text>
+</g>
+</svg>
+<figcaption>Top: the line as series inductance and shunt capacitance with the far end open. Moving dashes show the charging current leaving the source. Bottom: voltage along the 400 km example line, rising all the way to the open end.</figcaption>
+</figure>
+
+NPTEL's Example 2.4 shows the same pattern on an unloaded line in per unit. The current is largest at the sending end and falls steadily along the line, while the voltage rises steadily to its maximum at the receiving end.
+
+### The long line equation at no load
+
+EEPower writes the long line relations for a lossless line with characteristic impedance ZC = √(L/C). Set the receiving end current to zero and only one term is left.
+
+<FormulaCard title="Lossless line, receiving end open" legend={[['VS, VR', 'sending and receiving end voltages'], ['β', 'phase constant, rad per km'], ['ω', 'angular frequency, 2πf'], ['L, C', 'series inductance and shunt capacitance per km'], ['l', 'line length, km']]}>
+
+$$
+V_S = V_R \cosh(\gamma l), \quad \gamma = j\beta, \quad \beta = \omega\sqrt{LC}
+$$
+
+$$
+V_R = \frac{V_S}{\cos(\beta l)}
+$$
+
+$$
+\frac{V_R - V_S}{V_S} \approx \frac{(\beta l)^2}{2} = \frac{\omega^2 L C\, l^2}{2}
+$$
+
+</FormulaCard>
+
+The middle line uses cosh(jx) = cos x. Since cos(βl) is below 1 for any real line length, VR is always above VS.
+
+The last line is the small angle form. It matches Wikipedia's statement that the relative rise is proportional to the square of the line length and the square of the frequency.
+
+## A 400 km line energised with nothing connected
+
+<WorkedExample
+  title="Open end voltage and reactor rating for a 400 kV line"
+  given="400 kV, 50 Hz, lossless three phase line, 400 km long. Problem data: L = 1.0 mH/km and C = 11 nF/km per phase. Receiving end open, sending end held at 400 kV"
+  find="The receiving end voltage, the rise by the exact and approximate formulas, and the shunt reactor that would absorb the charging power"
+  assumptions="Resistance and leakage neglected; distributed parameters; charging power estimated at 400 kV with the total line capacitance"
+  steps={[
+    'ω = 2π × 50 = 314.16 rad/s',
+    'β = ω√(LC) = 314.16 × √(1.0 × 10⁻³ × 11 × 10⁻⁹) = 1.042 × 10⁻³ rad/km',
+    'βl = 1.042 × 10⁻³ × 400 = 0.4168 rad, so cos(βl) = 0.9144',
+    'VR = 400 / 0.9144 = 437.4 kV, a rise of 9.36 %',
+    'Approximate rise = (βl)² / 2 = 0.4168² / 2 = 0.0869, or 8.69 %',
+    'Total C = 11 nF/km × 400 km = 4.4 µF; QC = ωCV² = 314.16 × 4.4 × 10⁻⁶ × (400 × 10³)² = 221 Mvar',
+    'Reactor for QL = QC: L = V² / (ω QL) = (400 × 10³)² / (314.16 × 221.2 × 10⁶) = 2.30 H, the same as 1/(ω²C)',
+  ]}
+  answer="The open end sits at about 437 kV, 9.4 % above the sending end. Absorbing the 221 Mvar of charging power takes a shunt reactance equivalent to 2.30 H."
+  limitations="Real lines have resistance and the source has impedance, both of which change the figure. The approximate formula reads low by about 0.7 percentage points at this length."
+/>
+
+Compare that with the grid limits EEPower quotes. The ENTSO-E example limits voltage deviation to ±3 % of nominal, which on a 400 kV system is only ±12 kV. Our open end is 37 kV high.
+
+<Calculator path="electrical/ferranti-effect" title="Ferranti Effect Calculator" />
+
+## Length counts twice
+
+Halve the same line to 200 km and run the numbers again. The rise does not halve, it falls to about a quarter.
+
+| Line length | βl (rad) | Exact rise | Approximate rise |
+| --- | --- | --- | --- |
+| 200 km | 0.2084 | 2.21 % | 2.17 % |
+| 400 km | 0.4168 | 9.36 % | 8.69 % |
+
+The square law also explains why the approximation drifts. At 200 km the two answers agree within 0.05 points. At 400 km the angle is no longer small.
+
+<Tabs><div data-tab="Overhead lines">
+
+A few percent is normal at practical lengths, EEPower notes. EHV lines, which it puts at 345 kV and above, carry enough charging current for the effect to matter even with minimal load. Charging reactive power grows with both length and voltage.
+
+</div><div data-tab="Cables">
+
+High capacitance per km means a large charging current over a short distance. This is why Ferranti saw it in cables, and why cable circuits get reactive compensation even when they are short.
+
+</div><div data-tab="HVDC links">
+
+Cadence points out that HVDC transmission does not show the effect at all. The reason it gives is that DC has no frequency component, and the rise depends on ω².
+
+</div></Tabs>
+
+## What a protection engineer will ask you
+
+<QA items={[
+  {"q": "Why does an open ended line show a higher voltage at the far end than at the source?", "a": "Charging current for the line capacitance flows through the series inductance. With resistance neglected, the drop it causes is in phase with the sending voltage, so it adds to it along the line."},
+  {"q": "If you double the length of a line, what happens to the Ferranti rise?", "a": "Roughly four times larger, because the rise follows (βl)²/2. Our example line goes from 2.21 % at 200 km to 9.36 % at 400 km."},
+  {"q": "Why is the effect strong in short cables but weak in short overhead lines?", "a": "Cables have much higher capacitance per unit length and lower impedance, so they draw large charging current over a short run."},
+  {"q": "What size of shunt reactor fully compensates a line?", "a": "One whose reactive power matches the line charging power, QL ≈ QC, which gives L ≈ 1/(ω²C) using the total line capacitance."},
+  {"q": "Where along a line are shunt reactors installed?", "a": "At receiving end substations, at the midpoint of very long lines, and at switching substations or GIS busbars, according to EEPower. Cadence adds the tertiary winding of a power transformer."},
+]} />
+
+Losses and loading are covered in [transmission line losses](/electrical-engineering/transmission-line-losses/), and the [per unit system](/electrical-engineering/what-is-per-unit-system/) explains why results like NPTEL's 1.2457 per unit are quoted that way. For a field side view, see this note on the [Ferranti effect in transmission lines](https://www.instrumentationblog.in/ferranti-effect-transmission-line/).
+
+## Before you energise a long line on light load
+
+EEPower lists what an uncontrolled rise can do. It can eat into the insulation margin set by the BIL, stress surge arresters and breakers, start corona and partial discharge, and cause false protection trips. Cadence adds that switchgear is rated for the sending end voltage.
+
+Run through these before closing onto a long line or cable at night or at low demand:
+
+- [ ] Shunt reactors at the receiving end, and at the midpoint of a very long line, are in service. Their QL = V²/(ωL) should roughly match the line's QC = ωCV².
+- [ ] Transformer on load tap changers have room to move. EEPower gives a typical range of ±10 to ±16 %, for example 1.25 % per step over 17 taps, and notes they can hit their limits on a no load line.
+- [ ] Any synchronous condenser is set underexcited, so it absorbs reactive power instead of supplying it.
+- [ ] Where fitted, FACTS devices such as thyristor controlled reactors or a STATCOM are in voltage control.
+- [ ] You have checked the expected open end voltage, VS / cos(βl), against the grid code band for that voltage level.
+
+<More title="Series capacitors and controlled reactors">
+
+Cadence lists series capacitors among the passive fixes, because they reduce the effective reactance of the line. EEPower describes controlled shunt reactors that vary their inductance by magnetic biasing, which lets the compensation follow the load. Synchronous condensers cost more and need auxiliaries, but they also add inertia and short circuit support.
+
+</More>
