@@ -1,0 +1,231 @@
+---
+title: "Ziegler Nichols Tuning: Ultimate Gain Method"
+description: "Ziegler Nichols tuning explained: find the ultimate gain Ku and period Tu, turn them into P, PI and PID settings, and see why the rules feel aggressive."
+pubDate: 2026-12-28
+reviewedDate: 2026-12-28
+discipline: instrumentation-control
+subcategory: process-control-theory
+focusKeyword: "ziegler nichols tuning"
+image: { src: /images/featured/ziegler-nichols-tuning.webp, alt: "Ziegler Nichols Tuning: Ultimate Gain Method: featured diagram" }
+format: explanation
+pillar: false
+design: v2
+quickFacts:
+  - ["Published", "1942, Trans. ASME"]
+  - ["Inputs", "Ku and Tu"]
+  - ["Classic PID", "0.6 Ku, Tu/2, Tu/8"]
+  - ["Target response", "Quarter wave decay"]
+tags: [ziegler-nichols, pid-tuning, ultimate-gain, process-control, control-loops]
+references:
+  - text: "J. G. Ziegler and N. B. Nichols, Optimum settings for automatic controllers, Transactions of the ASME, vol. 64, pp. 759 to 768, 1942"
+  - text: "Ziegler Nichols method, Wikipedia"
+    url: "https://en.wikipedia.org/wiki/Ziegler%E2%80%93Nichols_method"
+  - text: "T. B. Co, Ziegler Nichols method, CM416 course notes, Michigan Technological University"
+    url: "https://pages.mtu.edu/~tbco/cm416/zn.html"
+  - text: "Ziegler Nichols tuning (closed loop, ultimate gain method), ENGR 100, University of Michigan"
+    url: "https://eng100.eecs.umich.edu/lec5/ZieglerNichols.html"
+  - text: "Ziegler Nichols heuristic methods, LabVIEW PID and Fuzzy Logic Toolkit API reference, NI"
+    url: "https://www.ni.com/docs/en-US/bundle/labview-pid-and-fuzzy-logic-toolkit-api-ref/page/lvpidmain/ziegnichforms.html"
+  - text: "J. W. Ponton, Closed loop tuning, process control course notes, University of Edinburgh"
+    url: "https://www.homepages.ed.ac.uk/jwp/control06/controlcourse/course/map/ZN/closednotes.html"
+---
+import Key from '../../../components/Key.astro';
+import Steps from '../../../components/Steps.astro';
+import More from '../../../components/More.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import QA from '../../../components/v2/QA.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Hand a new PID loop to a student and the first question is always the same: what numbers do I type in? **Ziegler Nichols tuning** is the oldest answer still taught. You push the loop until it just keeps oscillating, write down two numbers, and a short table gives you starting gains.
+
+We will walk through that test on a real controller, turn two measured numbers into P, PI and PID settings, and then look at why many engineers soften the result before they leave the loop running.
+
+<Featured src="/images/featured/ziegler-nichols-tuning.webp" alt="Closed loop under proportional only control at the ultimate gain, with a sustained oscillation of period Tu" />
+
+<Key title="Short answer" term="ziegler nichols tuning" kind="noun, process control" lead="Two numbers, one table">
+
+**Ziegler Nichols tuning** is a 1942 heuristic for setting PID gains from the ultimate gain Ku and ultimate period Tu of a loop under proportional only control.
+
+- Raise P gain until oscillation is sustained
+- Ku is that gain, Tu its period
+- Classic PID: 0.6 Ku, Tu/2, Tu/8
+- Aims at quarter wave decay
+
+</Key>
+
+
+<ArticleVideo slug="ziegler-nichols-tuning" title="How Ziegler Nichols tuning works" uploadDate="2026-12-28" />
+
+## Ziegler Nichols tuning started with a 1942 paper
+
+John G. Ziegler and Nathaniel B. Nichols published "Optimum settings for automatic controllers" in the Transactions of the ASME in 1942. NI's documentation calls what they gave us heuristic methods for finding PID parameters.
+
+You need no process model, only two numbers the loop gives you itself.
+
+- **Ultimate gain Ku:** the proportional gain at which the loop holds a steady, constant amplitude oscillation.
+- **Ultimate period Tu:** the time for one cycle of that oscillation. Some textbooks write it Pu.
+
+## Driving the loop to the edge of stability
+
+In the closed loop test you make the loop oscillate on purpose, under control, and measure the cycle.
+
+<figure class="anim">
+<svg width="720" height="360" viewBox="0 0 720 360" fill="none" role="img" aria-label="Ziegler Nichols ultimate gain test: a setpoint enters a summing junction, a proportional only controller with gain Ku drives the process, and the measured output is fed back; with integral and derivative switched off the process variable oscillates with constant amplitude, and the ultimate period Tu is measured from one peak to the next">
+<defs><marker id="zn-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b2545"/></marker></defs>
+<g stroke="#0b2545" stroke-width="2.5" fill="none">
+<path d="M40 80H76" marker-end="url(#zn-ah)"/>
+<path d="M104 80H148" marker-end="url(#zn-ah)"/>
+<path d="M290 80H348" marker-end="url(#zn-ah)"/>
+<path d="M490 80H560V160H90V96" marker-end="url(#zn-ah)"/>
+</g>
+<g stroke="#fff" stroke-width="2" stroke-dasharray="4 10" fill="none">
+<path class="anim-flow" d="M104 80H146"/>
+<path class="anim-flow" d="M290 80H346"/>
+<path class="anim-flow" d="M490 80H560V160H90V98"/>
+</g>
+<circle cx="90" cy="80" r="14" fill="#fff" stroke="#0b2545" stroke-width="2.5"/>
+<rect x="150" y="50" width="140" height="60" rx="8" fill="#e6f7f5" stroke="#13a89e" stroke-width="2.5"/>
+<rect x="350" y="50" width="140" height="60" rx="8" fill="#fdf3d8" stroke="#b8860b" stroke-width="2.5"/>
+<g font-family="sans-serif" fill="#0b2545" text-anchor="middle">
+<text x="22" y="85" font-size="14" font-weight="700">SP</text>
+<text x="76" y="62" font-size="13" font-weight="700">+</text>
+<text x="72" y="112" font-size="16" font-weight="700">-</text>
+<text x="220" y="78" font-size="15" font-weight="700">P only, Kc = Ku</text>
+<text x="220" y="97" font-size="12">I and D off</text>
+<text x="420" y="85" font-size="15" font-weight="700">Process</text>
+<text x="600" y="76" font-size="13" font-weight="700" text-anchor="start">PV</text>
+<text x="325" y="180" font-size="12" font-style="italic">measurement fed back</text>
+</g>
+<path d="M60 290H680" stroke="#9aa5b1" stroke-width="1.5" stroke-dasharray="6 6"/>
+<path d="M60 205V345" stroke="#0b2545" stroke-width="1.5"/>
+<path d="M60 345H690" stroke="#0b2545" stroke-width="1.5" marker-end="url(#zn-ah)"/>
+<path d="M60 290 C 90 250, 110 230, 140 230 S 190 350, 220 340 S 270 240, 300 230 S 350 350, 380 340 S 430 240, 460 230 S 510 350, 540 340 S 590 240, 620 230 S 660 290, 680 300" stroke="#13a89e" stroke-width="3"/>
+<circle class="anim-pulse" cx="140" cy="230" r="5" fill="#c0392b"/>
+<circle class="anim-pulse anim-d1" cx="300" cy="230" r="5" fill="#c0392b"/>
+<path d="M140 218V212M300 218V212" stroke="#c0392b" stroke-width="2"/>
+<path d="M146 212H294" stroke="#c0392b" stroke-width="2"/>
+<g font-family="sans-serif" fill="#0b2545">
+<text x="220" y="205" font-size="14" font-weight="700" text-anchor="middle" fill="#c0392b">Tu</text>
+<text x="18" y="215" font-size="12">PV</text>
+<text x="690" y="338" font-size="12" text-anchor="end">time</text>
+<text x="470" y="210" font-size="12" font-style="italic">constant amplitude</text>
+</g>
+</svg>
+<figcaption>The ultimate gain test. With integral and derivative off, the proportional gain is raised until the process variable cycles with constant amplitude. That gain is Ku, and the time from one peak to the next is Tu.</figcaption>
+</figure>
+
+The Michigan Tech course notes break the test into five steps.
+
+<Steps>
+
+1. **Check the sign of the process gain.** In manual, step the controller output up and see which way the process variable moves, so the controller acts in the right direction.
+2. **Switch to proportional only.** Turn integral and derivative action off.
+3. **Raise Kc in small steps.** After each step, wait for the loop to settle before going further.
+4. **Stop at sustained oscillation.** The gain that gives a steady cycle is Ku. Measure the period Tu.
+5. **Look up the settings.** Apply the table for the controller type you want.
+
+</Steps>
+
+The Edinburgh notes add a practical detail: put a small disturbance into the loop, then find the smallest gain that still gives constant amplitude oscillations.
+
+<More title="Why not just do a step test with the loop open?">
+
+The Edinburgh notes point out that some real processes respond differently depending on the size or the direction of the change. For those, studying the closed loop response is more reliable. NI's autotuning version also keeps the loop under closed loop control during tuning, using a relay experiment, so it never needs open loop operation.
+
+</More>
+
+## The settings table, row by row
+
+Once you have Ku and Tu, the classic table gives the controller settings. These rows are from the Wikipedia summary of the method, which also lists the integral and derivative gains.
+
+| Controller | Kp | Ti | Td | Ki = Kp/Ti | Kd = Kp Td |
+| --- | --- | --- | --- | --- | --- |
+| P | 0.5 Ku | | | | |
+| PI | 0.45 Ku | Tu/1.2 | | 0.54 Ku/Tu | |
+| PD | 0.8 Ku | | 0.125 Tu | | 0.10 Ku Tu |
+| Classic PID | 0.6 Ku | 0.5 Tu | 0.125 Tu | 1.2 Ku/Tu | 0.075 Ku Tu |
+
+The Michigan Tech and Edinburgh notes write the rules as divisors: Ku/2 for P, Ku/2.2 with Tu/1.2 for PI, and Ku/1.7 with Tu/2 and Tu/8 for PID. Ku/1.7 is about 0.59 Ku, so sources can differ in the second decimal.
+
+The ENGR 100 page at Michigan writes the controller as u(t) = Kp e(t) + Ki times the integral of e plus Kd de/dt. That is the parallel form, which is why the table gives Ki and Kd as well as Ti and Td.
+
+## Tuning a loop that cycles at Ku = 4 and Tu = 30 s
+
+Here is the arithmetic on a made up loop.
+
+<WorkedExample
+  title="Classic PID and PI settings from one ultimate gain test"
+  given="Proportional only test: sustained oscillation at Kc = 4.0 (so Ku = 4.0); peak to peak period Tu = 30 s"
+  find="Classic PID settings (Kp, Ti, Td, Ki, Kd) and PI settings"
+  assumptions="Controller in the parallel form u = Kp e + Ki times the integral of e + Kd de/dt; Ku and Tu read correctly from a constant amplitude cycle"
+  steps={[
+    'PID gain: Kp = 0.6 × 4.0 = 2.4',
+    'PID integral time: Ti = 0.5 × 30 = 15 s, so Ki = 2.4 / 15 = 0.16 per s (check: 1.2 × 4.0 / 30 = 0.16)',
+    'PID derivative time: Td = 0.125 × 30 = 3.75 s, so Kd = 2.4 × 3.75 = 9.0 s (check: 0.075 × 4.0 × 30 = 9.0)',
+    'PI gain: Kp = 0.45 × 4.0 = 1.8; Ti = 30 / 1.2 = 25 s; Ki = 1.8 / 25 = 0.072 per s (check: 0.54 × 4.0 / 30 = 0.072)',
+    'With the Ku/1.7 form: Kp = 4.0 / 1.7 = 2.35, close to 2.4',
+  ]}
+  answer="PID: Kp = 2.4, Ti = 15 s, Td = 3.75 s (Ki = 0.16 per s, Kd = 9.0 s). PI: Kp = 1.8, Ti = 25 s (Ki = 0.072 per s)"
+  limitations="These are starting values for a made up loop. The ENGR 100 notes say to fine tune them for setpoint tracking or disturbance rejection, actuator limits and noise."
+/>
+
+Notice that the PI row uses less gain than the PID row (1.8 against 2.4) and a longer integral time (25 s against 15 s). Dropping derivative action means a softer starting point.
+
+## Quarter wave decay and the gentler rule sets
+
+According to the Wikipedia summary, the classic PID rule is meant to give the best disturbance rejection and produces a quarter wave decay. That is acceptable for some purposes, but the same source calls the result an aggressive gain with overshoot, and says the method is inappropriate where overshoot must be small or absent.
+
+Several gentler rule sets work from the same Ku and Tu.
+
+<Tabs><div data-tab="Pessen and overshoot rules">
+
+Wikipedia lists three variants beside the classic row:
+
+- **Pessen integral rule:** Kp = 0.7 Ku, Ti = 0.4 Tu, Td = 0.15 Tu.
+- **Some overshoot:** Kp = 0.33 Ku, Ti = 0.5 Tu, Td = 0.33 Tu.
+- **No overshoot:** Kp = 0.2 Ku, Ti = 0.5 Tu, Td = 0.33 Tu.
+
+For our example loop, no overshoot gives Kp = 0.8, Ti = 15 s and Td = 10 s.
+
+</div><div data-tab="Tyreus Luyben">
+
+The Michigan Tech notes offer the Tyreus Luyben settings, which reduce oscillation and improve robustness:
+
+- **PI:** Kc = Ku/3.2, Ti = 2.2 Tu.
+- **PID:** Kc = Ku/2.2, Ti = 2.2 Tu, Td = Tu/6.3.
+
+For Ku = 4.0 and Tu = 30 s, the PI row gives Kc = 1.25 and Ti = 66 s, far calmer than the classic 1.8 and 25 s.
+
+</div><div data-tab="NI fast, normal, slow">
+
+NI's toolkit lets you pick a performance level. Its fast PID row (0.6 Ku, 0.5 Tu, 0.12 Tu) is the classic rule, which NI labels as a quarter damping ratio. The normal row, with some overshoot, drops the PID gain to 0.25 Ku. The slow row, with little overshoot, uses 0.15 Ku, and both keep Ti = 0.5 Tu and Td = 0.12 Tu.
+
+</div></Tabs>
+
+For more on what each of the three PID terms does, read our [PID controller guide](/automation-robotics/pid-controller/). Tuning order in two-loop schemes is covered in [cascade control](/instrumentation-control/what-is-cascade-control/), and where these loops sit in a plant system is in [DCS architecture](/automation-robotics/dcs-architecture/).
+
+Before choosing a row, try five questions a control engineer might ask you.
+
+<QA items={[
+  {"q": "What are Ku and Tu in Ziegler Nichols tuning?", "a": "Ku is the proportional gain at which the loop oscillates with constant amplitude under P only control. Tu is the period of that oscillation."},
+  {"q": "Why are integral and derivative switched off during the test?", "a": "The method defines Ku and Tu for a proportional only loop, so the table rows only make sense when the gain alone causes the oscillation."},
+  {"q": "What are the classic Ziegler Nichols PID settings?", "a": "Kp = 0.6 Ku, Ti = Tu/2 and Td = Tu/8, which is Ki = 1.2 Ku/Tu and Kd = 0.075 Ku Tu in parallel form."},
+  {"q": "What response does the classic rule aim for?", "a": "A quarter wave decay. The rule is meant for disturbance rejection, so it gives an aggressive gain with overshoot."},
+  {"q": "A loop must not overshoot. Would you use the classic rule?", "a": "No. Use a gentler set such as the no overshoot rule, Kp = 0.2 Ku, or Tyreus Luyben, then fine tune on the plant."},
+]} />
+
+## Which row should you start from?
+
+The table below sums up what the sources say each rule set is for. Every result is a first setting only.
+
+| Your loop needs | Start from | Why |
+| --- | --- | --- |
+| Fast recovery from disturbances | Classic PID, 0.6 Ku | Tuned for disturbance rejection, quarter wave decay |
+| Little or no overshoot | No overshoot rule, 0.2 Ku | Much lower gain, longer derivative time |
+| Robust, calm response | Tyreus Luyben | Reduces oscillation and improves robustness |
+| A choice of speed in software | NI fast, normal or slow | Same Ku and Tu, three gain levels |
+| A process that cannot be pushed to sustained oscillation | Another method | The test itself needs a stable cycle |
+
+The method runs a real loop at the edge of stability for a while, so agree that with operations before you raise the gain.

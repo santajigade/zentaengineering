@@ -1,0 +1,202 @@
+---
+title: "Fill Factor of a Solar Cell: Meaning and Formula"
+description: "Fill factor of a solar cell explained: the two rectangle picture, the empirical Voc formula, typical silicon values and a worked efficiency example."
+pubDate: 2026-12-28
+reviewedDate: 2026-12-28
+focusKeyword: "fill factor"
+image: { src: /images/featured/what-is-fill-factor.webp, alt: "Fill Factor of a Solar Cell: Meaning and Formula: featured diagram" }
+discipline: renewable-energy
+subcategory: solar-pv
+format: fundamentals
+pillar: false
+math: true
+design: v2
+quickFacts:
+  - ["Definition", "FF = Vmp × Imp / (Voc × Isc)"]
+  - ["Typical c-Si cell", "0.75 to 0.80"]
+  - ["Ideal limit, lab silicon", "0.85"]
+  - ["Ideal limit, GaAs", "approaching 0.89"]
+tags: [fill-factor, solar-cell, i-v-curve, open-circuit-voltage, solar-pv, efficiency]
+references:
+  - text: "C. Honsberg and S. Bowden, Fill Factor, PVEducation"
+    url: "https://www.pveducation.org/node/118"
+  - text: "A. Smets, K. Jäger, O. Isabella, R. van Swaaij and M. Zeman, Solar Energy, Sections 9.1 to 9.3, TU Delft OpenCourseWare"
+    url: "https://ocw.tudelft.nl/wp-content/uploads/solar_energy_section_9_1_9_3.pdf"
+  - text: "4.3 How PV performance is measured, EME 812 Utility Solar Power and Concentration, Penn State College of Earth and Mineral Sciences"
+    url: "https://courses.ems.psu.edu/eme812/node/607"
+  - text: "M. A. Green, Solar cell fill factors: General graph and empirical expressions, Solid-State Electronics 24, pp. 788 to 789, 1981"
+  - text: "Fill Factor, Open Energy Modelling Initiative wiki"
+    url: "https://wiki.openmod-initiative.org/wiki/Fill_Factor"
+---
+import Key from '../../../components/Key.astro';
+import Tabs from '../../../components/Tabs.astro';
+import More from '../../../components/More.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Every solar cell datasheet gives you Voc and Isc. Multiply them and you get a power the cell can never actually deliver. The **fill factor** tells you how much of that product you really get at the best operating point.
+
+We'll draw the two rectangles that define it, see why a higher voltage pushes the ceiling up, and work a crystalline silicon cell from Voc all the way to efficiency. After that comes a quick test you can use to judge any measured value.
+
+<Featured src="/images/featured/what-is-fill-factor.webp" alt="I-V curve of a solar cell with the Voc times Isc rectangle and the smaller Vmp times Imp rectangle whose ratio is the fill factor" />
+
+<Key title="Short answer" term="fill factor" kind="noun, solar photovoltaics" lead="How square the I-V curve is">
+
+The fill factor (FF) of a solar cell is its maximum power divided by the product of open circuit voltage and short circuit current.
+
+- FF = Vmp × Imp / (Voc × Isc)
+- Measures the squareness of the I-V curve
+- Typical crystalline silicon: 0.75 to 0.80
+- Higher Voc allows a higher FF
+
+</Key>
+
+
+<ArticleVideo slug="what-is-fill-factor" title="How the fill factor of a solar cell works" uploadDate="2026-12-28" />
+
+## Two rectangles on one I-V curve
+
+Sweep a cell from short circuit to open circuit and you trace its I-V curve, from Isc at zero volts to Voc at zero current. Somewhere on the knee between the two is the maximum power point, at Vmp and Imp.
+
+Now draw two boxes under that curve. The big one has corners at Isc and Voc. The smaller one is the biggest rectangle that still fits inside the curve, with its corner on the maximum power point. PVEducation describes the fill factor as a measure of the "squareness" of the cell, and also as the area of the largest rectangle that fits in the I-V curve.
+
+<figure class="anim">
+<svg width="660" height="300" viewBox="0 0 660 300" fill="none" role="img" aria-label="Fill factor of a solar cell: I-V curve from the short circuit current Isc to the open circuit voltage Voc, with a dashed rectangle of Voc times Isc and a shaded rectangle of Vmp times Imp touching the maximum power point; the ratio of the shaded to the dashed area is the fill factor, about 0.84 for this cell">
+<rect class="anim-blink anim-d2" x="70" y="77.8" width="325.3" height="172.2" fill="#13a89e" fill-opacity="0.22" />
+<rect x="70" y="70" width="371.4" height="180" stroke="#7b8794" stroke-width="1.5" stroke-dasharray="5 4" />
+<g stroke="#0b2545" stroke-width="1.5"><path d="M70 250H470M70 250V40" /></g>
+<path d="M70.0 70.0 L98.6 70.0 L127.1 70.0 L155.7 70.0 L184.3 70.0 L212.9 70.0 L241.4 70.0 L270.0 70.0 L298.6 70.0 L327.1 70.1 L355.7 70.5 L367.1 71.1 L370.0 71.4 L372.9 71.7 L375.7 72.0 L378.6 72.5 L381.4 73.0 L384.3 73.7 L387.1 74.5 L390.0 75.4 L392.9 76.6 L395.7 78.0 L398.6 79.7 L401.4 81.8 L404.3 84.3 L407.1 87.4 L410.0 91.2 L412.9 95.7 L415.7 101.2 L418.6 107.9 L421.4 116.1 L424.3 126.0 L427.1 138.0 L430.0 152.6 L432.9 170.4 L435.7 192.0 L438.6 218.2 L441.4 250.0" stroke="#0b5394" stroke-width="2.5" />
+<path d="M395.3 77.8V250" stroke="#0e7f78" stroke-width="1.5" />
+<circle class="anim-pulse" cx="395.3" cy="77.8" r="6" fill="#f5b800" stroke="#0b2545" stroke-width="1.5" />
+<rect x="484" y="136" width="16" height="12" fill="#13a89e" fill-opacity="0.35" stroke="#0e7f78" />
+<path d="M484 104H500" stroke="#7b8794" stroke-width="1.5" stroke-dasharray="5 4" />
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545">
+<text x="62" y="74" text-anchor="end">Isc</text>
+<text x="395" y="266" text-anchor="middle">Vmp</text>
+<text x="441" y="266" text-anchor="middle">Voc</text>
+<text x="70" y="266" text-anchor="middle">0</text>
+<text x="270" y="290" text-anchor="middle">Cell voltage</text>
+<text x="40" y="32">Current</text>
+<text x="370" y="56" text-anchor="middle" font-weight="700">Maximum power point</text>
+<text x="232" y="170" text-anchor="middle" fill="#0e7f78" font-weight="700">Vmp × Imp</text>
+<text x="508" y="108">Voc × Isc</text>
+<text x="508" y="146">Vmp × Imp</text>
+<text x="484" y="186" font-weight="700">FF = shaded ÷ dashed</text>
+<text x="484" y="206">about 0.84 for this cell</text>
+</g>
+</svg>
+<figcaption>The dashed box is Voc × Isc. The shaded box is the largest rectangle that fits under the curve, with its corner on the maximum power point. Their ratio is the fill factor. This curve is an ideal diode with Voc = 0.65 V at 25 °C.</figcaption>
+</figure>
+
+<FormulaCard title="Fill factor and efficiency" legend={[['FF', 'fill factor, no unit'], ['Vmp, Imp', 'voltage and current at maximum power'], ['Voc', 'open circuit voltage, V'], ['Isc, Jsc', 'short circuit current, A, or current density, mA/cm²'], ['η', 'conversion efficiency'], ['Iin', 'incident irradiance, 1000 W/m² at standard test conditions']]}>
+
+$$
+FF = \frac{V_{mp} I_{mp}}{V_{oc} I_{sc}} \qquad \eta = \frac{J_{sc} V_{oc} FF}{I_{in}}
+$$
+
+</FormulaCard>
+
+That second equation is how TU Delft's Solar Energy text links the three external parameters to efficiency. The efficiency equation holds at standard test conditions: 1000 W/m², a spectrum close to AM1.5, and the cell held at 25 °C.
+
+## Why voltage sets the ceiling
+
+The diode's exponential knee always rounds off the corner. PVEducation points out that a cell with a higher voltage can reach a larger fill factor, because the rounded part takes up less of the area.
+
+Green published an empirical expression for the ideal fill factor in 1981. It uses the open circuit voltage normalised to the thermal voltage:
+
+$$
+v_{oc} = \frac{q V_{oc}}{n k T} \qquad FF = \frac{v_{oc} - \ln(v_{oc} + 0.72)}{v_{oc} + 1}
+$$
+
+TU Delft calls this a good approximation of the ideal value when voc is above 10. Here n is the ideality factor.
+
+We ran the formula at 25 °C with n = 1 for three voltages, plus the GaAs figure both sources quote:
+
+| Cell | Voc | Normalised voc | Ideal FF |
+| --- | --- | --- | --- |
+| Commercial silicon | 0.60 V | 23.35 | 0.83 |
+| Typical c-Si, TU Delft | 0.65 V | 25.30 | 0.84 |
+| Lab silicon, TU Delft | 0.72 V | 28.02 | 0.85 |
+| GaAs | higher | | approaching 0.89 |
+
+The 0.60 V and 0.72 V rows land on the 0.83 and 0.85 that PVEducation gives for commercial and lab silicon. Those two cells sit about 120 mV apart in Voc.
+
+<More title="Finding Vmp without plotting the curve">
+
+PVEducation gives an implicit equation for the maximum power voltage: Vmp = Voc minus (nkT/q) × ln(qVmp/(nkT) + 1). Start at Vmp = 0.9 Voc and substitute back. The error is under 1 % after one pass and under 0.01 % after three. For our 0.65 V cell it settles at Vmp = 0.569 V, which is 0.876 of Voc.
+
+</More>
+
+## A 0.65 V silicon cell, from Voc to efficiency
+
+TU Delft lists the external parameters of a typical crystalline silicon cell: Jsc about 35 mA/cm², Voc up to 0.65 V, FF in the range 0.75 to 0.80, and efficiency of 17 to 18 %. Let's see how close the ideal formula gets.
+
+<WorkedExample
+  title="Ideal fill factor and efficiency of a crystalline silicon cell"
+  given="Voc = 0.65 V, Jsc = 35 mA/cm², ideality factor n = 1, cell at 25 °C (298.15 K), irradiance 1000 W/m² = 100 mW/cm²"
+  find="The ideal fill factor, the maximum power density and the efficiency, then the same with the measured FF range"
+  assumptions="Green's empirical expression applies (voc above 10); no series or shunt resistance losses in the ideal case; k = 1.380649 × 10⁻²³ J/K and q = 1.602176634 × 10⁻¹⁹ C, the exact SI values"
+  steps={[
+    'Thermal voltage kT/q = 1.380649 × 10⁻²³ × 298.15 / 1.602176634 × 10⁻¹⁹ = 0.025693 V',
+    'Normalised voltage voc = 0.65 / 0.025693 = 25.30',
+    'ln(voc + 0.72) = ln(26.02) = 3.259',
+    'FF = (25.30 − 3.259) / (25.30 + 1) = 22.04 / 26.30 = 0.838',
+    'Pmax = Jsc × Voc × FF = 35 × 0.65 × 0.838 = 19.07 mW/cm²',
+    'Ideal η = 19.07 / 100 = 19.1 %',
+    'With measured FF 0.75 to 0.80: Pmax = 22.75 × FF = 17.06 to 18.20 mW/cm², so η = 17.1 to 18.2 %',
+  ]}
+  answer="The ideal fill factor is about 0.84 and gives 19.1 % efficiency. With the measured 0.75 to 0.80, the same cell lands at 17.1 to 18.2 %, which matches TU Delft's 17 to 18 %."
+  limitations="The expression gives an upper limit. Real cells lose fill factor to resistive losses, and the inputs are typical values rather than one measured cell."
+/>
+
+Compare the two answers. The drop from the ideal 0.838 to a measured 0.75 to 0.80 costs this cell between 0.9 and 2.0 percentage points of efficiency, with the same Voc and Jsc.
+
+## Where the missing squareness goes
+
+PVEducation states that a real fill factor is lower than the ideal value because of parasitic resistive losses. TU Delft names the two that matter, a series resistance Rs and a shunt resistance Rp, and adds both to the one diode model.
+
+<Tabs><div data-tab="Series resistance Rs">
+
+Rs sits in the current path, so the junction voltage becomes V − A·J·Rs in TU Delft's model. The drop grows with current, which means it bites hardest near the maximum power point, where the cell carries nearly its full current. TU Delft plots curves for Rs from 0 to 10 Ω.
+
+</div><div data-tab="Shunt resistance Rp">
+
+Rp is a leakage path in parallel with the junction, giving the extra current term (V − A·J·Rs)/Rp. A low Rp lets current bypass the load. TU Delft's plots run from 0.001 Ω to 10 400 Ω.
+
+</div><div data-tab="Characteristic resistance">
+
+Penn State defines a cell's characteristic resistance as Rch = Vmp/Imp, the load at which it delivers maximum power. Its check question uses a module at 40 V and 4 A, which gives Rch = 10 Ω.
+
+</div></Tabs>
+
+Penn State also works a single crystal silicon example from Kalogirou (2009): Jsc = 32 mA/cm², Voc = 0.58 V, Vmp = 0.47 V and FF = 0.72. Work it backwards and you get Jmp = 0.72 × 0.58 × 32 / 0.47 = 28.4 mA/cm² and Pmax = 13.4 mW/cm², or 13.4 % at 100 mW/cm².
+
+For how the cells behave once they're wired into modules and strings, see [how solar PV systems work](/renewable-energy/how-solar-pv-systems-work/). The diode behind the knee is covered in [what is a diode](/electronics-engineering/what-is-a-diode/).
+
+## Questions a solar lab instructor might ask
+
+<QA items={[
+  {"q": "Why can the fill factor never reach 1?", "a": "The exponential diode knee rounds the corner of the I-V curve, so the largest rectangle under it is always smaller than Voc × Isc. Green's expression gives the ideal ceiling, about 0.83 to 0.85 for silicon."},
+  {"q": "Two cells have the same Isc and FF, but one has a higher Voc. Which is more efficient?", "a": "The higher Voc cell, because efficiency is Jsc × Voc × FF divided by irradiance. A higher Voc also raises the ideal FF ceiling, so in practice it often wins twice."},
+  {"q": "What does voc mean in the empirical formula?", "a": "Voc divided by the thermal voltage nkT/q. At 25 °C with n = 1 that voltage is about 25.7 mV, so a 0.65 V cell has voc of about 25.3."},
+  {"q": "A measured cell shows FF = 0.65. What would you suspect first?", "a": "Parasitic resistive losses, from too much series resistance or too little shunt resistance. Penn State's rule of thumb is that cells which work well have FF above 0.7."},
+  {"q": "Why does GaAs reach a higher fill factor than silicon?", "a": "It has a higher open circuit voltage, so the rounded knee takes up a smaller share of the I-V curve. PVEducation and TU Delft give a GaAs FF approaching 0.89."},
+]} />
+
+The thermal voltage above uses the exact SI values of k and q, which you can look up in our [engineering unit converter and constants table](/engineering-data/engineering-unit-converter-and-constants/).
+
+## Is your measured fill factor any good?
+
+Use this table to judge a value you have measured.
+
+| Your measured FF | What it tells you | What to do next |
+| --- | --- | --- |
+| Below 0.70 | Below Penn State's mark for a cell that works well | Look for resistive losses: contacts, cracks, leakage |
+| 0.75 to 0.80 | Normal for crystalline silicon, per TU Delft | Compare Voc and Jsc instead |
+| Close to Green's value for your Voc | Near the ideal limit | Gains now come only from a higher Voc |
+| Above Green's value | Not physical for that Voc | Recheck Voc, Isc, temperature and the sweep |
+
+A good fill factor doesn't guarantee a good panel. Efficiency also depends on Jsc and Voc, and modules add losses of their own, as [solar panel efficiency](/renewable-energy/solar-panel-efficiency/) explains. Inverters then hold the cells at Vmp, which is what [MPPT](/renewable-energy/mppt-explained/) does.

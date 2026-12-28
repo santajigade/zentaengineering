@@ -1,0 +1,283 @@
+---
+import Content from '../../layouts/Content.astro';
+import rows from '../../data/engineering-data/isa-standard-atmosphere.json';
+
+// Columns: geopotential altitude h (m), T (K), p (Pa), rho (kg/m³), a (m/s), mu (µPa·s), nu (mm²/s).
+// Computed from the ISA model (ISO 2533:1975, same as US Standard Atmosphere 1976 up to 32 km) with
+// T0 = 288.15 K, p0 = 101325 Pa, R = 287.05 J/(kg·K), g0 = 9.80665 m/s², gamma = 1.4,
+// Sutherland mu = 1.458e-6 T^1.5 / (T + 110.4). Base values checked against the Wikipedia ISA layer table.
+const data = {
+  title: 'International Standard Atmosphere Table (ISA, ISO 2533)',
+  description: 'ISA table from 0 to 51 km: temperature, pressure, density, speed of sound and viscosity, with ratios, unit switching and an altitude lookup.',
+  pubDate: new Date('2026-12-28'),
+  reviewedDate: new Date('2026-12-28'),
+  discipline: 'mechanical-engineering',
+  author: 'santaji-gadepatil',
+  faq: [],
+  references: [
+    { text: 'ISO 2533:1975, Standard Atmosphere, International Organization for Standardization (summarised in the Wikipedia article below)', url: 'https://en.wikipedia.org/wiki/International_Standard_Atmosphere' },
+    { text: 'International Standard Atmosphere, Wikipedia: layer table of the 1976 standard (base altitudes, lapse rates, base temperatures, pressures and densities), sea level property table from ICAO Doc 7488-CD, 1993', url: 'https://en.wikipedia.org/wiki/International_Standard_Atmosphere' },
+    { text: 'J. G. Leishman, Introduction to Aerospace Flight Vehicles, Embry-Riddle Aeronautical University, chapter International Standard Atmosphere (ISA): hydrostatic and gas law derivation, troposphere pressure and density ratios, Sutherland and speed of sound relations', url: 'https://eaglepubs.erau.edu/introductiontoaerospaceflightvehicles/chapter/international-standard-atmosphere-isa/' },
+    { text: 'Properties of the Atmosphere, Department of Engineering, University of Cambridge (sea level values, g0, ratio of specific heats)', url: 'https://www-mdp.eng.cam.ac.uk/web/library/enginfo/aerothermal_dvd_only/aero/atmos/index.html' },
+  ],
+};
+const headings = [
+  { depth: 2, slug: 'profile', text: 'Seven layers, two kinds of formula' },
+  { depth: 2, slug: 'table', text: 'ISA values from sea level to 51 km' },
+  { depth: 2, slug: 'lookup', text: 'Any altitude, calculated exactly' },
+  { depth: 2, slug: 'climb-3000', text: 'A drone at 3000 m: how much lift pressure is left?' },
+  { depth: 2, slug: 'model', text: 'How each number on this page was produced' },
+  { depth: 2, slug: 'real-air', text: 'When the real sky is not standard' },
+];
+const R = rows as number[][];
+const staticRows = R.filter((r) => r[0] % 1000 === 0);
+const R0 = 6356766;
+const geo = (h: number) => (R0 * h) / (R0 - h);
+const sl = R[0];
+const fx = (v: number, d: number) => v.toFixed(d);
+const fp = (p: number) => (p >= 1000 ? p.toFixed(0) : p >= 10 ? p.toFixed(2) : p.toFixed(3));
+const fr = (r: number) => (r >= 0.1 ? r.toFixed(4) : r.toFixed(5));
+// SVG: T from 180 to 300 K on x, h from 0 to 55 km on y
+const X = (T: number) => 90 + ((T - 180) / 120) * 520;
+const Y = (h: number) => 380 - (h / 55) * 340;
+const pts = [[0, 288.15], [11, 216.65], [20, 216.65], [32, 228.65], [47, 270.65], [51, 270.65]];
+const poly = pts.map(([h, T]) => `${X(T).toFixed(1)},${Y(h).toFixed(1)}`).join(' ');
+---
+<Content data={data} type="Engineering Data" headings={headings} crumbs={[['Engineering Data', '/engineering-data/'], ['International Standard Atmosphere table']]} chips={[{ label: 'Engineering Data', cls: 'chip-navy', href: '/engineering-data/' }]}>
+  <div class="key key-sa"><b class="key-t" style="color:var(--ze-navy)">Short answer</b>
+    <p>The International Standard Atmosphere (ISA, ISO 2533) starts at 15 °C (288.15 K), 101,325 Pa and 1.225 kg/m³ at sea level. Temperature then falls 6.5 K per km up to 11 km, where it is 216.65 K and the pressure is 22,632 Pa. The table gives temperature, pressure, density, speed of sound and viscosity up to 51 km.</p>
+  </div>
+
+  <p>Aircraft performance, engine ratings, drone endurance, cooling fans on a hill station: each of these needs air properties at some altitude, and everyone needs the same reference so the numbers compare. That reference is the standard atmosphere.</p>
+  <p>Every value on this page comes from the ISA formulas, and we checked the layer boundaries against the published base values. Read rows from the table, switch units, or type any altitude into the lookup tool.</p>
+
+  <h2 id="profile">Seven layers, two kinds of formula</h2>
+  <figure class="isa-fig">
+    <svg viewBox="0 0 720 440" role="img" aria-label="International Standard Atmosphere temperature profile from sea level to 51 km geopotential altitude: 288.15 K at sea level falling 6.5 K per km to 216.65 K at 11 km, constant to 20 km, rising 1 K per km to 228.65 K at 32 km, rising 2.8 K per km to 270.65 K at 47 km, then constant to 51 km" xmlns="http://www.w3.org/2000/svg">
+      <rect x="90" y="40" width="520" height="340" fill="#f7fbfd" stroke="#c9d8e2" />
+      <rect x="90" y={Y(11)} width="520" height={Y(0) - Y(11)} fill="#e6f4f3" />
+      <rect x="90" y={Y(32)} width="520" height={Y(20) - Y(32)} fill="#eef3fb" />
+      <rect x="90" y={Y(47)} width="520" height={Y(32) - Y(47)} fill="#eef3fb" />
+      {[180, 200, 220, 240, 260, 280, 300].map((T) => <g><line x1={X(T)} y1="40" x2={X(T)} y2="380" stroke="#e1eaf0" /><text x={X(T)} y="402" font-size="16" text-anchor="middle" fill="#334">{T}</text></g>)}
+      {[0, 11, 20, 32, 47, 51].map((h) => <g><line x1="90" y1={Y(h)} x2="610" y2={Y(h)} stroke="#c9d8e2" stroke-dasharray="4 4" /><text x="82" y={Y(h) + 5} font-size="16" text-anchor="end" fill="#334">{h}</text></g>)}
+      <polyline points={poly} fill="none" stroke="#0e6f8f" stroke-width="4" />
+      {pts.map(([h, T]) => <circle cx={X(T)} cy={Y(h)} r="5" fill="#b4531a" />)}
+      <text x="100" y={Y(5.5) + 5} font-size="15" fill="#223">Troposphere, falls 6.5 K/km</text>
+      <text x="270" y={Y(15.5) + 5} font-size="15" fill="#223">Tropopause, isothermal 216.65 K</text>
+      <text x="330" y={Y(26) + 5} font-size="15" fill="#223">Rises 1.0 K/km</text>
+      <text x="200" y={Y(39.5) + 5} font-size="15" fill="#223">Rises 2.8 K/km</text>
+      <text x="300" y={Y(49) + 5} font-size="15" fill="#223">Stratopause, 270.65 K</text>
+      <text x="350" y="432" font-size="16" text-anchor="middle" fill="#223">Temperature, K</text>
+      <text x="26" y="210" font-size="16" text-anchor="middle" fill="#223" transform="rotate(-90 26 210)">Geopotential altitude, km</text>
+    </svg>
+    <figcaption>ISA temperature against geopotential altitude. Shaded bands are layers with a temperature gradient; white bands are isothermal.</figcaption>
+  </figure>
+  <p>The model is a stack of straight lines. Within each layer temperature changes linearly with geopotential altitude, so only two pressure formulas are ever needed. Which one applies depends on whether the layer has a lapse rate.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Layer</th><th>Base h, m</th><th>Base z, m</th><th>Lapse rate, K/km</th><th>Base T, K</th><th>Base p, Pa</th><th>Base ρ, kg/m³</th></tr></thead>
+    <tbody>
+      <tr><td>Troposphere</td><td>0</td><td>0</td><td>6.5 falling</td><td>288.15</td><td>101,325</td><td>1.225</td></tr>
+      <tr><td>Tropopause</td><td>11,000</td><td>11,019</td><td>0</td><td>216.65</td><td>22,632</td><td>0.3639</td></tr>
+      <tr><td>Stratosphere</td><td>20,000</td><td>20,063</td><td>1.0 rising</td><td>216.65</td><td>5,474.9</td><td>0.0880</td></tr>
+      <tr><td>Stratosphere</td><td>32,000</td><td>32,162</td><td>2.8 rising</td><td>228.65</td><td>868.02</td><td>0.0132</td></tr>
+      <tr><td>Stratopause</td><td>47,000</td><td>47,350</td><td>0</td><td>270.65</td><td>110.91</td><td>0.0014</td></tr>
+      <tr><td>Mesosphere</td><td>51,000</td><td>51,412</td><td>2.8 falling</td><td>270.65</td><td>66.939</td><td>0.0009</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted" style="font-size:14px">Base values as published in the ISA layer table (Wikipedia, 1976 standard). h is geopotential altitude and z is geometric altitude. The model continues to 71 km and 84,852 m; this page stops at 51 km.</p>
+  <div class="isa-eq">
+    <p><b>Layer with a lapse rate L (K/m):</b> T = T<sub>b</sub> + L(h − h<sub>b</sub>) and p = p<sub>b</sub>(T/T<sub>b</sub>)<sup>−g₀/(R·L)</sup></p>
+    <p><b>Isothermal layer:</b> T = T<sub>b</sub> and p = p<sub>b</sub>·exp[−g₀(h − h<sub>b</sub>)/(R·T<sub>b</sub>)]</p>
+    <p><b>Everywhere:</b> ρ = p/(R·T), a = √(γ·R·T), μ = 1.458 × 10⁻⁶·T<sup>1.5</sup>/(T + 110.4), ν = μ/ρ</p>
+  </div>
+  <p>In the troposphere L is negative (−0.0065 K/m) and g₀/(R·0.0065) comes out at 5.256, which gives the familiar p/p₀ = (1 − 2.256 × 10⁻⁵ h)<sup>5.256</sup> with h in metres. The density ratio uses the exponent 4.256.</p>
+
+  <h2 id="table">ISA values from sea level to 51 km</h2>
+  <div class="isa-row">
+    <label>Altitude
+      <select id="isa-hu"><option value="m">metres</option><option value="ft">feet</option></select>
+    </label>
+    <label>Temperature
+      <select id="isa-tu"><option value="K">K</option><option value="C">°C</option></select>
+    </label>
+    <label>Pressure
+      <select id="isa-pu"><option value="Pa">Pa</option><option value="hPa">hPa</option><option value="psi">psi</option></select>
+    </label>
+    <label>Rows
+      <select id="isa-step"><option value="500">every 500 m to 11 km, then 1 km</option><option value="1000" selected>every 1 km</option><option value="5000">every 5 km</option></select>
+    </label>
+  </div>
+  <p class="muted" id="isa-count" style="font-size:14px">{staticRows.length} rows</p>
+  <div class="table-wrap isa-wrap">
+    <table class="isa-table">
+      <thead><tr>
+        <th>h<br /><span class="isa-uh">m</span></th>
+        <th>z<br /><span class="isa-uh">m</span></th>
+        <th>T<br /><span class="isa-ut">K</span></th>
+        <th>p<br /><span class="isa-up">Pa</span></th>
+        <th>ρ<br />kg/m³</th>
+        <th>θ<br />T/T₀</th>
+        <th>δ<br />p/p₀</th>
+        <th>σ<br />ρ/ρ₀</th>
+        <th>a<br />m/s</th>
+        <th>μ<br />µPa·s</th>
+        <th>ν<br />mm²/s</th>
+      </tr></thead>
+      <tbody id="isa-body">
+        {staticRows.map((r) => <tr><th scope="row">{r[0]}</th><td>{Math.round(geo(r[0]))}</td><td>{fx(r[1], 2)}</td><td>{fp(r[2])}</td><td>{fr(r[3])}</td><td>{fx(r[1] / sl[1], 4)}</td><td>{(r[2] / sl[2]).toPrecision(4)}</td><td>{(r[3] / sl[3]).toPrecision(4)}</td><td>{fx(r[4], 1)}</td><td>{fx(r[5], 3)}</td><td>{fx(r[6], 3)}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted" style="font-size:14px">h geopotential altitude (the ISA input), z geometric altitude from z = r₀h/(r₀ − h) with r₀ = 6,356,766 m, θ, δ and σ the temperature, pressure and density ratios to sea level, a speed of sound, μ dynamic viscosity (Sutherland), ν = μ/ρ kinematic viscosity.</p>
+
+  <h2 id="lookup">Any altitude, calculated exactly</h2>
+  <p>Type an altitude from 0 to 51,000 m (0 to 167,323 ft). The tool does not interpolate between table rows: it runs the same layer formulas at exactly your altitude, so the answer is as good as a table row. Pick whether your altitude is geopotential (what the ISA uses) or geometric (height above sea level as a tape would measure it).</p>
+  <div class="isa-tool">
+    <div class="isa-row">
+      <label><span>Altitude, <span class="isa-uh">m</span></span><input id="isa-h" type="number" step="any" value="3000" inputmode="decimal" /></label>
+      <label>Altitude type
+        <select id="isa-kind"><option value="gp">geopotential h</option><option value="gm">geometric z</option></select>
+      </label>
+      <label><span>Airspeed for q and Mach, m/s</span><input id="isa-v" type="number" step="any" value="100" inputmode="decimal" /></label>
+    </div>
+    <div id="isa-out" aria-live="polite"></div>
+  </div>
+
+  <h2 id="climb-3000">A drone at 3000 m: how much lift pressure is left?</h2>
+  <div class="example"><div class="label">Worked example</div>
+    <dl>
+      <dt>Given</dt><dd>A fixed wing survey drone cruises at 100 m/s true airspeed. Compare sea level with 3000 m geopotential altitude in the ISA.</dd>
+      <dt>Find</dt><dd>Air density, dynamic pressure q = ½ρV² and Mach number at 3000 m, and the drop in q from sea level at the same airspeed.</dd>
+      <dt>Assumptions</dt><dd>Standard day (ISA), dry air, R = 287.05 J/(kg·K), γ = 1.4. 3000 m is in the troposphere.</dd>
+      <dt>Solution</dt><dd>
+        T = 288.15 − 0.0065 × 3000 = 268.65 K (−4.5 °C).<br />
+        p = 101,325 × (268.65/288.15)<sup>5.2559</sup> = 70,108 Pa.<br />
+        ρ = 70,108 / (287.05 × 268.65) = 0.9091 kg/m³, so σ = 0.9091/1.2250 = 0.7421.<br />
+        q = ½ × 0.9091 × 100² = 4,546 Pa. At sea level q = ½ × 1.2250 × 100² = 6,125 Pa.<br />
+        a = √(1.4 × 287.05 × 268.65) = 328.6 m/s, so M = 100/328.6 = 0.304.</dd>
+      <dt>Answer</dt><dd>ρ = 0.909 kg/m³, q ≈ 4,550 Pa and M ≈ 0.30 at 3000 m. At the same true airspeed, q is 25.8 % lower than at sea level, so the wing makes about a quarter less lift at the same angle of attack.</dd>
+      <dt>Limitations</dt><dd>Lift scales with q only when the lift coefficient stays the same. A real flight also differs from ISA by the day's temperature and pressure, and 3000 m geometric is 2998.6 m geopotential, a difference too small to see in q.</dd>
+    </dl>
+  </div>
+  <p>The lookup tool opens on these inputs. Change the altitude and watch q and Mach follow the density and the speed of sound.</p>
+
+  <h2 id="model">How each number on this page was produced</h2>
+  <ul>
+    <li><b>Constants.</b> T₀ = 288.15 K, p₀ = 101,325 Pa, g₀ = 9.80665 m/s², R = 287.05 J/(kg·K) for dry air, γ = 1.4. Sources print R as 287.0528 or 287.057; the difference changes nothing we print beyond the fourth significant figure.</li>
+    <li><b>Layers.</b> Base altitudes and lapse rates are from the 1976 ISA layer table. We computed the base pressures ourselves and got 22,631.7, 5,474.7, 867.97, 110.90 and 66.93 Pa. The published bases are 22,632, 5,474.9, 868.02, 110.91 and 66.939 Pa, all within 0.01 %.</li>
+    <li><b>Sea level check.</b> The formulas give a = 340.29 m/s, μ = 17.894 µPa·s and ν = 14.607 mm²/s. The published sea level values are 340.3 m/s (Embry-Riddle and Cambridge) and 1.7894 × 10⁻⁵ kg/(m·s) and 1.4607 × 10⁻⁵ m²/s (ICAO table).</li>
+    <li><b>Geometric altitude.</b> z = r₀h/(r₀ − h) with r₀ = 6,356,766 m. It reproduces the published geometric bases (11,019, 20,063, 32,162, 47,350 and 51,412 m).</li>
+    <li><b>Units.</b> 1 ft = 0.3048 m, 1 hPa = 100 Pa, 1 psi = 6,894.757 Pa, K = °C + 273.15.</li>
+  </ul>
+  <details class="zmore"><summary>Why does the ISA use geopotential altitude?</summary><div class="zmore-b">
+    <p>Gravity weakens slightly with height. Geopotential altitude folds that change into the altitude scale so the hydrostatic equation can use a constant g₀. The gap is small low down (10,000 m geopotential is 10,015.7 m geometric in the Embry-Riddle example, which uses a 6,371 km radius) and grows to 412 m at the 51 km layer base.</p>
+  </div></details>
+
+  <h2 id="real-air">When the real sky is not standard</h2>
+  <ul>
+    <li><b>It is a reference day.</b> Real temperature and pressure change from day to day and place to place. At the same pressure, a hotter day means lower density, since ρ = p/(R·T). Use measured values when you have them.</li>
+    <li><b>Dry air only.</b> The model treats air as a dry ideal gas with R = 287.05 J/(kg·K); humidity is not part of it.</li>
+    <li><b>Same as US 1976 up to 32 km.</b> The US Standard Atmosphere, the ISA and the WMO atmosphere agree with ISO 2533 up to 32 km. Above that, check which model your specification names.</li>
+    <li><b>Viscosity is a fit.</b> Sutherland's law is an empirical function of temperature, so treat the μ and ν columns as engineering estimates.</li>
+  </ul>
+  <p>To use these numbers, the <a href="/engineering-data/engineering-unit-converter-and-constants/">unit converter and constants page</a> handles other pressure units, and the <a href="/engineering-data/water-properties-table/">water properties table</a> gives the liquid side of the same kind of calculations.</p>
+
+  <script type="application/json" id="isa-data" set:html={JSON.stringify(R)}></script>
+</Content>
+
+<style is:global>
+  .isa-fig svg { width: 100%; height: auto; }
+  .isa-eq { border-left: 4px solid var(--ze-teal, #0e6f8f); background: #f7fbfd; padding: 10px 14px; margin: 12px 0 16px; }
+  .isa-eq p { margin: 6px 0; }
+  .isa-tool { border: 1px solid var(--ze-line); border-radius: var(--ze-radius); padding: 16px; background: #fff; margin-bottom: 16px; }
+  .isa-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+  .isa-row label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; flex: 1 1 150px; }
+  .isa-row input, .isa-row select { font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid var(--ze-line); border-radius: 8px; background: #fff; }
+  .isa-wrap { max-height: 620px; overflow: auto; }
+  .isa-table { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .isa-table thead th { position: sticky; top: 0; background: var(--ze-teal-100, #e6f4f3); z-index: 1; }
+  .isa-table td, .isa-table th { text-align: right; padding: 6px 8px; }
+  .isa-out-t { margin: 0; }
+  .isa-out-t th { text-align: left; }
+  .isa-msg { margin: 0; color: #b4531a; }
+</style>
+
+<script>
+  const ROWS: number[][] = JSON.parse(document.getElementById('isa-data')!.textContent!);
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const Rg = 287.05, g0 = 9.80665, gam = 1.4, R0 = 6356766, FT = 0.3048, PSI = 6894.757;
+  const LAY: [number, number][] = [[0, -0.0065], [11000, 0], [20000, 0.001], [32000, 0.0028], [47000, 0]];
+  const BASE: { h: number; L: number; T: number; p: number }[] = [];
+  { let T = 288.15, p = 101325;
+    LAY.forEach(([h, L], i) => {
+      BASE.push({ h, L, T, p });
+      const h2 = i + 1 < LAY.length ? LAY[i + 1][0] : 51000, dh = h2 - h;
+      if (L === 0) p = p * Math.exp(-g0 * dh / (Rg * T)); else { const T2 = T + L * dh; p = p * Math.pow(T2 / T, -g0 / (Rg * L)); T = T2; }
+    }); }
+  const isa = (h: number) => {
+    let b = BASE[0];
+    for (const x of BASE) if (h >= x.h) b = x;
+    const dh = h - b.h;
+    const T = b.L === 0 ? b.T : b.T + b.L * dh;
+    const p = b.L === 0 ? b.p * Math.exp(-g0 * dh / (Rg * b.T)) : b.p * Math.pow(T / b.T, -g0 / (Rg * b.L));
+    const rho = p / (Rg * T), a = Math.sqrt(gam * Rg * T), mu = 1.458e-6 * Math.pow(T, 1.5) / (T + 110.4);
+    return { T, p, rho, a, mu, nu: mu / rho };
+  };
+  const hu = $<HTMLSelectElement>('isa-hu'), tu = $<HTMLSelectElement>('isa-tu'), pu = $<HTMLSelectElement>('isa-pu'), step = $<HTMLSelectElement>('isa-step');
+  const hIn = $<HTMLInputElement>('isa-h'), kind = $<HTMLSelectElement>('isa-kind'), vIn = $<HTMLInputElement>('isa-v');
+  const ft = () => hu.value === 'ft';
+  const fh = (m: number) => (ft() ? Math.round(m / FT) : Math.round(m)).toLocaleString('en-US');
+  const fT = (T: number) => (tu.value === 'C' ? (T - 273.15).toFixed(2) : T.toFixed(2));
+  const fP = (p: number) => {
+    if (pu.value === 'hPa') { const x = p / 100; return x >= 10 ? x.toFixed(2) : x.toFixed(4); }
+    if (pu.value === 'psi') { const x = p / PSI; return x >= 1 ? x.toFixed(4) : x.toFixed(6); }
+    return p >= 1000 ? p.toFixed(0) : p >= 10 ? p.toFixed(2) : p.toFixed(3);
+  };
+  const fR = (r: number) => (r >= 0.1 ? r.toFixed(4) : r.toFixed(5));
+  const s0 = ROWS[0];
+  const units = () => {
+    document.querySelectorAll('.isa-uh').forEach((e) => (e.textContent = ft() ? 'ft' : 'm'));
+    document.querySelectorAll('.isa-ut').forEach((e) => (e.textContent = tu.value === 'C' ? '°C' : 'K'));
+    document.querySelectorAll('.isa-up').forEach((e) => (e.textContent = pu.value));
+  };
+  const table = () => {
+    const st = parseInt(step.value);
+    const sel = ROWS.filter((r) => (st === 500 ? true : r[0] % st === 0));
+    $('isa-body').innerHTML = sel.map((r) => `<tr><th scope="row">${fh(r[0])}</th><td>${fh(R0 * r[0] / (R0 - r[0]))}</td><td>${fT(r[1])}</td><td>${fP(r[2])}</td><td>${fR(r[3])}</td><td>${(r[1] / s0[1]).toFixed(4)}</td><td>${(r[2] / s0[2]).toPrecision(4)}</td><td>${(r[3] / s0[3]).toPrecision(4)}</td><td>${r[4].toFixed(1)}</td><td>${r[5].toFixed(3)}</td><td>${r[6].toFixed(3)}</td></tr>`).join('');
+    $('isa-count').textContent = `${sel.length} rows`;
+  };
+  const lookup = () => {
+    const out = $('isa-out'), raw = parseFloat(hIn.value), v = parseFloat(vIn.value);
+    if (!isFinite(raw)) { out.innerHTML = '<p class="isa-msg">Enter an altitude.</p>'; return; }
+    const m = ft() ? raw * FT : raw;
+    const h = kind.value === 'gm' ? R0 * m / (R0 + m) : m;
+    if (h < 0 || h > 51000) { out.innerHTML = `<p class="isa-msg">Outside this page's range: 0 to ${ft() ? '167,323 ft' : '51,000 m'} geopotential.</p>`; return; }
+    const z = R0 * h / (R0 - h), s = isa(h);
+    const lines: [string, string][] = [
+      ['Geopotential altitude h', `${fh(h)} ${ft() ? 'ft' : 'm'}`],
+      ['Geometric altitude z', `${fh(z)} ${ft() ? 'ft' : 'm'}`],
+      ['Temperature', `${fT(s.T)} ${tu.value === 'C' ? '°C' : 'K'} (θ = ${(s.T / 288.15).toFixed(4)})`],
+      ['Pressure', `${fP(s.p)} ${pu.value} (δ = ${(s.p / 101325).toPrecision(4)})`],
+      ['Density', `${fR(s.rho)} kg/m³ (σ = ${(s.rho / s0[3]).toPrecision(4)})`],
+      ['Speed of sound', `${s.a.toFixed(1)} m/s (${(s.a * 3.6).toFixed(0)} km/h)`],
+      ['Dynamic viscosity', `${(s.mu * 1e6).toFixed(3)} µPa·s`],
+      ['Kinematic viscosity', `${(s.nu * 1e6).toFixed(3)} mm²/s`],
+    ];
+    if (v > 0) {
+      lines.push(['Dynamic pressure q = ½ρV²', `${(0.5 * s.rho * v * v).toFixed(0)} Pa at ${v} m/s`]);
+      lines.push(['Mach number V/a', (v / s.a).toFixed(3)]);
+    }
+    out.innerHTML = `<div class="table-wrap"><table class="isa-out-t"><tbody>${lines.map(([k, x]) => `<tr><th>${k}</th><td>${x}</td></tr>`).join('')}</tbody></table></div>`;
+  };
+  let prevFt = ft();
+  hu.addEventListener('change', () => {
+    const x = parseFloat(hIn.value);
+    if (isFinite(x)) hIn.value = String(prevFt === ft() ? x : ft() ? Math.round(x / FT) : Math.round(x * FT));
+    prevFt = ft(); units(); table(); lookup();
+  });
+  [tu, pu].forEach((e) => e.addEventListener('change', () => { units(); table(); lookup(); }));
+  step.addEventListener('change', table);
+  [hIn, vIn].forEach((e) => e.addEventListener('input', lookup));
+  kind.addEventListener('change', lookup);
+  units(); table(); lookup();
+</script>
