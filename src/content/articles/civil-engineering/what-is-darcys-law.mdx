@@ -1,0 +1,233 @@
+---
+title: "Darcy's Law and Soil Permeability Explained"
+description: "Darcy's law links seepage flow to hydraulic gradient. See the equation, seepage velocity, constant head and falling head tests, and which test to choose."
+pubDate: 2026-12-29
+reviewedDate: 2026-12-29
+discipline: civil-engineering
+subcategory: geotechnical
+focusKeyword: "darcy's law"
+image: { src: /images/featured/what-is-darcys-law.webp, alt: "Darcy's Law and Soil Permeability Explained: featured diagram" }
+format: fundamentals
+pillar: false
+design: v2
+math: true
+quickFacts:
+  - ["Law", "q = k i A"]
+  - ["Gradient", "i = h / L"]
+  - ["Seepage velocity", "v / n"]
+  - ["Valid for", "laminar flow"]
+tags: [darcys-law, permeability, hydraulic-conductivity, seepage, soil-mechanics]
+references:
+  - text: "M. Billen, 2.05: Darcy's Law, Flow in a Porous Medium, GEL 056 Introduction to Geophysics, University of California Davis, LibreTexts Geosciences"
+    url: "https://geo.libretexts.org/Courses/University_of_California_Davis/GEL_056%3A_Introduction_to_Geophysics/Geophysics_is_everywhere_in_geology.../02%3A_Diffusion_and_Darcy%27s_Law/2.05%3A_Darcy%27s_Law_-_Flow_in_a_Porous_Medium"
+  - text: "R. E. Olson and D. E. Daniel, Measurement of the Hydraulic Conductivity of Fine-Grained Soils, ASTM STP 746, ASTM International, 1981"
+    url: "https://www.nrc.gov/docs/ML0511/ML051100131.pdf"
+  - text: "A. I. Johnson, Application of Laboratory Permeability Data, U.S. Geological Survey Open-File Report, 1963"
+    url: "https://pubs.usgs.gov/of/1963/0058/report.pdf"
+  - text: "CE8491 Soil Mechanics lecture notes, Unit on soil water and water flow (permeability), Rohini College of Engineering and Technology"
+    url: "https://www.rcet.org.in/uploads/academics/regulation2024/rohini_50824480266.pdf"
+  - text: "A. D. Kney, CE 361 Laboratory: Coefficient of Permeability, Lafayette College"
+    url: "https://sites.lafayette.edu/kneya/?p=559"
+  - text: "Hydraulic conductivity, Wikipedia"
+    url: "https://en.wikipedia.org/wiki/Hydraulic_conductivity"
+---
+import Key from '../../../components/Key.astro';
+import Tabs from '../../../components/Tabs.astro';
+import More from '../../../components/More.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Pour a bucket of water onto sand and it disappears in seconds. Pour it onto clay and it sits there far longer. **Darcy's law** puts a number on that difference, and it is the starting point for every seepage, drainage and dewatering calculation in geotechnical work.
+
+The law came out of a city water supply, not a classroom. We'll follow it from the sand filters where it began to the two bench tests that measure permeability today, and finish with which test you should ask the lab for.
+
+<Featured src="/images/featured/what-is-darcys-law.webp" alt="Darcy's law: a constant head permeameter with water flowing down through a soil sample into a measuring jar" />
+
+<Key title="Short answer" term="darcy's law" kind="noun, soil mechanics" lead="In one line">
+
+Darcy's law says the flow rate of water through a saturated soil is proportional to the hydraulic gradient and the flow area: q = k i A.
+
+- k is the coefficient of permeability
+- i = h / L, head loss per length
+- Seepage velocity = v / n
+- Holds only for laminar flow
+
+</Key>
+
+
+<ArticleVideo slug="what-is-darcys-law" title="How Darcy's law works" uploadDate="2026-12-29" />
+
+## Darcy's law began with Dijon's water supply
+
+Henry Darcy was a 19th century French engineer. He built an underground pressurized pipe system that carried water around the city of Dijon and also fed its well known fountains.
+
+To clean that water he needed filters, so he ran experiments. Water moved through a column of length L and area A under gravity alone, with and without granular filtering material in it. He measured the flow Q against the head difference between the two ends.
+
+The flow per unit area, Q/A, rose in step with the head difference divided by the length, (h1 minus h2)/L.
+
+<figure class="anim">
+<svg width="760" height="440" viewBox="0 0 760 440" fill="none" role="img" aria-label="Constant head permeameter. A constant head tank with an overflow pipe feeds water through a pipe into the top of a cylinder. Inside the cylinder, water passes down through a top porous stone, a soil sample of length L and area A, and a bottom porous stone. It leaves through an outlet pipe and drips into a measuring jar that collects volume Q in time t. The head loss h is the height between the water level in the tank and the outlet level.">
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545">
+<rect fill="#ffffff" x="40" y="44" width="170" height="78" stroke="#0b2545" stroke-width="3" />
+<rect x="42" y="64" width="166" height="56" fill="#cfe6f7" />
+<path fill="none" d="M40 64H14V104" stroke="#2b7bb9" stroke-width="5" />
+<path fill="none" class="anim-flow" d="M40 64H14V104" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="4 5" />
+<text x="6" y="144">overflow</text>
+<path fill="none" d="M202 12V60" stroke="#2b7bb9" stroke-width="5" />
+<path fill="none" class="anim-flow" d="M202 12V60" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="4 5" />
+<text x="40" y="34" font-weight="700">constant head tank</text>
+<path fill="none" d="M190 122V138H360V156" stroke="#2b7bb9" stroke-width="5" />
+<path fill="none" class="anim-flow" d="M190 122V138H360V156" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="4 5" />
+<rect fill="#ffffff" x="300" y="156" width="120" height="184" stroke="#0b2545" stroke-width="3" />
+<rect x="302" y="158" width="116" height="38" fill="#cfe6f7" />
+<rect x="302" y="196" width="116" height="10" fill="#9aa5b1" />
+<rect x="302" y="206" width="116" height="100" fill="#c9a774" />
+<g fill="#8a6a3c"><circle cx="315" cy="222" r="3" /><circle cx="345" cy="240" r="3" /><circle cx="402" cy="226" r="3" /><circle cx="318" cy="280" r="3" /><circle cx="378" cy="292" r="3" /><circle cx="405" cy="266" r="3" /><circle cx="350" cy="296" r="3" /></g>
+<rect x="302" y="306" width="116" height="10" fill="#9aa5b1" />
+<rect x="302" y="316" width="116" height="22" fill="#cfe6f7" />
+<path fill="none" class="anim-flow-slow" d="M330 212V300 M360 212V300 M390 212V300" stroke="#1f5f99" stroke-width="2.5" stroke-dasharray="6 6" />
+<path fill="none" d="M360 340V360H580V374" stroke="#2b7bb9" stroke-width="5" />
+<path fill="none" class="anim-flow" d="M360 340V360H580V374" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="4 5" />
+<path fill="none" d="M545 374V426H615V374" stroke="#0b2545" stroke-width="3" />
+<rect x="547" y="400" width="66" height="24" fill="#cfe6f7" />
+<text x="535" y="398" text-anchor="end">jar collects volume Q</text>
+<text x="535" y="416" text-anchor="end">in time t</text>
+<path fill="none" d="M288 206V306 M282 206H294 M282 306H294" stroke="#0b2545" stroke-width="1.5" />
+<text x="276" y="261" text-anchor="end" font-weight="700">L</text>
+<text x="432" y="204">porous stone</text>
+<text x="432" y="256" font-weight="700">soil sample</text>
+<text x="432" y="274">area A</text>
+<path fill="none" d="M210 64H710 M580 360H710" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="6 4" />
+<path fill="none" d="M690 70V354" stroke="#c0392b" stroke-width="2" />
+<path d="M690 66l-5 9h10z M690 358l-5 -9h10z" fill="#c0392b" />
+<text x="680" y="210" text-anchor="end" fill="#c0392b" font-weight="700">head loss h</text>
+</g>
+</svg>
+<figcaption>A constant head permeameter repeats Darcy's experiment on a soil sample. The overflow keeps the tank level fixed, water flows down through the sample, and the jar measures how much passes in a set time.</figcaption>
+</figure>
+
+Today we write the law for a soil sample like the one above. The ratio h/L is the hydraulic gradient, i.
+
+<FormulaCard title="Darcy's law" legend={[['q', 'discharge per unit time, cm³/s'], ['k', 'coefficient of permeability, cm/s'], ['i', 'hydraulic gradient, h / L'], ['A', 'total cross section area of the soil, cm²']]}>
+
+$$
+q = k\,i\,A \qquad i = \frac{h}{L}
+$$
+
+</FormulaCard>
+
+The Rohini soil mechanics notes define k as the velocity of flow through the soil under a unit hydraulic gradient. You will see it in cm/s, m/day or ft/day.
+
+<More title="Permeability or hydraulic conductivity?">
+
+Olson and Daniel point out that k is called hydraulic conductivity in most disciplines, but civil engineers often call it permeability.
+
+Geophysicists split the two. Hydraulic conductivity K, in m/s, depends on the fluid. Intrinsic permeability k depends only on the pores and is quoted in darcys or cm². They are linked by K = kγ/η, where γ = ρg is the unit weight of the fluid and η is its viscosity.
+
+</More>
+
+## Two velocities hiding in one equation
+
+Divide q by the full area A and you get v = k i. This is the discharge velocity, sometimes called the Darcy flux. But water cannot flow through the solid grains.
+
+The water only uses the voids. With porosity n, the void area is nA, so the real average speed is the seepage velocity, v/n. LibreTexts puts it plainly: Darcy flux does not equal the fluid velocity.
+
+The gap is not small. Take a soil with K = 10⁻⁶ m/s, a 10 m head drop over 100 m and 30 percent porosity. The Darcy flux is 10⁻⁷ m/s. The water itself moves at 3.3 × 10⁻⁷ m/s, about 10.5 m a year.
+
+Darcy's law assumes laminar flow. LibreTexts gives a Reynolds number below roughly 1 to 10 for Darcy flow, with fully turbulent flow above about 2000, where Re = ρuL/η. See [Reynolds number](/mechanical-engineering/reynolds-number/) for how that ratio works in pipes.
+
+## Two bench tests, two ways to read k
+
+The constant head test keeps the head fixed and measures the flow, as Darcy did. The falling head test lets the head drop and times it.
+
+<Tabs><div data-tab="Constant head">
+
+Rearranging Darcy's law with Q collected in time t gives k = QL / (A h t). The Wikipedia hydraulic conductivity page says this test is used typically on granular soils. Olson and Daniel note the constant head is usually applied with a Mariotte bottle.
+
+<WorkedExample
+  title="Permeability of a 6 cm sand sample"
+  given="Sample length L = 6 cm, area A = 50 cm², 430 cm³ of water collected in 10 min (600 s) under a constant head h = 40 cm, dry mass 498 g, specific gravity of solids 2.65"
+  find="Coefficient of permeability k, discharge velocity v and seepage velocity"
+  assumptions="Saturated sample, laminar flow, steady flow during the timed collection"
+  steps={[
+    "k = QL / (A h t) = 430 × 6 / (50 × 40 × 600) = 2,580 / 1,200,000 = 2.15 × 10⁻³ cm/s",
+    "In m/day: 1 cm/s = 864 m/day, so k = 2.15 × 10⁻³ × 864 = 1.86 m/day",
+    "Gradient i = 40 / 6 = 6.67, so v = k i = 2.15 × 10⁻³ × 6.67 = 1.43 × 10⁻² cm/s",
+    "Volume of solids = 498 / 2.65 = 187.9 cm³ out of 300 cm³, so voids = 112.1 cm³ and n = 0.374",
+    "Seepage velocity = v / n = 1.433 × 10⁻² / 0.374 = 3.84 × 10⁻² cm/s"
+  ]}
+  answer="k = 2.15 × 10⁻³ cm/s (1.86 m/day), discharge velocity 1.43 × 10⁻² cm/s, seepage velocity 3.84 × 10⁻² cm/s"
+  limitations="Inputs follow a textbook problem in the Rohini CE8491 notes; the porosity and seepage velocity are our own recalculation. Result is at the test water temperature."
+/>
+
+</div><div data-tab="Falling head">
+
+A thin standpipe of area a sits on top of the sample. You note the head h1 at the start, h2 after time t, and use k = 2.303 (aL / At) log₁₀(h1/h2). The Wikipedia page says it suits both fine-grained and coarse-grained soils, and Olson and Daniel call it the more common test for fine-grained soils.
+
+Take the same sample size. The standpipe area a = 0.5 cm² and the head falls from 40 cm to 35 cm in 10 min.
+
+k = 2.303 × (0.5 × 6) / (50 × 600) × log₁₀(40/35) = 1.34 × 10⁻⁵ cm/s.
+
+How long would the head take to fall from 40 cm to 20 cm? Time scales with log(h1/h2), so t = 600 × log 2 / log(40/35) = 3,115 s, about 52 minutes. Fine soils take time.
+
+</div></Tabs>
+
+Both results are at the water temperature in the lab. The Lafayette CE 361 procedure corrects them to 20 °C with a viscosity ratio, k20 = a kT.
+
+## Why the same soil gives different numbers
+
+The Rohini notes list six things that move k: grain size, the pore fluid, void ratio, how the particles are arranged, trapped air and foreign matter, and adsorbed water in clays. Two are worth a closer look.
+
+The first is the fluid. k rises with the fluid's unit weight and falls with its viscosity, so warm water flows more easily. The USGS laboratory report corrects values to 60 °F with a factor of 1.37 at 40 °F and 0.68 at 90 °F.
+
+The second is chemistry. Olson and Daniel quote one sandy loam tested with different waters, all in cm/s:
+
+| Permeant used on Hesperia sandy loam | k, cm/s |
+| --- | --- |
+| Original test | 4 × 10⁻³ |
+| 800 ppm CaCl₂ | 6 × 10⁻³ |
+| Tap water | 3 × 10⁻³ |
+| 4,500 ppm NaCl | 1 × 10⁻⁴ |
+| Distilled water | 2 × 10⁻⁵ |
+
+That is a 300 times spread in one soil from the water alone. Clays sit far lower still. Measured at the [liquid limit](/civil-engineering/what-is-atterberg-limits/), bentonite gives 1.28 × 10⁻⁷ cm/s and a brown soil 2.83 × 10⁻⁷ cm/s, according to the clay table on the hydraulic conductivity page.
+
+Grain size matters too. Allen Hazen found, for filter sands of 0.1 to 3 mm, that k varies roughly as the square of the grain size: k = C D10², with C about 100 when D10 is in cm and k in cm/s. Across all materials, the USGS laboratory measured coefficients from 0.00001 to 90,000 gpd per sq ft.
+
+<More title="Layered ground: flow along or across the beds">
+
+For flow along the layers, the notes give kH = (k1z1 + k2z2 + ...) / (z1 + z2 + ...). For flow across them, kV = (z1 + z2 + ...) / (z1/k1 + z2/k2 + ...). Real deposits differ by direction too: Olson and Daniel list kh/kv of 1.05 for a soft marine clay and 4 to 40 for varved clay.
+
+</More>
+
+## Which permeability test should you ask for?
+
+Clean sand and gravel suit the constant head test, because enough water passes to measure in a few minutes. Silts and clays need the falling head test, where a small standpipe makes a tiny flow visible.
+
+Next, think about the sample. A sample that has been compacted to a set density, as in a [Proctor compaction test](/civil-engineering/proctor-compaction-test/), tells you about that fill. It may say little about the natural ground under your [foundation](/civil-engineering/types-of-foundations/).
+
+For saturated natural ground, Olson and Daniel prefer field tests, because they pass water through a much larger volume of soil. They warn that laboratory results may differ from the field value by several orders of magnitude.
+
+<div class="v2-do">
+
+- **Granular fill or filter sand:** constant head test in the lab
+- **Silt or clay sample:** falling head test, and allow time
+- **Seepage under a dam or into an excavation:** field test in the natural ground
+- **Any lab result:** state the water used and correct it to 20 °C
+
+</div>
+
+### Five quick checks before a soil mechanics viva
+
+<QA items={[
+  { q: 'What does the coefficient of permeability physically mean?', a: 'It is the velocity of flow through the soil under a unit hydraulic gradient, from q = k i A. Units are cm/s, m/day or ft/day.' },
+  { q: 'Why is seepage velocity larger than discharge velocity?', a: 'Discharge velocity divides the flow by the whole area, grains included. Water only moves through the voids, so the real speed is v divided by the porosity n.' },
+  { q: 'When does Darcy\'s law stop applying?', a: 'When flow is no longer laminar. LibreTexts gives a Reynolds number limit of roughly 1 to 10 for Darcy flow.' },
+  { q: 'Why does temperature affect permeability?', a: 'k is inversely proportional to the viscosity of the pore fluid, and viscosity falls as water warms. Lab values are corrected to a standard temperature, such as 20 °C.' },
+  { q: 'Which test would you use for a clay sample?', a: 'The falling head test. The flow through clay is too small to collect accurately under a constant head in a reasonable time.' }
+]} />
+
+For the oil field view of the same idea, see [porosity and permeability](/petroleum-engineering/porosity-and-permeability/). For pressure drop in pipes rather than soil, see the [Darcy Weisbach equation](/mechanical-engineering/what-is-darcy-weisbach-equation/).

@@ -3,7 +3,7 @@ title: "Battery Energy Storage Systems Explained"
 description: "Battery energy storage systems explained: cells, BMS, PCS, EMS, chemistries, power vs energy, applications, safety and a worked sizing example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-29
 discipline: renewable-energy
 subcategory: energy-storage
 focusKeyword: "battery energy storage systems"
@@ -18,8 +18,6 @@ quickFacts:
   - ["Rack DC voltage", "1000 to 1500 V"]
 tags: [bess, energy-storage, lithium-ion, battery-management-system, grid-storage]
 faq:
-  - q: "What is the difference between MW and MWh in a battery system?"
-    a: "MW is the power rating: how fast the system can charge or discharge. MWh is the energy capacity: how much it can store. A 50 MW / 200 MWh system can deliver 50 MW for about 4 hours. The ratio of energy to power is called the duration."
   - q: "Why is LFP used for most grid batteries?"
     a: "Lithium iron phosphate (LFP) cells are cheaper, more thermally stable and longer lived than nickel based lithium-ion chemistries such as NMC, and they avoid cobalt and nickel. Their lower energy density matters little in stationary systems where weight and space are less critical."
   - q: "How long do battery storage systems last?"
@@ -63,7 +61,7 @@ In this article we will open up a BESS and look at each of its parts, compare th
 
 <ArticleVideo slug="battery-energy-storage-systems" title="How a battery energy storage system works" uploadDate="2026-12-09" />
 
-## How a BESS is built
+## Inside battery energy storage systems, from cell to grid
 
 <figure class="anim">
 <svg width="600" height="280" viewBox="0 0 600 280" fill="none" role="img" aria-label="BESS architecture: battery racks made of modules and cells, each with BMS, connect on the DC side to the power conversion system; the PCS connects through a transformer to the grid; the energy management system communicates with BMS, PCS and the grid operator; thermal management and fire suppression support the battery container">
@@ -114,7 +112,7 @@ The EMS is the brain: it receives market prices, forecasts, grid operator signal
 
 Thermal management (air conditioning or liquid cooling) keeps cells in their ideal range, typically about 15 to 35 °C. Fire detection, gas detection, explosion venting and suppression systems address the risk of **thermal runaway**. Transformers, switchgear, protection relays and SCADA complete the plant.
 
-## Battery chemistries
+## LFP, NMC, lead acid, sodium or flow?
 
 | Chemistry | Strengths | Limitations | Typical use |
 | --- | --- | --- | --- |
@@ -124,7 +122,7 @@ Thermal management (air conditioning or liquid cooling) keeps cells in their ide
 | Sodium-ion | Abundant materials, good low temperature | Lower energy density, emerging | Grid storage, budget EVs |
 | Flow batteries (vanadium) | Very long cycle life, power and energy scale separately | Lower efficiency, bulky | Long duration storage |
 
-## Key ratings
+## Ratings that size the system: a 500 kW evening peak
 
 <Cards items={[
   { icon: '', title: 'Power (MW)', text: 'Maximum charge or discharge rate.' },
@@ -161,9 +159,22 @@ $$
 </dl>
 </Example>
 
+### The four ratings as equations
+
+<div class="v2-ftable">
+
+| Quantity | Formula | Symbols and units |
+| --- | --- | --- |
+| Nominal energy | E_nominal = P × t ÷ (DoD × η) | P in kW, t in h, DoD and η as fractions, E in kWh |
+| Duration | t = E ÷ P | E in MWh, P in MW, t in h |
+| Round trip efficiency | η_rt = E_out ÷ E_in | AC to AC, about 85 to 90% for lithium-ion |
+| C-rate | C = P ÷ E | 0.5C is a full charge or discharge in 2 hours |
+
+</div>
+
 <Calculator path="electrical/battery-bank-size" title="Battery Bank Size Calculator" />
 
-## Applications of battery energy storage systems
+## Where the stored megawatt hours earn their keep
 
 - **Solar and wind shifting:** store midday solar for the evening peak; smooth fast variations from [solar PV systems](/renewable-energy/how-solar-pv-systems-work/) and [wind turbines](/renewable-energy/how-wind-turbines-work/).
 - **Frequency regulation:** batteries respond within milliseconds, faster than any power station, to stabilise grid frequency.
@@ -173,7 +184,7 @@ $$
 - **Transmission and distribution deferral:** relieve congested lines instead of upgrading them.
 - **EV charging support:** buffer the grid connection at fast charging sites, as discussed in [EV charging levels and connectors](/renewable-energy/ev-charging-levels-and-connectors/).
 
-## Battery energy storage systems at home and in industry
+### Same building blocks at home, in a factory and on the grid
 
 The building blocks are the same at every scale; the control strategy and revenue model differ.
 
@@ -191,7 +202,9 @@ Utility systems of tens to thousands of MWh provide grid services and shift rene
 
 </div></Tabs>
 
-## Degradation and life
+## What wears a battery out, and what sets one on fire
+
+### Fading capacity
 
 Batteries lose capacity through cycling and with time. High temperature, high state of charge held for long periods, deep cycles and high currents all speed up ageing. Operators manage this by keeping cells cool and limiting the usable state of charge window.
 
@@ -201,7 +214,7 @@ Operators also plan augmentation, adding new modules after some years to restore
 
 </More>
 
-## Safety
+### Thermal runaway
 
 Lithium-ion cells can enter **thermal runaway** if damaged, overcharged or overheated: internal reactions release heat and flammable gases, which can spread to neighbouring cells.
 
@@ -209,20 +222,7 @@ Safety relies on quality cells, a robust BMS, good thermal design, spacing betwe
 
 Emergency response plans and training for local fire services are also part of good practice.
 
-## Key formulas for battery energy storage systems
-
-<div class="v2-ftable">
-
-| Quantity | Formula | Symbols and units |
-| --- | --- | --- |
-| Nominal energy | E_nominal = P × t ÷ (DoD × η) | P in kW, t in h, DoD and η as fractions, E in kWh |
-| Duration | t = E ÷ P | E in MWh, P in MW, t in h |
-| Round trip efficiency | η_rt = E_out ÷ E_in | AC to AC, about 85 to 90% for lithium-ion |
-| C-rate | C = P ÷ E | 0.5C is a full charge or discharge in 2 hours |
-
-</div>
-
-## Battery energy storage systems interview and viva questions
+## Five questions on BESS design
 
 <QA items={[
   {"q": "What is the difference between the MW and MWh rating of a BESS?", "a": "MW is the maximum charge or discharge rate, MWh is the storage capacity, and energy divided by power gives the duration."},
