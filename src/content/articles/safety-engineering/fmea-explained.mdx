@@ -3,7 +3,7 @@ title: "FMEA Explained: Steps and RPN Calculation"
 description: "FMEA explained: design and process FMEA, failure modes, effects, causes, severity, occurrence, detection ratings, RPN, action priority and a worked example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-30
 discipline: safety-engineering
 subcategory: fmea
 focusKeyword: "fmea"
@@ -19,8 +19,6 @@ quickFacts:
   - ["AIAG-VDA handbook", "2019"]
 tags: [fmea, rpn, reliability, quality, risk-analysis]
 faq:
-  - q: "What is the difference between DFMEA and PFMEA?"
-    a: "Design FMEA (DFMEA) analyses how a product design could fail to meet its function, focusing on design choices such as materials, tolerances and geometry. Process FMEA (PFMEA) analyses how a manufacturing or assembly process could fail to produce the product correctly, focusing on process steps, equipment, people and methods."
   - q: "What is a good RPN value?"
     a: "There is no universal threshold. Many organisations historically used limits such as 100 or 120, but RPN alone can mislead, because a high severity failure with low occurrence and detection may have a modest RPN. The AIAG-VDA FMEA handbook replaced RPN thresholds with an Action Priority table that gives most weight to severity."
   - q: "What is FMECA?"
@@ -43,7 +41,7 @@ import ArticleVideo from '../../../components/ArticleVideo.astro';
 
 Work in the automotive, aerospace, medical device or process industries and you will meet **FMEA** early on. The US military developed it in the late 1940s and NASA adopted it for Apollo. It is a proactive tool: it looks for failures before they happen, while the design or process can still be changed cheaply.
 
-In this article we will go through the types of FMEA, the steps, and how to rate severity, occurrence and detection into an RPN. You will also see why the AIAG-VDA method now ranks risks with an **Action Priority** table that gives most weight to severity, and work through a brake hose example.
+We will go through the types of FMEA, the steps, and how to rate severity, occurrence and detection into an RPN. You will also see why the AIAG-VDA method now ranks risks with an **Action Priority** table that gives most weight to severity, and work through a brake hose example.
 
 <Featured src="/images/featured/fmea-explained.webp" alt="FMEA Explained: Steps and RPN Calculation: featured diagram" />
 
@@ -62,7 +60,7 @@ In this article we will go through the types of FMEA, the steps, and how to rate
 
 <ArticleVideo slug="fmea-explained" title="How an FMEA works" uploadDate="2026-12-10" />
 
-## Types of FMEA
+## Five kinds of FMEA and the people who run them
 
 <Cards items={[
   { icon: '', title: 'Design FMEA (DFMEA)', text: 'Analyses product designs: components, interfaces, materials, tolerances and functions.' },
@@ -72,11 +70,9 @@ In this article we will go through the types of FMEA, the steps, and how to rate
   { icon: '', title: 'FMECA', text: 'Adds criticality analysis with quantitative failure rates.' },
 ]} />
 
-## The FMEA team
+Run it with a cross functional team: design, manufacturing, quality, maintenance and, where useful, supplier and customer representatives, led by a facilitator. FMEA relies on collective knowledge; an FMEA done by one person at a desk misses most of its value.
 
-A cross functional team of design, manufacturing, quality, maintenance and, where useful, supplier and customer representatives, led by a facilitator. FMEA relies on collective knowledge; an FMEA done by one person at a desk misses most of its value.
-
-## FMEA steps
+## Ten steps from a function to a re-rated risk
 
 <figure class="anim">
 <svg width="600" height="250" viewBox="0 0 600 250" fill="none" role="img" aria-label="FMEA flow from left to right: function or process step, failure mode, effect rated by severity, cause rated by occurrence, current controls rated by detection, RPN or action priority, recommended actions, then re-rating after actions">
@@ -116,7 +112,21 @@ A cross functional team of design, manufacturing, quality, maintenance and, wher
 
 </Steps>
 
-## RPN calculation
+### The scales the team scores against
+
+Each organisation should use defined rating scales so that teams score consistently.
+
+<More title="What each rating scale describes">
+
+- **Severity** scales describe effects on safety, regulatory compliance, function and customer satisfaction; a 9 or 10 is reserved for safety or legal non-compliance.
+- **Occurrence** scales link ratings to evidence such as failure rates, process capability (Cpk) or field data.
+- **Detection** scales describe how likely the current controls are to catch the failure before it reaches the customer, from error proofing (very likely) to no control (cannot detect).
+
+</More>
+
+Using examples from past products helps calibrate the team.
+
+## Multiplying S, O and D, and where it misleads
 
 <FormulaCard title="Risk priority number" legend={[["RPN", "risk priority number, 1 to 1000"], ["S", "severity rating, 1 to 10"], ["O", "occurrence rating, 1 to 10"], ["D", "detection rating, 1 to 10"]]}>
 
@@ -128,13 +138,13 @@ $$
 
 RPN ranges from 1 to 1000. Severity can usually only be reduced by changing the design; occurrence by preventing causes; detection by better inspection or testing. Prevention is preferred to detection.
 
-## Action priority (AIAG-VDA)
-
 The 2019 AIAG-VDA handbook replaced RPN thresholds with an **Action Priority (AP)** table that rates each combination of S, O and D as **high**, **medium** or **low** priority.
 
 High severity (9 to 10) failure modes get high priority unless occurrence and detection are both very low.
 
 This avoids the problem where, for example, S = 10, O = 2, D = 2 (RPN 40) ranks below a nuisance failure with S = 4, O = 5, D = 5 (RPN 100).
+
+### A brake hose crimp: from 180 down to 40
 
 <Example>
 <dl>
@@ -152,7 +162,7 @@ This avoids the problem where, for example, S = 10, O = 2, D = 2 (RPN 40) ranks 
 </dl>
 </Example>
 
-## Key formulas for FMEA
+### The three RPN relations
 
 <div class="v2-ftable">
 
@@ -164,27 +174,25 @@ This avoids the problem where, for example, S = 10, O = 2, D = 2 (RPN 40) ranks 
 
 </div>
 
-## Rating scales
+## Viva questions on ratings and priority
 
-Each organisation should use defined rating scales so that teams score consistently.
+<QA items={[
+  {"q": "What does an FMEA team rate for each failure mode?", "a": "Severity of the effect, occurrence of the cause and detection by the current controls, each typically on a 1 to 10 scale."},
+  {"q": "How is the RPN calculated and what is its range?", "a": "RPN = S × O × D, so it runs from 1 to 1000."},
+  {"q": "Why can RPN mislead?", "a": "A failure with S = 10, O = 2, D = 2 has RPN 40, which ranks below a nuisance failure with S = 4, O = 5, D = 5 and RPN 100, even though the first is far more dangerous."},
+  {"q": "What replaced RPN thresholds in the AIAG-VDA handbook?", "a": "An Action Priority table that rates each S, O, D combination as high, medium or low priority and gives most weight to severity."},
+  {"q": "What is the difference between DFMEA and PFMEA?", "a": "DFMEA analyses how a product design could fail to meet its function, while PFMEA analyses how a manufacturing or assembly process could fail to make the product correctly."},
+]} />
 
-<More title="What each rating scale describes">
-
-- **Severity** scales describe effects on safety, regulatory compliance, function and customer satisfaction; a 9 or 10 is reserved for safety or legal non-compliance.
-- **Occurrence** scales link ratings to evidence such as failure rates, process capability (Cpk) or field data.
-- **Detection** scales describe how likely the current controls are to catch the failure before it reaches the customer, from error proofing (very likely) to no control (cannot detect).
-
-</More>
-
-Using examples from past products helps calibrate the team.
-
-## Linking FMEA to the control plan
+## From the worksheet to the shop floor
 
 Every high priority failure mode should lead to a control in the control plan: an error proofing device, an inspection with a defined frequency and reaction plan, or a statistical process control chart.
 
 The control plan lists each characteristic, the measurement method, sample size and frequency, and what to do when results are out of limits. This link turns the FMEA from a document into real protection on the shop floor.
 
-## Benefits and limitations of FMEA
+FMEA is most effective when started early, reviewed at design and process changes, linked to the control plan and [control charts](/manufacturing-engineering/control-charts-spc/) for critical characteristics, and updated with field failure data from [root cause analysis](/safety-engineering/root-cause-analysis-methods/). It is also a core tool in the Improve phase of [Six Sigma DMAIC](/manufacturing-engineering/six-sigma-dmaic/) and in reliability centred maintenance.
+
+### What FMEA does well, and where it falls short
 
 **Benefits:**
 
@@ -201,17 +209,3 @@ The control plan lists each characteristic, the measurement method, sample size 
 - can become a paperwork exercise if not used to drive action
 
 Combining FMEA with fault tree analysis, [HAZOP](/safety-engineering/hazop-study/) for process plants, and data from [reliability measures](/safety-engineering/mtbf-mttr-availability/) addresses some of these gaps.
-
-## FMEA in practice
-
-FMEA is most effective when started early, reviewed at design and process changes, linked to the control plan and [control charts](/manufacturing-engineering/control-charts-spc/) for critical characteristics, and updated with field failure data from [root cause analysis](/safety-engineering/root-cause-analysis-methods/). It is also a core tool in the Improve phase of [Six Sigma DMAIC](/manufacturing-engineering/six-sigma-dmaic/) and in reliability centred maintenance.
-
-## FMEA interview and viva questions
-
-<QA items={[
-  {"q": "What does an FMEA team rate for each failure mode?", "a": "Severity of the effect, occurrence of the cause and detection by the current controls, each typically on a 1 to 10 scale."},
-  {"q": "How is the RPN calculated and what is its range?", "a": "RPN = S × O × D, so it runs from 1 to 1000."},
-  {"q": "Why can RPN mislead?", "a": "A failure with S = 10, O = 2, D = 2 has RPN 40, which ranks below a nuisance failure with S = 4, O = 5, D = 5 and RPN 100, even though the first is far more dangerous."},
-  {"q": "What replaced RPN thresholds in the AIAG-VDA handbook?", "a": "An Action Priority table that rates each S, O, D combination as high, medium or low priority and gives most weight to severity."},
-  {"q": "What is the difference between DFMEA and PFMEA?", "a": "DFMEA analyses how a product design could fail to meet its function, while PFMEA analyses how a manufacturing or assembly process could fail to make the product correctly."},
-]} />

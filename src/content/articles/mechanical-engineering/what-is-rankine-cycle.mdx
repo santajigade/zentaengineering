@@ -1,0 +1,234 @@
+---
+title: "Rankine Cycle: Steam Power Cycle With Worked Numbers"
+description: "The Rankine cycle explained through real numbers: pump, boiler, turbine and condenser, a 3 MPa worked example, back work ratio and the efficiency levers."
+pubDate: 2026-12-30
+reviewedDate: 2026-12-30
+discipline: mechanical-engineering
+subcategory: thermodynamics
+focusKeyword: "rankine cycle"
+image: { src: /images/featured/what-is-rankine-cycle.webp, alt: "Rankine Cycle: Steam Power Cycle With Worked Numbers: featured diagram" }
+format: working-principle
+pillar: false
+design: v2
+math: true
+quickFacts:
+  - ["Devices", "pump, boiler, turbine, condenser"]
+  - ["Efficiency", "w net / q in"]
+  - ["Typical range", "about 20 to 40 %"]
+  - ["Back work ratio", "about 1 to 3 %"]
+tags: [rankine-cycle, steam-power-plant, thermodynamics, back-work-ratio, reheat]
+references:
+  - text: "MIT OpenCourseWare 2.611 Marine Power and Propulsion, Lecture notes: The Rankine cycle (2005)"
+    url: "https://mitocw.ups.edu.ec/courses/mechanical-engineering/2-611-marine-power-and-propulsion-fall-2006/lecture-notes/09rankine.pdf"
+  - text: "C. Wassgren, ME 200 Thermodynamics I, Lecture 33 reading: Rankine cycle, Purdue University"
+    url: "https://engineering.purdue.edu/~wassgren/teaching/ME20000/NotesAndReading/Lec33_Reading_Wassgren.pdf"
+  - text: "University of Idaho, Thermodynamics Lecture 24, Example 1: Ideal Rankine cycle with superheat"
+    url: "https://www.webpages.uidaho.edu/Mindworks/Thermodynamics/Lectures/L24/Example%201%20-%20Ideal%20Rankine%20Cycle%20with%20Superheat.pdf"
+  - text: "EML 3015 Thermodynamics, More Rankine cycle examples, FAMU-FSU College of Engineering"
+    url: "https://web1.eng.famu.fsu.edu/~shih/eml3015/lecture%20notes/pdf%20files/more%20rankine%20examples.pdf"
+---
+import Key from '../../../components/Key.astro';
+import Tabs from '../../../components/Tabs.astro';
+import More from '../../../components/More.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import Stats from '../../../components/v2/Stats.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Look at a steam power plant from outside and you see a boiler house, a turbine hall and a cooling tower. Inside, the same water goes round and round through four machines. The **rankine cycle** is the model of that loop, and it is the first power cycle most engineering students learn to calculate.
+
+We'll start with numbers rather than theory. You will work through one full cycle state by state, then compare seven published examples to see which design choices move the efficiency, and by how much.
+
+<Featured src="/images/featured/what-is-rankine-cycle.webp" alt="Rankine cycle: a boiler, steam turbine with generator, condenser and feed pump connected in a closed water loop" />
+
+<Key title="Short answer" term="rankine cycle" kind="noun, thermodynamics" lead="In one line">
+
+The rankine cycle is the ideal cycle of a steam power plant: water is pumped to high pressure, boiled, expanded through a turbine and condensed back to liquid.
+
+- Pump: 1 to 2
+- Boiler heat: 2 to 3
+- Turbine work: 3 to 4
+- Condenser heat: 4 to 1
+- Efficiency = net work / heat in
+
+</Key>
+
+
+<ArticleVideo slug="what-is-rankine-cycle" title="How the Rankine cycle works" uploadDate="2026-12-30" />
+
+## Four state points, one loop of water
+
+We number the states the way the MIT 2.611 notes do. State 1 is saturated liquid leaving the condenser. The pump raises it to boiler pressure (state 2), the boiler turns it into superheated steam (state 3), and the turbine expands it down to condenser pressure (state 4).
+
+In the ideal cycle the pump and turbine are isentropic, and heat goes in and out at constant pressure. Each device is a steady flow device, so its energy balance reduces to an enthalpy difference.
+
+<figure class="anim">
+<svg width="760" height="470" viewBox="0 0 760 470" fill="none" role="img" aria-label="Rankine cycle schematic. A feed pump sends liquid water into a boiler, where heat q in turns it into superheated steam. The steam flows to a turbine that drives a generator, then the exhaust steam goes to a condenser cooled by cooling water, which removes heat q out. The condensed liquid returns to the pump. State 1 is the pump inlet, state 2 the pump outlet, state 3 the turbine inlet and state 4 the turbine exhaust.">
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545">
+<rect x="60" y="120" width="150" height="220" rx="8" fill="#f6d3b3" stroke="#0b2545" stroke-width="3" />
+<text x="135" y="225" text-anchor="middle" font-weight="700">Boiler</text>
+<text x="135" y="243" text-anchor="middle">2 to 3</text>
+<g class="anim-pulse"><path fill="none" d="M12 180H52 M12 230H52 M12 280H52" stroke="#c0392b" stroke-width="3" /><path d="M58 180l-9 -5v10z M58 230l-9 -5v10z M58 280l-9 -5v10z" fill="#c0392b" /></g>
+<text x="12" y="165" fill="#c0392b" font-weight="700">q in</text>
+<path fill="none" d="M135 120V80H460" stroke="#c0392b" stroke-width="6" />
+<path fill="none" stroke-dasharray="5 7" class="anim-flow" d="M135 120V80H460" stroke-dasharray="5 7" stroke="#ffffff" stroke-width="2" />
+<polygon points="460,60 600,30 600,180 460,150" fill="#dfe7ef" stroke="#0b2545" stroke-width="3" />
+<text x="530" y="20" text-anchor="middle" font-weight="700">Turbine 3 to 4</text>
+<g class="anim-spin"><circle cx="530" cy="105" r="30" fill="#ffffff" stroke="#0b2545" stroke-width="2" /><path fill="none" d="M530 77V133 M502 105H558 M510 85L550 125 M550 85L510 125" stroke="#0b2545" stroke-width="3" /></g>
+<path fill="none" d="M600 105H630" stroke="#0b2545" stroke-width="5" />
+<rect x="630" y="80" width="100" height="50" rx="6" fill="#ffffff" stroke="#0b2545" stroke-width="3" />
+<text x="680" y="110" text-anchor="middle" font-weight="700">Generator</text>
+<text x="680" y="152" text-anchor="middle" fill="#1f7a4d" font-weight="700">w turbine</text>
+<path fill="none" d="M570 174V260" stroke="#7f8c8d" stroke-width="6" />
+<path fill="none" stroke-dasharray="5 7" class="anim-flow" d="M570 174V260" stroke-dasharray="5 7" stroke="#ffffff" stroke-width="2" />
+<rect x="480" y="260" width="180" height="100" rx="8" fill="#e8f4fb" stroke="#0b2545" stroke-width="3" />
+<path fill="none" d="M720 290H500V320H720" stroke="#2b7bb9" stroke-width="4" />
+<path fill="none" stroke-dasharray="5 7" class="anim-flow-slow" d="M720 290H500V320H720" stroke="#ffffff" stroke-width="1.5" />
+<text x="570" y="348" text-anchor="middle" font-weight="700">Condenser 4 to 1</text>
+<text x="672" y="348">cooling</text>
+<text x="672" y="364">water</text>
+<text x="684" y="280" fill="#2b7bb9" font-weight="700">q out</text>
+<path fill="none" d="M520 360V410H274" stroke="#2b7bb9" stroke-width="6" />
+<path fill="none" stroke-dasharray="5 7" class="anim-flow" d="M520 360V410H274" stroke-dasharray="5 7" stroke="#ffffff" stroke-width="2" />
+<circle cx="250" cy="410" r="24" fill="#ffffff" stroke="#0b2545" stroke-width="3" />
+<g class="anim-spin"><path fill="none" d="M250 392V428 M232 410H268" stroke="#0b2545" stroke-width="3" /></g>
+<text x="250" y="376" text-anchor="middle" font-weight="700">Feed pump 1 to 2</text>
+<text x="250" y="456" text-anchor="middle" fill="#1f7a4d" font-weight="700">w pump</text>
+<path fill="none" d="M226 410H135V340" stroke="#2b7bb9" stroke-width="6" />
+<path fill="none" stroke-dasharray="5 7" class="anim-flow" d="M226 410H135V340" stroke-dasharray="5 7" stroke="#ffffff" stroke-width="2" />
+<g font-weight="700" fill="#ffffff">
+<circle cx="340" cy="434" r="11" fill="#0b2545" /><text x="340" y="439" text-anchor="middle">1</text>
+<circle cx="110" cy="385" r="11" fill="#0b2545" /><text x="110" y="390" text-anchor="middle">2</text>
+<circle cx="400" cy="58" r="11" fill="#0b2545" /><text x="400" y="63" text-anchor="middle">3</text>
+<circle cx="594" cy="222" r="11" fill="#0b2545" /><text x="594" y="227" text-anchor="middle">4</text>
+</g>
+</g>
+</svg>
+<figcaption>The ideal Rankine cycle loop. Liquid (blue) is pumped into the boiler, superheated steam (red) drives the turbine, exhaust steam (grey) condenses, and the liquid returns to the pump.</figcaption>
+</figure>
+
+<FormulaCard title="Energy per kilogram of water" legend={[['h', 'specific enthalpy at each state, kJ/kg'], ['v₁', 'specific volume of the liquid at the pump inlet, m³/kg'], ['p', 'pressure, kPa'], ['η', 'thermal efficiency']]}>
+
+$$
+w_p = h_2 - h_1 \approx v_1 (p_2 - p_1) \qquad q_{in} = h_3 - h_2
+$$
+
+$$
+w_t = h_3 - h_4 \qquad q_{out} = h_4 - h_1 \qquad \eta = \frac{w_t - w_p}{q_{in}}
+$$
+
+</FormulaCard>
+
+The pump shortcut works because the liquid is treated as incompressible, as the Purdue notes explain. That saves you a trip to the compressed liquid tables.
+
+## Running the numbers on a 3 MPa, 460 °C cycle
+
+The MIT example is a tidy one to do by hand. Every property below is the value printed in those notes.
+
+<WorkedExample
+  title="Efficiency of a 3 MPa, 460 °C steam cycle"
+  given="Condenser at 40 °C, p₁ = 7.384 kPa. Saturated liquid at state 1: v = 0.0010078 m³/kg, h = 167.57 kJ/kg, s = 0.5725 kJ/kg K, hfg = 2406.7 kJ/kg, sfg = 7.6845 kJ/kg K. Boiler at 3 MPa (30 bar), turbine inlet 460 °C: h₃ = 3366.7 kJ/kg, s₃ = 7.114 kJ/kg K"
+  find="Pump work, turbine work, heat in, thermal efficiency and back work ratio"
+  assumptions="Ideal cycle: isentropic pump and turbine, no pressure loss in the boiler or condenser, kinetic and potential energy changes neglected"
+  steps={[
+    "Pump: w_p = v₁(p₂ − p₁) = 0.0010078 × (3000 − 7.384) = 3.016 kJ/kg, so h₂ = 167.57 + 3.016 = 170.59 kJ/kg",
+    "Turbine exit quality: s₄ = s₃, so x₄ = (7.114 − 0.5725) / 7.6845 = 0.851",
+    "h₄ = 167.57 + 0.851 × 2406.7 = 2216 kJ/kg",
+    "Turbine work: w_t = 3366.7 − 2216 = 1150 kJ/kg",
+    "Heat in: q_in = 3366.7 − 170.59 = 3196 kJ/kg; heat out: q_out = 2216 − 167.57 = 2049 kJ/kg",
+    "Efficiency: η = (1150 − 3.016) / 3196 = 0.359",
+    "Back work ratio: 3.016 / 1150 = 0.0026"
+  ]}
+  answer="w_t = 1150 kJ/kg, w_p = 3.016 kJ/kg, q_in = 3196 kJ/kg, η = 0.359 (35.9 %), back work ratio about 0.26 %"
+  limitations="Ideal cycle only. Real turbines and pumps are not isentropic, so the actual efficiency is lower. The heat out and back work ratio are our own recalculation from the printed properties."
+/>
+
+Check the energy balance before you trust the answer. Heat in minus heat out is 3196 − 2049 = 1147 kJ/kg, which equals the net work, 1150 − 3.016.
+
+Notice the exhaust quality. At x₄ = 0.851, about 15 percent of the steam leaving the turbine is liquid by mass.
+
+## Why the pump barely registers
+
+The pump moves a liquid with a specific volume of about 0.001 m³/kg, so its work is tiny next to the turbine's.
+
+<Stats items={[
+  ['MIT 3 MPa cycle', '0.26 %', 'pump work over turbine work'],
+  ['Idaho 1600 psia cycle', '0.75 %', 'back work ratio 0.007483'],
+  ['Purdue rule of thumb', '1 to 3 %', 'typical back work ratio']
+]} />
+
+You raise the pressure while the water is liquid and collect the work while it is a vapour.
+
+The Purdue notes add a practical rule. The pump must handle only saturated or compressed liquid, because an impeller that meets alternating vapour and liquid suffers vibration and mechanical stress.
+
+## Seven published cycles side by side
+
+Here are the efficiencies from the four sets of notes used for this article.
+
+| Cycle (source) | Turbine inlet | Condenser | Efficiency |
+| --- | --- | --- | --- |
+| Ideal, superheat (Idaho) | 1600 psia, 1100 °F | 1 psia | 42.88 % |
+| Ideal, superheat (MIT) | 3 MPa, 460 °C | 40 °C | 35.9 % |
+| Superheat, base case (FSU) | as in the FSU notes | 0.01 MPa | 35.3 % |
+| Superheat, higher back pressure (FSU) | as in the FSU notes | 0.1 MPa | 33.8 % |
+| Ideal reheat (Purdue) | 160 bar, reheat at 15 bar | 1.5 bar | 31.5 % |
+| Saturated steam, 80 % turbine and pump (Purdue) | 12.0 MPa | 0.012 MPa | 29.7 % |
+| Ammonia OTEC, Hawaii (Purdue) | 120 °F saturated vapour | 60 °F | 7.71 % |
+
+Three things stand out. Hot, high pressure steam into the turbine gives the best figure, 42.88 percent. Raising the condenser pressure from 0.01 to 0.1 MPa costs 1.5 points. And a small temperature difference, as in ocean thermal energy conversion, leaves very little to work with.
+
+The Idaho plant is a big one. At 1.4 million lbm/h of steam it produces 347,635 hp net, with a heat rate of 7957 Btu/kWh. The Carnot limit between the same temperatures is 64.01 percent, so the real gap is large even for an ideal Rankine cycle.
+
+<More title="Where does all the rejected heat go?">
+
+In the Idaho example the condenser rejects 1.178 × 10⁹ Btu/h. Cooling water warming from 60 °F to 80 °F carries it away, and that takes 5.896 × 10⁷ lbm/h of water, about 42 times the steam flow.
+
+The Purdue 122 MW plant tells the same story: 411 MW of heat in and 289 MW rejected in the condenser.
+
+</More>
+
+## Three levers on the average temperature
+
+The Purdue notes put every improvement in one sentence: raise the average temperature at which heat is added, or lower the average temperature at which it is rejected.
+
+<Tabs><div data-tab="Boiler pressure">
+
+Raising boiler pressure raises the average temperature of heat addition, so efficiency goes up. The catch is cost: higher pressure puts extra stress on the boiler tubes and piping.
+
+Watch the turbine exhaust too. In the Purdue 12 MPa example, with saturated steam at the inlet and 80 percent efficient machines, the exhaust quality is only 0.7269.
+
+</div><div data-tab="Superheat">
+
+Heating the steam beyond saturation raises the average heat addition temperature again. It also keeps the turbine working on superheated vapour or a high quality mixture. Purdue notes that liquid droplets damage high speed turbine blades.
+
+</div><div data-tab="Condenser pressure">
+
+A lower condenser pressure means a lower condensing temperature, which lowers the average heat rejection temperature. The limit is the surroundings: the condenser cannot run colder than the cooling water. The FSU comparison of 35.3 and 33.8 percent shows the size of the effect.
+
+</div><div data-tab="Reheat">
+
+Steam expands in a high pressure turbine, goes back to the boiler for more heating, then expands in a low pressure turbine. Purdue says this raises the average heat addition temperature and gives a drier exhaust.
+
+The pressure you reheat at matters. The FSU reheat example lands at 30.3 percent, below its plain superheat cycle, and the notes leave the reason as an exercise for students. Supercritical reheat cycles, heated above the critical point, reach up to nearly 50 percent at higher capital cost.
+
+</div></Tabs>
+
+For the theory behind the Carnot limit, see the [Carnot cycle](/mechanical-engineering/carnot-cycle/) and the [laws of thermodynamics](/mechanical-engineering/laws-of-thermodynamics/). Run the loop backwards with a refrigerant and you get the [vapour compression refrigeration cycle](/mechanical-engineering/vapour-compression-refrigeration-cycle/). The gas cycle counterparts are in [Otto vs Diesel cycle](/mechanical-engineering/otto-vs-diesel-cycle/).
+
+## Why a Rankine cycle and not a Carnot cycle?
+
+A Carnot cycle between the same two temperatures always has the higher efficiency. In the Rankine cycle part of the heat goes into compressed liquid at a lower temperature, which drags the average down.
+
+To copy Carnot, though, the pump would have to compress a wet mixture of steam and water. That is exactly the vibration problem Purdue warns about, so practical plants accept the Rankine cycle and push its average temperature up instead.
+
+### Questions an examiner likes to ask
+
+<QA items={[
+  { q: 'Why is pump work so small compared with turbine work?', a: 'The pump compresses a liquid with a tiny specific volume, about 0.001 m³/kg, so v Δp is small. In the MIT example it is 3.016 kJ/kg against 1150 kJ/kg from the turbine.' },
+  { q: 'What does lowering the condenser pressure do?', a: 'It lowers the temperature at which heat is rejected, so efficiency rises. FSU shows 35.3 % at 0.01 MPa against 33.8 % at 0.1 MPa.' },
+  { q: 'Why superheat the steam?', a: 'It raises the average temperature of heat addition and keeps the turbine exhaust drier, which protects the blades from droplet damage.' },
+  { q: 'What is the back work ratio and its usual size?', a: 'Pump work divided by turbine work. Purdue gives about 1 to 3 % for steam cycles; the Idaho example gives 0.007483.' },
+  { q: 'Why is an ideal Rankine cycle less efficient than Carnot?', a: 'Part of the heat is added to compressed liquid at a lower temperature, so the average heat addition temperature is lower than the peak.' }
+]} />

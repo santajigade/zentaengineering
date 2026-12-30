@@ -1,0 +1,215 @@
+---
+title: "Bathtub Curve in Reliability: The Three Failure Phases"
+description: "The bathtub curve shows how failure rate changes over a product's life: early failures, a flat useful life and wear-out, with Weibull and burn-in."
+pubDate: 2026-12-30
+reviewedDate: 2026-12-30
+discipline: safety-engineering
+subcategory: reliability-engineering
+focusKeyword: "bathtub curve"
+image: { src: /images/featured/what-is-bathtub-curve.webp, alt: "Bathtub Curve in Reliability: The Three Failure Phases: featured diagram" }
+format: explanation
+pillar: false
+design: v2
+math: true
+quickFacts:
+  - ["Early failures", "β below 1"]
+  - ["Useful life", "h(t) = λ"]
+  - ["Wear-out", "β above 1"]
+  - ["FIT", "failures per billion hours"]
+tags: [bathtub-curve, reliability, failure-rate, hazard-function, weibull, burn-in]
+references:
+  - text: "NIST/SEMATECH e-Handbook of Statistical Methods, Section 8.1.2.4 The bathtub curve, National Institute of Standards and Technology"
+    url: "https://itl.nist.gov/div898/handbook/apr/section1/apr124.htm"
+  - text: "NIST/SEMATECH e-Handbook of Statistical Methods, Section 8.1.6.1 Exponential, National Institute of Standards and Technology"
+    url: "https://itl.nist.gov/div898/handbook/apr/section1/apr161.htm"
+  - text: "NIST/SEMATECH e-Handbook of Statistical Methods, Section 8.1.6.2 Weibull, National Institute of Standards and Technology"
+    url: "https://itl.nist.gov/div898/handbook/apr/section1/apr162.htm"
+  - text: "E. W. Weisstein, Bathtub Curve, MathWorld, Wolfram Research"
+    url: "https://mathworld.wolfram.com/BathtubCurve.html"
+  - text: "Reliability terminology, Texas Instruments Quality and Reliability"
+    url: "https://www.ti.com/quality-reliability/reliability/terminology.html"
+  - text: "Understanding Weibull Analysis, Windchill Risk and Reliability Practitioner's Guide, PTC"
+    url: "https://support.ptc.com/help/wrr/r2027.0.0.0/en/wrr/PractitionersGuide/UnderstandingWeibullAnalysis.html"
+  - text: "The Limitations of Using the Bathtub Curve, Reliability HotWire Issue 21, ReliaSoft, November 2002"
+    url: "https://www.maths.tcd.ie/~donmoore/project/project/Write%20up/22%20mar%202006/hottopics21.htm"
+---
+import Key from '../../../components/Key.astro';
+import Tabs from '../../../components/Tabs.astro';
+import More from '../../../components/More.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Most of us have bought something that died in the first week, and we have all kept something that ran for years and then started failing again and again. The **bathtub curve** puts both experiences on one graph. It plots failure rate against age, and its shape looks like the side view of a bathtub.
+
+We'll walk through a product's life from hour zero to old age, one phase at a time. Along the way you will see which formula describes each phase, why burn-in helps only in one of them, and why the curve is a model rather than a promise.
+
+<Featured src="/images/featured/what-is-bathtub-curve.webp" alt="Bathtub curve: failure rate falling in the early failure period, flat in the useful life and rising in the wear-out period" />
+
+<Key title="Short answer" term="bathtub curve" kind="noun, reliability engineering" lead="In one line">
+
+The bathtub curve is a plot of failure rate against age that starts high and falls, stays low and flat, then rises again.
+
+- Early failures: falling rate
+- Useful life: constant, random failures
+- Wear-out: rising rate
+- Describes a population, not one item
+
+</Key>
+
+
+<ArticleVideo slug="what-is-bathtub-curve" title="How the bathtub curve works" uploadDate="2026-12-30" />
+
+## What the bathtub curve really measures
+
+The curve does not plot the number of failures. It plots the hazard, or failure rate. TI defines it as the conditional probability of failure at time t, given that the unit has survived until then.
+
+That "given it survived" part matters. A batch of old units may produce few failures simply because few are left, yet each survivor can still have a high chance of failing next.
+
+<figure class="anim">
+<svg width="760" height="400" viewBox="0 0 760 400" fill="none" role="img" aria-label="Bathtub curve. Failure rate on the vertical axis against age on the horizontal axis. The curve starts high and falls through the early failure period, runs flat through the useful life period, then rises through the wear-out period.">
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545">
+<rect class="anim-blink" x="82" y="40" width="158" height="288" fill="#fde2d8" />
+<rect class="anim-blink anim-d2" x="240" y="40" width="280" height="288" fill="#d9f0e6" />
+<rect class="anim-blink anim-d4" x="520" y="40" width="200" height="288" fill="#fdebc8" />
+<path fill="none" d="M80 330H724 M80 330V30" stroke="#0b2545" stroke-width="2" />
+<path d="M724 330l-10 -5v10z M80 30l-5 10h10z" fill="#0b2545" />
+<path fill="none" d="M92 60C118 190 168 242 240 248L520 248C600 248 662 200 704 70" stroke="#2b7bb9" stroke-width="5" />
+<path fill="none" class="anim-flow-slow" d="M92 60C118 190 168 242 240 248L520 248C600 248 662 200 704 70" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 12" />
+<text x="160" y="284" text-anchor="middle" font-weight="700">Early failures</text>
+<text x="160" y="302" text-anchor="middle">falling rate</text>
+<text x="380" y="284" text-anchor="middle" font-weight="700">Useful life</text>
+<text x="380" y="302" text-anchor="middle">constant rate</text>
+<text x="620" y="284" text-anchor="middle" font-weight="700">Wear-out</text>
+<text x="620" y="302" text-anchor="middle">rising rate</text>
+<text x="380" y="232" text-anchor="middle" fill="#1f5f99">h(t) = λ</text>
+<text x="132" y="100" fill="#1f5f99">β &lt; 1</text>
+<text x="598" y="140" fill="#1f5f99">β &gt; 1</text>
+<text x="402" y="356" text-anchor="middle" font-weight="700">Age (operating time)</text>
+<text x="52" y="185" text-anchor="middle" font-weight="700" transform="rotate(-90 52 185)">Failure rate h(t)</text>
+</g>
+</svg>
+<figcaption>The bathtub curve. Each shaded period lights up in turn, and the moving dashes trace a population's age from left to right.</figcaption>
+</figure>
+
+Wolfram MathWorld describes it as a hazard function that starts high and decreases, remains low for a period, and then increases. Each source names the three periods a little differently.
+
+| Period | NIST | TI | ReliaSoft |
+| --- | --- | --- | --- |
+| Left wall | Early failure (infant mortality) | Early life failure rate | Infant mortality |
+| Floor | Intrinsic (stable) failure | Normal life | Normal or useful life |
+| Right wall | Wearout failure | Wearout phase | Wear-out |
+
+## Hour zero: why new units fail first
+
+NIST describes the early failure period as a high but rapidly decreasing failure rate. Weak units fail early, and the population that remains is stronger.
+
+In Weibull terms, this is a shape parameter β below 1. The PTC guide calls it a decreasing instantaneous failure rate. ReliaSoft notes that infant mortality in modern semiconductor chips typically follows a Weibull model with β in the range of 0.2 to 0.6.
+
+Infant mortality is not a fixed time window. ReliaSoft is clear that it does not mean products that fail within 90 days or any other defined period. It is defined by the falling rate, not by a calendar.
+
+<More title="Burn-in: when it helps and when it hurts">
+
+Manufacturers run burn-in and environmental stress screening before shipping, according to the PTC guide. ReliaSoft explains the payoff: with combined acceleration factors of about 1000:1 or more, typical for many IC burn-in processes, tens of hours of burn-in can equal one to five years of field operation.
+
+The same source gives two warnings. Burn-in brings no advantage when the failure rate is constant. And burning in an assembly that fails by wear-out gives units that are worse than ones that skipped burn-in, because you have spent part of their life.
+
+</More>
+
+## The long flat floor where failures are random
+
+In the middle period the failure rate is roughly constant. NIST says most systems spend most of their lifetimes on this flat portion.
+
+The exponential distribution fits it. NIST calls it an excellent model for the long flat intrinsic failure portion of the bathtub curve, and the only distribution with a constant failure rate.
+
+<FormulaCard title="Exponential model for the flat floor" legend={[['λ', 'constant failure rate, failures per hour'], ['t', 'operating time, hours'], ['R(t)', 'probability of surviving to time t'], ['MTTF', 'mean time to fail']]}>
+
+$$
+h(t) = \lambda \qquad R(t) = e^{-\lambda t} \qquad \text{MTTF} = \frac{1}{\lambda}
+$$
+
+</FormulaCard>
+
+TI quotes this rate in FITs, failures in time, meaning the number of units failing per billion operating hours. It can also be stated as an MTBF in hours. TI uses MTBF for repairable systems and MTTF for non-repairable ones. Our [MTBF, MTTR and availability](/safety-engineering/mtbf-mttr-availability/) article works through the repairable case.
+
+A constant rate has a strange consequence. A unit that has run 1,000 hours is no more likely to fail in the next hour than a new one. The same logic sits behind ReliaSoft's note that burn-in brings no advantage when the rate is constant.
+
+## When wear-out takes over
+
+NIST describes the last period as the one where the failure rate begins to increase as materials wear out. TI says the rate begins increasing exponentially.
+
+This is Weibull β above 1. The PTC guide splits it further: β between 1 and 4 is early wear-out, and β above 4 is rapid wear-out. A steep rise means failures crowd into a narrow age band, which is exactly when [preventive maintenance](/manufacturing-engineering/types-of-maintenance/) pays off.
+
+<FormulaCard title="Weibull hazard (NIST notation)" legend={[['γ', 'shape parameter'], ['α', 'scale parameter, the characteristic life'], ['t', 'age, hours']]}>
+
+$$
+h(t) = \frac{\gamma}{\alpha}\left(\frac{t}{\alpha}\right)^{\gamma - 1} \qquad F(t) = 1 - e^{-(t/\alpha)^{\gamma}}
+$$
+
+</FormulaCard>
+
+NIST uses γ for shape and α for scale. PTC and ReliaSoft write the same shape as β and the scale as η, and MathWorld swaps the letters again. Always check which symbol a source means before you copy a number.
+
+### One 5,000 hour scale, three shapes
+
+The NIST Weibull page gives a check value: at T = 1,000 h with γ = 1.5 and α = 5,000 h, the CDF is 0.08556, so about 8.6% of units have failed. Keep α = 5,000 h and change only the shape.
+
+<WorkedExample
+  title="Failure rate at 100, 1,000 and 5,000 hours"
+  given="Weibull scale α = 5,000 h; shapes γ = 0.5, 1 and 2; ages 100 h, 1,000 h and 5,000 h"
+  find="Hazard h(t) and fraction failed F(t) for each shape"
+  assumptions="Two parameter Weibull, no shift in time, every unit starts new at t = 0"
+  steps={[
+    "γ = 0.5: h = (0.5/5,000)(t/5,000)^(−0.5) gives 7.07 × 10⁻⁴, 2.24 × 10⁻⁴ and 1.00 × 10⁻⁴ per hour. The rate falls.",
+    "γ = 1: h = 1/5,000 = 2.00 × 10⁻⁴ per hour at every age. This is the exponential model with λ = 1/α.",
+    "γ = 2: h = (2/5,000)(t/5,000) gives 8.0 × 10⁻⁶, 8.0 × 10⁻⁵ and 4.0 × 10⁻⁴ per hour. The rate rises.",
+    "At t = α = 5,000 h, F = 1 − e⁻¹ = 0.6321 for all three shapes."
+  ]}
+  answer="γ = 0.5 gives a falling rate, γ = 1 a flat rate of 2.00 × 10⁻⁴ per hour, γ = 2 a rising rate; 63.2% have failed at 5,000 h in every case"
+  limitations="Illustrative parameters on the NIST scale, not data for any real product. Real life data needs a fit, as in Weibull analysis."
+/>
+
+Look at the last step. PTC defines η, the scale, as the age at which 63.2% of units can be expected to have failed, whatever the shape. NIST gives the same number from the other side: for the exponential model with λ = 0.01 per hour, the CDF at 100 h is 0.6321.
+
+To fit these parameters to real failure times, see [Weibull analysis](/safety-engineering/weibull-analysis/).
+
+## Why one formula cannot draw the whole tub
+
+Look again at the worked example. Each shape gives a curve that only falls, only stays flat, or only rises. MathWorld states the conclusion directly: a single Weibull distribution cannot produce a bathtub curve.
+
+So how is the full curve modelled? MathWorld gives one example, a sum of three terms: h(t) = 1/5 + 2e⁻²ᵗ + 3t²/250. The decaying exponential term makes the left wall, the constant 1/5 makes the floor, and the t² term makes the right wall.
+
+<Tabs><div data-tab="What the curve is">
+
+ReliaSoft says the curve describes the relative failure rate of an entire population over time, not the failure rate of a single item. TI and ReliaSoft both call it a visual model, not calibrated to the expected behaviour of any particular product family.
+
+</div><div data-tab="What it is not">
+
+It is not a guarantee that every product has all three periods. MathWorld notes that Klutke and co-authors, in 2003, discussed its limitations, especially the assumption of a falling failure rate near time zero. Your own field data decides which walls exist.
+
+</div></Tabs>
+
+### Questions an examiner may ask
+
+<QA items={[
+  { q: 'Is the bathtub curve a plot of the number of failures?', a: 'No. It plots the failure rate, the conditional probability of failure at time t for units that have survived to t. The count of failures also depends on how many units are left.' },
+  { q: 'Which distribution suits the flat part, and why?', a: 'The exponential distribution. NIST notes it is the only distribution with a constant failure rate, h(t) = λ, which matches the intrinsic failure period.' },
+  { q: 'What Weibull shape gives infant mortality?', a: 'A shape parameter below 1, which gives a falling failure rate. ReliaSoft quotes 0.2 to 0.6 as typical for semiconductor chips.' },
+  { q: 'Why is burn-in useless for parts with a constant failure rate?', a: 'With a constant rate, a unit that has run for some hours is no less likely to fail than a new one. Burn-in only removes weak units when the rate is falling.' },
+  { q: 'What is a FIT?', a: 'Failures in time, the number of units failing per billion operating hours, as TI defines it.' }
+]} />
+
+## Using the curve on your own equipment
+
+Start with data, not the picture. Plot your failure times, fit a Weibull and read the shape before choosing an action.
+
+<div class="v2-do">
+
+- **Shape below 1:** look at manufacturing, installation and start-up; consider screening or burn-in
+- **Shape near 1:** time based replacement will not help; aim for redundancy and fast repair
+- **Shape above 1:** plan replacement before the wear-out wall, and log the age at failure
+- **Every case:** trace each failure to its mode with an [FMEA](/safety-engineering/fmea-explained/) and feed the rates into a [fault tree](/safety-engineering/fault-tree-analysis/)
+
+</div>

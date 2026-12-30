@@ -3,7 +3,7 @@ title: "MTBF, MTTR and Availability Explained"
 description: "MTBF, MTTR and availability explained: definitions, formulas, failure rate, MTTF, reliability over time, series and parallel systems and an example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-30
 discipline: safety-engineering
 subcategory: reliability-engineering
 focusKeyword: "mtbf mttr"
@@ -19,10 +19,6 @@ quickFacts:
   - ["FIT", "failures per 10⁹ hours"]
 tags: [reliability, mtbf, mttr, availability, failure-rate]
 faq:
-  - q: "Does an MTBF of 100 000 hours mean the device will last 100 000 hours?"
-    a: "No. MTBF describes average failure frequency during the useful life of a large population, not the lifespan of one unit. With a constant failure rate, only about 37% of units survive to reach the MTBF. A device with MTBF 100 000 hours may still wear out in 10 years."
-  - q: "What is the difference between MTBF and MTTF?"
-    a: "MTBF (mean time between failures) applies to repairable items that are restored and returned to service. MTTF (mean time to failure) applies to non-repairable items, such as a light bulb or a sealed bearing, that are replaced after their first failure. For constant failure rates, both equal the reciprocal of the failure rate."
   - q: "How can availability be improved?"
     a: "By increasing MTBF through better design, materials, condition monitoring and preventive maintenance, and by reducing MTTR through good diagnostics, modular design, spare parts holding, trained staff, clear procedures and fast access. Adding redundancy improves system availability even when individual items fail."
 references:
@@ -45,7 +41,7 @@ import FormulaCard from '../../../components/v2/FormulaCard.astro';
 
 Every maintenance report you read will ask three things about a machine: how often it fails, how long it takes to fix, and how much of the time it is available. **MTBF, MTTR** and availability are the most widely used metrics to answer them, and they affect safety, production output, maintenance planning and spare parts.
 
-In this article we will define each metric and its formula, see why MTBF is not product life, combine units in series and parallel, and work out the figures for a real cooling water pump.
+We will define each metric and its formula, see why MTBF is not product life, combine units in series and parallel, and work out the figures for a real cooling water pump.
 
 <Featured src="/images/featured/mtbf-mttr-availability.webp" alt="MTBF, MTTR and Availability Explained: featured diagram" />
 
@@ -62,7 +58,7 @@ In this article we will define each metric and its formula, see why MTBF is not 
 
 <ArticleVideo slug="mtbf-mttr-availability" title="How MTBF and MTTR work" uploadDate="2026-11-27" />
 
-## Definitions and formulas
+## Four numbers from one maintenance log
 
 **MTBF** for a repairable item over an observation period:
 
@@ -100,7 +96,7 @@ $$
 
 <Calculator path="engineering/availability-mtbf" title="Availability from MTBF Calculator" />
 
-## Reliability over time
+## Why only 37% of units reach their MTBF
 
 For items with a constant failure rate (random failures), the probability of surviving a mission of length t without failure follows the exponential distribution:
 
@@ -110,7 +106,7 @@ $$
 
 At t = MTBF, R = e⁻¹ ≈ 0.37: only 37% of units are still working. This is why MTBF must not be confused with expected life.
 
-## The bathtub curve
+### Where on the bathtub curve MTBF holds
 
 <figure class="anim">
 <svg width="600" height="260" viewBox="0 0 600 260" fill="none" role="img" aria-label="Bathtub curve of failure rate versus time: high but decreasing failure rate during early life (infant mortality), low constant failure rate during useful life where MTBF applies, and rising failure rate during wear-out">
@@ -144,7 +140,7 @@ Failures rise from fatigue, corrosion and wear; preventive replacement before th
 
 The **Weibull distribution** models all three regions with a shape parameter β (β below 1 for early failures, β = 1 for constant rate, β above 1 for wear-out) and is widely used to analyse real failure data.
 
-## System reliability
+## Adding a standby pump
 
 ### Series systems
 
@@ -180,7 +176,7 @@ System availability for two independent units in parallel is similarly A_s = 1 �
 </dl>
 </Example>
 
-## Key formulas for MTBF MTTR and availability
+### Every relation on one card
 
 <div class="v2-ftable">
 
@@ -196,7 +192,17 @@ System availability for two independent units in parallel is similarly A_s = 1 �
 
 </div>
 
-## How to collect MTBF and MTTR data
+## Quick checks on failure rate and availability
+
+<QA items={[
+  {"q": "What is the difference between MTBF and MTTF?", "a": "MTBF applies to repairable items that are restored to service, while MTTF applies to non-repairable items that are replaced after their first failure."},
+  {"q": "What fraction of units survive to the MTBF with a constant failure rate?", "a": "R = e⁻¹ ≈ 0.37, so only about 37% are still working, which is why MTBF is not expected life."},
+  {"q": "How do failure rates combine in a series system?", "a": "They add, λs = Σ λi, and the reliabilities multiply."},
+  {"q": "Why is reducing MTTR often the fastest way to raise availability?", "a": "It improves availability without changing how often equipment fails, through spares, diagnostics, skills and procedures."},
+  {"q": "On which part of the bathtub curve is MTBF meaningful?", "a": "The useful life region, where random failures occur at a roughly constant rate."},
+]} />
+
+## Getting honest figures from the shop floor
 
 Good metrics need good data. Every failure should be recorded in the maintenance management system with the asset, date and time of failure, time of restoration, failure mode, cause and work done.
 
@@ -204,35 +210,9 @@ Operating hours come from run hour meters, control system logs or production rec
 
 Grouping similar assets, such as all pumps of one type, gives more failures and therefore more reliable estimates than a single machine.
 
-## MTBF, MTTR and maintainability
+### Five ways reliability reports go wrong
 
-MTTR is a measure of **maintainability**: how quickly and easily equipment can be restored.
-
-It is influenced in design by accessibility, modularity, standard parts, built in diagnostics and clear labelling, and in operation by spare parts stocking, tools, skills and procedures. Reducing MTTR is often the fastest way to raise availability, because it does not require changing how often equipment fails.
-
-## Using MTBF and MTTR in practice
-
-<Cards items={[
-  { icon: '', title: 'Benchmarking and trend tracking', text: 'Rising MTBF shows maintenance and reliability improvements; rising MTTR may reveal spare parts or skills problems.' },
-  { icon: '', title: 'Maintenance strategy', text: 'Choosing between run to failure, preventive and predictive [types of maintenance](/manufacturing-engineering/types-of-maintenance/).' },
-  { icon: '', title: 'Spare parts planning', text: 'Expected failures per year = operating hours ÷ MTBF.' },
-  { icon: '', title: 'Design and procurement', text: "Comparing suppliers' reliability data, while checking how it was derived." },
-  { icon: '', title: 'Safety analysis', text: 'Failure rates feed [FMEA](/safety-engineering/fmea-explained/), fault trees and PFD calculations.' },
-]} />
-
-## Mean time between failures for software and systems
-
-The same ideas apply to control systems, networks and IT services.
-
-<More title="Uptime targets and MTTR for IT systems">
-
-Uptime targets such as 99.9% (about 8.8 hours of downtime per year) or 99.99% (about 53 minutes) are common. For such systems, MTTR often depends more on detection and diagnosis time than on repair work itself.
-
-</More>
-
-## Common mistakes
-
-The following errors appear often in reliability reports and lead to wrong decisions about maintenance and spares.
+These errors appear often in reliability reports and lead to wrong decisions about maintenance and spares.
 
 <div class="v2-dont">
 
@@ -244,14 +224,30 @@ The following errors appear often in reliability reports and lead to wrong decis
 
 </div>
 
-Used carefully, MTBF, MTTR and availability turn maintenance records into insight, helping engineers decide where reliability improvements will pay off most, often guided by [root cause analysis](/safety-engineering/root-cause-analysis-methods/) of repeat failures.
+## Putting MTBF, MTTR figures to work
 
-## MTBF MTTR interview and viva questions
-
-<QA items={[
-  {"q": "What is the difference between MTBF and MTTF?", "a": "MTBF applies to repairable items that are restored to service, while MTTF applies to non-repairable items that are replaced after their first failure."},
-  {"q": "What fraction of units survive to the MTBF with a constant failure rate?", "a": "R = e⁻¹ ≈ 0.37, so only about 37% are still working, which is why MTBF is not expected life."},
-  {"q": "How do failure rates combine in a series system?", "a": "They add, λs = Σ λi, and the reliabilities multiply."},
-  {"q": "Why is reducing MTTR often the fastest way to raise availability?", "a": "It improves availability without changing how often equipment fails, through spares, diagnostics, skills and procedures."},
-  {"q": "On which part of the bathtub curve is MTBF meaningful?", "a": "The useful life region, where random failures occur at a roughly constant rate."},
+<Cards items={[
+  { icon: '', title: 'Benchmarking and trend tracking', text: 'Rising MTBF shows maintenance and reliability improvements; rising MTTR may reveal spare parts or skills problems.' },
+  { icon: '', title: 'Maintenance strategy', text: 'Choosing between run to failure, preventive and predictive [types of maintenance](/manufacturing-engineering/types-of-maintenance/).' },
+  { icon: '', title: 'Spare parts planning', text: 'Expected failures per year = operating hours ÷ MTBF.' },
+  { icon: '', title: 'Design and procurement', text: "Comparing suppliers' reliability data, while checking how it was derived." },
+  { icon: '', title: 'Safety analysis', text: 'Failure rates feed [FMEA](/safety-engineering/fmea-explained/), fault trees and PFD calculations.' },
 ]} />
+
+### MTTR is really a maintainability score
+
+MTTR is a measure of **maintainability**: how quickly and easily equipment can be restored.
+
+It is influenced in design by accessibility, modularity, standard parts, built in diagnostics and clear labelling, and in operation by spare parts stocking, tools, skills and procedures. Reducing MTTR is often the fastest way to raise availability, because it does not require changing how often equipment fails.
+
+### Control systems, networks and IT services
+
+The same ideas apply here.
+
+<More title="Uptime targets and MTTR for IT systems">
+
+Uptime targets such as 99.9% (about 8.8 hours of downtime per year) or 99.99% (about 53 minutes) are common. For such systems, MTTR often depends more on detection and diagnosis time than on repair work itself.
+
+</More>
+
+Used carefully, MTBF, MTTR and availability turn maintenance records into insight, helping engineers decide where reliability improvements will pay off most, often guided by [root cause analysis](/safety-engineering/root-cause-analysis-methods/) of repeat failures.

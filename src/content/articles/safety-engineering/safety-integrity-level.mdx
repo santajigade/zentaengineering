@@ -3,7 +3,7 @@ title: "Safety Integrity Level (SIL) Explained"
 description: "Safety integrity level explained: IEC 61508 and 61511, SIL 1 to 4, PFDavg and risk reduction, SIL determination with LOPA, SIF design and a PFDavg example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-30
 discipline: safety-engineering
 subcategory: functional-safety
 focusKeyword: "safety integrity level"
@@ -19,12 +19,8 @@ quickFacts:
   - ["SIL 2 PFDavg", "10⁻³ to below 10⁻²"]
 tags: [functional-safety, sil, iec-61511, sis, pfd]
 faq:
-  - q: "Is a SIL rating given to a device or a function?"
-    a: "Strictly, a SIL applies to a safety instrumented function, the complete loop of sensor, logic solver and final element that performs one safety action. Devices are described as SIL capable or certified for use up to a certain SIL, meaning they meet the hardware and systematic requirements for use in a function of that level, but the function must still be verified as a whole."
   - q: "What is the difference between IEC 61508 and IEC 61511?"
     a: "IEC 61508 is the basic functional safety standard for electrical, electronic and programmable electronic safety systems, used mainly by equipment manufacturers. IEC 61511 is the process industry application of it, used by end users, engineering contractors and integrators to specify, design, operate and maintain safety instrumented systems in process plants."
-  - q: "Why are SIL 4 functions rare in the process industry?"
-    a: "SIL 4 demands a risk reduction of 10 000 to 100 000 times and is very difficult and expensive to achieve and prove with instrumented systems. IEC 61511 recommends that if SIL 4 seems necessary, the process should be redesigned or other protection layers added so that the requirement falls to SIL 3 or below."
 references:
   - text: "IEC 61508:2010, Functional safety of electrical/electronic/programmable electronic safety-related systems, Parts 1 to 7"
   - text: "IEC 61511:2016+A1:2017, Functional safety: Safety instrumented systems for the process industry sector"
@@ -45,7 +41,7 @@ import ArticleVideo from '../../../components/ArticleVideo.astro';
 
 Walk around any process plant and you will see shutdown valves and transmitters tagged as part of the **safety instrumented system (SIS)**. The SIS is one of several layers of protection against overpressure, overfilling, runaway reactions and toxic releases, and the **safety integrity level** tells engineers how dependable each of its functions must be.
 
-In this article we will see what a safety instrumented function is, read the SIL bands, find the required SIL from LOPA, and check whether a real 1oo1 design meets SIL 2.
+We will see what a safety instrumented function is, read the SIL bands, find the required SIL from LOPA, and check whether a real 1oo1 design meets SIL 2.
 
 <Featured src="/images/featured/safety-integrity-level.webp" alt="Safety Integrity Level (SIL) Explained: featured diagram" />
 
@@ -63,7 +59,7 @@ A **safety integrity level** (SIL) is a measure of the reliability required from
 
 <ArticleVideo slug="safety-integrity-level" title="How a safety integrity level works" uploadDate="2026-12-07" />
 
-## Safety instrumented functions
+## Sensor, logic solver, final element: one function
 
 A SIF has three parts:
 
@@ -96,7 +92,7 @@ Example: "On high-high pressure in the separator (PT-101 above 18 barg), close t
 <figcaption>The three subsystems of a safety instrumented function.</figcaption>
 </figure>
 
-## Safety integrity level bands
+## Four bands of PFDavg
 
 For **low demand mode** (the SIF is called on less than once a year, typical in process plants):
 
@@ -117,7 +113,7 @@ $$
 
 </FormulaCard>
 
-## SIL determination
+## How much risk reduction does the scenario need?
 
 The required SIL comes from hazard and risk analysis, usually after a [HAZOP study](/safety-engineering/hazop-study/):
 
@@ -139,7 +135,7 @@ $$
 RRF_\text{required} = \frac{f_\text{unmitigated}}{f_\text{tolerable}}
 $$
 
-## SIL verification
+## Does a 1oo1 trip on the separator reach SIL 2?
 
 The designed SIF must meet three groups of requirements for the target SIL:
 
@@ -169,13 +165,13 @@ $$
 
 <dd>Transmitter PFD = 3 × 10⁻⁷ × 8760 ÷ 2 = 1.31 × 10⁻³<br />Valve PFD = 2 × 10⁻⁶ × 8760 ÷ 2 = 8.76 × 10⁻³<br />Total PFDavg = 1.31 × 10⁻³ + 5 × 10⁻⁵ + 8.76 × 10⁻³ = 1.01 × 10⁻²; RRF ≈ 99</dd>
 
-<dt>Answer</dt><dd><strong>SIL 2 with RRF 500 is required, but the design gives only about 99, so it fails; testing the valve every 6 months or adding a second valve (1oo2) would bring it within SIL 2</strong></dd>
+<dt>Answer</dt><dd><strong>SIL 2 with RRF 500 is required, but the design gives only about 99, so it fails. Testing the valve every 6 months halves its PFD to 4.38 × 10⁻³ and lifts the RRF to about 174, still short of 500, so a second valve (1oo2) or another layer is needed</strong></dd>
 
 <dt>Limitations</dt><dd>Real calculations include common cause failures, diagnostic coverage, partial stroke testing, test effectiveness and repair times.</dd>
 </dl>
 </Example>
 
-## Key formulas for safety integrity level
+### The four SIL relations side by side
 
 <div class="v2-ftable">
 
@@ -188,9 +184,11 @@ $$
 
 </div>
 
-## The safety lifecycle
+## Keeping the safety integrity level true after start-up
 
-IEC 61511 defines a lifecycle:
+### Nine lifecycle stages in IEC 61511
+
+IEC 61511 defines this lifecycle:
 
 <Steps>
 
@@ -208,7 +206,7 @@ IEC 61511 defines a lifecycle:
 
 **Functional safety assessments** at key stages and competent personnel are required throughout. Many SIL failures come not from hardware but from poor specifications, bypasses left active and missed proof tests.
 
-## Proof testing and operation
+### What a proof test has to prove
 
 During operation, many dangerous failures stay hidden until the SIF is called on. **Proof tests** at planned intervals reveal these hidden failures so they can be repaired.
 
@@ -216,7 +214,7 @@ A good proof test exercises the whole function from sensor to final element, for
 
 Partial stroke testing of valves between full tests improves PFD. Records of every test, demand, failure and bypass show whether the assumed failure rates are realistic.
 
-## Practical tips
+### Design habits that protect the SIL
 
 <div class="v2-do">
 
@@ -230,7 +228,7 @@ Partial stroke testing of valves between full tests improves PFD. Records of eve
 
 A correctly specified and maintained safety integrity level gives a plant a quantified, auditable level of protection, closing the gap between the risk that exists and the risk that is tolerable.
 
-## Safety integrity level interview and viva questions
+## Questions on SIL from functional safety interviews
 
 <QA items={[
   {"q": "Is a SIL given to a device or a function?", "a": "Strictly to a safety instrumented function; devices are described as SIL capable or certified for use up to a certain SIL."},
