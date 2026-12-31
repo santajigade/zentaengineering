@@ -1,0 +1,212 @@
+---
+title: "Voltage Sag and Swell: Definitions, Causes and ITIC Limits"
+description: "Voltage sag and swell explained: the IEEE 1159 magnitude and duration bands, what causes each event and how to judge one against the ITIC curve."
+pubDate: 2026-12-31
+reviewedDate: 2026-12-31
+focusKeyword: "voltage sag"
+image: { src: /images/featured/voltage-sag-and-swell.webp, alt: "Voltage Sag and Swell: Definitions, Causes and ITIC Limits: featured diagram" }
+discipline: electrical-engineering
+subcategory: power-quality
+format: explanation
+pillar: false
+math: true
+design: v2
+quickFacts:
+  - ["Sag band", "0.1 to 0.9 pu"]
+  - ["Swell band", "1.1 to 1.8 pu"]
+  - ["Duration", "0.5 cycle to 1 min"]
+  - ["ITIC sag limit", "70 % for 0.5 s"]
+tags: [voltage-sag, voltage-swell, power-quality, ieee-1159, itic-curve, ride-through]
+references:
+  - text: "EPRI Solutions, Understanding Voltage Sags, PQ Encyclopedia, 2005 (IEEE Std 1159-1995 categories)"
+    url: "https://restservice.epri.com/publicdownload/000000000001017104/0/Product"
+  - text: "A. F. Bastos, Accurate Characterization of Voltage Sags and Swells, Sandia National Laboratories, PMAPS 2022, SAND2022-7779C"
+    url: "https://www.osti.gov/servlets/purl/2003568"
+  - text: "Consulting-Specifying Engineer, Learning the Lingo: Standard IEEE Terminology"
+    url: "https://www.csemag.com/learning-the-lingo-standard-ieee-terminology/"
+  - text: "ITI (CBEMA) Curve Application Note, Power Quality Blog, 2022"
+    url: "https://powerquality.blog/2022/02/04/iti-cbema-curve-application-note/"
+  - text: "W. LaFleur, CBEMA and ITIC Curves, Power Monitors, Inc., 2013"
+    url: "https://powermonitors.com/whitepapers/cbema-and-itic-curves/"
+  - text: "Wikipedia, Voltage sag"
+    url: "https://en.wikipedia.org/wiki/Voltage_sag"
+---
+import Key from '../../../components/Key.astro';
+import Tabs from '../../../components/Tabs.astro';
+import More from '../../../components/More.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+You have probably seen the lights dim for a moment when a big air conditioner or a workshop motor starts. That short dip is a **voltage sag**. Most of the time nothing else happens, but the same dip can drop out a contactor and stop a whole production line.
+
+We'll pin down what counts as a sag and what counts as a swell, then look at where each one comes from. After that we'll check four logged events against the ITIC curve, the way a power quality engineer would.
+
+<Featured src="/images/featured/voltage-sag-and-swell.webp" alt="RMS voltage trace over time dipping into a voltage sag below 0.9 pu and later rising into a swell above 1.1 pu" />
+
+<Key title="Short answer" term="voltage sag" kind="noun, power quality" lead="A short dip, not an outage">
+
+A voltage sag is a drop in rms voltage to 0.1 to 0.9 pu that lasts from half a cycle to one minute.
+
+- A swell rises to 1.1 to 1.8 pu
+- Main sag causes: faults, motor starts
+- Swells follow big loads switching off
+- Judge each event against the ITIC curve
+
+</Key>
+
+
+<ArticleVideo slug="voltage-sag-and-swell" title="How a voltage sag happens" uploadDate="2026-12-31" />
+
+## What counts as a voltage sag, and what is a swell?
+
+A voltage sag (IEC calls it a dip) is a drop in rms voltage lasting more than half a cycle and no more than one minute. A swell is the same event in the other direction. Longer events are undervoltage or overvoltage.
+
+IEEE 1159-1995 splits short events into three duration bands, as printed in EPRI Solutions' 2005 guide.
+
+| Category | Duration | Sag | Swell | Interruption |
+| --- | --- | --- | --- | --- |
+| Instantaneous | 0.5 to 30 cycles | 0.1 to 0.9 pu | 1.1 to 1.8 pu | not used |
+| Momentary | 30 cycles to 3 s | 0.1 to 0.9 pu | 1.1 to 1.4 pu | below 0.1 pu (from 0.5 cycle) |
+| Temporary | 3 s to 1 min | 0.1 to 0.9 pu | 1.1 to 1.2 pu | below 0.1 pu |
+| Sustained | over 1 min | undervoltage 0.8 to 0.9 pu | overvoltage 1.1 to 1.2 pu | 0.0 pu |
+
+Below 0.1 pu the event becomes an interruption. A brownout is different again: it lasts minutes or hours.
+
+<More title="Sag of 30 % or sag to 70 %?">
+
+Sandia defines the magnitude as the lowest rms voltage reached, so "a sag to 70 %" means 0.7 pu remained. The ITIC note calls the same event a 30 % maximum deviation. Check which one a report uses.
+
+</More>
+
+<FormulaCard title="Putting an event on the IEEE scale" legend={[['Vpu', 'sag or swell magnitude, per unit'], ['Vrms', 'lowest (sag) or highest (swell) rms voltage in the event, V'], ['Vnom', 'nominal rms voltage, V'], ['N', 'duration in cycles'], ['t', 'time spent beyond the threshold, s'], ['f', 'supply frequency, Hz']]}>
+
+$$V_{pu} = \frac{V_{rms}}{V_{nom}} \qquad N = t \times f$$
+
+</FormulaCard>
+
+Duration is the time spent beyond the threshold, which Sandia puts at 90 % of nominal for a sag. On a 230 V supply that is 207 V.
+
+## Faults, motor starts and switched loads
+
+Sags and swells have different causes.
+
+<Tabs><div data-tab="Sag causes">
+
+- **Faults:** EPRI names faults, including faults on adjacent feeders, as the main cause on distribution systems. A customer on a healthy feeder next to the faulted one can still see the voltage fall to 60 % of nominal until a fuse or breaker clears the fault.
+- **Motor starting:** a starting motor draws far more current than when running. All three phases sag by about the same amount, then the voltage rings and recovers slowly. Reduced voltage starting, such as a [star delta starter](/electrical-engineering/what-is-star-delta-starter/), eases this.
+- **Transformer energizing:** a sudden fall and a gradual recovery, so the duration is hard to define.
+- **Smaller events:** sudden load changes and loose connections.
+
+</div><div data-tab="Swell causes">
+
+- **Heavy load switched off:** when a large load drops off the system, the voltage rises for a short time.
+- **Other sources:** supply from sources other than the utility, or distributed generation reconnecting (Sandia).
+- **Capacitor switching:** connecting power factor correction capacitors causes the decaying ringwave on the ITIC curve. It shows up as 140 % to 200 % of peak voltage at 200 Hz to 5 kHz.
+
+</div></Tabs>
+
+Lightning or falling objects often start the line to ground fault. Each [circuit breaker](/electrical-engineering/circuit-breaker-working-principle/) or [overcurrent relay](/electrical-engineering/overcurrent-relay/) between the fault and your load decides how long the sag lasts.
+
+## Why can a 100 ms dip stop a whole line?
+
+EPRI calls voltage sags the single most potent cause of end user power quality problems. In EPRI investigations, sags, harmonics and grounding or wiring faults made up more than 85 % of the cases. It also notes that a sag shorter than 100 milliseconds can affect a process as much as an outage lasting several minutes.
+
+The restart after a trip takes far longer than the dip itself. EPRI ranks the effects by band:
+
+<div class="v2-dont">
+
+- **Instantaneous:** instability that clears without a reset.
+- **Momentary:** instability that needs a manual or automatic reset.
+- **Temporary:** shutdown or a blown fuse that needs repair.
+
+</div>
+
+Point on wave matters too. Sandia notes that relays and contactors respond differently depending on where in the cycle the sag starts, and a switch mode supply's dc link energy depends on that point as well.
+
+In EPRI field data that Sandia analysed, sag start points were fairly random, while recovery tended to happen near a voltage peak.
+
+## Checking four events against the ITIC curve
+
+The ITIC curve (formerly CBEMA) is the ac input envelope most information technology equipment tolerates with no interruption in function, on 120 V, 60 Hz systems. It is not a design specification.
+
+| Region edge | Voltage | How long |
+| --- | --- | --- |
+| Steady state band | 90 % to 110 % | indefinitely |
+| Swell limit | up to 120 % | up to 0.5 s |
+| Sag limit | down to 70 % | up to 0.5 s |
+| Sag limit | down to 80 % | up to 10 s |
+| Dropout | down to 0 % | up to 20 ms |
+
+Below these edges is the no damage region, where equipment may stop but should not be harmed. Above the upper edge is the prohibited region. LaFleur's white paper gives the dropout as one full cycle rather than 20 ms.
+
+<WorkedExample
+  title="Sorting four logged events on a 120 V circuit"
+  given="Example events (made up for practice): A, 90 V for 0.2 s; B, 66 V for 2 s; C, 138 V for 1 s; D, 6 V for 10 ms. Nominal 120 V, 60 Hz"
+  find="The IEEE 1159 category of each event and where it falls on the ITIC curve"
+  assumptions="Each event holds a constant rms level for its whole duration; single phase measurement"
+  steps={[
+    'A: 90 / 120 = 0.75 pu for 0.2 × 60 = 12 cycles, an instantaneous sag. ITIC allows 70 % for 0.5 s, so it sits inside the no interruption region',
+    'B: 66 / 120 = 0.55 pu for 120 cycles, a momentary sag. Below 70 % for far longer than 20 ms, so it is in the no damage region and equipment may stop',
+    'C: 138 / 120 = 1.15 pu for 60 cycles, a momentary swell (1.1 to 1.4 pu). ITIC allows 120 % only up to 0.5 s and then 110 %, so after 0.5 s it is in the prohibited region',
+    'D: 6 / 120 = 0.05 pu for 0.01 × 60 = 0.6 cycles. Below 0.1 pu, so IEEE calls it a momentary interruption, not a sag. 10 ms is within the 20 ms dropout, so ITIC equipment should ride through',
+  ]}
+  answer="A is a sag the equipment should ride through, B is a sag that may stop it, C is a swell in the prohibited region, and D is a short interruption within the dropout allowance."
+  limitations="Real events are rarely flat, three phase events need every channel checked, and the ITIC curve covers 120 V information technology equipment only."
+/>
+
+Event C shows why duration matters: 1.15 pu looks small on a meter, but it leaves the envelope once it lasts longer than half a second.
+
+<figure class="anim">
+<svg width="640" height="300" viewBox="0 0 640 300" fill="none" role="img" aria-label="Voltage sag and swell on an rms voltage trace over time: the trace sits at 1.0 pu, drops below the 0.9 pu sag threshold to 0.6 pu during a fault on a nearby feeder, recovers, then rises above the 1.1 pu swell threshold to about 1.15 pu when a large load switches off">
+<rect x="70" y="30" width="540" height="220" fill="#f7fafc" stroke="#cfd8e3" stroke-width="1" />
+<rect x="160" y="130" width="170" height="120" fill="#fdecea" />
+<rect x="400" y="30" width="140" height="60" fill="#fff4d6" />
+<path d="M70 90H610" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="5 5" />
+<path d="M70 110H610" stroke="#7b8794" stroke-width="1" />
+<path d="M70 130H610" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="5 5" />
+<path d="M70 110H170L176 190H314L320 110H406L412 80H528L534 110H610" stroke="#0b2545" stroke-width="3" />
+<path class="anim-flow" d="M70 110H170L176 190H314L320 110H406L412 80H528L534 110H610" stroke="#ffffff" stroke-width="1.6" />
+<circle class="anim-pulse" cx="176" cy="190" r="6" fill="#c0392b" />
+<circle class="anim-pulse anim-d2" cx="412" cy="80" r="6" fill="#e0a000" />
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545">
+<text x="62" y="94" text-anchor="end">1.1 pu</text>
+<text x="62" y="114" text-anchor="end">1.0 pu</text>
+<text x="62" y="134" text-anchor="end">0.9 pu</text>
+<text x="62" y="194" text-anchor="end">0.6 pu</text>
+<text x="245" y="215" text-anchor="middle">Sag to 0.6 pu:</text>
+<text x="245" y="232" text-anchor="middle">fault on a nearby feeder</text>
+<text x="470" y="46" text-anchor="middle">Swell to 1.15 pu:</text>
+<text x="470" y="63" text-anchor="middle">big load trips off</text>
+<text x="340" y="272" text-anchor="middle">Time</text>
+<text x="115" y="102" text-anchor="middle">normal</text>
+<text x="572" y="102" text-anchor="middle">normal</text>
+</g>
+<path d="M70 250H610" stroke="#0b2545" stroke-width="1.2" />
+<path d="M70 30V250" stroke="#0b2545" stroke-width="1.2" />
+</svg>
+<figcaption>An rms voltage trace through a sag to 0.6 pu, like one caused by a fault on an adjacent feeder, and a swell to about 1.15 pu after a large load trips. The dashed lines mark the 0.9 and 1.1 pu thresholds.</figcaption>
+</figure>
+
+## Measuring sags without fooling yourself
+
+A real sag has edges, ripples and three phases that may not match. These steps give numbers you can defend:
+
+1. **Set the threshold first.** A dip that stays above 90 % is usually not counted as a sag, because most equipment rides through shallow dips.
+2. **Record the lowest rms value as the magnitude.** On three phases, IEC 61000-4-30 takes the lowest voltage and longest duration of any channel.
+3. **Convert time to cycles.** At 60 Hz, 0.5 s is 30 cycles, the edge between instantaneous and momentary.
+4. **Note the shape.** Fast drop with fast recovery points to a fault. Equal sag on all phases with slow ringing recovery points to a motor start.
+5. **Compare with the equipment.** IEEE 1668 covers ride through testing for equipment below 1000 V.
+
+If per unit values are new to you, start with our [per unit system](/electrical-engineering/what-is-per-unit-system/) guide. For distortion that lasts much longer than a sag, read [harmonics in power systems](/electrical-engineering/harmonics-in-power-systems/).
+
+## Four questions to test your grip on sags and swells
+
+<QA items={[
+  {"q": "A 230 V supply falls to 138 V for 0.4 s at 50 Hz. Classify it.", "a": "138 / 230 = 0.6 pu, and 0.4 × 50 = 20 cycles, so it is an instantaneous sag. This is the depth EPRI quotes for a fault on an adjacent feeder."},
+  {"q": "Why is a drop to 0.05 pu not a sag?", "a": "IEEE 1159 sags stop at 0.1 pu. Below that the event is an interruption, momentary if it lasts from half a cycle up to 3 s."},
+  {"q": "What is the main cause of a swell?", "a": "A large load being removed from the system. Supply from sources other than the utility can also cause one, according to the ITI application note."},
+  {"q": "Can a sag shorter than 0.1 s really matter?", "a": "Yes. EPRI notes that a sag under 100 ms can affect a process as much as an outage of several minutes, because tripped equipment must restart."},
+]} />

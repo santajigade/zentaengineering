@@ -3,7 +3,7 @@ title: "Firewalls Explained: Types and How They Work"
 description: "Firewalls explained: packet filtering, stateful inspection, proxy and next generation firewalls, rule sets, default deny, DMZ and industrial zones."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-31
 discipline: telecommunication-engineering
 subcategory: network-security
 focusKeyword: "firewalls explained"
@@ -20,12 +20,8 @@ quickFacts:
   - ["OT standard", "IEC 62443 zones and conduits"]
 tags: [firewall, network-security, cybersecurity, dmz, iec-62443]
 faq:
-  - q: "What is the difference between a stateless and a stateful firewall?"
-    a: "A stateless firewall checks every packet on its own against the rules, using addresses, ports and protocol. A stateful firewall also tracks active connections, so it automatically allows the return traffic of a permitted connection and blocks packets that do not belong to any valid session. Stateful inspection is the standard today."
   - q: "Do I still need a firewall if I have antivirus?"
     a: "Yes. Antivirus protects individual computers from malicious files, while a firewall controls which network traffic is allowed between systems and zones. They address different threats, and good security uses several layers, including patching, strong authentication and monitoring."
-  - q: "What is a DMZ?"
-    a: "A demilitarised zone is a separate network segment between an untrusted network, such as the internet or the corporate IT network, and a trusted one. Servers that must be reached from outside, such as a web server or a plant data historian replica, sit in the DMZ, so outside users never connect directly to the protected internal network."
 references:
   - text: "NIST SP 800-41 Rev. 1, Guidelines on Firewalls and Firewall Policy"
   - text: "IEC 62443-3-3, Industrial communication networks: Network and system security, System security requirements and security levels"
@@ -61,7 +57,7 @@ A device or software that sits between networks and allows or blocks traffic bas
 
 <ArticleVideo slug="firewalls-explained" title="How a firewall works" uploadDate="2026-12-10" />
 
-## How a firewall works
+## Reading a rule set the way a firewall does
 
 A firewall inspects traffic passing between its interfaces and compares it with an ordered **rule set** (also called an access control list or policy). Each rule typically specifies:
 
@@ -104,7 +100,7 @@ Rules are checked from the top; the **first match** decides. The last rule is no
 <figcaption>A firewall applies ordered rules between zones; a DMZ hosts services reachable from outside.</figcaption>
 </figure>
 
-## Types of firewalls
+## Four ways to filter, from headers to applications
 
 ### Packet filtering (stateless)
 
@@ -135,7 +131,7 @@ An NGFW adds four capabilities:
 
 Firewalls also run as software on individual computers (Windows Defender Firewall, iptables or nftables on Linux) and as cloud services such as security groups and web application firewalls.
 
-## Firewall types compared
+### The five types side by side
 
 | Type | Inspects | Strength | Limitation |
 | --- | --- | --- | --- |
@@ -144,6 +140,8 @@ Firewalls also run as software on individual computers (Windows Defender Firewal
 | Proxy | Full application content | Deep inspection, hides hosts | Slower, protocol specific |
 | NGFW | Applications, users, threats | Rich policy and IPS | Cost and complexity |
 | Industrial DPI | OT protocol commands | Blocks unsafe commands | Needs protocol knowledge to configure |
+
+## Three rules for a plant historian and a PLC
 
 <WorkedExample
   title="Minimal rule set for a plant historian"
@@ -169,7 +167,7 @@ A common pattern places two firewalls, or one firewall with three interfaces, ar
 
 Remote access for vendors goes through a jump server in the DMZ with multi-factor authentication and session recording, and is enabled only when needed.
 
-## Firewall best practices
+## A checklist before you trust any firewall
 
 <div class="v2-do">
 
@@ -184,9 +182,9 @@ Remote access for vendors goes through a jump server in the DMZ with multi-facto
 
 </div>
 
-Firewalls work mainly at layers 3 and 4 of the [OSI model](/telecommunication-engineering/osi-vs-tcp-ip-model/), with NGFWs reaching layer 7. They usually sit where a [router](/telecommunication-engineering/router-vs-switch/) connects zones. For plant networks, see [SCADA system architecture](/automation-robotics/scada-system-architecture/) and [DCS architecture](/automation-robotics/dcs-architecture/), and the [industrial communication articles on Instrumentation Blog](https://www.instrumentationblog.in/category/automation/communication/).
+Firewalls work mainly at layers 3 and 4 of the [OSI model](/telecommunication-engineering/osi-vs-tcp-ip-model/), with NGFWs reaching layer 7. They usually sit where a [router](/telecommunication-engineering/router-vs-switch/) connects zones. Encrypted tunnels between sites and users are covered in [what a VPN is](/telecommunication-engineering/what-is-a-vpn/). For plant networks, see [SCADA system architecture](/automation-robotics/scada-system-architecture/) and [DCS architecture](/automation-robotics/dcs-architecture/), and the [industrial communication articles on Instrumentation Blog](https://www.instrumentationblog.in/category/automation/communication/).
 
-## Firewall interview and viva questions
+### Can you answer these five?
 
 <QA items={[
   { "q": "What is the difference between a stateless and a stateful firewall?", "a": "A stateless packet filter checks each packet header against the rules with no memory of earlier packets. A stateful firewall keeps a connection table, automatically permits the return traffic of an allowed connection and drops packets that do not belong to a known session." },
@@ -195,14 +193,3 @@ Firewalls work mainly at layers 3 and 4 of the [OSI model](/telecommunication-en
   { "q": "What can an industrial firewall do that a basic packet filter cannot?", "a": "It performs deep packet inspection of OT protocols, for example allowing Modbus reads but blocking writes, or only permitting specific function codes." },
   { "q": "What are zones and conduits in IEC 62443?", "a": "A zone is a protected group of systems and a conduit is a controlled path between zones. IEC 62443 sets target security levels for both, and firewalls sit at the conduits." },
 ]} />
-
-## Related reading
-
-<div class="v2-related">
-
-- [OSI vs TCP/IP Model: Layers Compared and Explained](/telecommunication-engineering/osi-vs-tcp-ip-model/)
-- [Router vs Switch: Differences and Roles in a Network](/telecommunication-engineering/router-vs-switch/)
-- [What Is a VPN? Types, Protocols and How It Works](/telecommunication-engineering/what-is-a-vpn/)
-- [SCADA System Architecture Explained](/automation-robotics/scada-system-architecture/)
-
-</div>

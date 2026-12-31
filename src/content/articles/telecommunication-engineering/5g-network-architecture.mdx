@@ -3,7 +3,7 @@ title: "5G Network Architecture Explained"
 description: "5G network architecture explained: user equipment, gNB radio access, 5G core functions, NSA vs SA, network slicing, edge computing and spectrum."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-31
 discipline: telecommunication-engineering
 subcategory: cellular-networks
 focusKeyword: "5g network architecture"
@@ -20,8 +20,6 @@ quickFacts:
   - ["Core design", "Service based (SBA)"]
 tags: [5g, cellular-networks, 5g-core, network-slicing, gnb]
 faq:
-  - q: "What is the difference between 5G NSA and SA?"
-    a: "Non-standalone (NSA) 5G adds 5G radios to an existing 4G network and still uses the 4G core (EPC) for control, so it mainly increases speed. Standalone (SA) 5G uses 5G radios with the new 5G core, which enables the full feature set: network slicing, very low latency and massive device connectivity."
   - q: "What is a private 5G network?"
     a: "A 5G network dedicated to one organisation, such as a factory, port or mine, using licensed, shared or local spectrum. The radio and often the core run on site, giving the owner control over coverage, security and performance for applications like mobile robots, wireless sensors and remote control."
   - q: "Is 5G latency really 1 ms?"
@@ -34,7 +32,6 @@ references:
 ---
 import Key from '../../../components/Key.astro';
 import Featured from '../../../components/v2/Featured.astro';
-import Stats from '../../../components/v2/Stats.astro';
 import Cards from '../../../components/v2/Cards.astro';
 import FormulaCard from '../../../components/v2/FormulaCard.astro';
 import WorkedExample from '../../../components/v2/WorkedExample.astro';
@@ -62,23 +59,8 @@ The design of a fifth generation mobile network: devices connect by radio to gNB
 
 <ArticleVideo slug="5g-network-architecture" title="How a 5G network works" uploadDate="2026-12-09" />
 
-## The three service types
 
-The ITU defined three usage scenarios for 5G (IMT-2020):
-
-<Cards items={[
-  { icon: 'none', title: 'eMBB (enhanced mobile broadband)', text: 'High data rates, up to several Gbit/s peak, for video, AR and fixed wireless access.' },
-  { icon: 'none', title: 'URLLC (ultra reliable low latency communication)', text: 'Very low latency and high reliability for motion control, remote operation and vehicle communication.' },
-  { icon: 'none', title: 'mMTC (massive machine type communication)', text: 'Up to about a million low power devices per square kilometre, for sensors and meters.' },
-]} />
-
-<Stats items={[
-  ['eMBB peak rate', 'Several Gbit/s', 'video, AR, fixed wireless'],
-  ['mMTC density', 'About 1 million', 'devices per km²'],
-  ['URLLC radio target', '1 ms', 'design target, not end to end'],
-]} />
-
-No single network configuration optimises all three at once, which is why slicing matters.
+## From the device to the gNB
 
 <figure class="anim">
 <svg width="600" height="300" viewBox="0 0 600 300" fill="none" role="img" aria-label="5G network architecture: user equipment connects by radio to gNB base stations in the radio access network; the gNBs connect to the 5G core, where control plane functions AMF, SMF, PCF, UDM and AUSF sit on a service bus, and the UPF forwards user data to edge applications and the internet">
@@ -104,11 +86,11 @@ No single network configuration optimises all three at once, which is why slicin
 <figcaption>Simplified 5G architecture: control functions share a service bus; the UPF carries user data to edge computing and the internet.</figcaption>
 </figure>
 
-## User equipment (UE)
+### User equipment (UE)
 
 Any device with a 5G modem and SIM or eSIM: smartphones, fixed wireless routers, vehicles, industrial gateways, cameras and sensors. Devices are identified securely by a permanent subscription identifier that is concealed over the air.
 
-## Radio access network (NG-RAN)
+### The gNB and its three units
 
 The 5G base station is the **gNB** (next generation NodeB). Its functions can be split across three units:
 
@@ -120,7 +102,7 @@ The 5G base station is the **gNB** (next generation NodeB). Its functions can be
 
 This split, together with open interfaces promoted by the O-RAN Alliance, lets operators run RAN software on general purpose servers.
 
-### Spectrum
+### Two frequency ranges, two very different cells
 
 5G New Radio (NR) uses two frequency ranges:
 
@@ -151,20 +133,11 @@ $$
   limitations="Antenna gain, beamforming and blockage change the real link budget significantly."
 />
 
-## Key formulas for 5G network architecture
+A quicker route to the same gap: at a fixed distance the extra loss is 20 log₁₀(f₂ ÷ f₁), and 3500 to 28 000 MHz gives about 18 dB.
 
-<div class="v2-ftable">
+## Inside the service based core of the 5G network architecture
 
-| Quantity | Formula | Symbols and units |
-| --- | --- | --- |
-| Free space path loss | FSPL = 20 log<sub>10</sub> d + 20 log<sub>10</sub> f + 32.44 | FSPL in dB, d in km, f in MHz |
-| Extra loss at a higher frequency, same distance | ΔFSPL = 20 log<sub>10</sub>(f<sub>2</sub> ÷ f<sub>1</sub>) | dB; 3500 to 28 000 MHz gives about 18 dB |
-
-</div>
-
-## The 5G core in the 5G network architecture
-
-The 5G core uses a **service based architecture (SBA)**. Each network function exposes services through standard HTTP based APIs, and functions are cloud native software that can scale independently. Key functions:
+The core of the **5G network architecture** uses a **service based architecture (SBA)**. Each network function exposes services through standard HTTP based APIs, and functions are cloud native software that can scale independently. Key functions:
 
 - **AMF (access and mobility management):** registration, connection and mobility of devices.
 - **SMF (session management):** sets up data sessions and selects the UPF.
@@ -175,13 +148,23 @@ The 5G core uses a **service based architecture (SBA)**. Each network function e
 
 Separating the **control plane** (signalling) from the **user plane** (data) lets operators put UPFs close to users for low latency while keeping control functions centralised.
 
-## Network slicing and edge computing
+## One network, three kinds of traffic
+
+The ITU defined three usage scenarios for 5G (IMT-2020):
+
+<Cards items={[
+  { icon: 'none', title: 'eMBB (enhanced mobile broadband)', text: 'High data rates, up to several Gbit/s peak, for video, AR and fixed wireless access.' },
+  { icon: 'none', title: 'URLLC (ultra reliable low latency communication)', text: 'Very low latency and high reliability for motion control, remote operation and vehicle communication.' },
+  { icon: 'none', title: 'mMTC (massive machine type communication)', text: 'Up to about a million low power devices per square kilometre, for sensors and meters.' },
+]} />
+
+No single network configuration optimises all three at once, which is why slicing matters.
 
 **Network slicing** creates several logical networks on the same physical infrastructure, each with its own performance and isolation: one slice for consumer broadband, another for low latency factory control, another for millions of meters.
 
 **Multi-access edge computing (MEC)** places servers and a local UPF near the base stations, so data from a factory or stadium is processed locally with low latency instead of travelling to a distant data centre.
 
-## NSA and SA deployment
+## NSA or SA, and what really changed from 4G
 
 <div class="v2-compare not-prose">
 <div class="v2-card">
@@ -194,7 +177,11 @@ Separating the **control plane** (signalling) from the **user plane** (data) let
 </div>
 </div>
 
-## Security in 5G
+In 4G, the core (EPC) was built from fixed network elements such as the MME, SGW and PGW, each a dedicated box with point to point interfaces. In 5G, the same jobs are split into smaller software functions that discover and call each other through a service bus.
+
+The radio also changed. 5G NR supports flexible numerology, with subcarrier spacing from 15 to 120 kHz or more, shorter time slots for low latency, and much wider channels. The result is a network that can be tuned per use case rather than one size for all.
+
+## Security built into the design
 
 5G strengthens security compared with earlier generations. The permanent subscriber identity is never sent in clear text over the air. It is encrypted into a concealed identifier, which defeats the fake base station trackers used against older networks.
 
@@ -202,19 +189,13 @@ Authentication is mutual, so the device also verifies the network. User data can
 
 Operators must still secure their cloud platforms, interfaces to partner networks and the large attack surface created by software based functions.
 
-## 4G and 5G compared
-
-In 4G, the core (EPC) was built from fixed network elements such as the MME, SGW and PGW, each a dedicated box with point to point interfaces. In 5G, the same jobs are split into smaller software functions that discover and call each other through a service bus.
-
-The radio also changed. 5G NR supports flexible numerology, with subcarrier spacing from 15 to 120 kHz or more, shorter time slots for low latency, and much wider channels. The result is a network that can be tuned per use case rather than one size for all.
-
-## 5G in industry
+## Private 5G, and questions to test yourself
 
 Private 5G networks connect autonomous mobile robots, wireless sensors, AR maintenance tools and remote controlled machines in factories, ports and mines, complementing wired [industrial Ethernet](/telecommunication-engineering/osi-vs-tcp-ip-model/) and [Wi-Fi](/telecommunication-engineering/wi-fi-standards-and-bands/). The backhaul connecting gNBs to the core usually runs over [single-mode fibre](/telecommunication-engineering/single-mode-vs-multimode-fiber/).
 
 The 5G network architecture turns the mobile network into a flexible software platform, which is what lets one network serve phones, machines and critical services at the same time.
 
-## 5G network architecture interview and viva questions
+The radio side is compared generation by generation in [4G vs 5G](/telecommunication-engineering/4g-vs-5g/).
 
 <QA items={[
   { "q": "What are the three main parts of the 5G network architecture?", "a": "User equipment, the radio access network (NG-RAN) built from gNB base stations, and the 5G core (5GC), which uses a service based architecture." },
@@ -223,14 +204,3 @@ The 5G network architecture turns the mobile network into a flexible software pl
   { "q": "What is the difference between NSA and SA 5G?", "a": "NSA anchors the 5G radio to a 4G LTE network and core and mainly boosts speed. SA uses the 5G core, which unlocks network slicing, URLLC and the full architecture." },
   { "q": "Why does mmWave need many small cells?", "a": "Free space path loss rises with frequency. At 500 m, loss is about 97.3 dB at 3500 MHz and about 115.4 dB at 28 000 MHz, roughly 18 dB more, and mmWave is easily blocked by walls." },
 ]} />
-
-## Related reading
-
-<div class="v2-related">
-
-- [4G vs 5G: Key Differences Explained](/telecommunication-engineering/4g-vs-5g/)
-- [Single-Mode vs Multimode Fiber: Key Differences](/telecommunication-engineering/single-mode-vs-multimode-fiber/)
-- [Wi-Fi Standards and Bands Explained](/telecommunication-engineering/wi-fi-standards-and-bands/)
-- [OSI vs TCP/IP Model: Layers Compared](/telecommunication-engineering/osi-vs-tcp-ip-model/)
-
-</div>

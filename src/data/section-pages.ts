@@ -15,6 +15,7 @@ export const EXAM_PREP_PAGES: SectionPage[] = [
   { href: '/exam-prep/gate-vibrations-practice-solutions/', title: 'GATE ME Vibrations Practice Problems with Solutions', sub: '10 original MCQ and NAT problems on natural frequency, springs, torsion, damping, log decrement, Coulomb friction and isolation, with a damping checker', date: '2026-12-22', group: 'gate' },
   { href: '/exam-prep/gate-machining-practice-solutions/', title: 'GATE ME Machining Practice Problems with Solutions', sub: '10 original MCQ and NAT problems on shear angle, Merchant circle forces, shear strain, cutting power, Taylor tool life, machining time and surface finish, with a Merchant circle calculator', date: '2026-12-25', group: 'gate' },
   { href: '/exam-prep/gate-control-systems-practice-solutions/', title: 'GATE Control Systems Practice Problems with Solutions', sub: '10 original MCQ and NAT problems on step response, overshoot, settling time, Routh stability, steady state error and gain margin, with a step response checker', date: '2026-12-28', group: 'gate' },
+  { href: '/exam-prep/gate-ee-electric-circuits-practice-solutions/', title: 'GATE EE Electric Circuits Practice Problems with Solutions', sub: '10 original MCQ and NAT problems on Thevenin, superposition, nodal and mesh analysis, RC transients, resonance, power factor, three phase and two-ports, with a resonance checker', date: '2026-12-31', group: 'gate' },
 ];
 
 export const DATA_PAGES: SectionPage[] = [
@@ -30,6 +31,7 @@ export const DATA_PAGES: SectionPage[] = [
   { href: '/engineering-data/ip-rating-chart-iec-60529/', title: 'IP Rating Chart: IEC 60529 Ingress Protection Codes', sub: 'IP code decoder, first and second digit tables with test conditions, letters, K codes and a NEMA to IP table', date: '2026-12-22', group: 'standards' },
   { href: '/engineering-data/water-properties-table/', title: 'Water Properties Table: Density, Viscosity and Conductivity at 1 atm', sub: '0 to 99 °C every degree: density, cp, dynamic and kinematic viscosity, conductivity, Prandtl and diffusivity, with unit switching, interpolation and a Reynolds number tool', date: '2026-12-25', group: 'materials' },
   { href: '/engineering-data/international-standard-atmosphere-table/', title: 'International Standard Atmosphere Table (ISA, ISO 2533)', sub: '0 to 51 km every 500 m or 1 km: temperature, pressure, density, ratios, speed of sound and viscosity, with unit switching and an exact altitude lookup with q and Mach', date: '2026-12-28', group: 'materials' },
+  { href: '/engineering-data/thermocouple-reference-table/', title: 'Thermocouple Reference Table: Type K, J, T, E and N (ITS-90)', sub: 'mV every 10 °C from the ITS-90 functions with °C, °F and K, computed slope, an exact lookup and a cold junction compensation converter', date: '2026-12-31', group: 'electrical' },
 ];
 
 // Toolkits and Ebooks (owner plan 7 Dec 2026): real items only, listed on /toolkits/ and in the sitemap.

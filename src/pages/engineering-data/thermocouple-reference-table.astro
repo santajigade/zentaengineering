@@ -1,0 +1,302 @@
+---
+import Content from '../../layouts/Content.astro';
+import TC from '../../data/engineering-data/thermocouple-its90.json';
+
+// ITS-90 reference functions as printed in Omega, "ITS-90 Thermocouple Direct & Inverse Polynomials" (pages Z-198 to Z-201).
+// E in microvolts, t in °C. K, T, E, N: direct functions (temperature to emf). J: only the inverse function was usable, so
+// temperature to emf for J is found by solving the inverse function. Every set was checked by code on 31 Dec 2026
+// (round trip against the printed inverse functions, continuity at range breaks, range end emf values printed in the source).
+const data = {
+  title: 'Thermocouple Reference Table: Type K, J, T, E, N (ITS-90)',
+  description: 'Thermocouple mV table for types K, J, T, E and N from the ITS-90 functions, with °C, °F and K, an exact lookup and a cold junction converter.',
+  pubDate: new Date('2026-12-31'),
+  reviewedDate: new Date('2026-12-31'),
+  discipline: 'instrumentation-control',
+  author: 'santaji-gadepatil',
+  faq: [],
+  references: [
+    { text: 'Omega Engineering, ITS-90 Thermocouple Direct and Inverse Polynomials, pages Z-198 to Z-201 (reference function and inverse function coefficients, ranges, inverse function errors)', url: 'https://it.omega.com/temperature/Z/pdf/z198-201.pdf' },
+    { text: 'NI-DAQmx User Manual, Thermocouples, National Instruments, updated 2026-10-28 (thermocouple principle, composition and ranges of each type, polynomial forms, pointer to the NIST ITS-90 database)', url: 'https://www.ni.com/docs/en-US/bundle/daqhelp/page/thermocouples.html' },
+    { text: 'NIST ITS-90 Thermocouple Database, NIST Standard Reference Database 60 (origin of the reference functions; dataset record)', url: 'https://catalog.data.gov/dataset/nist-its-90-thermocouple-database-srd-60' },
+    { text: 'G. W. Burns et al., Temperature-Electromotive Force Reference Functions and Tables for the Letter-Designated Thermocouple Types Based on the ITS-90, NIST Monograph 175, 1993', url: 'https://nvlpubs.nist.gov/nistpubs/Legacy/MONO/nistmonograph175.pdf' },
+  ],
+};
+const headings = [
+  { depth: 2, slug: 'circuit', text: 'What the voltmeter actually sees' },
+  { depth: 2, slug: 'converter', text: 'Millivolts to temperature, with the cold junction added back' },
+  { depth: 2, slug: 'furnace', text: 'A Type K probe reading 8.000 mV in a 25 °C cabinet' },
+  { depth: 2, slug: 'table', text: 'Reference table every 10 °C' },
+  { depth: 2, slug: 'types', text: 'Which wire pair is which type' },
+  { depth: 2, slug: 'method', text: 'How the numbers were produced and checked' },
+];
+
+type Seg = [number, number, number[]];
+const poly = (c: number[], x: number) => c.reduce((s, ci, i) => s + ci * Math.pow(x, i), 0);
+const kDir = TC.K.dir as Seg[];
+const kExp = TC.K.exp as number[];
+const emfK = (t: number) => {
+  if (t <= 0) return poly(kDir[0][2], t);
+  return poly(kDir[1][2], t) + kExp[0] * Math.exp(kExp[1] * Math.pow(t - kExp[2], 2));
+};
+const rowsK: number[] = [];
+for (let t = -270; t <= 1372; t += 10) rowsK.push(t);
+if (rowsK[rowsK.length - 1] !== 1372) rowsK.push(1372);
+---
+<Content data={data} type="Engineering Data" headings={headings} crumbs={[['Engineering Data', '/engineering-data/'], ['Thermocouple reference table']]} chips={[{ label: 'Engineering Data', cls: 'chip-navy', href: '/engineering-data/' }]}>
+  <div class="key key-sa"><b class="key-t" style="color:var(--ze-navy)">Short answer</b>
+    <p>A thermocouple reference table gives the emf of each thermocouple type with its reference junction at 0 °C. Using the ITS-90 functions, a Type K gives 4.096 mV at 100 °C and 20.644 mV at 500 °C. If the reference junction is warmer than 0 °C, add its own emf to the reading before you look up the temperature.</p>
+  </div>
+
+  <p>You have a Type K probe in an oven and a meter showing a few millivolts. To turn that reading into a temperature you need two things: the standard curve for that wire pair, and the temperature of the terminals where the thermocouple wires end.</p>
+  <p>This page gives both. The table covers types K, J, T, E and N, from the same ITS-90 reference functions that standard tables use. The converter does the cold junction correction for you, and every coefficient behind it was checked by code before it went on the page.</p>
+
+  <h2 id="circuit">What the voltmeter actually sees</h2>
+  <figure class="tcr-fig">
+    <svg viewBox="0 0 760 360" role="img" aria-label="Thermocouple circuit: a positive and a negative thermocouple wire joined at the hot measuring junction at temperature T inside a process, running to an isothermal terminal block at reference temperature Tcj with a sensor for cold junction compensation, then copper leads to a millivoltmeter that reads E(T) minus E(Tcj)" xmlns="http://www.w3.org/2000/svg">
+      <rect x="20" y="60" width="200" height="240" rx="14" fill="#fdeee4" stroke="#d8894e" stroke-width="2" />
+      <text x="120" y="92" font-size="17" font-weight="700" text-anchor="middle" fill="#8a3d0f">Process at T</text>
+      <path d="M 150 180 L 420 140" stroke="#c0392b" stroke-width="5" fill="none" />
+      <path d="M 150 180 L 420 220" stroke="#1f5fa8" stroke-width="5" fill="none" />
+      <circle cx="150" cy="180" r="10" fill="#222" />
+      <text x="120" y="226" font-size="16" text-anchor="middle" fill="#222">Hot (measuring)</text>
+      <text x="120" y="246" font-size="16" text-anchor="middle" fill="#222">junction</text>
+      <text x="290" y="132" font-size="16" text-anchor="middle" fill="#c0392b">positive leg</text>
+      <text x="290" y="240" font-size="16" text-anchor="middle" fill="#1f5fa8">negative leg</text>
+      <rect x="420" y="110" width="90" height="140" rx="8" fill="#e6f4f3" stroke="#0e6f8f" stroke-width="2" />
+      <circle cx="440" cy="140" r="6" fill="#0e6f8f" />
+      <circle cx="440" cy="220" r="6" fill="#0e6f8f" />
+      <rect x="474" y="168" width="24" height="24" rx="4" fill="#0e6f8f" />
+      <text x="465" y="100" font-size="16" text-anchor="middle" fill="#0e4a5c" font-weight="700">Reference junction at Tcj</text>
+      <text x="465" y="276" font-size="15" text-anchor="middle" fill="#0e4a5c">CJC sensor reads Tcj</text>
+      <path d="M 440 140 L 640 140" stroke="#b87333" stroke-width="4" fill="none" />
+      <path d="M 440 220 L 640 220" stroke="#b87333" stroke-width="4" fill="none" />
+      <text x="540" y="132" font-size="15" text-anchor="middle" fill="#7a4a1f">copper</text>
+      <text x="540" y="240" font-size="15" text-anchor="middle" fill="#7a4a1f">copper</text>
+      <circle cx="640" cy="180" r="40" fill="#fff" stroke="#222" stroke-width="3" />
+      <text x="640" y="188" font-size="22" font-weight="700" text-anchor="middle" fill="#222">mV</text>
+      <text x="640" y="250" font-size="16" text-anchor="middle" fill="#222">reads</text>
+      <text x="640" y="272" font-size="16" text-anchor="middle" fill="#222" font-weight="700">E(T) − E(Tcj)</text>
+    </svg>
+    <figcaption>The wires make a voltage only where they pass through a temperature difference. The meter sees the emf of the hot junction minus the emf of the reference junction.</figcaption>
+  </figure>
+  <p>A thermocouple is two different metals joined at one end. The pair produces a small open circuit voltage, the Seebeck voltage, and that voltage is not linear in temperature (NI). The table values assume the reference junction sits at 0 °C.</p>
+  <p>In a real panel the wires end on terminals at room temperature, Tcj. The meter then reads E(T) − E(Tcj), not E(T). Cold junction compensation adds E(Tcj) back, using a separate sensor on the terminal block, and only then converts the total to temperature.</p>
+  <div class="tcr-eq">
+    <p><b>Step 1:</b> E(T) = E<sub>measured</sub> + E(T<sub>cj</sub>), all from the same type's reference function</p>
+    <p><b>Step 2:</b> T = the temperature whose reference emf equals E(T)</p>
+  </div>
+  <p>Adding the cold junction temperature to the result is not the same thing, because the curve is not a straight line. The worked example below shows how big the gap is.</p>
+
+  <h2 id="converter">Millivolts to temperature, with the cold junction added back</h2>
+  <div class="tcr-tool">
+    <div class="tcr-row">
+      <label>Thermocouple type
+        <select id="tcr-ctype"><option value="K" selected>Type K</option><option value="J">Type J</option><option value="T">Type T</option><option value="E">Type E</option><option value="N">Type N</option></select>
+      </label>
+      <label><span>Measured emf, mV</span><input id="tcr-mv" type="number" step="any" value="8.000" inputmode="decimal" /></label>
+      <label><span>Reference junction, °C</span><input id="tcr-cj" type="number" step="any" value="25" inputmode="decimal" /></label>
+    </div>
+    <div id="tcr-cout" aria-live="polite"></div>
+  </div>
+  <div class="tcr-tool">
+    <p class="tcr-sub"><b>Exact lookup:</b> type any temperature to get the reference emf at that point, without reading between table rows.</p>
+    <div class="tcr-row">
+      <label>Thermocouple type
+        <select id="tcr-ltype"><option value="K" selected>Type K</option><option value="J">Type J</option><option value="T">Type T</option><option value="E">Type E</option><option value="N">Type N</option></select>
+      </label>
+      <label><span>Temperature, °C</span><input id="tcr-lt" type="number" step="any" value="100" inputmode="decimal" /></label>
+    </div>
+    <div id="tcr-lout" aria-live="polite"></div>
+  </div>
+
+  <h2 id="furnace">A Type K probe reading 8.000 mV in a 25 °C cabinet</h2>
+  <div class="example"><div class="label">Worked example</div>
+    <dl>
+      <dt>Given</dt><dd>A Type K thermocouple in an oven. The meter at the panel reads 8.000 mV. The terminal block where the thermocouple wires end is at 25 °C.</dd>
+      <dt>Find</dt><dd>The hot junction temperature, and the error you would make with no compensation or with a simple "add 25 °C" shortcut.</dd>
+      <dt>Assumptions</dt><dd>Both terminals are at the same temperature, the wires follow the standard Type K curve, and the meter draws no current.</dd>
+      <dt>Solution</dt><dd>
+        Emf of the reference junction from the Type K function: E(25 °C) = 1.000 mV (1000.24 µV).<br />
+        Total emf referred to 0 °C: E(T) = 8.000 + 1.000 = 9.000 mV.<br />
+        Solving the Type K function for 9.000 mV gives T = 221.50 °C.<br />
+        No compensation: 8.000 mV read as if the terminals were at 0 °C gives 196.53 °C.<br />
+        Shortcut: 196.53 + 25 = 221.53 °C.</dd>
+      <dt>Answer</dt><dd>The oven is at 221.5 °C. Leaving out the compensation reads 25.0 °C low. The shortcut lands 0.03 °C high here because Type K is nearly straight between 0 and 220 °C. On a more curved part of a curve the shortcut error grows, so always add emf, not degrees.</dd>
+      <dt>Limitations</dt><dd>The answer is only as good as the wire's tolerance class and the terminal temperature reading. The ITS-90 functions describe standard wire; a real probe can differ from them.</dd>
+    </dl>
+  </div>
+  <p>The converter above opens on exactly these inputs, so you can change the type or the cabinet temperature and watch the answer move.</p>
+
+  <h2 id="table">Reference table every 10 °C</h2>
+  <div class="tcr-row">
+    <label>Type
+      <select id="tcr-type"><option value="K" selected>Type K</option><option value="J">Type J</option><option value="T">Type T</option><option value="E">Type E</option><option value="N">Type N</option></select>
+    </label>
+    <label>Temperature unit
+      <select id="tcr-tu"><option value="C">°C</option><option value="F">°F</option><option value="K">K</option></select>
+    </label>
+    <label>Emf unit
+      <select id="tcr-eu"><option value="mV">mV</option><option value="uV">µV</option></select>
+    </label>
+    <label><span>Jump to °C</span><input id="tcr-jump" type="number" step="any" placeholder="e.g. 450" inputmode="decimal" /></label>
+  </div>
+  <p class="muted" id="tcr-count" style="font-size:14px">Type K, {rowsK.length} rows, -270 to 1372 °C</p>
+  <div class="table-wrap tcr-wrap" id="tcr-wrap">
+    <table class="tcr-table">
+      <thead><tr><th>Temperature<br /><span class="tcr-ut">°C</span></th><th>Emf<br /><span class="tcr-ue">mV</span></th><th>Slope dE/dT, computed<br />µV/°C</th></tr></thead>
+      <tbody id="tcr-body">
+        {rowsK.map((t) => <tr data-t={t}><th scope="row">{t}</th><td>{(emfK(t) / 1000).toFixed(3)}</td><td>{((emfK(t + 0.5) - emfK(t - 0.5))).toFixed(2)}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted" style="font-size:14px">Reference junction at 0 °C. Emf from the ITS-90 reference function of each type. The slope column is our own calculation from the same function over ±0.5 °C, not a printed value; it shows how many microvolts one degree is worth at that point. Type J rows start at -200 °C, the limit of the J function used here.</p>
+  <details class="zmore"><summary>Why does Type K need an extra term above 0 °C?</summary><div class="zmore-b">
+    <p>Above 0 °C the Type K reference function is a ninth order polynomial plus an exponential term: E = Σ c<sub>i</sub>t<sup>i</sup> + 118.5976·exp[−1.183432 × 10⁻⁴ (t − 126.9686)²] µV. The exponential adds a smooth bump centred near 127 °C. At 0 °C the constant c<sub>0</sub> (−17.600 µV) and the exponential term (+17.600 µV) cancel, which is why the two ranges meet exactly at zero.</p>
+  </div></details>
+
+  <h2 id="types">Which wire pair is which type</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Type</th><th>Positive leg</th><th>Negative leg</th><th>Reference function range, °C</th><th>Inverse function range, °C</th><th>On this page</th></tr></thead>
+    <tbody>
+      <tr><td>K</td><td>Chromel</td><td>Alumel</td><td>-270 to 1,372</td><td>-200 to 1,372</td><td>Yes</td></tr>
+      <tr><td>J</td><td>Iron</td><td>Constantan</td><td>-210 to 1,200</td><td>-210 to 1,200</td><td>Yes (from -200)</td></tr>
+      <tr><td>T</td><td>Copper</td><td>Constantan</td><td>-270 to 400</td><td>-200 to 400</td><td>Yes</td></tr>
+      <tr><td>E</td><td>Chromel</td><td>Constantan</td><td>-270 to 1,000</td><td>-200 to 1,000</td><td>Yes</td></tr>
+      <tr><td>N</td><td>Nicrosil</td><td>Nisil</td><td>-270 to 1,300</td><td>-200 to 1,300</td><td>Yes</td></tr>
+      <tr><td>R</td><td>Platinum-13% Rhodium</td><td>Platinum</td><td>-50 to 1,768</td><td>-50 to 1,768</td><td>No</td></tr>
+      <tr><td>S</td><td>Platinum-10% Rhodium</td><td>Platinum</td><td>-50 to 1,768</td><td>-50 to 1,768</td><td>No</td></tr>
+      <tr><td>B</td><td>Platinum</td><td>Rhodium</td><td>0 to 1,820</td><td>250 to 1,820</td><td>No</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted" style="font-size:14px">Composition and ranges as listed in the NI-DAQmx manual. The noble metal types R, S and B are not tabulated here because parts of their printed coefficient tables could not be read reliably.</p>
+  <p>Read across the computed slopes in the table and the pairs separate clearly. At 100 °C, Type E gives about 67.5 µV per degree, Type T about 46.8, Type K about 41.4 and Type N about 29.6. A bigger slope means a larger signal per degree, which makes the small voltages easier to measure.</p>
+
+  <h2 id="method">How the numbers were produced and checked</h2>
+  <ul>
+    <li><b>Source functions.</b> NI describes both forms: the reference function E = Σ c<sub>i</sub>t<sup>i</sup> and the inverse t = Σ d<sub>i</sub>E<sup>i</sup>. It points to the NIST ITS-90 database for the coefficients. We took the coefficients from Omega's printed ITS-90 tables, in µV and °C.</li>
+    <li><b>Temperature to emf.</b> For K, T, E and N we evaluate the reference function directly. For J only the inverse function was usable, so the page solves it for the emf at each temperature.</li>
+    <li><b>Emf to temperature.</b> The converter solves the reference function numerically (bisection) rather than using the inverse polynomials. The answer therefore matches the table exactly. The printed inverse polynomials carry their own fitting error of a few hundredths of a degree.</li>
+    <li><b>Checks run on 31 Dec 2026.</b> The reference functions reproduce the range end values printed in the source: Type K 20,644 µV at 500 °C and 54,886 µV at 1,372 °C, Type T -5,603 µV at -200 °C and 20,872 µV at 400 °C, Type E 76,373 µV at 1,000 °C, Type N 20,613 µV at 600 °C and 47,513 µV at 1,300 °C. All agree within 0.5 µV. Round trips through the printed inverse functions agreed within 0.06 °C for K, 0.03 °C for E and 0.04 °C for N, inside the printed inverse errors. The J function returns 760.0 °C at 42,919 µV and 1,200.0 °C at 69,553 µV.</li>
+    <li><b>What we left out.</b> The negative range of the Type T inverse function disagreed with the T reference function by up to 0.15 °C, so it is not used; the T reference function itself matches both printed end values. Types R, S and B are not on this page because parts of their printed coefficient tables could not be read reliably.</li>
+    <li><b>Units.</b> °F = °C × 1.8 + 32 and K = °C + 273.15. The jump box always takes °C.</li>
+  </ul>
+  <p>For choosing between a thermocouple and a resistance sensor, read <a href="/instrumentation-control/thermocouple-vs-rtd/">thermocouple vs RTD</a>. To convert other units, the <a href="/engineering-data/engineering-unit-converter-and-constants/">unit converter and constants page</a> covers temperature and pressure.</p>
+
+  <script type="application/json" id="tcr-data" set:html={JSON.stringify(TC)}></script>
+</Content>
+
+<style is:global>
+  .tcr-fig svg { width: 100%; height: auto; }
+  .tcr-eq { border-left: 4px solid var(--ze-teal, #0e6f8f); background: #f7fbfd; padding: 10px 14px; margin: 12px 0 16px; }
+  .tcr-eq p { margin: 6px 0; }
+  .tcr-tool { border: 1px solid var(--ze-line); border-radius: var(--ze-radius); padding: 16px; background: #fff; margin-bottom: 16px; }
+  .tcr-sub { margin: 0 0 10px; }
+  .tcr-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+  .tcr-row label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; flex: 1 1 150px; }
+  .tcr-row input, .tcr-row select { font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid var(--ze-line); border-radius: 8px; background: #fff; }
+  .tcr-wrap { max-height: 560px; overflow: auto; }
+  .tcr-table { font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tcr-table thead th { position: sticky; top: 0; background: var(--ze-teal-100, #e6f4f3); z-index: 1; }
+  .tcr-table td, .tcr-table th { text-align: right; padding: 6px 10px; }
+  .tcr-table tr.tcr-hit td, .tcr-table tr.tcr-hit th { background: #fff3c4; }
+  .tcr-out { margin: 0; }
+  .tcr-out th { text-align: left; }
+  .tcr-msg { margin: 0; color: #b4531a; }
+</style>
+
+<script>
+  type Seg = [number, number, number[]];
+  interface TcSet { dir?: Seg[]; inv?: Seg[]; exp?: number[]; tmin: number; tmax: number }
+  const TC: Record<string, TcSet> = JSON.parse(document.getElementById('tcr-data')!.textContent!);
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const poly = (c: number[], x: number) => { let s = 0; for (let i = c.length - 1; i >= 0; i--) s = s * x + c[i]; return s; };
+  // J: inverse only (emf in µV to °C); its emf range
+  const jInvT = (e: number) => { const s = TC.J.inv!; for (const [lo, hi, c] of s) if (e >= lo && e <= hi) return poly(c, e); return NaN; };
+  const bisect = (f: (x: number) => number, target: number, a: number, b: number) => {
+    for (let i = 0; i < 80; i++) { const m = (a + b) / 2; if (f(m) < target) a = m; else b = m; }
+    return (a + b) / 2;
+  };
+  // emf in µV at t °C, reference junction 0 °C
+  const emf = (type: string, t: number): number => {
+    const s = TC[type];
+    if (type === 'J') return bisect(jInvT, t, -8095, 69553);
+    const d = s.dir!;
+    if (t <= d[0][1]) return poly(d[0][2], t);
+    let e = poly(d[1][2], t);
+    if (s.exp) e += s.exp[0] * Math.exp(s.exp[1] * Math.pow(t - s.exp[2], 2));
+    return e;
+  };
+  const tempOf = (type: string, e: number) => {
+    if (type === 'J') return jInvT(e);
+    const s = TC[type];
+    return bisect((x) => emf(type, x), e, s.tmin, s.tmax);
+  };
+  const inRange = (type: string, t: number) => t >= TC[type].tmin && t <= TC[type].tmax;
+
+  const typeSel = $<HTMLSelectElement>('tcr-type'), tu = $<HTMLSelectElement>('tcr-tu'), eu = $<HTMLSelectElement>('tcr-eu'), jump = $<HTMLInputElement>('tcr-jump');
+  const fT = (c: number) => (tu.value === 'F' ? (c * 1.8 + 32).toFixed(1) : tu.value === 'K' ? (c + 273.15).toFixed(2) : String(c));
+  const fE = (uv: number) => (eu.value === 'uV' ? uv.toFixed(1) : (uv / 1000).toFixed(3));
+  const table = () => {
+    const ty = typeSel.value, s = TC[ty];
+    const start = Math.ceil(s.tmin / 10) * 10, rows: number[] = [];
+    for (let t = start; t <= s.tmax; t += 10) rows.push(t);
+    if (rows[rows.length - 1] !== s.tmax) rows.push(s.tmax);
+    if (rows[0] !== s.tmin) rows.unshift(s.tmin);
+    $('tcr-body').innerHTML = rows.map((t) => {
+      const lo = Math.max(t - 0.5, s.tmin), hi = Math.min(t + 0.5, s.tmax);
+      const slope = (emf(ty, hi) - emf(ty, lo)) / (hi - lo);
+      return `<tr data-t="${t}"><th scope="row">${fT(t)}</th><td>${fE(emf(ty, t))}</td><td>${slope.toFixed(2)}</td></tr>`;
+    }).join('');
+    document.querySelectorAll('.tcr-ut').forEach((e) => (e.textContent = tu.value === 'C' ? '°C' : tu.value === 'F' ? '°F' : 'K'));
+    document.querySelectorAll('.tcr-ue').forEach((e) => (e.textContent = eu.value === 'uV' ? 'µV' : 'mV'));
+    $('tcr-count').textContent = `Type ${ty}, ${rows.length} rows, ${s.tmin} to ${s.tmax} °C`;
+    doJump(false);
+  };
+  const doJump = (scroll: boolean) => {
+    const v = parseFloat(jump.value);
+    document.querySelectorAll('#tcr-body tr.tcr-hit').forEach((r) => r.classList.remove('tcr-hit'));
+    if (!isFinite(v)) return;
+    const target = Math.round(v / 10) * 10;
+    let row: HTMLElement | null = null;
+    document.querySelectorAll<HTMLElement>('#tcr-body tr').forEach((r) => { if (Number(r.dataset.t) === target) row = r; });
+    if (row) {
+      (row as HTMLElement).classList.add('tcr-hit');
+      if (scroll) { const w = $('tcr-wrap'); w.scrollTop = (row as HTMLElement).offsetTop - 40; }
+    }
+  };
+  const conv = () => {
+    const ty = $<HTMLSelectElement>('tcr-ctype').value, mv = parseFloat($<HTMLInputElement>('tcr-mv').value), cj = parseFloat($<HTMLInputElement>('tcr-cj').value);
+    const out = $('tcr-cout');
+    if (!isFinite(mv) || !isFinite(cj)) { out.innerHTML = '<p class="tcr-msg">Enter the measured emf and the reference junction temperature.</p>'; return; }
+    if (!inRange(ty, cj)) { out.innerHTML = `<p class="tcr-msg">Reference junction outside Type ${ty} range (${TC[ty].tmin} to ${TC[ty].tmax} °C).</p>`; return; }
+    const ecj = emf(ty, cj), tot = mv * 1000 + ecj;
+    const eMin = emf(ty, TC[ty].tmin), eMax = emf(ty, TC[ty].tmax);
+    if (tot < eMin || tot > eMax) { out.innerHTML = `<p class="tcr-msg">Total emf ${(tot / 1000).toFixed(3)} mV is outside Type ${ty} range (${(eMin / 1000).toFixed(3)} to ${(eMax / 1000).toFixed(3)} mV).</p>`; return; }
+    const T = tempOf(ty, tot);
+    const lines: [string, string][] = [
+      ['Emf of reference junction E(Tcj)', `${(ecj / 1000).toFixed(3)} mV`],
+      ['Total emf E(T) = measured + E(Tcj)', `${(tot / 1000).toFixed(3)} mV`],
+      ['Hot junction temperature', `<b>${T.toFixed(2)} °C</b> (${(T * 1.8 + 32).toFixed(1)} °F)`],
+    ];
+    const m0 = mv * 1000;
+    if (m0 >= eMin && m0 <= eMax) {
+      const tNo = tempOf(ty, m0);
+      lines.push(['Without compensation', `${tNo.toFixed(2)} °C (error ${(tNo - T).toFixed(2)} °C)`]);
+      lines.push(['Shortcut: add Tcj in degrees', `${(tNo + cj).toFixed(2)} °C (error ${(tNo + cj - T).toFixed(2)} °C)`]);
+    }
+    out.innerHTML = `<div class="table-wrap"><table class="tcr-out"><tbody>${lines.map(([k, x]) => `<tr><th>${k}</th><td>${x}</td></tr>`).join('')}</tbody></table></div>`;
+  };
+  const look = () => {
+    const ty = $<HTMLSelectElement>('tcr-ltype').value, t = parseFloat($<HTMLInputElement>('tcr-lt').value), out = $('tcr-lout');
+    if (!isFinite(t)) { out.innerHTML = '<p class="tcr-msg">Enter a temperature.</p>'; return; }
+    if (!inRange(ty, t)) { out.innerHTML = `<p class="tcr-msg">Outside Type ${ty} range on this page (${TC[ty].tmin} to ${TC[ty].tmax} °C).</p>`; return; }
+    const e = emf(ty, t), lo = Math.max(t - 0.5, TC[ty].tmin), hi = Math.min(t + 0.5, TC[ty].tmax);
+    const sl = (emf(ty, hi) - emf(ty, lo)) / (hi - lo);
+    out.innerHTML = `<div class="table-wrap"><table class="tcr-out"><tbody><tr><th>Emf at ${t} °C, reference 0 °C</th><td><b>${(e / 1000).toFixed(4)} mV</b> (${e.toFixed(1)} µV)</td></tr><tr><th>Slope dE/dT (computed)</th><td>${sl.toFixed(2)} µV/°C</td></tr></tbody></table></div>`;
+  };
+  [typeSel, tu, eu].forEach((e) => e.addEventListener('change', table));
+  jump.addEventListener('input', () => doJump(true));
+  ['tcr-ctype', 'tcr-mv', 'tcr-cj'].forEach((id) => { $(id).addEventListener('input', conv); $(id).addEventListener('change', conv); });
+  ['tcr-ltype', 'tcr-lt'].forEach((id) => { $(id).addEventListener('input', look); $(id).addEventListener('change', look); });
+  table(); conv(); look();
+</script>

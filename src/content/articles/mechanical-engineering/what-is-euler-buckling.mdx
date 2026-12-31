@@ -1,0 +1,208 @@
+---
+title: "Euler Buckling: Critical Load Formula for Columns"
+description: "Euler buckling explained with one steel tube: the critical load formula, K factors for four end conditions, slenderness and where Johnson takes over."
+pubDate: 2026-12-31
+reviewedDate: 2026-12-31
+discipline: mechanical-engineering
+subcategory: machine-design
+focusKeyword: "euler buckling"
+image: { src: /images/featured/what-is-euler-buckling.webp, alt: "Euler Buckling: Critical Load Formula for Columns: featured diagram" }
+format: fundamentals
+pillar: false
+design: v2
+math: true
+quickFacts:
+  - ["Critical load", "π²EI / (KL)²"]
+  - ["K values", "1, 2, 0.5, 0.7"]
+  - ["Uses", "smallest I"]
+  - ["AISC KL/r limit", "200"]
+tags: [euler-buckling, column-buckling, slenderness-ratio, effective-length, johnson-formula]
+references:
+  - text: "University of Washington, ME 354 Mechanics of Materials Laboratory, Chapter 10: Compression and Buckling"
+    url: "https://courses.washington.edu/me354a/chap10.pdf"
+  - text: "J. Pribe, ME 323 Mechanics of Materials, Lecture 42: Buckling of columns, Purdue University, Fall 2019"
+    url: "https://purdue.edu/freeform/me323/wp-content/uploads/sites/2/2019/12/Lecture42_annotated.pdf"
+  - text: "University of Michigan TCAUP, Architecture 324 Structures II: Steel Column Analysis"
+    url: "https://structures.tcaup.umich.edu/lectures/Lec10/10_324w25_SteelColumnAnalysis.pdf"
+  - text: "Worcester Polytechnic Institute, ME 3320 Design of Machine Elements, Lecture 8 and 9: Axial compression, columns"
+    url: "https://users.wpi.edu/~cfurlong/me3320/lect08-09/Lect08-09.pdf"
+---
+import Key from '../../../components/Key.astro';
+import Tabs from '../../../components/Tabs.astro';
+import Steps from '../../../components/Steps.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Push down on a plastic ruler standing on its end and it does not crush. It suddenly bows sideways. **Euler buckling** is the name for that sideways failure in a long, slender column, and the load at which it starts can be far below the load that would crush the material.
+
+We will take one steel tube, hold its ends four different ways, size it as a 2 m strut, then cut it to 1 m and watch the Euler formula give an answer that cannot be true. That failure is how you learn when to trust the formula.
+
+<Featured src="/images/featured/what-is-euler-buckling.webp" alt="Euler buckling mode shapes of a column for pinned, fixed and free end conditions" />
+
+<Key title="Short answer" term="euler buckling" kind="noun, mechanics of materials" lead="In one line">
+
+Euler buckling is the sudden sideways bending of a slender, straight column at the critical load Pcr = π²EI/(KL)².
+
+- E: elastic modulus
+- I: smallest second moment of area
+- KL: effective length
+- Independent of material strength
+- Valid only for slender columns
+
+</Key>
+
+
+<ArticleVideo slug="what-is-euler-buckling" title="How a column buckles" uploadDate="2026-12-31" />
+
+## One steel tube, four ways to hold its ends
+
+Take a steel tube 48 mm outside diameter with a 5 mm wall, the section used in Purdue's ME 323 example 18.2, with E = 210 GPa. Make it 2 m long. Its area is 675.4 mm² and its radius of gyration 15.31 mm, the same in every direction. The only thing we change is how its ends are held.
+
+<figure class="anim">
+<svg width="760" height="460" viewBox="0 0 760 460" fill="none" role="img" aria-label="Euler buckling mode shapes for four end conditions of a column of the same length under an axial load P: pinned at both ends bows in one half sine wave with K equal to 1; fixed at the base and free at the top sways sideways at the tip with K equal to 2 and one quarter of the pinned load; fixed at both ends bows in the middle with zero slope at both ends, K equal to 0.5 and four times the load; fixed at the base and pinned at the top bows with its largest deflection nearer the pinned end, K equal to 0.7 and 2.046 times the load">
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545">
+<path d="M90 350V90" stroke="#b8c4d0" stroke-width="3" stroke-dasharray="6 6"/>
+<path class="anim-blink" d="M90.0 350.0 L93.0 343.5 L95.9 337.0 L98.9 330.5 L101.7 324.0 L104.5 317.5 L107.3 311.0 L109.9 304.5 L112.3 298.0 L114.7 291.5 L116.9 285.0 L118.9 278.5 L120.7 272.0 L122.4 265.5 L123.9 259.0 L125.1 252.5 L126.1 246.0 L127.0 239.5 L127.5 233.0 L127.9 226.5 L128.0 220.0 L127.9 213.5 L127.5 207.0 L127.0 200.5 L126.1 194.0 L125.1 187.5 L123.9 181.0 L122.4 174.5 L120.7 168.0 L118.9 161.5 L116.9 155.0 L114.7 148.5 L112.3 142.0 L109.9 135.5 L107.3 129.0 L104.5 122.5 L101.7 116.0 L98.9 109.5 L95.9 103.0 L93.0 96.5 L90.0 90.0" fill="none" stroke="#13a89e" stroke-width="6" stroke-linecap="round"/>
+<path d="M90 350L76 372H104Z" fill="#dfe7ef" stroke="#0b2545" stroke-width="2"/><path d="M68 372H112" stroke="#0b2545" stroke-width="3"/>
+<path d="M72 82H108" stroke="#0b2545" stroke-width="3"/><circle cx="90" cy="88" r="5" fill="#0b2545"/><path d="M66 90V70M114 90V70" stroke="#7b8794" stroke-width="3"/>
+<g class="anim-pulse"><path d="M90 22V58" stroke="#c0392b" stroke-width="4"/><path d="M90 68l-8 -12h16z" fill="#c0392b"/></g>
+<text x="100" y="34" fill="#c0392b" font-weight="700">P</text>
+<text x="100" y="398" text-anchor="middle" font-weight="700">Pinned, pinned</text>
+<text x="100" y="418" text-anchor="middle">K = 1</text>
+<text x="100" y="438" text-anchor="middle">Pcr × 1</text>
+<path d="M260 350V90" stroke="#b8c4d0" stroke-width="3" stroke-dasharray="6 6"/>
+<path class="anim-blink" d="M260.0 350.0 L260.0 343.5 L260.1 337.0 L260.3 330.5 L260.5 324.0 L260.7 317.5 L261.0 311.0 L261.4 304.5 L261.9 298.0 L262.3 291.5 L262.9 285.0 L263.5 278.5 L264.1 272.0 L264.8 265.5 L265.6 259.0 L266.4 252.5 L267.3 246.0 L268.2 239.5 L269.1 233.0 L270.1 226.5 L271.1 220.0 L272.2 213.5 L273.3 207.0 L274.5 200.5 L275.7 194.0 L276.9 187.5 L278.1 181.0 L279.4 174.5 L280.7 168.0 L282.1 161.5 L283.5 155.0 L284.8 148.5 L286.3 142.0 L287.7 135.5 L289.1 129.0 L290.6 122.5 L292.1 116.0 L293.5 109.5 L295.0 103.0 L296.5 96.5 L298.0 90.0" fill="none" stroke="#13a89e" stroke-width="6" stroke-linecap="round"/>
+<rect x="230" y="350" width="60" height="14" fill="#7b8794"/>
+<g class="anim-pulse"><path d="M298 22V58" stroke="#c0392b" stroke-width="4"/><path d="M298 68l-8 -12h16z" fill="#c0392b"/></g>
+<text x="308" y="34" fill="#c0392b" font-weight="700">P</text>
+<text x="270" y="398" text-anchor="middle" font-weight="700">Fixed, free</text>
+<text x="270" y="418" text-anchor="middle">K = 2</text>
+<text x="270" y="438" text-anchor="middle">Pcr × 1/4</text>
+<path d="M430 350V90" stroke="#b8c4d0" stroke-width="3" stroke-dasharray="6 6"/>
+<path class="anim-blink" d="M430.0 350.0 L430.2 343.5 L430.9 337.0 L432.1 330.5 L433.6 324.0 L435.6 317.5 L437.8 311.0 L440.4 304.5 L443.1 298.0 L446.0 291.5 L449.0 285.0 L452.0 278.5 L454.9 272.0 L457.6 265.5 L460.2 259.0 L462.4 252.5 L464.4 246.0 L465.9 239.5 L467.1 233.0 L467.8 226.5 L468.0 220.0 L467.8 213.5 L467.1 207.0 L465.9 200.5 L464.4 194.0 L462.4 187.5 L460.2 181.0 L457.6 174.5 L454.9 168.0 L452.0 161.5 L449.0 155.0 L446.0 148.5 L443.1 142.0 L440.4 135.5 L437.8 129.0 L435.6 122.5 L433.6 116.0 L432.1 109.5 L430.9 103.0 L430.2 96.5 L430.0 90.0" fill="none" stroke="#13a89e" stroke-width="6" stroke-linecap="round"/>
+<rect x="400" y="350" width="60" height="14" fill="#7b8794"/>
+<rect x="400" y="76" width="60" height="14" fill="#7b8794"/><path d="M400 76V60M460 76V60" stroke="#7b8794" stroke-width="3"/>
+<g class="anim-pulse"><path d="M430 22V52" stroke="#c0392b" stroke-width="4"/><path d="M430 62l-8 -12h16z" fill="#c0392b"/></g>
+<text x="440" y="34" fill="#c0392b" font-weight="700">P</text>
+<text x="440" y="398" text-anchor="middle" font-weight="700">Fixed, fixed</text>
+<text x="440" y="418" text-anchor="middle">K = 0.5</text>
+<text x="440" y="438" text-anchor="middle">Pcr × 4</text>
+<path d="M600 350V90" stroke="#b8c4d0" stroke-width="3" stroke-dasharray="6 6"/>
+<path class="anim-blink" d="M600.0 350.0 L600.2 343.5 L600.7 337.0 L601.5 330.5 L602.6 324.0 L604.0 317.5 L605.6 311.0 L607.5 304.5 L609.6 298.0 L611.8 291.5 L614.1 285.0 L616.5 278.5 L618.9 272.0 L621.4 265.5 L623.8 259.0 L626.1 252.5 L628.3 246.0 L630.4 239.5 L632.2 233.0 L633.9 226.5 L635.3 220.0 L636.4 213.5 L637.3 207.0 L637.8 200.5 L638.0 194.0 L637.9 187.5 L637.4 181.0 L636.5 174.5 L635.3 168.0 L633.8 161.5 L631.9 155.0 L629.7 148.5 L627.2 142.0 L624.5 135.5 L621.5 129.0 L618.2 122.5 L614.8 116.0 L611.2 109.5 L607.6 103.0 L603.8 96.5 L600.0 90.0" fill="none" stroke="#13a89e" stroke-width="6" stroke-linecap="round"/>
+<rect x="570" y="350" width="60" height="14" fill="#7b8794"/>
+<circle cx="600" cy="88" r="5" fill="#0b2545"/><path d="M576 100V66M624 100V66" stroke="#7b8794" stroke-width="3"/>
+<g class="anim-pulse"><path d="M600 22V58" stroke="#c0392b" stroke-width="4"/><path d="M600 68l-8 -12h16z" fill="#c0392b"/></g>
+<text x="610" y="34" fill="#c0392b" font-weight="700">P</text>
+<text x="610" y="398" text-anchor="middle" font-weight="700">Fixed, pinned</text>
+<text x="610" y="418" text-anchor="middle">K = 0.7</text>
+<text x="610" y="438" text-anchor="middle">Pcr × 2.046</text>
+<text x="740" y="200" text-anchor="end" fill="#13a89e" font-weight="700">buckled</text>
+<text x="740" y="216" text-anchor="end" fill="#13a89e" font-weight="700">shape</text>
+<text x="740" y="250" text-anchor="end" fill="#7b8794">straight</text>
+<text x="740" y="266" text-anchor="end" fill="#7b8794">column</text>
+</g>
+</svg>
+<figcaption>Buckled shapes of the same column under four end conditions. The effective length factor K and the critical load relative to the pinned, pinned case come from the Purdue and University of Washington notes.</figcaption>
+</figure>
+
+| End condition | K | Effective length KL | Pcr for our 2 m tube | KL/r |
+| --- | --- | --- | --- | --- |
+| Fixed, fixed | 0.5 | 1.0 m | 327.9 kN | 65.3 |
+| Fixed, pinned | 0.7 | 1.4 m | 167.3 kN | 91.5 |
+| Pinned, pinned | 1 | 2.0 m | 82.0 kN | 130.7 |
+| Fixed, free | 2 | 4.0 m | 20.5 kN | 261.3 |
+
+Same piece of steel, and the loads spread sixteen to one. The University of Washington chapter writes the same result as load multipliers on the pinned case: 4 for fixed, fixed, 2.046 for pinned, fixed and one quarter for a flagpole that is fixed at the base and free at the top.
+
+Hold on to the last column of the table. Two of those rows will turn out to be wrong for design, for two different reasons.
+
+## Where π²EI/(KL)² comes from
+
+The derivation in the Washington notes treats an ideal column. It starts perfectly straight, the load acts through the centroid, the material is homogeneous and linear elastic, and the column bends in one plane.
+
+Once the column bows by a small deflection v, the axial load has a lever arm. Bending theory gives EIv'' = -M with M = Pv, so v'' + (P/EI)v = 0. A bent shape that satisfies both end conditions only exists at particular loads, and the lowest is the critical load.
+
+<FormulaCard title="Euler critical load and stress" legend={[['Pcr', 'critical buckling load, N'], ['E', 'elastic modulus, Pa'], ['I', 'smallest second moment of area, m⁴'], ['K', 'effective length factor'], ['L', 'actual length, m'], ['r', 'radius of gyration √(I/A), m'], ['KL/r', 'slenderness ratio']]}>
+
+$$
+P_{cr} = \frac{\pi^2 E I}{(KL)^2} \qquad \sigma_{cr} = \frac{P_{cr}}{A} = \frac{\pi^2 E}{(KL/r)^2}
+$$
+
+</FormulaCard>
+
+Three things in that equation surprise students. Yield strength does not appear at all, so a high strength steel buckles at the same load as a mild steel of the same size. I must be the smallest value for the section, because the column bends about its weakest axis. The Michigan slides list weak axis flexural buckling as its own failure mode for exactly this reason.
+
+Our tube is round, so every axis is equal. A flat bar or an I section is not, and using the larger I gives a load the column will never reach.
+
+## Sizing a 2 m strut, then cutting it in half
+
+<WorkedExample
+  title="Buckling load of a 48 × 5 mm steel tube"
+  given="Tube 48 mm OD, 5 mm wall (38 mm ID). E = 210 GPa, yield strength 340 MPa. Pinned at both ends. Case A: L = 2.0 m. Case B: L = 1.0 m."
+  find="The critical load in each case and whether the Euler formula applies"
+  assumptions="Straight tube, load through the centroid, K = 1. Transition at the half yield slenderness π√(2E/σy) used in the Purdue and WPI notes."
+  steps={[
+    'A = π/4 × (48² - 38²) = 675.4 mm²',
+    'I = π/64 × (48⁴ - 38⁴) = 158 222 mm⁴, r = √(I/A) = 15.31 mm',
+    'Transition slenderness = π × √(2 × 210 000 / 340) = 110.4',
+    'Case A: KL/r = 2000 / 15.31 = 130.7, above 110.4, so Euler applies',
+    'Case A: Pcr = π² × 210 000 × 158 222 / 2000² = 81 984 N, stress 121.4 MPa',
+    'Case B: KL/r = 65.3. Euler would give 327.9 kN and 485.5 MPa, above the 340 MPa yield',
+    'Case B: Johnson, σcr = 340 × (1 - 340 × 65.3² / (4π² × 210 000)) = 280.5 MPa, Pcr = 189.4 kN'
+  ]}
+  answer="Case A: 82.0 kN by Euler. Case B: 189.4 kN by Johnson, not the 327.9 kN that Euler predicts."
+  limitations="Ideal column with no initial crookedness or eccentric load. These are critical loads, not allowable loads; divide by a factor of safety before use."
+/>
+
+Halving the length should multiply the Euler load by four, and the arithmetic does exactly that. The trouble is the stress. A tube that yields at 340 MPa cannot carry 485.5 MPa, so the short column fails by a mix of yielding and bending long before the Euler load.
+
+Shortening the tube still helped. Johnson's 189.4 kN is 2.3 times the 82.0 kN of the 2 m tube, just not the factor of four that Euler promised.
+
+The same check catches the fixed, fixed row of the first table. Its KL/r of 65.3 is identical to Case B, so its 327.9 kN is just as unreal.
+
+## The slenderness line where Euler buckling stops
+
+Set the Euler stress equal to a material stress and solve for KL/r. That gives a transition slenderness, and the four sources draw the line in slightly different places.
+
+<Tabs><div data-tab="Full yield">
+
+The Washington chapter sets σcr equal to the yield stress σo, giving (KL/r)min = π√(E/σo). For our steel that is 78.1. It also warns that in reality there is no sharp transition between the two kinds of failure.
+
+</div><div data-tab="Half yield">
+
+Purdue and WPI move the line to where the Euler stress is half the yield strength: (KL/r) = π√(2E/σy), or 110.4 here. Below it they use the Johnson parabola, σcr = σy[1 - σy(KL/r)²/(4π²E)], which meets the Euler curve smoothly at that point.
+
+</div><div data-tab="Steel design (AISC)">
+
+The Michigan steel slides use 4.71√(E/Fy) as the transition, which is 117.1 for these values. They recommend keeping KL/r at or below 200 and use a resistance factor of 0.9 in LRFD. Our 2 m flagpole, at 261.3, fails that limit before any load is applied.
+
+</div></Tabs>
+
+WPI adds a lower bound: below a slenderness of 10 a member is a short block and is checked for plain compressive stress. The Michigan slides describe the three zones in words: short columns crush, intermediate columns crush partly and then buckle, and long columns fail by Euler buckling.
+
+## What examiners ask about column buckling
+
+<QA items={[
+  { q: 'Why does a 2 m pinned tube buckle at 82.0 kN while a fixed, free one buckles at 20.5 kN?', a: 'The fixed, free column has K = 2, so its effective length is 4 m. Load varies with 1/(KL)², so doubling the effective length divides the load by four.' },
+  { q: 'Does using a stronger steel raise the Euler load?', a: 'No. Pcr = π²EI/(KL)² contains E and I but not the yield strength. Strength only matters for short and intermediate columns.' },
+  { q: 'Which I do you use for a rectangular section?', a: 'The smallest one. The column buckles about its weakest axis, which is why the radius of gyration uses the least I.' },
+  { q: 'What is the slenderness ratio?', a: 'The effective length divided by the least radius of gyration, KL/r, where r = √(I/A). It decides whether Euler or Johnson applies.' },
+  { q: 'How do you treat a load applied off centre?', a: 'The Euler model assumes a central load. WPI handles eccentric loading with the secant formula, which limits the peak stress to the compressive yield strength.' }
+]} />
+
+## Before you trust a buckling number
+
+<Steps>
+
+1. **Find the weakest axis.** Use the smallest I and the matching r for the section.
+2. **Pick K honestly.** A support that can rotate or sway is not fixed; Michigan gives K above 1 for an unbraced frame.
+3. **Work out KL/r.** If it is above 200, change the section or brace the column.
+4. **Compare with the transition.** Above it, Euler; below it, Johnson; below 10, plain compression.
+5. **Apply a margin.** Washington stresses a large safety margin, because initial eccentricity and eccentric loading lower the real buckling load.
+
+</Steps>
+
+For the strength side of the same steel, see the [stress strain curve](/materials-engineering/stress-strain-curve/) and the [factor of safety](/mechanical-engineering/factor-of-safety/) article. The free [column buckling calculator](/resources/free-tools/column-buckling-calculator/) runs Euler and Johnson in Excel, and the [GATE strength of materials practice set](/exam-prep/gate-strength-of-materials-practice-solutions/) has column problems to try.

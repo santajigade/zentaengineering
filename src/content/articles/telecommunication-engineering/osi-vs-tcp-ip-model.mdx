@@ -3,7 +3,7 @@ title: "OSI vs TCP/IP Model: Layers Compared and Explained"
 description: "OSI vs TCP/IP model explained: the seven OSI layers, the four TCP/IP layers, how they map, protocols, encapsulation and a troubleshooting example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-31
 discipline: telecommunication-engineering
 subcategory: network-fundamentals
 focusKeyword: "osi vs tcp/ip model"
@@ -22,10 +22,6 @@ tags: [osi-model, tcp-ip, networking, protocols, encapsulation]
 faq:
   - q: "Which model is used in real networks, OSI or TCP/IP?"
     a: "Real networks run the TCP/IP protocol suite. The OSI model is used as a teaching and troubleshooting reference because its seven layers separate functions more finely. Engineers often describe problems in OSI terms, such as a 'layer 2 issue', even on TCP/IP networks."
-  - q: "At which layer do switches and routers work?"
-    a: "A traditional switch works at layer 2, the data link layer, forwarding frames using MAC addresses. A router works at layer 3, the network layer, forwarding packets using IP addresses. Layer 3 switches combine both functions."
-  - q: "Is Modbus TCP an application layer protocol?"
-    a: "Yes. Modbus TCP carries Modbus messages as application data inside TCP segments on port 502. TCP, IP and Ethernet below it handle delivery, so in the OSI view Modbus TCP sits at layer 7."
 references:
   - text: "ISO/IEC 7498-1, Information technology: Open Systems Interconnection, Basic Reference Model"
   - text: "IETF RFC 1122, Requirements for Internet Hosts: Communication Layers"
@@ -60,7 +56,25 @@ Two layered models of how data moves through a network: the seven layer OSI refe
 
 <ArticleVideo slug="osi-vs-tcp-ip-model" title="How the OSI and TCP/IP models compare" uploadDate="2026-11-30" />
 
-## The OSI model: seven layers
+## OSI vs TCP/IP model at a glance
+
+| Feature | OSI model | TCP/IP model |
+| --- | --- | --- |
+| Number of layers | 7 | 4 (5 in some texts) |
+| Developed by | ISO, published 1984 | US DoD research, IETF standards |
+| Approach | Reference model first, protocols later | Protocols first, model describes them |
+| Session and presentation | Separate layers | Part of the application layer |
+| Physical and data link | Separate layers | Combined into link layer |
+| Use today | Teaching, troubleshooting vocabulary | Internet and most real networks |
+| Transport | Connection oriented and connectionless defined | TCP (reliable) and UDP (connectionless) |
+
+<Stats items={[
+  ['OSI model', '7 layers', 'ISO, 1984'],
+  ['TCP/IP model', '4 layers', '5 in some texts'],
+  ['Modbus TCP', 'port 502', 'application layer'],
+]} />
+
+## Seven OSI layers, from cable to browser
 
 The Open Systems Interconnection model was published by ISO in 1984 (ISO/IEC 7498). From bottom to top:
 
@@ -78,7 +92,7 @@ The Open Systems Interconnection model was published by ISO in 1984 (ISO/IEC 749
 
 A common memory aid from layer 1 upwards is "Please Do Not Throw Sausage Pizza Away".
 
-## The TCP/IP model: four layers
+## Where TCP/IP folds seven layers into four
 
 The TCP/IP model grew out of ARPANET research in the 1970s and is defined in IETF documents such as RFC 1122. It is practical rather than theoretical, built around protocols that already worked:
 
@@ -89,11 +103,6 @@ The TCP/IP model grew out of ARPANET research in the 1970s and is defined in IET
 
 Some textbooks show a five layer hybrid that keeps physical and data link separate, which is convenient for teaching.
 
-<Stats items={[
-  ['OSI model', '7 layers', 'ISO, 1984'],
-  ['TCP/IP model', '4 layers', '5 in some texts'],
-  ['Modbus TCP', 'port 502', 'application layer'],
-]} />
 
 <figure class="anim">
 <svg width="600" height="330" viewBox="0 0 600 330" fill="none" role="img" aria-label="Side by side mapping: OSI layers 7 application, 6 presentation and 5 session map to the TCP/IP application layer; OSI layer 4 transport maps to transport; OSI layer 3 network maps to internet; OSI layers 2 data link and 1 physical map to link layer. Example protocols are listed on the right">
@@ -124,7 +133,7 @@ Some textbooks show a five layer hybrid that keeps physical and data link separa
 <figcaption>How the seven OSI layers map onto the four TCP/IP layers.</figcaption>
 </figure>
 
-## Encapsulation: how data moves down and up the layers
+## Wrapping a message: segment, packet, frame
 
 When an application sends data, each layer adds its own header in front of the data it receives from above. This is **encapsulation**:
 
@@ -142,17 +151,7 @@ The receiver reverses the process, each layer stripping its header and passing t
 
 Routers along the way only open the frame up to layer 3 to read the IP address; switches only look at layer 2. How these devices differ is covered in [router vs switch](/telecommunication-engineering/router-vs-switch/).
 
-## OSI vs TCP/IP model: comparison
-
-| Feature | OSI model | TCP/IP model |
-| --- | --- | --- |
-| Number of layers | 7 | 4 (5 in some texts) |
-| Developed by | ISO, published 1984 | US DoD research, IETF standards |
-| Approach | Reference model first, protocols later | Protocols first, model describes them |
-| Session and presentation | Separate layers | Part of the application layer |
-| Physical and data link | Separate layers | Combined into link layer |
-| Use today | Teaching, troubleshooting vocabulary | Internet and most real networks |
-| Transport | Connection oriented and connectionless defined | TCP (reliable) and UDP (connectionless) |
+## Chasing an HMI to PLC fault through the layers
 
 <WorkedExample
   title="Layer by layer troubleshooting of Modbus TCP"
@@ -170,14 +169,7 @@ Routers along the way only open the frame up to layer 3 to read the IP address; 
 
 How a firewall filters ports is covered in [Firewalls Explained](/telecommunication-engineering/firewalls-explained/).
 
-## Why layered models matter
-
-- **Troubleshooting:** working bottom up, layer by layer, quickly narrows down faults, as in the example above.
-- **Interoperability:** vendors can build products for one layer that work with products from others at other layers.
-- **Independent change:** Wi-Fi can replace Ethernet at the link layer without changing TCP or HTTP.
-- **Shared vocabulary:** terms such as layer 2 switch, layer 3 routing and layer 7 firewall come from the OSI model.
-
-## Industrial networks and the layers
+### Where plant protocols sit
 
 Industrial protocols fit the same structure. Modbus TCP, EtherNet/IP and OPC UA sit at the application layer on top of TCP or UDP and IP. PROFINET real time traffic skips IP and runs directly over Ethernet for speed.
 
@@ -187,7 +179,14 @@ Layer 3 addresses, subnet masks and prefixes, which routers use to forward packe
 
 Understanding both models makes it easier to design, secure and troubleshoot any network, from an office LAN to a plant control system or a web service using [HTTP](/computer-science/how-http-works/).
 
-## OSI vs TCP/IP model interview and viva questions
+### What the layering buys you
+
+- **Troubleshooting:** working bottom up, layer by layer, quickly narrows down faults, as in the example above.
+- **Interoperability:** vendors can build products for one layer that work with products from others at other layers.
+- **Independent change:** Wi-Fi can replace Ethernet at the link layer without changing TCP or HTTP.
+- **Shared vocabulary:** terms such as layer 2 switch, layer 3 routing and layer 7 firewall come from the OSI model.
+
+## Test yourself before the viva
 
 <QA items={[
   { "q": "How many layers do the OSI and TCP/IP models have?", "a": "OSI has seven layers. TCP/IP has four (link, internet, transport and application), and some textbooks show a five layer hybrid that keeps physical and data link separate." },
@@ -196,14 +195,3 @@ Understanding both models makes it easier to design, secure and troubleshoot any
   { "q": "Which OSI layers does the TCP/IP application layer cover?", "a": "It combines the OSI session, presentation and application layers. Applications handle their own formatting and sessions, for example HTTP over TLS." },
   { "q": "A ping to a PLC succeeds but Modbus TCP times out. Where is the fault?", "a": "Layers 1 to 3 are working, so the problem is at layer 4 or above. Check that TCP port 502 is open, that the Modbus server is enabled and that the unit ID and register addresses are correct." },
 ]} />
-
-## Related reading
-
-<div class="v2-related">
-
-- [Router vs Switch: Differences and Roles in a Network](/telecommunication-engineering/router-vs-switch/)
-- [IP Addressing and Subnetting Explained](/telecommunication-engineering/ip-addressing-and-subnetting/)
-- [Modbus RTU vs Modbus TCP Explained](/automation-robotics/modbus-rtu-vs-tcp/)
-- [How HTTP Works: Requests, Responses and Status Codes](/computer-science/how-http-works/)
-
-</div>

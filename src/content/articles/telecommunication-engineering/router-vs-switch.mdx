@@ -3,7 +3,7 @@ title: "Router vs Switch: Differences and Roles in a Network"
 description: "Router vs switch explained: OSI layers, MAC and IP addresses, MAC tables, routing tables, VLANs, layer 3 switches and a worked network example."
 pubDate: 2026-11-06
 reviewedDate: 2026-11-06
-updatedDate: 2026-12-06
+updatedDate: 2026-12-31
 discipline: telecommunication-engineering
 subcategory: routing-and-switching
 focusKeyword: "router vs switch"
@@ -62,43 +62,7 @@ A switch connects devices within one network by MAC address at layer 2; a router
 
 <ArticleVideo slug="router-vs-switch" title="How routers and switches work" uploadDate="2026-12-06" />
 
-## What a switch does
-
-A switch has many Ethernet ports and connects PCs, PLCs, cameras, servers and access points in a local area network.
-
-<Stats items={[
-  ['Switch', 'Layer 2', 'forwards by MAC address'],
-  ['Router', 'Layer 3', 'forwards by IP address'],
-  ['Typical switch', '8 to 48', 'Ethernet ports'],
-]} />
-
-- **MAC learning:** when a frame arrives, the switch records the source MAC address and the port it came in on, building a **MAC address table**.
-- **Forwarding:** it looks up the destination MAC address and sends the frame only out of the matching port.
-- **Flooding:** if the destination is unknown, or the frame is a broadcast, it sends the frame out of all ports except the one it arrived on.
-- **Full duplex:** each port sends and receives at the same time without collisions.
-
-All devices on a switch, without VLANs, are in the same **broadcast domain**: a broadcast such as an ARP request reaches every one of them.
-
-### VLANs
-
-A **virtual LAN** (IEEE 802.1Q) splits one physical switch into several logical networks. Ports are assigned to VLANs, and traffic between VLANs needs a router.
-
-VLANs are widely used to separate office, control system, CCTV and guest traffic for security and performance.
-
-<More title="Managed and unmanaged switches">
-
-**Managed switches** support VLANs, port mirroring, quality of service and monitoring; **unmanaged switches** simply forward frames.
-
-</More>
-
-## What a router does
-
-A router connects two or more IP networks, such as a plant LAN and the internet, or several subnets inside a company.
-
-- **Routing table:** a list of destination networks and the next hop or interface to reach each. Routes are configured manually (**static routing**) or learned from neighbouring routers using protocols such as OSPF and BGP (**dynamic routing**).
-- **Forwarding:** for each packet, the router reads the destination IP address, finds the most specific matching route, decrements the time to live, and sends the packet on in a new layer 2 frame.
-- **Boundary:** a router does not forward broadcasts, so each interface is a separate broadcast domain.
-- **Edge functions:** network address translation (NAT), [firewall](/telecommunication-engineering/firewalls-explained/) rules, VPN termination and DHCP.
+## One packet from an office PC to an HMI
 
 <figure class="anim">
 <svg width="600" height="290" viewBox="0 0 600 290" fill="none" role="img" aria-label="Network with a router in the centre connecting the internet above to two switches below; switch A connects office PCs on network 192.168.10.0/24, switch B connects a PLC and HMI on network 192.168.20.0/24">
@@ -120,23 +84,6 @@ A router connects two or more IP networks, such as a plant LAN and the internet,
 <figcaption>Switches connect devices inside each network; the router connects the networks to each other and to the internet.</figcaption>
 </figure>
 
-## Router vs switch: comparison
-
-| Feature | Switch | Router |
-| --- | --- | --- |
-| OSI layer | Layer 2 (data link) | Layer 3 (network) |
-| Address used | MAC address | IP address |
-| Table | MAC address table | Routing table |
-| Connects | Devices within one LAN | Different networks (LANs, WAN, internet) |
-| Broadcasts | Forwarded within the VLAN | Not forwarded; separates broadcast domains |
-| Typical ports | 8 to 48 Ethernet ports | Few LAN ports plus WAN interfaces |
-| Extra functions | VLANs, PoE, QoS, port mirroring | NAT, firewall, VPN, DHCP, dynamic routing |
-| Speed | Hardware forwarding at line rate | Slower per port, more processing per packet |
-
-## Layer 3 switches
-
-A **layer 3 switch** is a switch with built in routing between VLANs, done in hardware at full speed. It is common in the core of enterprise and plant networks to route between internal subnets, while a router or firewall at the edge handles the internet connection, NAT and security policy.
-
 <WorkedExample
   title="Path of a packet between two subnets"
   given="PC 1 has IP 192.168.10.15/24 and gateway 192.168.10.1. It sends data to the HMI at 192.168.20.30/24. The router interfaces are 192.168.10.1 and 192.168.20.1."
@@ -152,7 +99,68 @@ A **layer 3 switch** is a switch with built in routing between VLANs, done in ha
   limitations="If NAT or a firewall is configured on the router, addresses or permitted traffic may differ."
 />
 
-## Redundancy and loops
+How a PC decides that 192.168.20.30 is outside its own /24 network is explained in [IP addressing and subnetting](/telecommunication-engineering/ip-addressing-and-subnetting/).
+
+## Inside the switch: MAC tables, flooding and VLANs
+
+A switch has many Ethernet ports and connects PCs, PLCs, cameras, servers and access points in a local area network.
+
+<Stats items={[
+  ['Switch', 'Layer 2', 'forwards by MAC address'],
+  ['Router', 'Layer 3', 'forwards by IP address'],
+  ['Typical switch', '8 to 48', 'Ethernet ports'],
+]} />
+
+- **MAC learning:** when a frame arrives, the switch records the source MAC address and the port it came in on, building a **MAC address table**.
+- **Forwarding:** it looks up the destination MAC address and sends the frame only out of the matching port.
+- **Flooding:** if the destination is unknown, or the frame is a broadcast, it sends the frame out of all ports except the one it arrived on.
+- **Full duplex:** each port sends and receives at the same time without collisions.
+
+All devices on a switch, without VLANs, are in the same **broadcast domain**: a broadcast such as an ARP request reaches every one of them.
+
+### Splitting one switch with VLANs
+
+A **virtual LAN** (IEEE 802.1Q) splits one physical switch into several logical networks. Ports are assigned to VLANs, and traffic between VLANs needs a router.
+
+VLANs are widely used to separate office, control system, CCTV and guest traffic for security and performance. Tagging and port types are covered in [VLAN explained](/telecommunication-engineering/vlan-explained/).
+
+<More title="Managed and unmanaged switches">
+
+**Managed switches** support VLANs, port mirroring, quality of service and monitoring; **unmanaged switches** simply forward frames.
+
+</More>
+
+## Inside the router: routing tables and boundaries
+
+A router connects two or more IP networks, such as a plant LAN and the internet, or several subnets inside a company.
+
+- **Routing table:** a list of destination networks and the next hop or interface to reach each. Routes are configured manually (**static routing**) or learned from neighbouring routers using protocols such as OSPF and BGP (**dynamic routing**).
+- **Forwarding:** for each packet, the router reads the destination IP address, finds the most specific matching route, decrements the time to live, and sends the packet on in a new layer 2 frame.
+- **Boundary:** a router does not forward broadcasts, so each interface is a separate broadcast domain.
+- **Edge functions:** network address translation (NAT), [firewall](/telecommunication-engineering/firewalls-explained/) rules, VPN termination and DHCP.
+
+### When the switch routes too
+
+A **layer 3 switch** is a switch with built in routing between VLANs, done in hardware at full speed. It is common in the core of enterprise and plant networks to route between internal subnets, while a router or firewall at the edge handles the internet connection, NAT and security policy.
+
+## Router vs switch, feature by feature
+
+| Feature | Switch | Router |
+| --- | --- | --- |
+| OSI layer | Layer 2 (data link) | Layer 3 (network) |
+| Address used | MAC address | IP address |
+| Table | MAC address table | Routing table |
+| Connects | Devices within one LAN | Different networks (LANs, WAN, internet) |
+| Broadcasts | Forwarded within the VLAN | Not forwarded; separates broadcast domains |
+| Typical ports | 8 to 48 Ethernet ports | Few LAN ports plus WAN interfaces |
+| Extra functions | VLANs, PoE, QoS, port mirroring | NAT, firewall, VPN, DHCP, dynamic routing |
+| Speed | Hardware forwarding at line rate | Slower per port, more processing per packet |
+
+## Building a plant network that survives faults
+
+In automation systems, segmentation with VLANs and routed zones limits the spread of faults and cyber attacks, following the zones and conduits approach of IEC 62443. Many plants use managed industrial Ethernet switches in a ring at the control level, connected through a firewall to the plant IT network. See [SCADA system architecture](/automation-robotics/scada-system-architecture/) and the [industrial communication articles on Instrumentation Blog](https://www.instrumentationblog.in/category/automation/communication/) for more.
+
+### Loops, rings and spare gateways
 
 Switched networks are often built with redundant links so a single cable fault does not cut off an area. Redundant links create loops, and a loop would make broadcast frames circulate forever.
 
@@ -160,7 +168,7 @@ The **Spanning Tree Protocol** (STP, and the faster RSTP) blocks redundant paths
 
 Routers handle redundancy differently: they run routing protocols that find alternative paths, and gateway redundancy protocols such as VRRP let two routers share one virtual gateway address, so hosts keep working if one router fails.
 
-## Choosing and placing devices
+### Where each box goes
 
 <div class="v2-do">
 
@@ -172,13 +180,9 @@ Routers handle redundancy differently: they run routing protocols that find alte
 
 </div>
 
-## Industrial networks
-
-In automation systems, segmentation with VLANs and routed zones limits the spread of faults and cyber attacks, following the zones and conduits approach of IEC 62443. Many plants use managed industrial Ethernet switches in a ring at the control level, connected through a firewall to the plant IT network. See [SCADA system architecture](/automation-robotics/scada-system-architecture/) and the [industrial communication articles on Instrumentation Blog](https://www.instrumentationblog.in/category/automation/communication/) for more.
-
 In short, switches make local networks fast and efficient, while routers give them structure, connect them to the wider world and enforce boundaries between them.
 
-## Router vs switch interview and viva questions
+## Quick checks before an interview
 
 <QA items={[
   { "q": "How does a switch build its MAC address table?", "a": "When a frame arrives, the switch records the source MAC address and the port it came in on. It then forwards later frames for that address only out of the matching port." },
@@ -187,14 +191,3 @@ In short, switches make local networks fast and efficient, while routers give th
   { "q": "Which addresses change when a packet crosses a router?", "a": "The IP addresses stay the same end to end. The router sends the packet on in a new layer 2 frame, so the MAC addresses change at the router." },
   { "q": "Where is a layer 3 switch used?", "a": "In the core of enterprise and plant networks, to route between internal subnets and VLANs in hardware at full speed. A router or firewall at the edge still handles the internet connection, NAT and security policy." },
 ]} />
-
-## Related reading
-
-<div class="v2-related">
-
-- [OSI vs TCP/IP Model: Layers Compared and Explained](/telecommunication-engineering/osi-vs-tcp-ip-model/)
-- [VLAN Explained: Types and Configuration Basics](/telecommunication-engineering/vlan-explained/)
-- [IP Addressing and Subnetting Explained](/telecommunication-engineering/ip-addressing-and-subnetting/)
-- [Firewalls Explained: Types and How They Work](/telecommunication-engineering/firewalls-explained/)
-
-</div>
