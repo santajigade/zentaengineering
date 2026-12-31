@@ -36,5 +36,11 @@ jobs:
               case "$r" in "200 video/mp4 "*) ;; *) bad=$((bad+1));; esac
             fi
           done
+          for id in $(python3 -c "import json;print(' '.join(json.load(open('src/data/pins-repins-done.json'))[-14:]))"); do
+            v=$(basename "$id")
+            r=$(bash /tmp/fetch.sh "https://zentaengineering.com/videos/$v-9x16.mp4" /tmp/m.mp4 "Pinterestbot/1.0")
+            echo "$r B  repin $v-9x16.mp4"
+            case "$r" in "200 video/mp4 "*) ;; *) bad=$((bad+1));; esac
+          done
           echo "failed: $bad"
           [ "$bad" = 0 ]
