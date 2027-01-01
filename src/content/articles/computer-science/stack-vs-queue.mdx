@@ -3,7 +3,7 @@ title: "Stack vs Queue: Differences and Uses"
 description: "Stack vs queue compared: LIFO and FIFO order, core operations, time complexity, array and linked list implementations, and where each is used."
 pubDate: 2026-11-07
 reviewedDate: 2026-11-07
-updatedDate: 2026-12-06
+updatedDate: 2027-01-01
 discipline: computer-science
 subcategory: data-structures
 focusKeyword: "stack vs queue"
@@ -16,8 +16,6 @@ tags: [stack, queue, lifo, fifo, deque, data-structures]
 faq:
   - q: "Can a queue be built from two stacks?"
     a: "Yes. Push new items onto an input stack. To dequeue, pop from an output stack; when the output stack is empty, pop every item from the input stack and push it onto the output stack, which reverses the order. Each item is moved at most once, so the amortised cost per operation is constant."
-  - q: "Is a priority queue a queue?"
-    a: "It shares the queue interface of inserting and removing items, but it does not follow FIFO order. It always removes the item with the highest priority. It is usually built on a binary heap, where insert and remove take logarithmic time."
   - q: "What happens when a stack overflows?"
     a: "A fixed size stack cannot accept more items once it is full. In a running program, the call stack has a limited size, and very deep or infinite recursion fills it. The program then stops with a stack overflow error, such as RecursionError in Python or StackOverflowError in Java."
 references:
@@ -35,9 +33,9 @@ import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 
-Every time you press undo in an editor or wait for a print job, you are using one side of **stack vs queue**, two of the simplest and most widely used data structures. Both hold a collection of items and restrict which item can be removed next, and that restriction matches the natural order of many problems.
+Every time you press undo in an editor or wait for a print job, you are using one side of **stack vs queue**, two of the simplest and most widely used data structures. Both hold a collection of items and restrict which one can leave next, and that restriction matches the natural order of many problems.
 
-In this guide we will compare them side by side and see how each is implemented on arrays, linked lists and standard libraries. You will then trace a postfix evaluation and a circular queue by hand, and learn when to use each one.
+We'll compare them side by side, look at how each is built on arrays, linked lists and standard libraries, then trace a postfix evaluation and a circular queue by hand.
 
 <Featured src="/images/featured/stack-vs-queue.webp" alt="Stack vs Queue: Differences and Uses: featured diagram" />
 
@@ -56,11 +54,11 @@ In **stack vs queue**, the difference is the order in which items leave the stru
 
 <ArticleVideo slug="stack-vs-queue" title="How a stack and a queue work" uploadDate="2026-12-08" />
 
-## How a stack and a queue work
+## Plates and ticket lines: LIFO against FIFO
 
-A **stack** works like a pile of plates. You put a plate on top (push) and take the top plate off (pop). The plate removed is always the most recently added one.
+A **stack** works like a pile of plates: you put a plate on top (push) and take the top one off (pop). The plate removed is always the newest.
 
-A **queue** works like a line at a ticket counter. People join at the back (enqueue) and are served from the front (dequeue). The person served is always the one who has waited longest.
+A **queue** works like a line at a ticket counter: people join at the back (enqueue) and are served from the front (dequeue). The person served has always waited longest.
 
 <figure class="anim">
 <svg width="600" height="300" viewBox="0 0 600 300" fill="none" role="img" aria-label="Left: a stack of four boxes labelled 10, 20, 30 and 40 from bottom to top, with push and pop arrows both at the top. Right: a queue of four boxes 10, 20, 30, 40 from front to rear, with dequeue at the front on the left and enqueue at the rear on the right.">
@@ -104,7 +102,9 @@ A **queue** works like a line at a ticket counter. People join at the back (enqu
 <figcaption>A stack adds and removes at the top. A queue adds at the rear and removes from the front. Highlighted cells show the next item to leave.</figcaption>
 </figure>
 
-## Stack vs queue comparison table
+The only real difference is which item leaves next. A stack reverses order: push A, B, C and you pop C, B, A. A queue preserves order: enqueue A, B, C and you dequeue A, B, C. Every use case follows from this property.
+
+## Stack vs queue, feature by feature
 
 | Feature | Stack | Queue |
 | --- | --- | --- |
@@ -118,24 +118,18 @@ A **queue** works like a line at a ticket counter. People join at the back (enqu
 | Classic algorithm | Depth-first search | Breadth-first search |
 | Typical uses | Function calls, undo, parsing, backtracking | Scheduling, buffering, message passing |
 
-All the main operations run in constant time, O(1), when the structure is implemented correctly. The meaning of this notation is explained in [Big O notation explained with examples](/computer-science/big-o-notation/).
+All the main operations run in constant time, O(1), when the structure is built correctly. The notation is explained in [Big O notation explained with examples](/computer-science/big-o-notation/).
 
-## Differences explained
+## What goes on under the hood?
 
-### Access order
+Both can be built on an array or a linked list; the trade-offs between the two are covered in [arrays vs linked lists](/computer-science/arrays-vs-linked-lists/).
 
-The only real difference between the two structures is which item leaves next. A stack reverses order: push A, B, C and you pop C, B, A. A queue preserves order: enqueue A, B, C and you dequeue A, B, C. Every use case follows from this property.
-
-### Implementation
-
-Both can be built on an array or a linked list. The trade-offs between those two storage methods are covered in [arrays vs linked lists](/computer-science/arrays-vs-linked-lists/).
-
-- **Stack on an array:** keep an index to the top. Push writes at top and increments it; pop decrements it and reads. A dynamic array grows when full, giving amortised O(1) push.
+- **Stack on an array:** keep an index to the top. Push writes there and increments it; pop decrements and reads. A dynamic array grows when full, giving amortised O(1) push.
 - **Stack on a linked list:** push and pop at the head node.
-- **Queue on an array:** a naive array that removes from index 0 must shift every remaining element, which is O(n). A **circular buffer** avoids this. It keeps front and rear indices that wrap around to the start of the array using the modulo operation.
-- **Queue on a linked list:** keep pointers to both the head (front) and tail (rear) nodes, so both operations are O(1).
+- **Queue on an array:** removing from index 0 of a plain array shifts every remaining element, which is O(n). A **circular buffer** avoids this with front and rear indices that wrap to the start of the array using modulo.
+- **Queue on a linked list:** keep head (front) and tail (rear) pointers, so both operations are O(1).
 
-### In standard libraries
+### What the standard libraries give you
 
 <Tabs>
 <div data-tab="Python">
@@ -145,7 +139,7 @@ A list works as a stack with append and pop. For a queue, the documentation reco
 </div>
 <div data-tab="Java">
 
-The Java API documentation states that the Deque interface and its implementations (such as ArrayDeque) provide a more complete set of LIFO stack operations and should be used in preference to the older Stack class. Queue is an interface implemented by ArrayDeque and LinkedList.
+The Java API documentation says the Deque interface and its implementations (such as ArrayDeque) give a more complete set of LIFO stack operations and should be used in preference to the older Stack class. Queue is an interface implemented by ArrayDeque and LinkedList.
 
 </div>
 <div data-tab="C++">
@@ -155,13 +149,15 @@ std::stack and std::queue are container adaptors, by default built on std::deque
 </div>
 </Tabs>
 
-## Related structures
+### Close relatives
 
 <Cards items={[
   { icon: '', title: 'Deque (double-ended queue)', text: 'Insert and remove at both ends, so it can act as either a stack or a queue.' },
   { icon: '', title: 'Circular queue', text: 'A fixed capacity queue on a circular buffer, common in device drivers and embedded systems.' },
   { icon: '', title: 'Priority queue', text: 'Removes the highest priority item rather than the oldest; usually a binary heap with O(log n) insert and remove.' },
 ]} />
+
+## Tracing a postfix sum and a circular queue by hand
 
 <Example>
 <dl>
@@ -175,62 +171,52 @@ std::stack and std::queue are container adaptors, by default built on std::deque
 
 <dt>Answer</dt><dd><strong>(1) The expression evaluates to 16, the single value left on the stack. (2) The next item goes to index 2.</strong></dd>
 
-<dt>Limitations</dt><dd>The postfix evaluator assumes a valid expression; a real one must check for too few operands or extra values left on the stack. The circular queue must check count before enqueueing, because it is full when count equals capacity.</dd>
+<dt>Limitations</dt><dd>The evaluator assumes a valid expression; a real one checks for too few operands or leftover values. The circular queue must check count before enqueueing, because it is full when count equals capacity.</dd>
 </dl>
 </Example>
 
-## When to use a stack vs queue
+## Which one does your problem need?
 
 <Tabs>
 <div data-tab="Use a stack">
 
-Use a **stack** when the most recent item must be handled first:
+Use a **stack** when the newest item goes first:
 
 - **Function calls:** the call stack stores return addresses and local variables; the most recent call returns first. Each [process or thread](/computer-science/process-vs-thread/) has its own call stack.
 - **Undo and back navigation:** editors and browsers push each action or page and pop to go back.
 - **Parsing and expression evaluation:** checking balanced brackets, converting infix to postfix, and evaluating postfix expressions, as in the example.
-- **Backtracking and depth-first search:** maze solving, puzzle solvers and graph traversal go as deep as possible, then pop back.
+- **Backtracking and depth-first search:** maze and puzzle solvers and graph traversal go as deep as possible, then pop back.
 
 </div>
 <div data-tab="Use a queue">
 
-Use a **queue** when items must be handled in arrival order:
+Use a **queue** when items go in arrival order:
 
 - **Scheduling:** operating system ready queues, print spoolers and job queues.
-- **Buffering:** keyboard input, serial communication and audio streams use circular buffers between a producer and a consumer running at different speeds.
+- **Buffering:** keyboard input, serial links and audio streams use circular buffers between a producer and consumer running at different speeds.
 - **Breadth-first search:** exploring a graph level by level, which finds the shortest path in an unweighted graph.
 - **Messaging:** message brokers and task queues pass work between services in order.
 
 </div>
 </Tabs>
 
-## Common mistakes
+Four slips show up again and again:
 
 <div class="v2-dont">
 
 - **List as a queue:** using a Python list as a queue with pop(0), which becomes slow for large queues.
 - **No empty check:** popping from an empty stack or dequeuing from an empty queue without a check.
-- **Missing modulo wrap:** forgetting the wrap in a circular buffer, which writes past the end of the array.
-- **Deep recursion:** writing deep recursion without considering the call stack limit; an explicit stack can replace recursion.
+- **Missing modulo wrap:** a circular buffer that writes past the end of the array.
+- **Deep recursion:** ignoring the call stack limit; an explicit stack can replace recursion.
 
 </div>
 
-## Stack vs queue interview and viva questions
+## Quick checks before an interview
 
 <QA items={[
   {"q": "What is the difference between LIFO and FIFO?", "a": "In LIFO (a stack) the most recently added item leaves first. In FIFO (a queue) the item that has waited longest leaves first."},
-  {"q": "Why is a circular buffer used to implement a queue on an array?", "a": "Removing from index 0 of a plain array shifts every remaining element, which is O(n). A circular buffer keeps front and rear indices that wrap around with modulo, so both operations stay O(1)."},
+  {"q": "Why is a circular buffer used to implement a queue on an array?", "a": "Removing from index 0 of a plain array shifts every element, which is O(n). Wrapping front and rear indices with modulo keeps both operations O(1)."},
   {"q": "Which traversal uses a stack and which uses a queue?", "a": "Depth-first search uses a stack and breadth-first search uses a queue. Breadth-first search finds the shortest path in an unweighted graph."},
-  {"q": "Why should you not use list.pop(0) as a queue in Python?", "a": "list.pop(0) is O(n). The Python documentation recommends collections.deque, which supports fast appends and pops at both ends."},
+  {"q": "Why should you not use list.pop(0) as a queue in Python?", "a": "list.pop(0) is O(n); the Python documentation recommends collections.deque instead."},
   {"q": "Where does a program use a stack automatically?", "a": "The call stack stores return addresses and local variables, so the most recent function call returns first."},
 ]} />
-
-## Related reading
-
-<div class="v2-related">
-
-- [Arrays vs Linked Lists: Differences and Use Cases](/computer-science/arrays-vs-linked-lists/)
-- [Big O Notation Explained with Examples](/computer-science/big-o-notation/)
-- [Process vs Thread in Operating Systems](/computer-science/process-vs-thread/)
-
-</div>

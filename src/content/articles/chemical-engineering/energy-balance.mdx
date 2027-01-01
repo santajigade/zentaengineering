@@ -3,7 +3,7 @@ title: "Energy Balance in Chemical Engineering Explained"
 description: "Energy balance in chemical engineering explained: first law for closed and open systems, enthalpy, heat duty, reference states and a solved steam heater."
 pubDate: 2026-11-07
 reviewedDate: 2026-11-07
-updatedDate: 2026-12-06
+updatedDate: 2027-01-01
 discipline: chemical-engineering
 subcategory: process-fundamentals
 focusKeyword: "energy balance"
@@ -17,13 +17,6 @@ quickFacts:
   - ["Steam use", "783 kg/h"]
   - ["cp of water", "4.18 kJ/(kg·K)"]
 tags: [energy-balance, first-law, enthalpy, heat-duty, process-calculations]
-faq:
-  - q: "What is the difference between a material balance and an energy balance?"
-    a: "A material balance tracks mass entering, leaving, generated, consumed and accumulating in a system. An energy balance tracks energy in the same way, using the first law of thermodynamics. Most process problems need the material balance first, because the stream flows are inputs to the energy balance."
-  - q: "Why is enthalpy used for flowing streams instead of internal energy?"
-    a: "A stream entering or leaving a system does flow work, the pressure times volume needed to push it across the boundary. Enthalpy, H = U + PV, includes that flow work, so using enthalpy for each stream accounts for it automatically."
-  - q: "Can kinetic and potential energy be ignored in an energy balance?"
-    a: "Usually, for equipment such as heat exchangers, reactors and columns, because they are very small compared with enthalpy changes from heating, phase change or reaction. They must be kept for turbines, nozzles, high velocity gas flows and systems with large elevation changes, such as pumping water uphill."
 references:
   - text: "R. M. Felder, R. W. Rousseau and L. G. Bullard, Elementary Principles of Chemical Processes, 4th ed., Wiley"
   - text: "D. M. Himmelblau and J. B. Riggs, Basic Principles and Calculations in Chemical Engineering, 8th ed., Prentice Hall"
@@ -40,15 +33,15 @@ import FormulaCard from '../../../components/v2/FormulaCard.astro';
 import Steps from '../../../components/Steps.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 
-Every heater, cooler, condenser, reboiler and reactor jacket you see on a plant was sized with an **energy balance**, and the same calculation sets the steam, cooling water and fuel the plant uses. Together with the [material balance](/chemical-engineering/material-balance/), it is one of the two basic calculations every chemical engineer performs.
+Every heater, cooler, condenser, reboiler and reactor jacket you see on a plant was sized with an **energy balance**, and the same calculation sets the steam, cooling water and fuel the plant uses. Together with the [material balance](/chemical-engineering/material-balance/), it is one of the two basic calculations every chemical engineer does.
 
-In this article we will look at the forms of energy involved and write the closed and open system equations. You will then see how enthalpy changes are found and follow a step by step method through a solved steam heater example.
+We'll sort out the forms of energy first, write the closed and open system equations, and see how enthalpy changes are found. Then you'll size a steam heater step by step.
 
 <Featured src="/images/featured/energy-balance.webp" alt="Energy Balance in Chemical Engineering Explained: featured diagram" />
 
 <Key title="Short answer" term="Energy balance" kind="noun, chemical engineering" lead="Five things to remember">
 
-**Energy balance** applies the first law of thermodynamics to a process: energy in minus energy out equals energy accumulated.
+**Energy balance** is the first law of thermodynamics applied to a process: energy in minus energy out equals energy accumulated.
 
 - Steady flow: Q − W<sub>s</sub> = ΔH
 - Enthalpy for flowing streams
@@ -61,26 +54,28 @@ In this article we will look at the forms of energy involved and write the close
 
 <ArticleVideo slug="energy-balance" title="How an energy balance works" uploadDate="2026-12-08" />
 
-## Forms of energy in an energy balance
+## Stored energy, heat and work
 
-A system can hold energy in three forms:
+A system holds energy in three forms:
 
 <Cards items={[
   { icon: '', title: 'Internal energy (U)', text: 'Energy of molecular motion and interactions; it depends on temperature, phase and composition.' },
   { icon: '', title: 'Kinetic energy (Ek)', text: '½ m v², from bulk motion of the material.' },
-  { icon: '', title: 'Potential energy (Ep)', text: 'm g z, from height in a gravity field.' },
+  { icon: '', title: 'Potential energy (Ep)', text: 'm g z, from height in a gravity field (g = 9.81 m/s²).' },
 ]} />
 
-Energy crosses the system boundary in two ways other than with flowing material:
+Apart from riding in with flowing material, energy crosses the boundary in two ways:
 
 <Cards items={[
   { icon: '', title: 'Heat (Q)', text: 'Energy transferred because of a temperature difference.' },
   { icon: '', title: 'Work (W)', text: 'Energy transferred by a force acting through a distance, such as a pump impeller, a compressor or a turbine shaft.' },
 ]} />
 
-Sign conventions vary between textbooks. This article follows Felder, Rousseau and Bullard: Q is positive when heat is transferred to the system, and W is positive when work is done by the system on the surroundings.
+Sign conventions vary between textbooks. We follow Felder, Rousseau and Bullard: Q is positive when heat goes into the system, W is positive when the system does work on the surroundings.
 
-## Closed system energy balance
+## The energy balance for a batch tank and for flowing streams
+
+### Closed system
 
 A closed (batch) system exchanges no material with the surroundings during the process. The first law gives:
 
@@ -88,13 +83,13 @@ $$
 Q - W = \Delta U + \Delta E_k + \Delta E_p
 $$
 
-For a batch reactor or a sealed tank that does not move, ΔE<sub>k</sub> and ΔE<sub>p</sub> are zero. If no moving parts do work, W = 0 and the heat added equals the change in internal energy. The thermodynamic background is in [laws of thermodynamics explained for engineers](/mechanical-engineering/laws-of-thermodynamics/).
+For a batch reactor or sealed tank that does not move, ΔE<sub>k</sub> and ΔE<sub>p</sub> are zero. With no moving parts, W = 0 and heat added equals the change in internal energy. The thermodynamic background is in [laws of thermodynamics explained for engineers](/mechanical-engineering/laws-of-thermodynamics/).
 
-## Open system steady state energy balance
+### Open system at steady state
 
-Most continuous process units are open systems at steady state. Material flows in and out, and nothing accumulates.
+Most continuous process units are open systems at steady state: material flows in and out, and nothing accumulates.
 
-Work is split into **shaft work** W<sub>s</sub>, delivered through a rotating shaft, and **flow work**, the work needed to push streams in and out. Flow work is absorbed by using enthalpy, H = U + PV, for each stream. The result is:
+Work splits into **shaft work** W<sub>s</sub>, through a rotating shaft, and **flow work**, needed to push streams in and out. Using enthalpy, H = U + PV, for each stream absorbs the flow work:
 
 <FormulaCard title="Steady state open system energy balance" legend={[['Q̇', 'heat transferred to the system, kW'], ['Ẇs', 'shaft work done by the system, kW'], ['ΔḢ', 'enthalpy of outlet streams minus inlet streams, kW'], ['ΔĖk, ΔĖp', 'kinetic and potential energy changes, kW']]}>
 
@@ -104,13 +99,13 @@ $$
 
 </FormulaCard>
 
-where each Δ term means the total for outlet streams minus the total for inlet streams, for example:
+Each Δ term is outlet total minus inlet total, for example:
 
 $$
 \Delta \dot{H} = \sum_{out} \dot{m}_j \hat{H}_j - \sum_{in} \dot{m}_i \hat{H}_i
 $$
 
-Ĥ is specific enthalpy (kJ/kg or kJ/mol). For heat exchangers, heaters, mixers and most reactors, shaft work and the kinetic and potential terms are negligible, so Q̇ = ΔḢ.
+Ĥ is specific enthalpy (kJ/kg or kJ/mol). In heat exchangers, heaters, mixers and most reactors, shaft work and the kinetic and potential terms are negligible, so Q̇ = ΔḢ.
 
 For an adiabatic unit Q̇ = 0 and the balance gives the outlet temperature.
 
@@ -139,29 +134,31 @@ For an adiabatic unit Q̇ = 0 and the balance gives the outlet temperature.
 <figcaption>Control volume for a steady state open system energy balance: streams carry enthalpy across the boundary, while heat and shaft work cross it without material.</figcaption>
 </figure>
 
-## Calculating enthalpy changes
+## Finding ΔH with a reference state and a path
 
-Enthalpy is always relative to a **reference state**, a chosen phase, temperature and pressure where Ĥ = 0. Any convenient reference may be used, as long as it is the same for a given species in every stream. Steam tables use liquid water at the triple point as their reference.
+Enthalpy is always relative to a **reference state**, a chosen phase, temperature and pressure where Ĥ = 0. Any reference works if a species uses the same one in every stream. Steam tables take liquid water at the triple point as reference.
 
-Common contributions:
+The usual contributions:
 
-- **Sensible heat:** a temperature change without phase change. With a constant mean heat capacity, ΔĤ = c<sub>p</sub> (T<sub>2</sub> − T<sub>1</sub>). For wide ranges, integrate a c<sub>p</sub> polynomial from Perry's handbook or a similar source.
+- **Sensible heat:** a temperature change without phase change. With a constant mean heat capacity, ΔĤ = c<sub>p</sub> (T<sub>2</sub> − T<sub>1</sub>). For wide ranges, integrate a c<sub>p</sub> polynomial from Perry's handbook or similar.
 - **Latent heat:** a phase change at constant temperature, such as the heat of vaporization ΔĤ<sub>v</sub>. Values for water are read from steam tables.
-- **Heat of mixing or solution:** significant for some systems, such as sulfuric acid in water.
-- **Heat of reaction:** for reactive systems, the standard heat of reaction (or heats of formation) is included. Exothermic reactions release heat that must be removed, which is a key factor when choosing between a [CSTR and a PFR](/chemical-engineering/cstr-vs-pfr/).
+- **Heat of mixing or solution:** large for some systems, such as sulfuric acid in water.
+- **Heat of reaction:** for reactive systems, the standard heat of reaction (or heats of formation) is included. Exothermic reactions release heat that must be removed, a key factor when choosing between a [CSTR and a PFR](/chemical-engineering/cstr-vs-pfr/).
 
-A useful approach is to build a **hypothetical path**: take each species from the reference state to its stream condition through steps whose enthalpy changes are tabulated (heat, change phase, mix, react). Because enthalpy is a state function, the path does not change the answer.
+A handy approach is a **hypothetical path**: take each species from the reference state to its stream condition through steps whose enthalpy changes are tabulated (heat, change phase, mix, react). Enthalpy is a state function, so the path does not change the answer.
 
-## Steps to solve an energy balance problem
+## Sizing a steam heater for 2 kg/s of water
+
+The same six steps work for most problems:
 
 <Steps>
 
-1. Draw and label the flowchart; complete the material balance so all stream flows and compositions are known.
+1. Draw and label the flowchart; finish the material balance so every stream flow and composition is known.
 2. Choose a reference state for each species.
-3. Build an inlet and outlet enthalpy table: flow and specific enthalpy for every species in every stream.
+3. Build an inlet and outlet enthalpy table for every species in every stream.
 4. Calculate Ĥ for each entry from heat capacities, latent heats, steam tables or heats of formation.
-5. Decide which of Q, W<sub>s</sub>, ΔE<sub>k</sub> and ΔE<sub>p</sub> are zero or negligible, and write the simplified balance.
-6. Solve for the unknown, usually Q or an outlet temperature, and check that the sign makes physical sense.
+5. Decide which of Q, W<sub>s</sub>, ΔE<sub>k</sub> and ΔE<sub>p</sub> are negligible and simplify the balance.
+6. Solve for the unknown, usually Q or an outlet temperature, and check the sign makes physical sense.
 
 </Steps>
 
@@ -172,47 +169,31 @@ A useful approach is to build a **hypothetical path**: take each species from th
 <dt>Assumptions</dt><dd>Steady state; no heat loss to the surroundings; no shaft work; kinetic and potential energy changes negligible; condensate leaves without subcooling.</dd>
 <dt>Solution</dt><dd>Water side: Q = ṁ c<sub>p</sub> ΔT = 2.0 × 4.18 × (80 − 25) = 459.8 kW<br />Steam side: the heat released equals the heat absorbed, so ṁ<sub>steam</sub> × 2113.8 = 459.8<br />ṁ<sub>steam</sub> = 459.8 / 2113.8 = 0.2175 kg/s<br />In hourly terms: 0.2175 × 3600 = 783 kg/h</dd>
 <dt>Answer</dt><dd><strong>Heat duty about 460 kW; steam consumption about 0.218 kg/s (783 kg/h)</strong></dd>
-<dt>Limitations</dt><dd>Real heaters lose some heat to the surroundings and may subcool the condensate, so actual steam use differs. Using a constant c<sub>p</sub> is acceptable for liquid water over this range but not for gases over wide temperature ranges.</dd>
+<dt>Limitations</dt><dd>Real heaters lose some heat and may subcool the condensate, so actual steam use differs. A constant c<sub>p</sub> suits liquid water over this range, not gases over wide temperature ranges.</dd>
 </dl>
 </Example>
 
-The equipment that carries out this duty is described in [heat exchanger types and how they work](/chemical-engineering/heat-exchanger-types/). On a plant, the duty is often checked from measured flow and temperatures; see the [temperature measurement](https://www.instrumentationblog.in/category/process-instrumentation/temperature-measurements/) and flow measurement articles on InstrumentationBlog.in.
+The equipment for this duty is covered in [heat exchanger types and how they work](/chemical-engineering/heat-exchanger-types/). On a plant the duty is often checked from measured flow and temperatures; see the [temperature measurement](https://www.instrumentationblog.in/category/process-instrumentation/temperature-measurements/) and flow measurement articles on InstrumentationBlog.in.
 
-## Key formulas for the energy balance
+## What the balance decides on a real plant
 
-<div class="v2-ftable">
-
-| Quantity | Formula | Symbols and units |
-| --- | --- | --- |
-| Closed system | Q − W = ΔU + ΔE_k + ΔE_p | Q = heat to system (kJ), W = work by system (kJ), U = internal energy (kJ) |
-| Open system, steady state | Q̇ − Ẇ_s = ΔḢ + ΔĖ_k + ΔĖ_p | rates in kW; Ẇ_s = shaft work by system |
-| Enthalpy change of streams | ΔḢ = Σ out ṁ Ĥ − Σ in ṁ Ĥ | ṁ in kg/s, Ĥ in kJ/kg |
-| Enthalpy | H = U + PV | P = pressure, V = volume; PV is the flow work |
-| Sensible heat | Q = ṁ c_p (T₂ − T₁) | c_p in kJ/(kg·K), T in °C or K |
-| Latent heat | Q = ṁ ΔĤ_v | ΔĤ_v = heat of vaporization (kJ/kg) |
-| Kinetic and potential energy | E_k = ½ m v², E_p = m g z | m in kg, v in m/s, g = 9.81 m/s², z in m |
-
-</div>
-
-## Applications of the energy balance
-
-- **Utility sizing:** steam, cooling water, refrigeration and fuel demand for each unit.
-- **Adiabatic temperature rise:** predicting how hot a reactor gets if cooling fails, an input to process safety studies.
+- **Utility sizing:** steam, cooling water, refrigeration and fuel for each unit.
+- **Adiabatic temperature rise:** how hot a reactor gets if cooling fails, an input to process safety studies.
 - **Heat recovery:** matching hot and cold streams across a plant, the basis of [pinch analysis](/chemical-engineering/pinch-analysis/).
-- **Separation units:** condenser and reboiler duties of a distillation column follow from an overall and stagewise energy balance.
+- **Separation units:** condenser and reboiler duties of a distillation column come from an overall and stagewise energy balance.
 
-## Common mistakes
+Four slips spoil most of these calculations:
 
 <div class="v2-dont">
 
-- **Mixed conventions:** mixing sign conventions for heat and work from different textbooks.
-- **Inconsistent reference states:** using different reference states for the same species in inlet and outlet streams.
-- **Missing latent heat:** forgetting latent heat when a stream changes phase.
+- **Mixed conventions:** taking heat and work signs from different textbooks.
+- **Inconsistent reference states:** a different reference for the same species in inlet and outlet streams.
+- **Missing latent heat:** forgetting it when a stream changes phase.
 - **Wrong order:** solving the energy balance before the material balance is complete.
 
 </div>
 
-## Energy balance interview and viva questions
+## Viva check on the first law for processes
 
 <QA items={[
   {"q": "What does the first law say for a steady state open system?", "a": "Heat added minus shaft work done by the system equals the change in enthalpy, kinetic energy and potential energy of the streams, outlet minus inlet."},
@@ -221,13 +202,3 @@ The equipment that carries out this duty is described in [heat exchanger types a
   {"q": "When can kinetic and potential energy terms be neglected?", "a": "For heat exchangers, reactors and columns, where they are small compared with enthalpy changes, but not for turbines, nozzles, high velocity gases or large elevation changes."},
   {"q": "Why is the material balance solved first?", "a": "The stream flows and compositions from the material balance are the inputs needed to calculate the enthalpy of every stream."},
 ]} />
-
-## Related reading
-
-<div class="v2-related">
-
-- [Material Balance in Chemical Engineering with Examples](/chemical-engineering/material-balance/)
-- [Heat Exchanger Types and How They Work](/chemical-engineering/heat-exchanger-types/)
-- [Pinch Analysis for Heat Recovery Explained](/chemical-engineering/pinch-analysis/)
-
-</div>

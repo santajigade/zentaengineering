@@ -1,0 +1,198 @@
+---
+title: "Skin Effect: Why AC Crowds to the Surface of a Conductor"
+description: "Skin effect explained: why AC flows near a conductor's surface, the skin depth formula, copper values from 50 Hz to 1 GHz, and litz wire and hollow tubes."
+pubDate: 2027-01-01
+reviewedDate: 2027-01-01
+focusKeyword: "skin effect"
+image: { src: /images/featured/what-is-skin-effect.webp, alt: "Skin Effect: Why AC Crowds to the Surface of a Conductor: featured diagram" }
+discipline: electrical-engineering
+subcategory: circuit-fundamentals
+format: fundamentals
+pillar: false
+math: true
+design: v2
+quickFacts:
+  - ["Copper at 50 Hz", "δ = 9.22 mm"]
+  - ["Copper at 1 MHz", "δ = 65.2 µm"]
+  - ["Within 4δ", "over 98 % of current"]
+  - ["Scaling", "δ ∝ 1/√f"]
+tags: [skin-effect, skin-depth, ac-resistance, litz-wire, conductors, high-frequency]
+references:
+  - text: "Wikipedia, Skin effect (skin depth table, AC resistance of 2000 MCM conductors, history)"
+    url: "https://en.wikipedia.org/wiki/Skin_effect"
+  - text: "A. Levido, Skin Effect, Circuit Cellar Quick Bits, 2022"
+    url: "https://circuitcellar.com/resources/quickbits/skin-effect/"
+  - text: "P. Singh, Skin Depth Calculator, Omni Calculator"
+    url: "https://www.omnicalculator.com/physics/skin-depth"
+  - text: "R. Morrison, Digital Circuit Boards: Mach 1 GHz, Wiley, 2012, Section 4.11 Skin Effect"
+    url: "https://www.oreilly.com/library/view/digital-circuit-boards/9781118278116/c04_level1_11.xhtml"
+---
+import Key from '../../../components/Key.astro';
+import Tabs from '../../../components/Tabs.astro';
+import More from '../../../components/More.astro';
+import Calculator from '../../../components/Calculator.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import Stats from '../../../components/v2/Stats.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Put a DC current through a thick copper bar and it spreads evenly over the whole cross-section. Switch to AC and it doesn't: the **skin effect** pushes the current towards the surface. The centre of the bar carries very little, so the bar acts as if it had a smaller area and a higher resistance.
+
+Below, we look at what drives the current outwards, work out the skin depth for copper from mains frequency up to microwaves, and calculate how little of a 30 mm rod is really used at 1 MHz. Then we cover what engineers do about it: litz wire, hollow tubes and flat bus bars.
+
+<Featured src="/images/featured/what-is-skin-effect.webp" alt="Skin Effect: Why AC Crowds to the Surface of a Conductor: featured diagram" />
+
+<Key title="Short answer" term="skin effect" kind="noun, electrical engineering" lead="Remember four points">
+
+Skin effect is the tendency of alternating current to flow near a conductor's surface, with current density falling exponentially with depth.
+
+- Skin depth δ: density down to 1/e, about 37 %
+- δ falls with the square root of frequency
+- Copper: 9.22 mm at 50 Hz
+- Raises AC resistance
+
+</Key>
+
+
+<ArticleVideo slug="what-is-skin-effect" title="How the skin effect works" uploadDate="2027-01-01" />
+
+## Why does the middle of a thick conductor go quiet?
+
+An alternating current makes an alternating magnetic field, both around the conductor and inside it. That changing field induces eddy currents in the metal. At the centre they run against the main current, and near the surface they run with it.
+
+You can also think of it as a back EMF, and that back EMF is strongest at the centre of the conductor. Either way, current prefers the outer layer, where the opposition is smallest. Circuit Cellar puts it another way: the moving charges feel an outward force from the magnetic field they themselves produce.
+
+<figure class="anim">
+<svg width="640" height="300" viewBox="0 0 640 300" fill="none" role="img" aria-label="Skin effect in a round copper conductor carrying AC: the cross-section shows dense current in the outer ring and little current at the centre, and a graph of current density against depth falls exponentially from 100 percent at the surface to 37 percent at one skin depth and 13.5 percent at two skin depths">
+<circle cx="150" cy="150" r="110" fill="#c87533" />
+<circle cx="150" cy="150" r="88" fill="#d9925a" />
+<circle cx="150" cy="150" r="66" fill="#e8b48a" />
+<circle cx="150" cy="150" r="44" fill="#f3d5bb" />
+<circle cx="150" cy="150" r="22" fill="#fbeee2" />
+<circle class="anim-pulse" cx="150" cy="150" r="99" stroke="#ffffff" stroke-width="3" stroke-dasharray="4 6" />
+<circle cx="150" cy="150" r="110" stroke="#0b2545" stroke-width="2" />
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545">
+<text x="150" y="26" text-anchor="middle" font-weight="600">Conductor cross-section</text>
+<text x="150" y="154" text-anchor="middle">centre: little current</text>
+<text x="150" y="286" text-anchor="middle">Darker = higher current density</text>
+</g>
+<path d="M360 50V250H610" stroke="#0b2545" stroke-width="1.5" />
+<path d="M360 60.0 L370 82.3 L380 102.0 L390 119.4 L400 134.8 L410 148.3 L420 160.3 L430 170.8 L440 180.1 L450 188.3 L460 195.6 L470 202.0 L480 207.6 L490 212.6 L500 217.0 L510 220.9 L520 224.3 L530 227.3 L540 230.0 L550 232.3 L560 234.4 L570 236.2 L580 237.9 L590 239.3 L600 240.5" stroke="#c87533" stroke-width="3" />
+<path class="anim-flow-slow" d="M360 60.0 L370 82.3 L380 102.0 L390 119.4 L400 134.8 L410 148.3 L420 160.3 L430 170.8 L440 180.1 L450 188.3 L460 195.6 L470 202.0 L480 207.6 L490 212.6 L500 217.0 L510 220.9 L520 224.3 L530 227.3 L540 230.0 L550 232.3 L560 234.4 L570 236.2 L580 237.9 L590 239.3 L600 240.5" stroke="#ffffff" stroke-width="1.6" />
+<path d="M440 180.1V250M520 224.3V250M360 180.1H440M360 224.3H520" stroke="#7b8794" stroke-width="1" stroke-dasharray="3 3" />
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545">
+<text x="485" y="26" text-anchor="middle" font-weight="600">Current density against depth</text>
+<text x="352" y="64" text-anchor="end">100 %</text>
+<text x="352" y="184" text-anchor="end">37 %</text>
+<text x="352" y="228" text-anchor="end">13.5 %</text>
+<text x="440" y="268" text-anchor="middle">δ</text>
+<text x="520" y="268" text-anchor="middle">2δ</text>
+<text x="360" y="268" text-anchor="middle">0</text>
+<text x="600" y="286" text-anchor="end">Depth below the surface</text>
+</g>
+</svg>
+<figcaption>Skin effect in a round copper conductor: current crowds into the outer layer, and its density falls to 37 % of the surface value at one skin depth δ and to 13.5 % at two.</figcaption>
+</figure>
+
+The falloff is exponential. Go down one more skin depth and the density drops by another factor of 1/e, to about 13.5 % of the surface value. Wikipedia also notes that over 98 % of the current flows within 4 skin depths of the surface.
+
+With DC the frequency is zero, so there is no changing field and no skin effect. The current uses the whole area, and Ohm's law with the plain cross-section gives the right [resistance](/electrical-engineering/ohms-law-kirchhoffs-laws/).
+
+## Skin depth from mains to microwaves
+
+The Omni Calculator gives the skin depth as:
+
+<FormulaCard title="Skin depth of a conductor" legend={[['δ', 'skin depth, m'], ['ρ', 'resistivity, Ω·m (copper 1.678 × 10⁻⁸)'], ['f', 'frequency, Hz'], ['μ₀', 'permeability of free space, 4π × 10⁻⁷ H/m'], ['μr', 'relative permeability (copper 0.999)']]}>
+
+$$\delta = \sqrt{\frac{\rho}{\pi f \mu_0 \mu_r}}$$
+
+</FormulaCard>
+
+Three things follow from the formula. Higher resistivity gives a deeper skin. Higher frequency or higher permeability gives a shallower one. Because f sits under a square root, you need 100 times the frequency to make the skin 10 times thinner.
+
+| Frequency | Copper skin depth | Where you meet it |
+| --- | --- | --- |
+| 50 Hz | 9.22 mm | mains |
+| 60 Hz | 8.42 mm | mains |
+| 10 kHz | 0.652 mm | switching supplies |
+| 100 kHz | 0.206 mm | switching supplies |
+| 1 MHz | 65.2 µm | radio |
+| 100 MHz | 6.52 µm | VHF |
+| 1 GHz | 2.06 µm | microwave |
+
+The values come from the Wikipedia table, and the Omni formula gives the same 9.22 mm at 50 Hz. Morrison gives 0.066 mm at 1 MHz and 0.0066 mm at 100 MHz, which agrees.
+
+Magnetic metals behave very differently. Iron conducts only about 1/7 as well as copper, but its permeability is about 10,000 times higher. Its skin depth comes out at about 1/38 of copper's, roughly 220 µm at 60 Hz.
+
+<Calculator path="electrical/skin-depth" title="Skin Depth Calculator" />
+
+<WorkedExample
+  title="How much of a 30 mm copper rod carries current at 1 MHz?"
+  given="Solid round copper rod, diameter D = 30 mm. Copper ρ = 1.678 × 10⁻⁸ Ω·m, μr = 0.999, f = 1 MHz"
+  find="The skin depth, the area that effectively carries current, and the ratio to the full area"
+  assumptions="The current is treated as flowing uniformly in a surface layer one skin depth thick, which holds when δ is much smaller than the radius"
+  steps={[
+    'Skin depth: δ = √(1.678 × 10⁻⁸ / (π × 10⁶ × 4π × 10⁻⁷ × 0.999)) = 65.2 µm = 0.0652 mm',
+    'Full area: π × 15² = 706.9 mm²',
+    'Effective area, one skin depth around the circumference: π × D × δ = π × 30 × 0.0652 = 6.15 mm²',
+    'Ratio: 706.9 / 6.15 = 115, so the rod behaves like a conductor with about 1/115 of its real area',
+  ]}
+  answer="Only about 6.15 mm² of the 706.9 mm² carries the current, so the 1 MHz resistance is roughly 115 times the DC resistance."
+  limitations="At 50 Hz the same rod has δ = 9.22 mm against a 15 mm radius, so the thin layer model does not apply there and an exact Bessel function solution is needed. Nearby conductors add proximity effect."
+/>
+
+Real cables show the effect even at mains frequency. At 60 Hz, a 2000 MCM (1000 mm²) copper conductor has about 23 % more resistance than at DC. The same size in aluminium shows only about 10 %, because aluminium's higher resistivity gives it a deeper skin. More resistance also means more heat, which feeds into [cable sizing](/electrical-engineering/cable-sizing/) and [transmission line losses](/electrical-engineering/transmission-line-losses/).
+
+## Designing around the skin effect
+
+If the centre of a conductor carries little current, the fix is to stop paying for copper there, or to break the conductor into pieces thinner than the skin.
+
+<Tabs><div data-tab="Litz wire">
+
+From the German Litzendraht, braided wire. It replaces one solid conductor with many thin strands, each far thinner than the skin depth. Circuit Cellar notes the strands can be as small as 0.1 mm across, with many thousands in one cable. Wikipedia gives its useful range as a few kilohertz to about 1 MHz.
+
+</div><div data-tab="Hollow tubes">
+
+Since over 98 % of the current flows within 4 skin depths of the surface, a tube with a wall that thick carries almost the same AC as a solid rod. Also, Wikipedia notes that tubular conductors save weight and cost. Omni mentions hollow metal tubes in antennas, where the frequency is high and the skin is only microns deep.
+
+</div><div data-tab="Flat bus bars">
+
+Circuit Cellar says rectangular bus bars can be up to 200 mm wide but are rarely thicker than 6 mm, so no point in the metal is more than 3 mm from the surface. Its rule of thumb for round conductors: there is no point going above 15 to 20 mm in diameter.
+
+</div><div data-tab="ACSR and plating">
+
+Overhead ACSR lines put a steel core at the centre for strength. The core sits well below the skin depth of the aluminium strands around it, so it carries almost no AC. At VHF and microwave frequencies, conductors are often silver plated, because the current only uses the top few microns.
+
+</div></Tabs>
+
+Large power transformers use stranded conductors for the same reason, which is one part of their [losses and efficiency](/electrical-engineering/transformer-losses-and-efficiency/). On circuit boards, the skin depth at hundreds of megahertz is a few microns, far thinner than a normal [PCB](/electronics-engineering/pcb-design-basics/) copper layer, so the trace resistance rises with frequency.
+
+<More title="Who worked out the skin effect?">
+
+Horace Lamb described it in 1883 for spherical conductors. Oliver Heaviside extended it to conductors of any shape in 1885. In 1933 Humphreys Milliken was granted US Patent 1,904,162 for a power cable that used insulated strands to cut skin effect losses.
+
+</More>
+
+## Skin depth questions a viva panel likes
+
+<QA items={[
+  {"q": "What is skin depth?", "a": "The depth below the surface where the AC current density has fallen to 1/e, about 37 %, of its surface value. About 63 % of the current flows in the layer above that depth."},
+  {"q": "The frequency rises from 50 Hz to 5 kHz. What happens to the skin depth?", "a": "The frequency went up 100 times, so the skin depth falls by the square root of 100, a factor of 10. For copper that is 9.22 mm down to about 0.92 mm."},
+  {"q": "Is there skin effect with DC?", "a": "No. The frequency is zero, so there is no changing magnetic field, no eddy currents and no crowding. DC uses the whole cross-section."},
+  {"q": "Why is the skin depth of iron so small?", "a": "Its permeability is about 10,000 times that of copper. That outweighs its lower conductivity, so its skin depth is about 1/38 of copper's, around 220 µm at 60 Hz."},
+  {"q": "Why does a steel core in an ACSR conductor not matter electrically?", "a": "The steel sits deeper than the skin depth of the aluminium around it, so almost no AC reaches it. It carries the mechanical load, not the current."},
+]} />
+
+## A quick check before you choose a conductor
+
+<div class="v2-do">
+
+- **Work out δ first:** use the frequency that matters, including harmonics and switching frequencies, not just the fundamental.
+- **Compare δ with the radius:** if the radius is well below δ, the skin effect is small. If it is several skin depths, the centre is wasted.
+- **Mains:** round copper bigger than 15 to 20 mm across gains little. Use flat bars or several conductors in parallel.
+- **Tens of kHz to 1 MHz:** use litz wire in inductors and transformers.
+- **Radio and microwave:** use tubes and good surface plating, because only the outer microns work.
+
+</div>

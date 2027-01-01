@@ -3,7 +3,7 @@ title: "Overfitting and Underfitting in Machine Learning"
 description: "Overfitting and underfitting explained: bias and variance, training versus validation error, learning curves, how to detect and fix each, with an example."
 pubDate: 2026-11-08
 reviewedDate: 2026-11-08
-updatedDate: 2026-12-06
+updatedDate: 2027-01-01
 discipline: ai-data-engineering
 subcategory: machine-learning
 focusKeyword: "overfitting and underfitting"
@@ -18,12 +18,8 @@ quickFacts:
   - ["Common k-fold", "5 or 10 folds"]
 tags: [machine-learning, overfitting, underfitting, bias-variance, regularization]
 faq:
-  - q: "How do I know if my model is overfitting?"
-    a: "Compare the error on the training data with the error on data the model has not seen, such as a validation set or cross validation folds. A low training error with a much higher validation error is the classic sign of overfitting. If both errors are high and similar, the model is underfitting."
   - q: "Does more training data always fix overfitting?"
     a: "More representative data usually reduces overfitting because it gives a flexible model fewer chances to memorise noise. It does not help an underfitting model, and it does not help if the new data has the same biases or label errors as the old data."
-  - q: "What is the difference between the validation set and the test set?"
-    a: "The validation set, or cross validation, is used repeatedly while choosing the model, its features and its hyperparameters. The test set is held back and used once at the end to estimate performance on new data. Using the test set for tuning makes its result optimistic."
 references:
   - text: "I. Goodfellow, Y. Bengio and A. Courville, Deep Learning, MIT Press, 2016"
   - text: "T. Hastie, R. Tibshirani and J. Friedman, The Elements of Statistical Learning, 2nd ed., Springer, 2009"
@@ -37,11 +33,13 @@ import Featured from '../../../components/v2/Featured.astro';
 import QA from '../../../components/v2/QA.astro';
 import FormulaCard from '../../../components/v2/FormulaCard.astro';
 import Steps from '../../../components/Steps.astro';
+import Tabs from '../../../components/Tabs.astro';
+import More from '../../../components/More.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 
 You may have trained a model that looked excellent on its training data and then disappointed on new data. Every supervised learning model is trained on a finite sample but used on data it has never seen, and overfitting and underfitting describe the two ways it can miss on that new data, called the **generalisation error**.
 
-Understanding them is essential before trusting any model, whether it predicts house prices, classifies images or flags failing machines in [predictive maintenance](/ai-data-engineering/predictive-maintenance-machine-learning/). In this article we will see how to detect and fix both problems, then diagnose three real models from their errors.
+Understanding them is essential before trusting any model, whether it predicts house prices, classifies images or flags failing machines in [predictive maintenance](/ai-data-engineering/predictive-maintenance-machine-learning/). We will see where the two failures come from, read them off the error numbers of three models, and then turn the dials that fix each one.
 
 <Featured src="/images/featured/overfitting-and-underfitting.webp" alt="Overfitting and Underfitting in Machine Learning: featured diagram" />
 
@@ -60,7 +58,7 @@ Understanding them is essential before trusting any model, whether it predicts h
 
 <ArticleVideo slug="overfitting-and-underfitting" title="How overfitting and underfitting work" uploadDate="2026-12-08" />
 
-## What overfitting and underfitting mean
+## Overfitting and underfitting: too eager or too rigid?
 
 **Underfitting** happens when the model cannot represent the relationship in the data. A straight line fitted to a curved relationship is the standard example.
 
@@ -72,7 +70,7 @@ Training error is very low, but validation error is much higher, because the noi
 
 A **good fit** captures the underlying pattern and ignores the noise. Its training error is a little lower than its validation error, and both are acceptably low.
 
-## The bias and variance trade-off
+## Where the U-shaped error curve comes from
 
 For squared error loss, the expected prediction error at a point can be split into three parts, as shown in Hastie, Tibshirani and Friedman:
 
@@ -84,13 +82,7 @@ $$
 
 </FormulaCard>
 
-- **Bias** is the error from wrong or too simple assumptions.
-- **Variance** is the error from sensitivity to the particular training sample.
-- **Irreducible noise** is randomness in the data that no model can remove.
-
-Increasing model complexity, for example more polynomial terms, deeper trees or more neural network parameters, usually lowers bias but raises variance.
-
-The total error therefore follows a U shape against complexity, and the best model sits near the bottom of the validation curve.
+Adding complexity (more polynomial terms, deeper trees, more network parameters) usually lowers bias but raises variance. Total error therefore follows a U shape against complexity, and the best model sits near the bottom of the validation curve.
 
 <figure class="anim">
 <svg width="580" height="280" viewBox="0 0 580 280" fill="none" role="img" aria-label="Error against model complexity. Training error falls steadily as complexity increases. Validation error falls, reaches a minimum at the best fit, then rises. The left region is underfitting with high bias and the right region is overfitting with high variance.">
@@ -99,11 +91,11 @@ The total error therefore follows a U shape against complexity, and the best mod
 <path d="M70 108C150 195 300 212 510 218" stroke="#13a89e" stroke-width="3" />
 <path d="M70 85C170 185 360 185 510 80" stroke="#e8590c" stroke-width="3" />
 <g stroke="#fff" stroke-width="1.5" stroke-dasharray="6 12" fill="none"><path class="anim-flow-slow" d="M70 108C150 195 300 212 510 218" /><path class="anim-flow-slow" d="M70 85C170 185 360 185 510 80" /></g>
-<path d="M330 88H360" stroke="#13a89e" stroke-width="3" />
-<path d="M330 108H360" stroke="#e8590c" stroke-width="3" />
+<path d="M330 62H360" stroke="#13a89e" stroke-width="3" />
+<path d="M330 80H360" stroke="#e8590c" stroke-width="3" />
 <g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545">
-<text x="366" y="92">Training error</text>
-<text x="366" y="112">Validation error</text>
+<text x="366" y="66">Training error</text>
+<text x="366" y="84">Validation error</text>
 <g text-anchor="middle">
 <text x="150" y="28">Underfitting</text>
 <text x="150" y="46" fill="#4a5a70">high bias</text>
@@ -118,9 +110,9 @@ The total error therefore follows a U shape against complexity, and the best mod
 <figcaption>Training error keeps falling as complexity grows, while validation error is lowest at the best fit and rises again when the model overfits.</figcaption>
 </figure>
 
-## How to detect overfitting and underfitting
+## Reading the gap between training and validation error
 
-The basic tool is to keep data the model does not train on:
+The basic tool is data the model never trains on:
 
 <Steps>
 
@@ -139,16 +131,33 @@ Reading the results:
 | Both low, small gap | Low | Slightly higher | Good fit |
 | Validation rises during training | Falling | Rising after a minimum | Overfitting with more epochs |
 
-In neural networks the last pattern is common: validation loss falls for some epochs and then starts rising while training loss keeps falling. The model is beginning to memorise the training set.
+In neural networks the last pattern is common: validation loss falls for some epochs and then starts rising while training loss keeps falling.
 
-## How to fix underfitting
+## Three power-prediction models on trial
+
+<Example>
+<dl>
+<dt>Given</dt><dd>Three regression models trained on the same data, with mean squared error (MSE) in kW² for a machine power prediction. Model A: training 0.02, validation 0.35. Model B: training 0.30, validation 0.32. Model C: training 0.10, validation 0.12. Five-fold cross validation of Model C gives fold MSEs of 0.14, 0.12, 0.15, 0.13 and 0.11.</dd>
+<dt>Find</dt><dd>The diagnosis for each model, the model to choose and the cross validation estimate for Model C.</dd>
+<dt>Assumptions</dt><dd>All models use the same features and data split; lower validation error is better.</dd>
+<dt>Solution</dt><dd>Model A: gap = 0.35 − 0.02 = 0.33, very low training error, so overfitting.<br />Model B: gap = 0.32 − 0.30 = 0.02 but both errors high, so underfitting.<br />Model C: gap = 0.12 − 0.10 = 0.02 with low errors, so a good fit.<br />Cross validation mean for C = (0.14 + 0.12 + 0.15 + 0.13 + 0.11) / 5 = 0.65 / 5 = 0.13</dd>
+<dt>Answer</dt><dd><strong>Choose Model C, with an estimated MSE on new data of about 0.13 kW²</strong></dd>
+<dt>Limitations</dt><dd>The fold results vary (sample standard deviation about 0.016), so small differences between models may not be significant. The final estimate should come from a held back test set.</dd>
+</dl>
+</Example>
+
+## Turning the dials: complexity, data and penalties
+
+Once you know which side of the U you are on, the fix points the opposite way. Whatever you change, judge it on unseen data, for every [supervised learning](/ai-data-engineering/supervised-vs-unsupervised-learning/) method from linear regression to large networks.
+
+<Tabs><div data-tab="Underfitting fixes">
 
 - **Use a more flexible model:** add polynomial or interaction features, use deeper trees, or add layers and units to a [neural network](/ai-data-engineering/how-neural-networks-work/).
 - **Engineer better features:** give the model inputs that actually carry information about the target.
 - **Reduce regularisation:** a very large penalty forces weights towards zero and can make the model too simple.
 - **Train longer:** an iterative model stopped too early may not have converged.
 
-## How to fix overfitting
+</div><div data-tab="Overfitting fixes">
 
 - **Get more representative data,** or use data augmentation for images and signals.
 - **Simplify the model:** fewer features, shallower trees, fewer parameters.
@@ -165,18 +174,9 @@ where λ controls the strength of the penalty. Lasso (L1) uses the sum of absolu
 - **Ensembles:** bagging and random forests average many high variance models, which reduces variance.
 - **Prune decision trees** or limit their depth and minimum leaf size.
 
-<Example>
-<dl>
-<dt>Given</dt><dd>Three regression models trained on the same data, with mean squared error (MSE) in kW² for a machine power prediction. Model A: training 0.02, validation 0.35. Model B: training 0.30, validation 0.32. Model C: training 0.10, validation 0.12. Five-fold cross validation of Model C gives fold MSEs of 0.14, 0.12, 0.15, 0.13 and 0.11.</dd>
-<dt>Find</dt><dd>The diagnosis for each model, the model to choose and the cross validation estimate for Model C.</dd>
-<dt>Assumptions</dt><dd>All models use the same features and data split; lower validation error is better.</dd>
-<dt>Solution</dt><dd>Model A: gap = 0.35 − 0.02 = 0.33, very low training error, so overfitting.<br />Model B: gap = 0.32 − 0.30 = 0.02 but both errors high, so underfitting.<br />Model C: gap = 0.12 − 0.10 = 0.02 with low errors, so a good fit.<br />Cross validation mean for C = (0.14 + 0.12 + 0.15 + 0.13 + 0.11) / 5 = 0.65 / 5 = 0.13</dd>
-<dt>Answer</dt><dd><strong>Choose Model C, with an estimated MSE on new data of about 0.13 kW²</strong></dd>
-<dt>Limitations</dt><dd>The fold results vary (sample standard deviation about 0.016), so small differences between models may not be significant. The final estimate should come from a held back test set.</dd>
-</dl>
-</Example>
+</div></Tabs>
 
-## Data leakage: a hidden cause of false confidence
+<More title="Data leakage: a hidden cause of false confidence">
 
 A model can look well fitted and still fail in service if information from the validation or test data leaked into training.
 
@@ -184,30 +184,14 @@ Common causes are scaling or feature selection fitted on the whole dataset befor
 
 Fit all preprocessing on the training folds only, and split time series by time. This is part of a disciplined [data science workflow](/ai-data-engineering/data-science-workflow/).
 
-## Key formulas for overfitting and underfitting
+</More>
 
-<div class="v2-ftable">
-
-| Quantity | Formula | Symbols and units |
-| --- | --- | --- |
-| Error decomposition (squared error loss) | Expected error = Bias² + Variance + Irreducible noise | All terms in the squared units of the target, for example kW² |
-| Ridge (L2) regularised loss | J(w) = (1/n) Σ (yᵢ − ŷᵢ)² + λ Σ wⱼ² | n = number of samples, yᵢ = true value, ŷᵢ = prediction, wⱼ = weights, λ = penalty strength |
-| Lasso (L1) penalty | λ Σ abs(wⱼ) | Replaces the squared weight penalty with the sum of absolute weights |
-| Generalisation gap | Gap = validation error − training error | Same units as the error, for example MSE in kW² |
-| k-fold cross validation estimate | CV error = (sum of the k fold errors) / k | k = number of folds, commonly 5 or 10 |
-
-</div>
-
-## Summary
-
-Overfitting and underfitting apply to every [supervised learning](/ai-data-engineering/supervised-vs-unsupervised-learning/) method, from linear regression to large networks. Always judge a model on unseen data, read the gap between training and validation error, and adjust complexity, data and regularisation until both errors are low and close together.
-
-## Overfitting and underfitting interview and viva questions
+## Five questions to test your grip on bias and variance
 
 <QA items={[
-  {"q": "What is the difference between overfitting and underfitting?", "a": "An overfitted model fits the noise in its training data, giving low training error but much higher validation error. An underfitted model is too simple, so both errors are high and close together."},
+  {"q": "What is the difference between overfitting and underfitting?", "a": "An overfitted model fits training noise: low training error, much higher validation error. An underfitted model is too simple, so both errors are high and close."},
   {"q": "How do bias and variance relate to these two problems?", "a": "Underfitting is high bias, caused by assumptions that are too rigid. Overfitting is high variance, meaning the model would change a lot if trained on a different sample."},
-  {"q": "What is early stopping?", "a": "Training is stopped at the epoch where validation error is lowest, before the model starts to memorise the training set. It is one of the most common forms of regularisation in deep learning."},
-  {"q": "How does L2 regularisation reduce overfitting?", "a": "It adds a penalty on the sum of squared weights to the training loss, with λ setting its strength. This pushes weights towards smaller values and makes the model less sensitive to noise."},
+  {"q": "What is early stopping?", "a": "Training stops at the epoch with the lowest validation error, before the model starts to memorise the training set."},
+  {"q": "How does L2 regularisation reduce overfitting?", "a": "It adds a λ-weighted penalty on the squared weights to the loss, pushing weights smaller so the model is less sensitive to noise."},
   {"q": "What is data leakage and why does it matter?", "a": "Leakage is information from validation or test data reaching training, for example scaling fitted on the whole dataset before splitting. It makes a model look well fitted when it will fail on new data."},
 ]} />

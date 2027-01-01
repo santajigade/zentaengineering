@@ -1,0 +1,241 @@
+---
+title: "Manning's Equation for Open Channel Flow, with n Values"
+description: "Manning's equation for open channel flow: velocity from roughness n, hydraulic radius and slope, n values from published tables, and a worked channel."
+pubDate: 2027-01-01
+reviewedDate: 2027-01-01
+focusKeyword: "manning's equation"
+image: { src: /images/featured/what-is-mannings-equation.webp, alt: "Manning's Equation for Open Channel Flow, with n Values: featured diagram" }
+discipline: mechanical-engineering
+subcategory: fluid-mechanics
+format: fundamentals
+pillar: false
+math: true
+design: v2
+quickFacts:
+  - ["SI form", "V = (1/n) R^(2/3) S^(1/2)"]
+  - ["US factor", "1.49"]
+  - ["Finished concrete n", "0.012 (normal)"]
+  - ["Example flow", "5.53 m³/s"]
+tags: [mannings-equation, open-channel-flow, mannings-n, hydraulic-radius, fluid-mechanics, stormwater]
+references:
+  - text: "Autodesk Water Blog, Manning's Equation Explained for Hydraulic Modeling, 1 Dec 2026"
+    url: "https://www.autodesk.com/blogs/water/2026/12/01/mannings-equation-explained-hydraulic-modeling/"
+  - text: "V. M. Ponce, Open Channel Hydraulics: Manning's n table (after Chow, 1959, Table 5-4), San Diego State University"
+    url: "https://ponce.sdsu.edu/open_channel_hydraulics_05_manningsntable.html"
+  - text: "Texas Department of Transportation, Hydraulic Design Manual, Chapter 6 Section 1: Roughness Coefficients"
+    url: "https://www.txdot.gov/manuals/des/hyd/chapter-6--hydraulic-principles/section-1--open-channel-flow/roughness-coefficients.html"
+  - text: "Kitsap County Stormwater Design Manual (2021), Appendix: Open Channel Preliminary Sizing, Table F.5"
+    url: "https://dcd.kitsapgov.com/ordnances/stormwater_html_20210902/content/Appendices/HydrologicalModelMethods/OpenChannelPrelimSizing.htm"
+  - text: "Department of Primary Industries and Regional Development, Western Australia, Manning's roughness coefficient (2021)"
+    url: "https://www.agric.wa.gov.au/node/2101"
+---
+import Key from '../../../components/Key.astro';
+import Calculator from '../../../components/Calculator.astro';
+import Tabs from '../../../components/Tabs.astro';
+import More from '../../../components/More.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Watch rain run off a road into a concrete drain and then into a weedy ditch. The water is quick in the drain and lazy in the ditch, even though both fall at about the same slope. **Manning's equation** puts a number on that difference, and it is the formula most engineers use to size channels, drains and culverts that flow with a free surface.
+
+We will build the equation from the three things that control it, pick roughness values from published tables, and size a concrete stormwater channel. Then we let weeds grow in it and see how much capacity disappears.
+
+<Featured src="/images/featured/what-is-mannings-equation.webp" alt="Manning's equation diagram: trapezoidal channel cross-section with the wetted perimeter highlighted, and a side view of water flowing down a channel bed at slope S" />
+
+<Key title="Short answer" term="manning's equation" kind="noun, fluid mechanics" lead="Velocity of steady, uniform open channel flow">
+
+Manning's equation gives the mean velocity in an open channel as V = (1/n) R^(2/3) S^(1/2) in SI units.
+
+- n: roughness coefficient from tables
+- R = A/P, the hydraulic radius
+- S: energy slope, as a decimal
+- Flow Q = V × A
+- US units: 1.49/n in place of 1/n
+
+</Key>
+
+
+
+<ArticleVideo slug="what-is-mannings-equation" title="How Manning's equation works" uploadDate="2027-01-01" />
+
+## Roughness, shape and slope: the three inputs
+
+The Autodesk hydraulic modelling guide writes the equation in both unit systems. In SI, velocity is in m/s and the hydraulic radius in metres. In US units the same equation carries a factor of 1.49, with feet and seconds.
+
+<FormulaCard title="Manning's equation" legend={[['V', 'mean velocity, m/s'], ['n', 'Manning roughness coefficient'], ['R', 'hydraulic radius A/P, m'], ['S', 'energy slope, m/m (decimal)'], ['A', 'flow area, m²'], ['P', 'wetted perimeter, m'], ['Q', 'discharge, m³/s']]}>
+
+$$
+V = \frac{1}{n}\,R^{2/3}\,S^{1/2} \qquad Q = V A \qquad R = \frac{A}{P}
+$$
+
+</FormulaCard>
+
+- **Roughness n** sits underneath, so a rougher lining slows the water. Autodesk notes that a 10% rise in n cuts velocity by about 9%.
+- **Hydraulic radius R** is flow area divided by wetted perimeter. Autodesk puts it bluntly: "Despite the name, it isn't a literal radius." It measures how much water each metre of wetted boundary has to drag along.
+- **Slope S** is the energy slope, "expressed as a decimal, not a percentage." For steady uniform flow it is usually taken as the bed slope.
+
+<figure class="anim">
+<svg width="600" height="364" viewBox="0 0 600 364" fill="none" role="img" aria-label="Manning's equation diagram: cross-section of a trapezoidal concrete channel with bottom width b, flow depth y and side slopes of 1 vertical to 2 horizontal, the wetted perimeter P highlighted along the bed and both submerged sides, and below it a side view of water flowing downhill along a channel bed of slope S with the water surface parallel to the bed">
+<rect x="0" y="0" width="600" height="364" fill="#f7f9fc" />
+<path d="M20 82H44L220 170H380L556 82H580V190H20Z" fill="#e8dcc4" />
+<path d="M44 82L220 170H380L556 82" stroke="#6b5a3e" stroke-width="2" />
+<path d="M92 106H508L380 170H220Z" fill="#bfdbfe" />
+<path d="M92 106H508" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6 4" />
+<path d="M92 106L220 170H380L508 106" stroke="#13a89e" stroke-width="5" class="anim-pulse" />
+<path d="M294 96L306 96L300 104Z" fill="#2563eb" />
+<path d="M570 106V170" stroke="#0b2545" stroke-width="1.2" />
+<path d="M564 106H576M564 170H576" stroke="#0b2545" stroke-width="1.2" />
+<path d="M220 184H380" stroke="#0b2545" stroke-width="1.2" />
+<path d="M220 178V190M380 178V190" stroke="#0b2545" stroke-width="1.2" />
+<g transform="translate(0 16)">
+<path d="M40 260L560 320V340H40Z" fill="#e8dcc4" />
+<path d="M40 238L560 298V320L40 260Z" fill="#bfdbfe" />
+<path d="M40 260L560 320" stroke="#6b5a3e" stroke-width="2" />
+<path d="M40 238L560 298" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6 4" />
+<path d="M40 249L560 309" stroke="#13a89e" stroke-width="3" />
+<path class="anim-flow" d="M40 249L560 309" stroke="#fff" stroke-width="1.5" stroke-dasharray="8 10" />
+<path d="M420 303.8V317.7H540" stroke="#0b2545" stroke-width="1.2" />
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="13" fill="#0b2545">
+<text x="300" y="30" text-anchor="middle" font-weight="700">Cross-section (to scale)</text>
+<text x="300" y="145" text-anchor="middle" font-weight="700">A</text>
+<text x="300" y="160" text-anchor="middle" font-size="11">flow area</text>
+<text x="300" y="206" text-anchor="middle" font-weight="700">b</text>
+<text x="584" y="143" text-anchor="middle" font-weight="700">y</text>
+<text x="30" y="150" font-weight="700" fill="#0f766e">Wetted</text>
+<text x="30" y="166" font-weight="700" fill="#0f766e">perimeter P</text>
+<text x="556" y="64" text-anchor="end">side slope 1 : 2</text>
+<text x="92" y="96">free surface</text>
+<text x="300" y="232" text-anchor="middle" font-weight="700">Side view</text>
+<g transform="translate(0 16)">
+<text x="70" y="235">Flow</text>
+<text x="60" y="300">Bed slope S = fall / length</text>
+<text x="414" y="315" text-anchor="end" font-size="12">fall</text>
+<text x="480" y="334" text-anchor="middle" font-size="12">length</text>
+</g>
+</g>
+</svg>
+<figcaption>Top: the wetted perimeter P is only the boundary the water touches, not the free surface. Bottom: in uniform flow the water surface runs parallel to the bed, so the bed slope stands in for the energy slope.</figcaption>
+</figure>
+
+Before we use it, check it against a published case. Autodesk's example is a rectangular trowel-finished concrete channel 5.0 m wide, running 1.0 m deep at S = 0.0012 with n = 0.011. That gives A = 5.0 m², P = 7.0 m and R = 0.71 m, so V = 2.52 m/s and Q = 12.6 m³/s. We reran it and got the same.
+
+## How rough is rough? Reading n from the tables
+
+There is no instrument for n. You read it from a table and then use judgement. The TxDOT Hydraulic Design Manual says "determination of a proper n-value is the most difficult and critical of the engineering judgments." It adds that values outside 0.012 to 0.200 in Texas are probably not realistic.
+
+The value of n is the same in SI and US units, so any of these tables works with either form.
+
+<Tabs><div data-tab="Lined channels">
+
+From Chow's 1959 table as published by San Diego State University (minimum, normal, maximum):
+
+| Lining | Min | Normal | Max |
+| --- | --- | --- | --- |
+| Concrete, trowel finish | 0.011 | 0.013 | 0.015 |
+| Concrete, float finish | 0.013 | 0.015 | 0.016 |
+| Concrete, finished | 0.011 | 0.012 | 0.014 |
+| Concrete, gunite, good section | 0.016 | 0.019 | 0.023 |
+| Rubble masonry, cemented | 0.018 | 0.025 | 0.030 |
+| Corrugated metal storm drain | 0.021 | 0.024 | 0.030 |
+| Vitrified clay sewer | 0.011 | 0.014 | 0.017 |
+
+</div><div data-tab="Earth and rock">
+
+Normal values from Kitsap County's 2021 stormwater manual, Table F.5:
+
+| Channel | Normal n |
+| --- | --- |
+| Earth, straight, clean, recently completed | 0.018 |
+| Earth, straight, short grass, few weeds | 0.027 |
+| Earth, winding, grass and some weeds | 0.030 |
+| Dense weeds or aquatic plants, deep channel | 0.035 |
+| Rock, smooth and uniform | 0.035 |
+| Not maintained, dense weeds as high as flow | 0.080 |
+| Minor stream, clean, straight, full stage | 0.030 |
+
+</div><div data-tab="Grassed waterways">
+
+The Western Australian agriculture department lists values for farm waterways. Low pasture grass under 250 mm gives 0.025, 0.030 and 0.035 (minimum, design, maximum). Tall grass of 250 to 500 mm gives 0.030, 0.035 and 0.050.
+
+</div></Tabs>
+
+Kitsap's manual also tells you which end of the range to use. Take the maximum values when you check capacity conservatively, and the minimum values when you check bank stability against fast water.
+
+## A concrete stormwater channel, before and after the weeds
+
+<WorkedExample
+  title="Discharge in a trapezoidal concrete channel"
+  given="Bottom width b = 2.0 m, side slopes 1 vertical to 2 horizontal (z = 2), normal depth y = 0.80 m, bed slope S = 0.002, float-finish concrete n = 0.015"
+  find="Flow area, wetted perimeter, hydraulic radius, velocity and discharge"
+  assumptions="Steady uniform flow at normal depth; prismatic channel; energy slope equal to bed slope; SI form of the equation"
+  steps={[
+    'A = (b + z y) y = (2.0 + 2 × 0.8) × 0.8 = 2.88 m²',
+    'P = b + 2 y √(1 + z²) = 2.0 + 1.6 × 2.236 = 5.578 m',
+    'R = A / P = 2.88 / 5.578 = 0.516 m, so R^(2/3) = 0.644',
+    'S^(1/2) = √0.002 = 0.0447',
+    'V = (1 / 0.015) × 0.644 × 0.0447 = 1.92 m/s',
+    'Q = V A = 1.92 × 2.88 = 5.53 m³/s',
+  ]}
+  answer="V ≈ 1.92 m/s and Q ≈ 5.53 m³/s at 0.80 m depth"
+  limitations="Valid only for uniform flow. A culvert, weir or gate downstream can back water up and change the depth. The n value is a table value, not a measurement."
+/>
+
+Now suppose nobody maintains the channel and silt and grass take hold. If we treat it as an earth channel with grass and some weeds, Kitsap's normal n is 0.030. Doubling n halves the velocity to 0.96 m/s, and the same 0.80 m depth now carries only 2.76 m³/s.
+
+| Condition | n | V, m/s | Q at 0.80 m, m³/s |
+| --- | --- | --- | --- |
+| Float-finish concrete | 0.015 | 1.92 | 5.53 |
+| Grass and some weeds | 0.030 | 0.96 | 2.76 |
+| Dense weeds, deep channel | 0.035 | 0.82 | 2.37 |
+
+To pass the original 5.53 m³/s at n = 0.030, we solved the equation for depth. The water has to rise to about 1.13 m, so banks 1.0 m high would overtop.
+
+<Calculator path="engineering/manning-equation" title="Manning Equation Calculator" />
+
+## Where Manning's equation stops telling the truth
+
+Autodesk says Manning's equation works best when flow is "steady (not changing over time), uniform (the same depth and velocity along the reach), driven by gravity and has a free surface." Kitsap limits it to prismatic channels: the same cross-section, slope and roughness along the reach.
+
+Keep away from it in four cases.
+
+- A pipe flowing full under pressure. That is pipe flow, so use the [Darcy-Weisbach equation](/mechanical-engineering/what-is-darcy-weisbach-equation/) instead.
+- Backwater. If a restriction raises the water above normal depth, Kitsap says you need a backwater profile, by the Direct Step or Standard Step method.
+- Flow controlled by a gate, weir or culvert inlet, where the control sets the depth, not the channel friction.
+- Flow that changes a lot along the reach, because the uniform flow assumption is gone.
+
+<More title="Units: the 1.49 trap and the percent slope trap">
+
+In US units, V = (1.49/n) R^(2/3) S^(1/2) with V in ft/s and R in feet. Mixing a metric R with the 1.49 factor, or the reverse, gives a wrong answer with no warning. Autodesk's advice is to pick metres or feet and use that system for every geometric input.
+
+The second trap is slope. A bed that falls 2 m per kilometre has S = 0.002. Typing 0.2 for "0.2 percent" overstates S by 100 times and velocity by 10 times.
+
+</More>
+
+## Questions a hydraulics panel might ask
+
+<QA items={[
+  {"q": "Why is the free surface not part of the wetted perimeter?", "a": "The wetted perimeter is the boundary where the water rubs against the channel. Air at the surface adds almost no friction, so P counts only the bed and the submerged sides."},
+  {"q": "A channel's n doubles. What happens to velocity at the same depth?", "a": "Velocity halves, because V is proportional to 1/n. In our trapezoid, 1.92 m/s fell to 0.96 m/s and discharge from 5.53 to 2.76 m³/s."},
+  {"q": "Which n do you use to check capacity, and which for erosion?", "a": "Kitsap's manual says use the maximum n for a conservative capacity check and the minimum n for bank stability, since a smooth channel gives the fastest water."},
+  {"q": "Can you use Manning's equation to find n in the field?", "a": "Yes. Autodesk lists solving for n from a measured discharge, depth and slope as one of its inverse uses, along with solving for the slope needed to carry a target flow."},
+]} />
+
+## Before you sign off a channel size
+
+Run through this list on your own drain or ditch.
+
+<div class="v2-do">
+
+- Slope entered as a decimal, and every length in one unit system
+- n taken from a named table, with the maximum value used for capacity
+- A and P worked out at the water depth, not the bank height
+- Nothing downstream (culvert, weir, gate) that could cause backwater
+- A check with n at the weedy value the channel will reach between cleanings
+
+</div>
+
+For the pipe side of a drainage system, read up on the [Reynolds number](/mechanical-engineering/reynolds-number/) and the [Bernoulli equation](/mechanical-engineering/bernoulli-equation/).
