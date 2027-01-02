@@ -1,0 +1,229 @@
+---
+title: "Nusselt Number: Meaning, Correlations and Examples"
+description: "What the Nusselt number means, how to find h from it, the main correlations for plates, tubes and free convection, and two examples worked step by step."
+pubDate: 2027-01-02
+reviewedDate: 2027-01-02
+discipline: mechanical-engineering
+subcategory: heat-transfer
+focusKeyword: "nusselt number"
+image: { src: /images/featured/what-is-nusselt-number.webp, alt: "Nusselt Number: Meaning, Correlations and Examples: featured diagram" }
+format: fundamentals
+pillar: false
+design: v2
+math: true
+quickFacts:
+  - ["Definition", "Nu = hL/k"]
+  - ["Pure conduction", "Nu = 1"]
+  - ["Laminar tube, fixed wall T", "3.66"]
+  - ["Laminar tube, fixed flux", "4.36"]
+tags: [nusselt-number, convection, heat-transfer-coefficient, dittus-boelter, churchill-chu, dimensionless-numbers]
+references:
+  - text: "University of Waterloo, ECE 309 Thermodynamics and Heat Transfer, Chapter 6: Convection Heat Transfer (lecture notes)"
+    url: "https://www.mhtlab.uwaterloo.ca/courses/ece309_mechatronics/lectures/pdffiles/ch6.pdf"
+  - text: "Engineers Edge, Nusselt Number Equations and Calculator"
+    url: "https://engineersedge.com/heat_transfer/nusselt_number_13856.htm"
+  - text: "C. Bell, ht: Heat Transfer library for Python, module conv_free_immersed (free convection correlations)"
+    url: "https://ht.readthedocs.io/en/latest/_modules/ht/conv_free_immersed.html"
+  - text: "Sandia National Laboratories, Sierra Aria User Manual 5.24, Section 4.4.11: Correlation Heat Transfer Coefficient"
+    url: "https://www.sandia.gov/files/sierra/Aria_Users_5_24/simulation_setup/advanced_feat/correlation_heat_transfer_coeff_reference.html"
+---
+import Key from '../../../components/Key.astro';
+import Tabs from '../../../components/Tabs.astro';
+import More from '../../../components/More.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import Stats from '../../../components/v2/Stats.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Every convection problem you meet in a heat transfer course ends the same way. You need the heat transfer coefficient h, and nobody hands it to you. The **Nusselt number** is how you get it: a correlation gives you Nu, and Nu gives you h.
+
+Below, we look at what the number measures, then put the common correlations side by side with their limits. After that we work two real cases, water in a tube and a hot plate in still air, and see how badly the wrong correlation can miss.
+
+<Featured src="/images/featured/what-is-nusselt-number.webp" alt="Nusselt Number: Meaning, Correlations and Examples: featured diagram" />
+
+<Key title="Short answer" term="nusselt number" kind="noun, heat transfer" lead="Five things to know">
+
+The Nusselt number, Nu = hL/k, is the dimensionless heat transfer coefficient: convective heat transfer divided by conduction across the same fluid layer.
+
+- k belongs to the fluid
+- Nu = 1 means pure conduction
+- L is D, plate length or D h
+- Found from Re, Pr or Ra
+- Then h = Nu k / L
+
+</Key>
+
+
+<ArticleVideo slug="what-is-nusselt-number" title="How the Nusselt number works" uploadDate="2027-01-02" />
+
+## One number that compares convection with conduction
+
+The Waterloo ECE 309 notes define the Nusselt number as Nu = hL/k<sub>f</sub> and call it "the dimensionless heat transfer coefficient". Engineers Edge describes it as the ratio of convective to conductive heat transfer across, that is normal to, the boundary.
+
+The conduction part is worked out as if the fluid were standing still. The convection part includes both advection and diffusion. So Nu tells you how many times better the moving fluid carries heat than the same fluid would if it just sat there.
+
+<FormulaCard title="Nusselt number" legend={[['Nu', 'Nusselt number, dimensionless'], ['h', 'convective heat transfer coefficient, W/m²K'], ['L', 'characteristic length, m'], ['k', 'thermal conductivity of the fluid, W/mK']]}>
+
+$$
+Nu = \frac{hL}{k_f} \qquad \Rightarrow \qquad h = \frac{Nu\,k_f}{L}
+$$
+
+</FormulaCard>
+
+The figure shows where the number lives. Fluid slows down next to a heated plate, and heat has to leave the wall by conduction through that thin layer first. A steep temperature drop at the wall means a large Nu.
+
+<figure class="anim">
+<svg width="640" height="340" viewBox="0 0 640 340" fill="none" role="img" aria-label="Nusselt number diagram: cool fluid flows from left to right over a heated flat plate at wall temperature Tw, a thermal boundary layer grows along the plate, the fluid temperature falls steeply from Tw at the wall to the free stream value, and heat rises from the plate into the fluid; Nu equals hL divided by k of the fluid">
+<rect x="0" y="0" width="640" height="340" fill="#f4f9ff" />
+<g stroke="#2a7fd4" stroke-width="3">
+<path d="M20 50H600" /><path d="M20 90H600" /><path d="M20 130H600" />
+</g>
+<g stroke="#ffffff" stroke-width="2" stroke-dasharray="8 14">
+<path class="anim-flow" d="M20 50H600" /><path class="anim-flow" d="M20 90H600" /><path class="anim-flow-slow" d="M20 130H600" />
+</g>
+<path d="M592 42L608 50L592 58Z" fill="#2a7fd4" /><path d="M592 82L608 90L592 98Z" fill="#2a7fd4" /><path d="M592 122L608 130L592 138Z" fill="#2a7fd4" />
+<path d="M180 250Q380 225 600 195" stroke="#e5654f" stroke-width="2.5" stroke-dasharray="6 5" />
+<rect x="180" y="250" width="420" height="26" fill="#e5654f" />
+<rect x="180" y="276" width="420" height="8" fill="#0b2545" />
+<g class="anim-pulse">
+<path d="M250 246V228M246 234L250 228L254 234" stroke="#e5654f" stroke-width="2.5" />
+<path d="M400 246V226M396 232L400 226L404 232" stroke="#e5654f" stroke-width="2.5" />
+<path d="M480 246V228M476 234L480 228L484 234" stroke="#e5654f" stroke-width="2.5" />
+</g>
+<path d="M540 250V160" stroke="#0b2545" stroke-width="1.5" />
+<path d="M596 250C572 246 552 228 545 212C542 205 541 200 540 196" stroke="#0b2545" stroke-width="2.5" />
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="14" fill="#0b2545">
+<text x="20" y="30">Cool fluid, T∞, velocity U</text>
+<text x="190" y="306">Heated plate, wall temperature Tw, length L</text>
+<text x="300" y="186">Thermal boundary layer edge</text>
+<text x="550" y="176">T(y)</text>
+<text x="20" y="196">Heat enters the fluid</text>
+<text x="20" y="212">by conduction at the</text>
+<text x="20" y="228">wall, then the flow</text>
+<text x="20" y="244">carries it away</text>
+</g>
+<text x="620" y="330" text-anchor="end" font-family="Open Sans Variable, Arial, sans-serif" font-size="15" font-weight="700" fill="#0b2545">Nu = hL / k<tspan baseline-shift="sub" font-size="11">f</tspan></text>
+</svg>
+<figcaption>Fluid moving over a heated plate: heat leaves the wall by conduction into a thin thermal boundary layer and is then swept downstream. The steeper the temperature drop at the wall, the larger h and Nu.</figcaption>
+</figure>
+
+Two details trip students up. First, k is the conductivity of the **fluid**, not the wall. Engineers Edge points out that the Biot number looks the same but uses the conductivity of the solid body.
+
+Second, L changes with the geometry: the Waterloo notes use the diameter D for tubes, the plate length L for plates, and the hydraulic diameter D h = 4A c/P for ducts that are not round.
+
+## What Nusselt numbers look like in practice
+
+Engineers Edge says a Nusselt number near 1 is typical of slug flow or laminar flow, while turbulent flow usually sits in the 100 to 1000 range. The correlations below, all from the sources in the reference list, are where real values come from. Check the validity range before you trust any of them.
+
+<Tabs><div data-tab="Flat plate, forced">
+
+| Case | Correlation | Valid for |
+| --- | --- | --- |
+| Laminar, local | Nu x = 0.332 Re x^1/2 Pr^1/3 | Pr ≥ 0.6 |
+| Laminar, average | Nu L = 0.664 Re L^1/2 Pr^1/3 | Pr ≥ 0.6 |
+| Turbulent, average | Nu L = 0.037 Re L^0.8 Pr^1/3 | 0.6 to 100 Pr, Re above 500,000 |
+| Mixed laminar and turbulent | Nu L = (0.037 Re L^0.8 minus 871) Pr^1/3 | same as above |
+| Laminar, fixed heat flux, local | Nu x = 0.453 Re x^1/2 Pr^1/3 | Pr ≥ 0.6 |
+
+</div><div data-tab="Inside tubes">
+
+| Case | Correlation | Valid for |
+| --- | --- | --- |
+| Laminar, fully developed, fixed wall temperature | Nu D = 3.66 | beyond the entry length |
+| Laminar, fully developed, fixed heat flux | Nu D = 4.36 | beyond the entry length |
+| Laminar, developing, fixed wall temperature | Nu D = 1.86 (Re Pr D/L)^1/3 times a bulk to wall viscosity ratio term | Pr above 0.5, short tubes |
+| Turbulent, Dittus Boelter | Nu D = 0.023 Re D^0.8 Pr^n, n = 0.4 heating, 0.3 cooling | 0.7 to 160 Pr, Re D ≥ 2300 |
+
+</div><div data-tab="Free convection">
+
+| Case | Correlation | Valid for |
+| --- | --- | --- |
+| Vertical plate, Churchill and Chu | Nu L = [0.825 + 0.387 Ra^1/6 / (1 + (0.492/Pr)^9/16)^8/27]² | laminar and turbulent, isothermal plate |
+| Vertical plate, laminar (Waterloo) | Nu L = 0.67 Ra^1/4 / [1 + (0.5/Pr)^9/16]^4/9 | 10^4 to 10^8 Gr L |
+| Horizontal cylinder, Churchill and Chu | Nu D = [0.6 + 0.387 Ra^1/6 / (1 + (0.559/Pr)^9/16)^8/27]² | 10^-5 to 10^12 Ra (Sandia) |
+
+</div></Tabs>
+
+The Waterloo notes take tube flow as laminar below Re D = 2300 and turbulent above 4000, with Ra = Gr Pr for free convection. The Sandia manual evaluates properties at the film temperature, the average of the wall and fluid temperatures.
+
+<More title="Where does the flat plate become turbulent?">
+
+The Waterloo notes take the critical Reynolds number for a flat plate as about 500,000. Below that the laminar 0.664 form applies over the whole plate. Above it, the mixed form subtracts 871 to account for the laminar front part of the plate.
+
+</More>
+
+## From 3.66 to 251: water in a 25 mm tube
+
+Take one tube and one fluid, and compare fully developed laminar flow with turbulent flow.
+
+<WorkedExample
+  title="Heating water in a 25 mm tube"
+  given="Tube inside diameter D = 25 mm. Water with Pr = 5 (the Waterloo notes give about 5 for water) and k = 0.6 W/mK (assumed for this example). Turbulent case Re D = 50,000, water being heated. Laminar case for comparison: fully developed, fixed wall temperature."
+  find="Nusselt number and h for both cases"
+  assumptions="Fully developed flow, smooth tube, properties constant at the mean temperature, Dittus Boelter within its range (Re D ≥ 2300, Pr 0.7 to 160)."
+  steps={[
+    'Turbulent, heating so n = 0.4: Nu = 0.023 × 50,000^0.8 × 5^0.4 = 0.023 × 5800.2 × 1.904 = 251.5',
+    'h = Nu k / D = 251.5 × 0.6 / 0.025 = 6035 W/m²K',
+    'If the water were being cooled, n = 0.3: Nu = 0.023 × 5800.2 × 1.621 = 214.1',
+    'Laminar, fixed wall temperature: Nu = 3.66, so h = 3.66 × 0.6 / 0.025 = 87.8 W/m²K',
+    'Ratio of turbulent to laminar Nu: 251.5 / 3.66 = 68.7',
+  ]}
+  answer="Turbulent flow gives Nu = 251.5 and h = 6035 W/m²K; fully developed laminar flow gives Nu = 3.66 and h = 87.8 W/m²K, about 69 times less"
+  limitations="k and Re are assumed inputs. Dittus Boelter is an estimate for smooth tubes; near the 2300 to 4000 transition the flow is neither laminar nor fully turbulent."
+/>
+
+In laminar, fully developed flow Nu is a constant, so a smaller tube gives a larger h. In turbulent flow, Nu grows with Re^0.8, so speed matters far more than tube size.
+
+<Stats items={[
+  ['Laminar tube, fixed wall T', '3.66', 'Nu D'],
+  ['Laminar tube, fixed flux', '4.36', 'Nu D'],
+  ['Turbulent water, Re 50,000', '251.5', 'Nu D'],
+]} />
+
+## A hot vertical plate in still air
+
+Free convection has no Reynolds number. Buoyancy drives the flow, so the correlations use the Grashof number, or Ra = Gr Pr. You can measure this in the lab with our [natural convection heat transfer rig](/projects/natural-convection-heat-transfer-rig/) project.
+
+<WorkedExample
+  title="Natural convection from a vertical plate"
+  given="Air with Pr = 0.69 and Gr = 2.63 × 10^9 (the ht library test case, which it says matches Example 9.2 of Bergman et al.). For h: plate height L = 0.71 m and k = 0.0333 W/mK (assumed for this example)."
+  find="Average Nusselt number and h"
+  assumptions="Isothermal plate in quiescent air, properties at the film temperature."
+  steps={[
+    'Ra = Gr × Pr = 2.63 × 10^9 × 0.69 = 1.815 × 10^9',
+    'Churchill and Chu: 1 + (0.492/0.69)^(9/16) = 1.8268, raised to 8/27 gives 1.1955',
+    'Ra^(1/6) = 34.92, so 0.387 × 34.92 / 1.1955 = 11.306',
+    'Nu = (0.825 + 11.306)² = 12.131² = 147.16',
+    'h = Nu k / L = 147.16 × 0.0333 / 0.71 = 6.90 W/m²K',
+  ]}
+  answer="Nu = 147.16 and h = 6.90 W/m²K, the same Nu that the ht library prints for this case"
+  limitations="Gr here is well above 10^8, so the laminar only form from the Waterloo notes is out of range. Used anyway, it gives about 105.6, some 28 % low."
+/>
+
+The Sandia manual limits its laminar Churchill and Chu form to Ra below 10^9, and this plate is past that. The full form handles the whole range, which is why the ht library describes it as giving a smooth transition from laminar to turbulent.
+
+An h near 7 W/m²K also fits the Waterloo table, which puts free convection in gases at 3 to 20 W/m²K. Forced convection in water runs from 100 to 1500 W/m²K there, and our 6035 W/m²K example sits above that because the flow is fast and fully turbulent.
+
+## What would you tell the examiner?
+
+<QA items={[
+  { q: 'Why is k in the Nusselt number the fluid conductivity?', a: 'Because Nu compares convection with conduction through the same fluid layer if it were still. The Biot number has the same form but uses the conductivity of the solid.' },
+  { q: 'What does Nu = 1 mean?', a: 'Convection does no better than conduction across the layer, so heat moves as if the fluid were stagnant. Values near 1 go with slug or laminar flow.' },
+  { q: 'Why are there two laminar tube values, 3.66 and 4.36?', a: 'They are for different wall conditions: 3.66 for a fixed wall temperature and 4.36 for a fixed heat flux, both for fully developed flow.' },
+  { q: 'Why does Dittus Boelter use n = 0.4 for heating and 0.3 for cooling?', a: 'The exponent on Pr changes with the direction of heat flow. In our tube, cooling gave Nu = 214.1 instead of 251.5.' },
+  { q: 'Which length do you use for a square duct?', a: 'The hydraulic diameter, D h = 4A c/P, the cross sectional area over the wetted perimeter times four.' }
+]} />
+
+## Picking a correlation for your problem
+
+| Your situation | Start with | Check first |
+| --- | --- | --- |
+| Flow along a flat plate | 0.664 Re^1/2 Pr^1/3 | Is Re L below about 500,000? |
+| Long plate, turbulent end | (0.037 Re^0.8 minus 871) Pr^1/3 | Pr between 0.6 and 100 |
+| Long tube, laminar | 3.66 or 4.36 | Which wall condition, and past the entry length? |
+| Tube, turbulent | Dittus Boelter | Heating or cooling sets n |
+| Hot wall, still air | Churchill and Chu, full form | Use Ra = Gr Pr, not Re |
+
+Then turn Nu into h with h = Nu k/L, using the same L the correlation was built on. For the heat flow itself, go back to [Newton's law of cooling and the three modes of heat transfer](/mechanical-engineering/modes-of-heat-transfer/). The [Reynolds number](/mechanical-engineering/reynolds-number/) tells you which row of the table you are in, and the [LMTD method](/mechanical-engineering/what-is-lmtd/) is where your h usually ends up.

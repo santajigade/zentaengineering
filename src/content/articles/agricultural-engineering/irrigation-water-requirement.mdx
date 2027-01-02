@@ -3,7 +3,7 @@ title: "Irrigation Water Requirement Calculation"
 description: "Irrigation water requirement calculation using FAO-56: reference ET, crop coefficient, effective rainfall, efficiency, gross depth and pump flow example."
 pubDate: 2026-11-09
 reviewedDate: 2026-11-09
-updatedDate: 2026-12-06
+updatedDate: 2027-01-02
 discipline: agricultural-engineering
 subcategory: irrigation-systems
 focusKeyword: "irrigation water requirement"
@@ -17,13 +17,6 @@ quickFacts:
   - ["Crop water use", "ETc = Kc × ETo"]
   - ["1 mm over 1 ha", "10 m³"]
 tags: [irrigation, evapotranspiration, crop-coefficient, fao-56, effective-rainfall]
-faq:
-  - q: "What is the difference between net and gross irrigation requirement?"
-    a: "The net irrigation requirement is the depth of water the crop root zone must receive to meet crop evapotranspiration after allowing for effective rainfall. The gross irrigation requirement is larger: it is the net requirement divided by the irrigation efficiency, so it includes the water lost to deep percolation, runoff, evaporation and uneven application in the field and the delivery system."
-  - q: "What is reference evapotranspiration ETo?"
-    a: "ETo is the evapotranspiration from a hypothetical reference grass surface, 0.12 m tall, actively growing and well watered, as defined in FAO Irrigation and Drainage Paper 56. It depends only on weather: radiation, air temperature, humidity and wind speed. It is computed with the FAO Penman-Monteith equation from weather station data, and crop water use is then found by multiplying ETo by a crop coefficient."
-  - q: "Why does the crop coefficient change through the season?"
-    a: "The crop coefficient reflects how much the crop differs from reference grass. Early in the season the soil is mostly bare and the crop small, so Kc is low and depends on how often the soil surface is wetted. As the canopy develops, Kc rises to a peak at full cover in mid-season, then falls during ripening and senescence as the leaves age and transpiration drops."
 references:
   - text: "R. G. Allen, L. S. Pereira, D. Raes and M. Smith, Crop Evapotranspiration: Guidelines for Computing Crop Water Requirements, FAO Irrigation and Drainage Paper 56, FAO, Rome, 1998"
   - text: "C. Brouwer and M. Heibloem, Irrigation Water Management Training Manual No. 3: Irrigation Water Needs, FAO, Rome, 1986"
@@ -60,9 +53,9 @@ Too low a design figure leaves crops stressed in the peak month; too high a figu
 
 <ArticleVideo slug="irrigation-water-requirement" title="How irrigation water requirement is found" uploadDate="2026-12-08" />
 
-## Components of the irrigation water requirement
+## Irrigation water requirement, built in five layers
 
-The method set out by Allen and co-authors in FAO Irrigation and Drainage Paper 56, and taught in the FAO training manuals, builds the requirement in layers:
+FAO Irrigation and Drainage Paper 56 (Allen and co-authors), and the FAO training manuals that teach it, build the number up in layers:
 
 <Steps>
 
@@ -74,17 +67,15 @@ The method set out by Allen and co-authors in FAO Irrigation and Drainage Paper 
 
 </Steps>
 
-Other terms, such as leaching water to control salinity, water for land preparation of rice, or a contribution from a shallow water table, are added or subtracted where they apply.
+Leaching water for salinity, land preparation water for rice or help from a shallow water table get added or taken off where they apply.
 
-## Reference evapotranspiration
+## How thirsty is the weather, and how thirsty is the crop?
 
 FAO-56 defines ETo as the evapotranspiration from a hypothetical grass reference crop with a height of 0.12 m, a fixed surface resistance of 70 s/m and an albedo of 0.23, actively growing and not short of water.
 
-It is calculated with the **FAO Penman-Monteith equation** using daily or monthly radiation, maximum and minimum temperature, humidity and wind speed. Where only temperature data exist, FAO-56 allows the Hargreaves equation as a fallback. ETo is usually expressed in mm/day and varies with season and climate.
+You calculate it with the **FAO Penman-Monteith equation** from radiation, maximum and minimum temperature, humidity and wind speed. With temperature data only, FAO-56 allows the Hargreaves equation instead. ETo is given in mm/day and changes with season and climate.
 
-## Crop coefficient and crop water use
-
-Crop evapotranspiration under standard conditions is:
+The crop then scales that demand. Under standard conditions:
 
 <FormulaCard title="Crop evapotranspiration" legend={[["ETc", "crop evapotranspiration, mm/day"], ["Kc", "crop coefficient (dimensionless)"], ["ETo", "reference evapotranspiration, mm/day"]]}>
 
@@ -94,9 +85,7 @@ $$
 
 </FormulaCard>
 
-The crop coefficient Kc changes over four growth stages, as shown below.
-
-FAO-56 Table 12 gives typical values; for grain maize, for example, Kc ini is 0.30, Kc mid is 1.20 and Kc end is 0.60 or 0.35 depending on whether the crop is harvested at high grain moisture or dried in the field. These table values are adjusted for local climate, mainly wind speed and minimum relative humidity, for crops taller than the reference grass.
+Kc moves through four growth stages. FAO-56 Table 12 gives grain maize a Kc ini of 0.30, a Kc mid of 1.20 and a Kc end of 0.60 or 0.35, depending on whether it is harvested at high grain moisture or dried in the field. For crops taller than the reference grass, these values are adjusted for local wind speed and minimum relative humidity.
 
 <figure class="anim">
 <svg viewBox="0 0 640 320" width="640" height="320" fill="none" role="img" aria-label="Crop coefficient curve for grain maize over the season: flat Kc initial of 0.30 during the initial stage, a straight rise during crop development, a flat Kc mid of 1.20 in mid-season, and a decline to Kc end of 0.35 to 0.60 during the late season stage">
@@ -130,7 +119,7 @@ FAO-56 Table 12 gives typical values; for grain maize, for example, Kc ini is 0.
 <figcaption>FAO-56 crop coefficient curve for grain maize: low in the initial stage, rising to a mid-season peak at full cover, then falling as the crop matures.</figcaption>
 </figure>
 
-## Effective rainfall
+## Rain that counts, and water that gets lost
 
 Not all rain is useful. Some runs off, some percolates below the roots, and light showers evaporate from leaves and soil.
 
@@ -146,9 +135,7 @@ $$
 
 with Pe taken as zero if the formula gives a negative value. The USDA NRCS method in the National Engineering Handbook is an alternative that also accounts for soil water storage. In dry seasons effective rainfall is small and the irrigation water requirement approaches ETc.
 
-## Net and gross irrigation water requirement
-
-The net irrigation requirement for a period is:
+Take effective rainfall off crop water use and you have the net irrigation requirement for the period:
 
 $$
 IR_n = ET_c - P_e
@@ -168,7 +155,7 @@ $$
 IR_g = \frac{IR_n}{E_a}
 $$
 
-For a full scheme, the conveyance and distribution losses in canals and pipes are also included, giving a lower overall scheme efficiency. The difference between methods is discussed in [drip vs sprinkler irrigation](/agricultural-engineering/drip-vs-sprinkler-irrigation/).
+A full scheme also loses water in canals and pipes, so its overall efficiency is lower still. The difference between methods is discussed in [drip vs sprinkler irrigation](/agricultural-engineering/drip-vs-sprinkler-irrigation/).
 
 Finally, convert depth to volume. A depth of 1 mm over 1 hectare is 10 m³, so:
 
@@ -176,23 +163,7 @@ $$
 V\,(\text{m}^3) = 10 \times IR_g\,(\text{mm}) \times A\,(\text{ha})
 $$
 
-## Key formulas for irrigation water requirement
-
-<div class="v2-ftable">
-
-| Quantity | Formula | Symbols and units |
-| --- | --- | --- |
-| Crop evapotranspiration | ETc = Kc × ETo | ETc and ETo in mm/day, Kc = crop coefficient (dimensionless) |
-| Effective rainfall, P above 75 mm | Pe = 0.8P - 25 | P and Pe in mm/month, Pe taken as zero if negative |
-| Effective rainfall, P up to 75 mm | Pe = 0.6P - 10 | P and Pe in mm/month |
-| Net irrigation requirement | IRn = ETc - Pe | depths in mm for the period |
-| Gross irrigation requirement | IRg = IRn ÷ Ea | Ea = field application efficiency (fraction) |
-| Volume | V = 10 × IRg × A | V in m³, IRg in mm, A in ha |
-| System flow | Q = V ÷ operating hours | Q in m³/h; divide by 3.6 for L/s |
-
-</div>
-
-## Worked example: peak month irrigation water requirement
+## The peak month for 10 ha of maize
 
 <Example>
 <dl>
@@ -207,15 +178,13 @@ $$
 
 The flow found here is the design duty for the pump and mainline. The pump selection that follows is covered in [centrifugal pump working principle](/mechanical-engineering/centrifugal-pump-working-principle/).
 
-## From requirement to schedule
+## Turning a monthly depth into a schedule
 
-The monthly irrigation water requirement tells you how much water is needed; the **schedule** tells you when and how much per application.
+The monthly figure says how much water you need. The **schedule** says when, and how much per application.
 
 FAO-56 uses the soil's total available water, the crop root depth and a depletion fraction to set the readily available water. Irrigation is applied when that amount has been used.
 
 Sensor based and weather based controllers, described in [automated irrigation control](/agricultural-engineering/automated-irrigation-control/), apply the same water balance automatically, and [precision agriculture technologies](/agricultural-engineering/precision-agriculture-technologies/) allow it to vary across a field.
-
-## Practical tips
 
 <div class="v2-do">
 
@@ -226,7 +195,7 @@ Sensor based and weather based controllers, described in [automated irrigation c
 
 </div>
 
-## Irrigation water requirement interview and viva questions
+## Five questions to check yourself
 
 <QA items={[
   {"q": "What is the difference between ETo and ETc?", "a": "ETo is the evapotranspiration of a well watered reference grass and depends only on weather. ETc is the crop's own water use, found by multiplying ETo by the crop coefficient Kc."},

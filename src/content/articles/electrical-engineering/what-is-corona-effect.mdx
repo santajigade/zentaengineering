@@ -1,0 +1,224 @@
+---
+title: "Corona Effect in Transmission Lines: Causes, Loss and Fixes"
+description: "Corona effect on overhead lines: why air ionises at the conductor, Peek's formulas for onset voltage and loss, a 345 kV worked example and ways to reduce it."
+pubDate: 2027-01-02
+reviewedDate: 2027-01-02
+focusKeyword: "corona effect"
+image: { src: /images/featured/what-is-corona-effect.webp, alt: "Corona Effect in Transmission Lines: Causes, Loss and Fixes: featured diagram" }
+discipline: electrical-engineering
+subcategory: power-systems
+format: fundamentals
+pillar: false
+math: true
+design: v2
+quickFacts:
+  - ["Air breaks down at", "30 kV/cm peak"]
+  - ["Same in rms", "21.2 kV/cm"]
+  - ["Noticeable from", "about 33 kV"]
+  - ["Bundling standard", "345 kV and above"]
+tags: [corona-effect, corona-loss, peeks-law, transmission-lines, bundled-conductors, high-voltage]
+references:
+  - text: "A. Sheikh, Understanding Corona Discharge in High Voltage Transmission Lines, EEPower, 2025"
+    url: "https://eepower.com/technical-articles/understanding-corona-discharge-in-high-voltage-transmission-lines/"
+  - text: "Power System I, Chapter 5: Corona (EEEg-3154 lecture slides)"
+    url: "https://www.slideshare.net/slideshow/chapter-5-corona/251054337"
+  - text: "T. Gonen, Electric Power Transmission System Engineering: Analysis and Design, Chapter 8, Examples 8.1 and 8.2 (FOSSEE textbook companion)"
+    url: "https://tbc-python.fossee.in/convert-notebook/Electric_Power_Transmission_System_Engineering_Analysis_And_Design_by_T._Gonen/ch8_2.ipynb"
+  - text: "J. R. Riba, W. Larzelere, J. Rickmann, Voltage Correction Factors for Air-Insulated Transmission Lines Operating in High-Altitude Regions to Limit Corona Activity: A Review, Energies 11 (2018) 1908"
+    url: "https://core.ac.uk/download/160041075.pdf"
+  - text: "Wikipedia, Peek's law"
+    url: "https://en.wikipedia.org/wiki/Peek%27s_law"
+---
+import Key from '../../../components/Key.astro';
+import Tabs from '../../../components/Tabs.astro';
+import More from '../../../components/More.astro';
+import Featured from '../../../components/v2/Featured.astro';
+import Stats from '../../../components/v2/Stats.astro';
+import FormulaCard from '../../../components/v2/FormulaCard.astro';
+import WorkedExample from '../../../components/v2/WorkedExample.astro';
+import QA from '../../../components/v2/QA.astro';
+import ArticleVideo from '../../../components/ArticleVideo.astro';
+
+Stand under a high voltage line on a foggy morning and you may hear a steady hiss or crackle. On a dark night you might even see a faint violet glow on the wires. That is the **corona effect**: the air right next to the conductor is breaking down, a little at a time.
+
+In this article we look at why the air gives way at the conductor surface, use Peek's formulas to find the voltage where corona starts and the power it wastes, and run the numbers for a real 345 kV line. We finish with a table of fixes so you can see what each one buys you.
+
+<Featured src="/images/featured/what-is-corona-effect.webp" alt="Corona Effect in Transmission Lines: Causes, Loss and Fixes: featured diagram" />
+
+<Key title="Short answer" term="corona effect" kind="noun, power systems" lead="Remember four points">
+
+The corona effect is a luminous, hissing discharge caused by ionisation of the air around a conductor when the surface voltage gradient exceeds a critical value.
+
+- Air breaks down near 30 kV/cm peak
+- Causes power loss, noise and radio interference
+- Worse in rain and fog
+- Reduced by bigger or bundled conductors
+
+</Key>
+
+
+<ArticleVideo slug="what-is-corona-effect" title="How the corona effect works" uploadDate="2027-01-02" />
+
+## A hiss on a damp morning: what the air is doing
+
+Every line conductor is surrounded by an electric field. The field is strongest right at the surface and weakens quickly as you move out into the air. EEPower approximates the maximum surface field of a parallel conductor system as:
+
+$$E = \frac{V}{r \ln(D/r)}$$
+
+Here V is the line to neutral voltage, r the conductor radius and D the spacing. Notice that a smaller r gives a higher field for the same voltage.
+
+When that surface field passes a critical threshold, typically around 30 kV/cm in dry air, the air next to the wire ionises. The slides describe corona as a luminous discharge that appears once the voltage gradient exceeds a certain critical value.
+
+<figure class="anim">
+<svg width="660" height="310" viewBox="0 0 660 310" fill="none" role="img" aria-label="Corona effect on a transmission line conductor: a cross-section shows a thin ionised glowing shell of air around the conductor where the field exceeds the breakdown strength, and a bar chart from EEPower shows corona onset voltage rising from 186 kV rms for an 18 mm conductor to 305 kV rms for a 45 mm conductor">
+<g stroke="#7b8794" stroke-width="1.5">
+<path d="M150 112V40M150 208V280M102 160H30M198 160H270M184 126L234 76M116 126L66 76M184 194L234 244M116 194L66 244" />
+</g>
+<circle class="anim-pulse" cx="150" cy="160" r="50" fill="#c9b6f2" />
+<circle cx="150" cy="160" r="50" stroke="#6a4fc1" stroke-width="1.5" stroke-dasharray="4 4" />
+<circle cx="150" cy="160" r="32" fill="#8a96a3" stroke="#0b2545" stroke-width="2" />
+<g fill="#6a4fc1">
+<circle class="anim-blink anim-d1" cx="150" cy="118" r="3" />
+<circle class="anim-blink anim-d2" cx="188" cy="166" r="3" />
+<circle class="anim-blink anim-d3" cx="128" cy="196" r="3" />
+<circle class="anim-blink anim-d4" cx="114" cy="140" r="3" />
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545">
+<text x="150" y="22" text-anchor="middle" font-weight="600">Conductor cross-section</text>
+<text x="150" y="164" text-anchor="middle" fill="#ffffff" font-weight="600">r</text>
+<text x="246" y="112" text-anchor="start">ionised shell</text>
+<text x="246" y="127" text-anchor="start">(glow)</text>
+<text x="150" y="300" text-anchor="middle">Field weakens away from the wire</text>
+</g>
+<path d="M244 116L196 146" stroke="#0b2545" stroke-width="1" />
+<path d="M380 260H630M380 60V260" stroke="#0b2545" stroke-width="1.5" />
+<g fill="#13a89e">
+<rect x="390" y="143.75" width="30" height="116.25" />
+<rect x="440" y="119.4" width="30" height="140.6" />
+<rect x="490" y="98.75" width="30" height="161.25" />
+<rect x="540" y="83.75" width="30" height="176.25" />
+<rect x="590" y="69.4" width="30" height="190.6" />
+</g>
+<g font-family="Open Sans Variable, Arial, sans-serif" font-size="12" fill="#0b2545" text-anchor="middle">
+<text x="505" y="22" font-weight="600">Corona onset voltage, kV rms (δ = 1.0)</text>
+<text x="405" y="137">186</text>
+<text x="455" y="113">225</text>
+<text x="505" y="92">258</text>
+<text x="555" y="77">282</text>
+<text x="605" y="63">305</text>
+<text x="405" y="276">18</text>
+<text x="455" y="276">25</text>
+<text x="505" y="276">32</text>
+<text x="555" y="276">38</text>
+<text x="605" y="276">45</text>
+<text x="505" y="300">Conductor diameter, mm</text>
+</g>
+</svg>
+<figcaption>Corona effect: the air ionises only in a thin shell where the surface field is above breakdown strength. Thicker conductors push the onset voltage up (values from EEPower, Table 1, δ = 1.0).</figcaption>
+</figure>
+
+The slides point out that serious corona is seen at working voltages of 33 kV and above, and EEPower says lines above 220 kV almost always need special design for corona control.
+
+### Why the same line is louder in fog
+
+<Tabs><div data-tab="Weather">
+
+In stormy weather the air holds more ions, so corona starts at a much lower voltage than in fair weather. Rain, fog and snow all make it worse. Corona also rises as air density falls. At high altitude the pressure is lower, so δ drops below 1 and so does V₀.
+
+</div><div data-tab="Conductor surface">
+
+Dust, insects, burrs, scratches and water drops raise the local field. A stranded conductor has an irregular surface, so it shows more corona than a smooth solid one of the same size. This is what m₀ captures.
+
+</div><div data-tab="Size and spacing">
+
+A larger diameter spreads the field more evenly and raises the onset voltage. Wider spacing lowers the stress at the surface too, but only weakly, because D sits inside a logarithm. Towers get more expensive and the line inductance rises.
+
+</div></Tabs>
+
+## Peek's three numbers: onset, glow and loss
+
+Frank William Peek (1881 to 1933) gave engineers three empirical formulas. Gonen's transmission textbook still uses them. The versions below follow Gonen, with voltages in kV per phase and lengths in cm.
+
+<FormulaCard title="Disruptive critical voltage (corona onset)" legend={[['V₀', 'disruptive critical voltage per phase, kV rms'], ['δ', 'air density factor, 1 at standard air'], ['m₀', 'surface irregularity factor'], ['r', 'conductor radius, cm'], ['D', 'spacing between conductors, cm']]}>
+
+$$V_0 = 21.1\,\delta\, m_0\, r \ln\frac{D}{r}$$
+
+</FormulaCard>
+
+The 21.1 is the rms breakdown strength of air in kV/cm. The slides give 30 kV/cm peak, or 21.2 kV/cm rms, at 76 cm of mercury and 25 °C. Gonen works out the air density factor as δ = 3.9211 p / (273 + t), with p in cm of mercury and t in °C.
+
+The **visual critical voltage** is higher. It is the lowest phase voltage at which glow appears all along the conductor:
+
+$$V_v = 21.1\,\delta\, m_v\, r \left(1 + \frac{0.3}{\sqrt{\delta r}}\right) \ln\frac{D}{r}$$
+
+Above V₀, the line starts losing power. Gonen's fair weather loss formula, per mile of each phase, is:
+
+$$P_c = \frac{390}{\delta}\,(f + 25)\sqrt{\frac{r}{D}}\,(V - V_0)^2 \times 10^{-5}\ \text{kW/mi}$$
+
+The loss grows with the square of how far V is above V₀. That is why a few kV of extra margin matters so much.
+
+<More title="What values should m₀ take?">
+
+The slides give m₀ = 1 for polished conductors, 0.98 to 0.92 for dirty ones and 0.87 to 0.8 for stranded conductors. Riba and co-authors list m = 0.6 to 0.8 in dry weather, 0.3 to 0.6 with heavy pollution, snowflakes or raindrops, and 0.25 in heavy rain. EPRI and Westinghouse use 0.84 for stranded conductors.
+
+</More>
+
+## Will a 345 kV line with 3 cm conductors glow?
+
+This is Gonen's Examples 8.1 and 8.2, rechecked in Python and converted to kilometres.
+
+<WorkedExample
+  title="Corona onset and loss on a 345 kV, 60 Hz line"
+  given="Line voltage 345 kV, f = 60 Hz, conductor diameter 3 cm (r = 1.5 cm), spacing D = 550 cm, m₀ = mv = 0.90, pressure 74 cmHg, temperature 10 °C, length 50 mi (80.45 km)"
+  find="The disruptive and visual critical voltages, and the total fair weather corona loss"
+  assumptions="Fair weather, smooth and equally spaced conductors, Peek's empirical constants apply"
+  steps={[
+    'Air density factor: δ = 3.9211 × 74 / (273 + 10) = 1.025',
+    'ln(D/r) = ln(550 / 1.5) = 5.904',
+    'V₀ per phase = 21.1 × 1.025 × 0.90 × 1.5 × 5.904 = 172.4 kV, so the line value is √3 × 172.4 = 298.7 kV',
+    'Visual factor: 1 + 0.3 / √(1.025 × 1.5) = 1.242, so Vv per phase = 214.2 kV and the line value is 370.9 kV',
+    'Operating phase voltage: 345 / √3 = 199.2 kV, which is 26.7 kV above V₀',
+    'Loss: (390 / 1.025) × 85 × √(1.5 / 550) × 26.7² × 10⁻⁵ = 12.07 kW per mile per phase, or 7.50 kW per km per phase',
+    'Total: 12.07 × 50 × 3 = 1811 kW',
+  ]}
+  answer="Corona starts at 298.7 kV line to line and full visible glow at 370.9 kV. At 345 kV the line sits between the two and loses about 1.81 MW over 80.45 km in fair weather."
+  limitations="Peek's formulas are empirical and the loss formula assumes fair weather. Rain or fog lowers m₀ and the loss can rise well above this. The per km figure is the per mile figure divided by 1.609."
+/>
+
+The line sits above the onset voltage, so it loses power all the time, but below the visual voltage, so a clear night shows no full glow. One simple answer would be a thicker conductor: a larger r lifts V₀ and shrinks the squared term fast.
+
+## What the corona effect costs, and what it gives back
+
+The slides list five effects: a faint glow visible in the dark, acoustic noise, a tendency for conductors to vibrate, power loss and radio interference. EEPower puts the audible noise at 1 to 20 kHz and the radio interference mainly in the MF and HF bands.
+
+The discharge also makes ozone and nitrogen oxides, and ozone can corrode the conductor. The corona current is not sinusoidal, so the voltage drop it causes is not sinusoidal either, which can interfere with nearby communication lines.
+
+<Stats items={[['30 kV/cm', 'peak breakdown strength of air'], ['under 1 %', 'corona loss on a well designed line'], ['1 to 20 kHz', 'range of corona audible noise']]} />
+
+Usually corona loss is much smaller than resistive loss, under 1 % on a well designed line according to EEPower. At high voltage, high altitude and in foul weather, though, it can exceed the [resistive losses](/electrical-engineering/transmission-line-losses/) covered in our other article.
+
+There is a small upside. The ionised shell makes the conductor look fatter, which lowers the stress between conductors. Corona also reduces the effect of transients produced by surges.
+
+## Five things a panel asks about corona
+
+<QA items={[
+  {"q": "Why does corona start at the conductor surface and not midway between conductors?", "a": "The field is highest at the surface and falls with distance. Only the thin shell of air near the wire reaches the breakdown strength, about 30 kV/cm peak."},
+  {"q": "What is the difference between disruptive and visual critical voltage?", "a": "Disruptive critical voltage is where ionisation and loss begin. Visual critical voltage is higher; it is where glow appears all along the conductor. Peek adds the factor 1 + 0.3/√(δr) for it."},
+  {"q": "Why does a stranded conductor have more corona than a solid one?", "a": "Its irregular surface creates local field peaks. Peek's m₀ drops to 0.87 to 0.8 for stranded conductors against 1 for a polished one."},
+  {"q": "Does corona loss rise linearly with voltage?", "a": "No. It grows with the square of (V minus V₀), so a line just above onset loses little and one far above it loses a lot."},
+  {"q": "Why are EHV lines built with bundled conductors?", "a": "A bundle acts like one conductor of larger equivalent radius, which lowers the surface field and raises the onset voltage."},
+]} />
+
+## Which fix for which line?
+
+Each remedy lowers the surface field, and each has a catch (EEPower and the slides).
+
+| Fix | How it lowers corona | The catch |
+| --- | --- | --- |
+| Larger conductor diameter | Spreads the field, raises V₀ (186 kV at 18 mm to 305 kV at 45 mm) | More cost; hollow or expanded ACSR saves metal |
+| Bundled conductors | Equivalent radius rb = (r sⁿ⁻¹)^(1/n) is larger than r | Spacers needed; standard at 345 kV and above |
+| Wider phase spacing | Lower surface stress | Bigger towers, higher inductive reactance |
+| Polished or coated surface | Fewer local field peaks | Cost, and dirt returns in service |
+| Corona (grading) rings | Smooth the field at fittings | Only for points of high field concentration |
+
+When checking a design, work out V₀ at the lowest air density and worst surface factor the line will meet, and compare it with the operating phase voltage. For the wider picture of how lines fit into the grid, see [generation, transmission and distribution](/electrical-engineering/generation-transmission-distribution/).

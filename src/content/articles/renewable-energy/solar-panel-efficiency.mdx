@@ -3,7 +3,7 @@ title: "Solar Panel Efficiency: Factors and Calculation"
 description: "Solar panel efficiency explained: the formula, standard test conditions, cell versus module efficiency, temperature, shading, soiling and a worked example."
 pubDate: 2026-11-08
 reviewedDate: 2026-11-08
-updatedDate: 2026-12-06
+updatedDate: 2027-01-02
 discipline: renewable-energy
 subcategory: solar-pv
 focusKeyword: "solar panel efficiency"
@@ -21,10 +21,6 @@ tags: [solar-pv, solar-panel, efficiency, temperature-coefficient, stc]
 faq:
   - q: "Is a higher efficiency solar panel always better?"
     a: "Not always. Higher efficiency means more watts from the same area, which matters on small or crowded roofs. Where space is plentiful, lower efficiency panels with a lower cost per watt can give cheaper energy. Compare the cost per watt, the temperature coefficient, the warranty and the degradation rate as well as the efficiency."
-  - q: "Why do solar panels produce less than their rated power?"
-    a: "The rating is measured at standard test conditions: 1000 W/m², 25 °C cell temperature and the AM1.5 spectrum. In the field, cells usually run hotter than 25 °C, irradiance is often lower, and dust, shading, wiring losses, mismatch and inverter losses reduce the output further."
-  - q: "Does solar panel efficiency fall over time?"
-    a: "Yes, slowly. A review of field data by Jordan and Kurtz at NREL found a median degradation rate of about 0.5 percent per year for crystalline silicon modules. Manufacturers give a performance warranty that states the minimum output after a stated number of years."
 references:
   - text: "IEC 61215-1:2021 Terrestrial photovoltaic (PV) modules, Design qualification and type approval, Part 1: Test requirements"
   - text: "IEC 60904-3:2019 Photovoltaic devices, Part 3: Measurement principles for terrestrial PV solar devices with reference spectral irradiance data"
@@ -43,9 +39,9 @@ import FormulaCard from '../../../components/v2/FormulaCard.astro';
 import Stats from '../../../components/v2/Stats.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 
-When you compare two panel datasheets, the first number you look at is usually **solar panel efficiency**. It decides how many watts a given roof or ground area can produce, and a more efficient module gives the same power from a smaller area, saving mounting structure, cabling and land.
+Compare two panel datasheets and the first number you check is usually **solar panel efficiency**. It decides how many watts a roof or ground area can produce; a more efficient module gives the same power from less area, saving mounting structure, cabling and land.
 
-The datasheet number is a laboratory rating, though, and the panel rarely works at exactly those conditions. In this article we will see how efficiency is defined and measured, what reduces it in the field and how you can estimate real output. For the full system picture, see [how solar PV systems work](/renewable-energy/how-solar-pv-systems-work/).
+That number is a laboratory rating, and the panel rarely works at those conditions. We follow it from the datasheet to a hot roof and estimate real output. For the full system picture, see [how solar PV systems work](/renewable-energy/how-solar-pv-systems-work/).
 
 <Featured src="/images/featured/solar-panel-efficiency.webp" alt="Solar Panel Efficiency: Factors and Calculation: featured diagram" />
 
@@ -53,17 +49,17 @@ The datasheet number is a laboratory rating, though, and the panel rarely works 
 
 **Solar panel efficiency** is the fraction of incident sunlight power that a panel converts into electrical power: maximum power divided by irradiance times module area.
 
-- Rated at standard test conditions
-- 1000 W/m², 25 °C, AM1.5
-- Module lower than cell
-- Field output is lower
+- Rated at standard test conditions (STC)
+- STC: 1000 W/m², 25 °C, AM1.5
+- Module efficiency is lower than cell efficiency
+- Field output is lower still
 
 </Key>
 
 
 <ArticleVideo slug="solar-panel-efficiency" title="How solar panel efficiency works" uploadDate="2026-12-08" />
 
-## How solar panel efficiency is calculated
+## What the solar panel efficiency on a datasheet means
 
 Module efficiency is the ratio of electrical output to incident solar power:
 
@@ -74,8 +70,6 @@ $$
 $$
 
 </FormulaCard>
-
-where Pmax is the maximum power output (W), G is the irradiance on the module plane (W/m²) and A is the total module area including the frame (m²).
 
 Because output depends strongly on conditions, ratings are measured at **standard test conditions (STC)**, used in IEC 61215 type testing and IEC 60904 measurement standards:
 
@@ -118,9 +112,9 @@ The rated power at STC is the "peak watt" (Wp) value printed on the nameplate. I
 <figcaption>Efficiency compares electrical output with the sunlight striking the module. Hot cells lose power: with a coefficient of -0.35 %/°C, a cell at 55 °C gives about 89.5 percent of its STC power.</figcaption>
 </figure>
 
-## Cell efficiency versus module efficiency
+## Why the module number is lower than the cell number
 
-**Cell efficiency** is measured on a single solar cell. **Module efficiency** is always lower, because a module includes gaps between cells, the frame, busbars and glass reflection, and small resistive and mismatch losses between cells. When comparing panels, use module efficiency from the datasheet, since that is what determines output per square metre of roof.
+**Cell efficiency** is measured on a single cell. **Module efficiency** is always lower: a module adds gaps between cells, the frame, busbars, glass reflection and small resistive and mismatch losses. Compare panels on module efficiency, since that sets output per square metre of roof.
 
 <More title="The physical upper limit on cell efficiency">
 
@@ -144,11 +138,9 @@ $$
 
 The **fill factor** FF describes how square the curve is. A higher fill factor means lower internal resistive losses and leakage, and therefore higher efficiency for the same Voc and Isc. All four values are listed on the datasheet at STC, so the fill factor can be checked by dividing Pmax by Voc times Isc.
 
-In operation, the inverter's maximum power point tracker (MPPT) continuously adjusts the operating voltage to stay near Vmp as irradiance and temperature change. A tracker that drifts off the maximum power point wastes energy even when the module itself is performing well.
+In operation, the inverter's maximum power point tracker (MPPT) continuously adjusts the operating voltage to stay near Vmp as irradiance and temperature change. A tracker that drifts off that point wastes energy even from a healthy module. In the laboratory, a calibrated solar simulator sweeps the full I-V curve under STC.
 
-Laboratory efficiency is measured with a calibrated solar simulator that sweeps the full I-V curve under controlled STC conditions.
-
-## Factors that affect solar panel efficiency in the field
+## What a hot, dusty roof does to the rating
 
 **Cell temperature.** Silicon cell voltage falls as temperature rises, so power falls too. The **temperature coefficient of Pmax**, given on every datasheet, is typically about -0.3 to -0.5 percent per °C for crystalline silicon. Cells in sunlight run well above air temperature. A common estimate from Masters uses the nominal operating cell temperature (NOCT), measured at 800 W/m², 20 °C ambient and 1 m/s wind:
 
@@ -156,7 +148,7 @@ $$
 T_{cell} = T_{amb} + \frac{NOCT - 20}{800} \times G
 $$
 
-With a NOCT of 45 °C, this formula puts the cell about 25 °C above ambient at 800 W/m².
+With a NOCT of 45 °C, this puts the cell about 25 °C above ambient at 800 W/m². Field power then follows P = P_STC × (G ÷ 1000) × [1 + γ (T_cell − 25)], where γ is the temperature coefficient of Pmax.
 
 <Tabs><div data-tab="Irradiance">
 
@@ -184,6 +176,8 @@ With a NOCT of 45 °C, this formula puts the cell about 25 °C above ambient at 
 
 </div></Tabs>
 
+### From 400 Wp on paper to 286 W on a 30 °C day
+
 <Example>
 <dl>
 <dt>Given</dt><dd>A 400 Wp module measuring 1.722 m by 1.134 m, temperature coefficient of Pmax -0.35 %/°C, NOCT 45 °C. Field conditions: irradiance 800 W/m², ambient temperature 30 °C.</dd>
@@ -200,21 +194,7 @@ With a NOCT of 45 °C, this formula puts the cell about 25 °C above ambient at 
 </dl>
 </Example>
 
-## Key formulas for solar panel efficiency
-
-<div class="v2-ftable">
-
-| Quantity | Formula | Symbols and units |
-| --- | --- | --- |
-| Module efficiency | η = Pmax ÷ (G × A) | Pmax in W, G = irradiance in W/m², A = module area in m² |
-| Maximum power | Pmax = Vmp × Imp = FF × Voc × Isc | V in V, I in A, FF = fill factor (dimensionless) |
-| Fill factor | FF = Pmax ÷ (Voc × Isc) | from datasheet values at STC |
-| Cell temperature (NOCT model) | T_cell = T_amb + (NOCT − 20) ÷ 800 × G | temperatures in °C, G in W/m² |
-| Field power | P = P_STC × (G ÷ 1000) × [1 + γ (T_cell − 25)] | γ = temperature coefficient of Pmax, about -0.003 to -0.005 per °C |
-
-</div>
-
-## How to get the most from solar panel efficiency
+## Getting more watts from the same roof
 
 <div class="v2-do">
 
@@ -222,11 +202,11 @@ With a NOCT of 45 °C, this formula puts the cell about 25 °C above ambient at 
 - Leave an air gap behind roof mounted modules so they run cooler.
 - Compare temperature coefficients, not only STC efficiency, for hot climates.
 - Plan cleaning based on observed soiling at the site.
-- Monitor string and inverter output so faults show up early, and review consumption with an [energy audit](/renewable-energy/energy-audit-steps/) before sizing the system.
+- Monitor string and inverter output so faults show early, and run an [energy audit](/renewable-energy/energy-audit-steps/) before sizing the system.
 
 </div>
 
-## Solar panel efficiency interview and viva questions
+## Quick viva checks on PV efficiency
 
 <QA items={[
   {"q": "What are standard test conditions for PV modules?", "a": "Irradiance of 1000 W/m² on the module plane, a cell temperature of 25 °C and the AM1.5 reference spectrum defined in IEC 60904-3."},

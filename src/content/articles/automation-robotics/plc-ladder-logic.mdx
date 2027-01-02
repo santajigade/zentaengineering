@@ -3,7 +3,7 @@ title: "PLC Ladder Logic Basics with Examples"
 description: "PLC ladder logic basics: rails, rungs, contacts and coils, the scan cycle, AND and OR logic, seal-in circuits, timers, counters and a worked example."
 pubDate: 2026-11-08
 reviewedDate: 2026-11-08
-updatedDate: 2026-12-06
+updatedDate: 2027-01-02
 discipline: automation-robotics
 subcategory: plc
 focusKeyword: "PLC ladder logic"
@@ -18,12 +18,8 @@ quickFacts:
   - ["Example response", "About 24 ms"]
 tags: [plc, ladder-logic, iec-61131-3, timers, industrial-automation]
 faq:
-  - q: "Why is a stop button wired normally closed but programmed with a normally open contact?"
-    a: "A normally closed stop button keeps the input energised while the circuit is healthy. If the wire breaks, the input turns off just as if the button were pressed, so the machine stops. In the program the input is examined for the on state (a normally open contact), which is true while the healthy button is not pressed."
   - q: "What is the difference between a coil and a set (latch) coil?"
     a: "A normal output coil follows the logic of its rung on every scan: it is on only while the rung is true. A set or latch coil turns the bit on and leaves it on even after the rung becomes false, until a reset or unlatch instruction clears it. Seal-in rungs are often preferred because their behaviour after a power loss is easier to see."
-  - q: "Is ladder logic still used in modern PLCs?"
-    a: "Yes. Ladder Diagram is one of the languages defined in IEC 61131-3, alongside Function Block Diagram, Structured Text and Sequential Function Charts, and it remains widely used for discrete machine control because electricians can read it like a relay drawing."
 references:
   - text: "IEC 61131-3:2013 Programmable controllers, Part 3: Programming languages"
   - text: "F. D. Petruzella, Programmable Logic Controllers, 5th ed., McGraw-Hill"
@@ -39,30 +35,28 @@ import Cards from '../../../components/v2/Cards.astro';
 import Steps from '../../../components/Steps.astro';
 import ArticleVideo from '../../../components/ArticleVideo.astro';
 
-If you have ever read a relay wiring drawing, **PLC ladder logic** will look familiar. Early PLC makers gave plant electricians, who already read relay drawings, a language with the same look. Today Ladder Diagram (LD) is standardised in IEC 61131-3 and is still the most common choice for discrete control of motors, conveyors, valves and machines.
+If you have read a relay wiring drawing, **PLC ladder logic** will look familiar: early PLC makers copied that look for plant electricians. Ladder Diagram (LD) is now standardised in IEC 61131-3 and is still the usual choice for discrete control of motors, conveyors, valves and machines.
 
-In this article we go through the symbols, how the PLC executes them in its scan cycle, and the standard building blocks from seal-in circuits to timers and counters. You will then work out the worst case response time of a real input to output path.
+Here we build one small program: symbols, scan, a motor start rung, a timer, and the response time of a jam input.
 
 <Featured src="/images/featured/plc-ladder-logic.webp" alt="PLC Ladder Logic Basics with Examples: featured diagram" />
 
-<Key title="Short answer" term="PLC ladder logic" kind="noun, industrial automation" lead="Four rules to remember">
+<Key title="Short answer" term="PLC ladder logic" kind="noun, industrial automation" lead="Rules to remember">
 
-**PLC ladder logic** is a graphical programming language, defined in IEC 61131-3, that looks like a relay wiring diagram.
+**PLC ladder logic** is a graphical programming language, defined in IEC 61131-3, drawn like a relay wiring diagram, with rungs between two power rails.
 
-- Rungs sit between two power rails
 - Contacts left, coil or block right
-- Series contacts give AND
-- Parallel contacts give OR
-- Solved rung by rung each scan
+- Series contacts give AND, parallel contacts give OR
+- The PLC solves the rungs top to bottom on every scan
 
 </Key>
 
 
 <ArticleVideo slug="plc-ladder-logic" title="How PLC ladder logic works" uploadDate="2026-12-08" />
 
-## Ladder logic symbols: rails, rungs, contacts and coils
+## A contact tests a bit, not a switch
 
-A ladder program is drawn between a **left power rail** and a **right power rail**. Each **rung** is one logical statement. When a continuous path of true conditions exists from the left rail to the output, the rung is true and the output is energised.
+A ladder program is drawn between a **left power rail** and a **right power rail**. Each **rung** is one logical statement. When a continuous path of true conditions runs from the left rail to the output, the rung is true and the output is energised.
 
 | Symbol | Name | Meaning in the program |
 | --- | --- | --- |
@@ -73,30 +67,30 @@ A ladder program is drawn between a **left power rail** and a **right power rail
 | Coil with R or U | Reset (unlatch) coil | Writes 0 to a latched bit |
 | Box | Function block | Timer, counter, compare, math, move and so on |
 
-An important point for beginners: a contact in the program does not describe the physical switch. It describes a test on a bit in memory. A normally open contact asks "is this bit on?" and a normally closed contact asks "is this bit off?". The same input bit can be used in any number of contacts, in any rung.
+A contact does not describe the physical switch. A normally open contact asks "is this bit on?", a normally closed one "is this bit off?". One input bit can appear in any number of contacts.
 
-Addresses depend on the manufacturer. Some families use tag names, others use addresses such as I0.0 for an input and Q0.0 for an output. Good practice is to give every bit a descriptive tag, such as Start_PB or Conveyor_Run.
+Addresses depend on the maker: tag names, or addresses such as I0.0 (input) and Q0.0 (output). Give every bit a descriptive tag, such as Start_PB.
 
-## How the PLC executes ladder logic: the scan cycle
+## One scan, top to bottom
 
-A PLC does not evaluate all rungs at the same instant the way a relay panel works. It runs a repeating **scan cycle**:
+Unlike a relay panel, a PLC does not solve all rungs at once. It runs a repeating **scan cycle**:
 
 <Steps>
 
-1. **Read inputs:** the state of every input module is copied into an input image table.
-2. **Execute the program:** rungs are solved from top to bottom and left to right, using the image table values, and results are written to an output image table.
+1. **Read inputs:** every input module state is copied into an input image table.
+2. **Execute the program:** rungs are solved top to bottom and left to right from the image table, and results go to an output image table.
 3. **Update outputs:** the output image table is written to the output modules.
 4. **Housekeeping:** communication and self diagnostics, then the cycle repeats.
 
 </Steps>
 
-Typical scan times range from about one millisecond to tens of milliseconds, depending on program size and CPU speed.
+Typical scan times run from about one millisecond to tens of milliseconds, set by program size and CPU speed.
 
-Because rungs are solved in order, a bit written in rung 10 is already updated when rung 11 reads it, but rung 5 will only see it on the next scan. This order matters for edge detection, interlocks and duplicate coils, and it is the reason the same coil should be written in only one rung.
+A bit written in rung 10 is already updated when rung 11 reads it, but rung 5 sees it only on the next scan. That order matters for edge detection, interlocks and duplicate coils.
 
-## Basic logic: AND, OR and NOT
+## Writing a motor start rung in PLC ladder logic
 
-The three basic [logic gates](/electronics-engineering/logic-gates/) map directly onto rung patterns:
+The three basic [logic gates](/electronics-engineering/logic-gates/) map straight onto rung patterns:
 
 <Cards items={[
   { icon: '', title: 'AND', text: 'Contacts in series. A press runs only if Guard_Closed AND Two_Hand_OK are both true.' },
@@ -104,11 +98,7 @@ The three basic [logic gates](/electronics-engineering/logic-gates/) map directl
   { icon: '', title: 'NOT', text: 'A normally closed contact. A heater runs while High_Temp is NOT set.' },
 ]} />
 
-More complex Boolean expressions are built by combining series and parallel branches. Long chains are easier to maintain when split into intermediate internal bits with clear names.
-
-## The start and stop seal-in circuit
-
-The most important ladder pattern is the three-wire motor control circuit, also called a **seal-in** or **holding** circuit. A momentary start push button energises the motor coil, and a contact of the motor bit in parallel with the start button keeps the rung true after the button is released.
+The classic pattern is the three-wire **seal-in** (holding) circuit: a contact of the motor bit in parallel with the momentary start button keeps the rung true after you let go.
 
 <figure class="anim">
 <svg width="580" height="250" viewBox="0 0 580 250" fill="none" role="img" aria-label="Two ladder rungs. Rung 1: START contact in parallel with a motor M seal-in contact, in series with STOP and overload OL contacts, driving the MOTOR coil. Rung 2: M contact enabling an on delay timer TON T1 with preset 5 seconds, whose output drives the FAN coil.">
@@ -141,34 +131,32 @@ The most important ladder pattern is the three-wire motor control circuit, also 
 <figcaption>Rung 1 is a start and stop seal-in circuit. Rung 2 starts a fan 5 seconds after the motor runs. STOP and OL are wired as normally closed field contacts.</figcaption>
 </figure>
 
-How rung 1 works:
-
 <Steps>
 
-1. At rest, STOP and OL inputs are on (healthy normally closed devices), but START and M are off, so the motor is off.
-2. Pressing START closes the path through STOP and OL, so the MOTOR coil turns on and the M bit becomes 1.
-3. On the next scan the M contact in the parallel branch is true, so the rung stays true after START is released.
-4. Pressing STOP, or an overload trip, breaks the series path. M turns off, the seal-in contact opens and the motor stays off until START is pressed again.
+1. At rest, STOP and OL inputs are on (healthy normally closed devices); START and M are off.
+2. Pressing START completes the path, so MOTOR turns on and M becomes 1.
+3. Next scan, the parallel M contact holds the rung true after START is released.
+4. STOP or an overload trip breaks the series path; the motor stays off until START is pressed again.
 
 </Steps>
 
-The stop button and overload contact are wired as **normally closed** devices and programmed as contacts that test for the on state. If a stop wire breaks, the input drops out exactly as if STOP were pressed, so a wiring fault fails safe.
+STOP and OL are wired **normally closed** and programmed as contacts testing for on. A broken stop wire drops the input as if STOP were pressed, so the fault fails safe.
 
-Emergency stop functions, however, must not rely on the PLC program alone: IEC 60204-1 requires stop categories and safety related control that are implemented with suitably rated hardware or safety PLCs.
+Emergency stops must not rely on the program alone: IEC 60204-1 requires stop categories and safety related control in rated hardware or safety PLCs.
 
-## Timers and counters in PLC ladder logic
+## Adding time and counts
 
-IEC 61131-3 defines standard timer and counter function blocks used in most modern PLCs:
+IEC 61131-3 defines standard timer and counter blocks found in most modern PLCs:
 
-- **TON (on delay):** the output Q turns on when the input has been true continuously for the preset time PT. If the input drops early, the elapsed time ET resets.
-- **TOF (off delay):** Q turns on with the input and stays on for PT after the input turns off. Used for fan run on after a heater stops.
-- **TP (pulse):** gives a fixed length pulse of duration PT when triggered.
-- **CTU (count up):** counts rising edges on CU; Q turns on when the count reaches the preset PV. A reset input R clears the count.
-- **CTD (count down) and CTUD:** count down, or up and down, for stock levels and batch counting.
+- **TON (on delay):** Q turns on once the input has been true for preset time PT; if the input drops early, elapsed time ET resets.
+- **TOF (off delay):** Q stays on for PT after the input turns off, like a fan running on after a heater stops.
+- **TP (pulse):** a fixed pulse of length PT.
+- **CTU (count up):** counts rising edges on CU; Q turns on at preset PV; R clears the count.
+- **CTD and CTUD:** count down, or up and down, for stock levels and batches.
 
-Rung 2 in the figure uses a TON block: the fan starts only after the motor bit has been on for 5 seconds.
+Rung 2 in the figure uses a TON: the fan starts 5 seconds after the motor bit turns on. Counters track boxes on a conveyor or cycles before a maintenance alarm. Compare, math, move and PID instructions handle analog values, for example a scaled 4 to 20 mA input.
 
-Counters are typically used for boxes on a conveyor, parts per batch or cycles before a maintenance alarm. Beyond these, ladder editors provide compare, math, move and PID instructions, so analog values can be handled too, for example after scaling a 4 to 20 mA input.
+### How quickly can a jam sensor stop the conveyor?
 
 <Example>
 <dl>
@@ -182,30 +170,30 @@ Counters are typically used for boxes on a conveyor, parts per batch or cycles b
 
 <dt>Answer</dt><dd><strong>About 24 ms worst case response time</strong></dd>
 
-<dt>Limitations</dt><dd>Real scan times vary from scan to scan; use the maximum scan time reported by the CPU. Relay outputs switch more slowly than transistor outputs, and safety functions need a validated response time from the safety system documentation.</dd>
+<dt>Limitations</dt><dd>Scan times vary; use the CPU's reported maximum. Relay outputs switch slower than transistor outputs, and safety functions need a validated response time from the safety system documentation.</dd>
 </dl>
 </Example>
 
-## Good practice for readable ladder programs
+## Before you download the program
 
 <div class="v2-do">
 
 - Write each output coil in one rung only. Use internal bits to combine conditions.
-- Keep a standard order: inputs and conditioning first, then sequence logic, then outputs and alarms.
-- Comment every rung with what it does and why, not just the tag names.
-- Use interlocks for opposing outputs, such as forward and reverse contactors, both in the program and in hardware.
+- Keep a standard order: inputs, sequence logic, then outputs and alarms.
+- Comment every rung with what it does and why.
+- Interlock opposing outputs (forward and reverse contactors) in program and hardware.
 - Test with forced inputs or a simulator before connecting real actuators.
 
 </div>
 
-## PLC ladder logic interview and viva questions
+### Five questions a viva panel asks about rungs
 
 <QA items={[
-  {"q": "How are AND and OR functions built in ladder logic?", "a": "AND is made by placing contacts in series on a rung, and OR by placing contacts in parallel branches. A normally closed contact gives NOT."},
-  {"q": "What are the stages of the PLC scan cycle?", "a": "The PLC reads inputs into an input image table, solves the rungs from top to bottom, writes the output image table to the output modules, then performs communication and diagnostics before repeating."},
-  {"q": "What is a seal-in circuit?", "a": "It is a start and stop rung in which a contact of the motor bit is placed in parallel with the momentary start button, so the rung stays true after the button is released until STOP or an overload breaks the series path."},
-  {"q": "Why should an output coil be written in only one rung?", "a": "Rungs are solved in order, so a later rung writing the same coil overwrites the earlier result and the actual output follows only the last rung, which makes the logic hard to follow."},
-  {"q": "What is the difference between TON and TOF timers?", "a": "A TON output turns on after its input has been true for the preset time, while a TOF output turns on with the input and stays on for the preset time after the input turns off."},
+  {"q": "How are AND and OR functions built in ladder logic?", "a": "AND is contacts in series, OR is parallel branches, NOT is a normally closed contact."},
+  {"q": "What are the stages of the PLC scan cycle?", "a": "Read inputs, execute the rungs top to bottom, update outputs, then communication and diagnostics."},
+  {"q": "What is a seal-in circuit?", "a": "A start and stop rung where a motor bit contact parallels the start button, holding the rung true until STOP or an overload breaks it."},
+  {"q": "Why should an output coil be written in only one rung?", "a": "Rungs are solved in order, so the last rung writing a coil overwrites the earlier ones and the logic becomes hard to follow."},
+  {"q": "What is the difference between TON and TOF timers?", "a": "TON turns on after the input has been true for PT; TOF turns on with the input and stays on for PT after it drops."},
 ]} />
 
-Ladder programs run on the CPU and I/O chosen during [PLC hardware selection](/automation-robotics/plc-hardware-selection/), and the internal CPU is a dedicated [microcontroller or microprocessor](/electronics-engineering/microcontroller-vs-microprocessor/) running the scan. Operators usually monitor the logic through an HMI or a [SCADA system](/automation-robotics/scada-system-architecture/). More PLC programming topics are collected in the [PLC category](https://www.instrumentationblog.in/category/automation/plc-programmable-logic-controller/) on InstrumentationBlog.in.
+The program runs on hardware chosen during [PLC hardware selection](/automation-robotics/plc-hardware-selection/), its CPU a dedicated [microcontroller or microprocessor](/electronics-engineering/microcontroller-vs-microprocessor/). Operators watch it through an HMI or a [SCADA system](/automation-robotics/scada-system-architecture/). More PLC programming topics are collected in the [PLC category](https://www.instrumentationblog.in/category/automation/plc-programmable-logic-controller/) on InstrumentationBlog.in.
